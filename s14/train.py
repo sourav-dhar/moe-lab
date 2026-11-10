@@ -1,0 +1,413 @@
+"""One training run = one dict in, one dict out.
+
+    run({'name': 'up-slice', 'ffn': 'moe', 'init': {'from': 'dense50', 'kind': 'upcycle', 'method': 'slice'},
+         't0': 50e6, 'tokens': 50e6, ...})
+
+**The token clock.**  Every run lives on one clock from 0 to ``horizon`` (100M tokens).  The dense phase covers
+0-50M and saves a checkpoint; a continuation starts at ``t0`` = 50M and reads the training windows that come next
+in the fixed order, so it never repeats a token the dense model saw, and every continuation sees the same tokens.
+The learning rate is a function of the clock (warmup-stable-decay: 2M warmup, flat 2e-3, linear decay over the
+last 15% of the horizon to 10%), and a continuation re-warms over its first 1M tokens because it starts with a
+fresh optimizer.  The dense control continues the same way, so the restart costs every arm the same.
+
+**What gets written.**
+  results/<profile>/run_<name>.json   curves, evals, seam, throughput, memory, cost (what the notebooks read)
+  logs/<profile>/<name>.jsonl         one line per logged step: loss, aux, lr, grad norms, and for every MoE layer
+                                      the load of every expert, MaxVio, dead experts, router entropy, z, drops
+  logs/<profile>/<name>.log           the console output
+  traces/<profile>/<name>.npz         the experts chosen for a fixed 16k-token probe batch, at every evaluation
+"""
+from __future__ import annotations
+
+import gc
+import json
+import math
+import os
+import time
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from . import store
+from .data import Windows, data_dir
+from .model import GPT, ModelCfg
+from .moe import MoECfg
+
+PRICE_PER_HOUR = {'A100-SXM4-40GB': 2.10, 'NVIDIA A100-SXM4-40GB': 2.10, 'A100-SXM4-80GB': 2.50,
+                  'NVIDIA A100-SXM4-80GB': 2.50, 'NVIDIA A100 80GB PCIe': 2.50, 'NVIDIA H100 80GB HBM3': 3.95,
+                  'NVIDIA H100': 3.95, 'Tesla T4': 0.59, 'NVIDIA L4': 0.80, 'cpu': 0.0}
+
+MOE_KEYS = tuple(MoECfg.__dataclass_fields__)
+SEAM = (0, 1, 2, 5, 10, 20, 50, 100, 200, 400)
+
+DEFAULTS = dict(
+    name='run', ffn='dense', d_ff=1024, moe_layers=(),
+    # MoE layer (see moe.MoECfg)
+    n_experts=64, top_k=8, d_expert=128, d_shared=0, score='sigmoid', route_scale=1.0, norm_topk=True, balance='bias',
+    aux_alpha=0.01, aux_scope=0, seq_aux=1e-4, bias_gamma=1e-3, z_loss=0.0, capacity_factor=0.0,
+    router_fp32=True, router_init=0.002, backend='bmm', recompute=False,
+    # where the weights come from: None = scratch | {'from': ckpt, 'kind': 'resume'|'upcycle'|'grow', ...}
+    init=None, prob_select=0.0, prob_tokens=0,
+    # model + data
+    n_layer=12, width=384, n_head=6, seq=1024, batch=32, ce_chunk=0,
+    # the token clock and the schedule
+    t0=0, tokens=50_000_000, horizon=100_000_000,
+    lr=2e-3, warmup=2_000_000, rewarm=1_000_000, decay_frac=0.15, min_lr_frac=0.1,
+    wd=0.0, beta1=0.9, beta2=0.95, clip=1.0, seed=0,
+    # evaluation and output
+    eval_every=2_500_000, eval_tokens=524_288, final_eval_tokens=2_097_152, eval_batch=16, seam=False,
+    save='', trace=False, samples=True, warmup_steps_timing=5, log_every=10,
+)
+
+_CAPPED = False
+
+
+def device():
+    global _CAPPED
+    if torch.cuda.is_available():
+        cap = os.environ.get('S14_MEM_CAP_GIB')
+        if cap and not _CAPPED:
+            total = torch.cuda.get_device_properties(0).total_memory
+            torch.cuda.set_per_process_memory_fraction(min(1.0, float(cap) * 2**30 / total))
+            _CAPPED = True
+        return torch.device('cuda')
+    return torch.device('cpu')
+
+
+def amp_dtype(dev):
+    if dev.type != 'cuda':
+        return None
+    return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+
+
+def autocast(dev):
+    dt = amp_dtype(dev)
+    return torch.autocast(dev.type, dtype=dt, enabled=dt is not None)
+
+
+def gpu_name(dev):
+    return torch.cuda.get_device_name(dev) if dev.type == 'cuda' else 'cpu'
+
+
+def full_cfg(cfg):
+    c = dict(DEFAULTS)
+    c.update(cfg)
+    return c
+
+
+def model_cfg(c) -> ModelCfg:
+    mc = MoECfg(**{k: c[k] for k in MOE_KEYS})
+    return ModelCfg(n_layer=c['n_layer'], width=c['width'], n_head=c['n_head'], ffn=c['ffn'], d_ff=c['d_ff'],
+                    moe=mc, moe_layers=tuple(c['moe_layers']), ce_chunk=c['ce_chunk'])
+
+
+def load_ckpt(name, dev):
+    blob = torch.load(store.ckpt(name), map_location=dev, weights_only=False)
+    c = full_cfg(blob['cfg'])
+    model = GPT(model_cfg(c)).to(dev)
+    model.load_state_dict(blob['state'])
+    return model, c
+
+
+def save_ckpt(model, c, name):
+    torch.save({'cfg': c, 'state': model.state_dict()}, store.ckpt(name))
+
+
+def build(c, dev):
+    """Scratch, resumed, upcycled from a dense checkpoint, or grown from a smaller MoE checkpoint."""
+    torch.manual_seed(c['seed'])
+    init = c['init']
+    if not init:
+        return GPT(model_cfg(c)).to(dev)
+    src, _ = load_ckpt(init['from'], dev)
+    kind = init['kind']
+    if kind == 'resume':
+        model = GPT(model_cfg(c)).to(dev)
+        model.load_state_dict(src.state_dict())
+        return model
+    from .upcycle import dense_to_moe, grow_experts
+    if kind == 'upcycle':
+        return dense_to_moe(src, model_cfg(c), init['method'], r=init.get('r', 0.5), seed=init.get('seed', 0))
+    if kind == 'grow':
+        return grow_experts(src, model_cfg(c), init['method'], r=init.get('r', 0.5), noise=init.get('noise', 1e-2),
+                            seed=init.get('seed', 0))
+    raise ValueError(kind)
+
+
+def make_opt(model, c, dev):
+    decay = [p for p in model.parameters() if p.dim() >= 2]
+    other = [p for p in model.parameters() if p.dim() < 2]
+    groups = [{'params': decay, 'weight_decay': c['wd']}, {'params': other, 'weight_decay': 0.0}]
+    return torch.optim.AdamW(groups, lr=c['lr'], betas=(c['beta1'], c['beta2']), eps=1e-8, fused=dev.type == 'cuda')
+
+
+def lr_at(c, t):
+    """Warmup-stable-decay on the global token clock, times a re-warm after a restart."""
+    H, lr = c['horizon'], c['lr']
+    d0 = H * (1 - c['decay_frac'])
+    if t < c['warmup']:
+        base = lr * (t + 1) / c['warmup']
+    elif t < d0:
+        base = lr
+    else:
+        p = min(1.0, (t - d0) / max(1.0, H - d0))
+        base = lr * (1 - (1 - c['min_lr_frac']) * p)
+    if c['t0'] > 0 and c['rewarm'] > 0:
+        base *= min(1.0, (t - c['t0'] + 1) / c['rewarm'])
+    return base
+
+
+@torch.no_grad()
+def evaluate(model, val, c, dev, n_tokens):
+    model.eval()
+    T, B = c['seq'], c['eval_batch']
+    n_seq = max(B, n_tokens // T)
+    tot, k = 0.0, 0
+    for o in range(0, n_seq, B):
+        x, y = val.get(o, min(B, n_seq - o), dev)
+        with autocast(dev):
+            tot += model(x, y).item() * x.size(0)
+        k += x.size(0)
+    for m in model.moes():           # evaluation must not leak into the training statistics
+        m.read_stats(reset=True)
+        m.step_counts.zero_()
+    model.train()
+    return tot / k
+
+
+@torch.no_grad()
+def route_probe(model, val, dev, n_seq=16):
+    """The experts chosen for a fixed probe batch: uint8 [layers, tokens, k] (or None for a dense model)."""
+    moes = model.moes()
+    if not moes:
+        return None
+    model.eval()
+    for m in moes:
+        m.capture = []
+    x, _ = val.get(0, n_seq, dev)
+    with autocast(dev):
+        model(x)
+    out = np.stack([m.capture[0][0].numpy().astype(np.uint8) for m in moes])
+    for m in moes:
+        m.capture = None
+        m.read_stats(reset=True)
+        m.step_counts.zero_()
+    model.train()
+    return out
+
+
+@torch.no_grad()
+def family_similarity(model):
+    """Mean cosine similarity between experts of the same family (clones of one slice / one parent), per layer."""
+    out = []
+    for m in model.moes():
+        fam = m.family
+        if int((fam >= 0).sum()) < 2:
+            out.append(None)
+            continue
+        W = F.normalize(torch.cat([m.w_gu.flatten(1), m.w_d.flatten(1)], 1).float(), dim=1)
+        sims = []
+        for f in torch.unique(fam[fam >= 0]):
+            ids = torch.nonzero(fam == f).flatten()
+            if len(ids) < 2:
+                continue
+            G = W[ids] @ W[ids].t()
+            n = len(ids)
+            sims.append(float((G.sum() - G.diagonal().sum()) / (n * n - n)))
+        out.append(float(np.mean(sims)) if sims else None)
+    return out
+
+
+def free():
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
+class Log:
+    """Console + logs/<name>.log + logs/<name>.jsonl."""
+
+    def __init__(s, name, verbose):
+        d = store.logs_dir()
+        s.txt = open(d / f'{name}.log', 'w', encoding='utf-8')
+        s.jsonl = open(d / f'{name}.jsonl', 'w', encoding='utf-8')
+        s.verbose = verbose
+
+    def print(s, msg):
+        s.txt.write(msg + '\n')
+        s.txt.flush()
+        if s.verbose:
+            print(msg, flush=True)
+
+    def row(s, d):
+        s.jsonl.write(json.dumps(d, separators=(',', ':')) + '\n')
+
+    def close(s):
+        s.txt.close()
+        s.jsonl.close()
+
+
+def run(cfg: dict, verbose: bool = True) -> dict:
+    c = full_cfg(cfg)
+    dev = device()
+    dd = data_dir()
+    T, B = c['seq'], c['batch']
+    train = Windows(dd / 'train.bin', T, seed=1234)
+    val = Windows(dd / 'val.bin', T, seed=99)
+    log = Log(c['name'], verbose)
+    model = build(c, dev)
+    opt = make_opt(model, c, dev)
+    scaler = torch.amp.GradScaler(enabled=amp_dtype(dev) == torch.float16)
+    tok_step = B * T
+    steps = max(1, int(c['tokens'] // tok_step))
+    off0 = c['t0'] // T
+    counts = model.counts()
+    moes = model.moes()
+    if dev.type == 'cuda':
+        torch.cuda.synchronize()
+        free()
+        torch.cuda.reset_peak_memory_stats()
+
+    curve = {k: [] for k in ('tokens', 'loss', 'aux', 'lr', 'gnorm', 'rgnorm', 'maxvio', 'maxvio_max', 'dead',
+                             'entropy', 'z', 'dropped')}
+    evals = {'tokens': [], 'val': [], 'family_sim': []}
+    seam = {'step': [], 'tokens': [], 'val': []}
+    traces = {'tokens': [], 'idx': []}
+    seam_steps = set(SEAM) if c['seam'] else set()
+    next_eval = c['t0'] + c['eval_every']
+    acc = {k: torch.zeros((), device=dev) for k in ('loss', 'aux', 'gn', 'rgn')}
+    train_time, timed_tokens, diverged = 0.0, 0, False
+    t_start = time.time()
+    log.print(f"[{c['name']}] {steps} steps x {tok_step:,} tok from clock {c['t0'] / 1e6:.0f}M | ffn={c['ffn']}"
+              f"{' E=%d k=%d h=%d' % (c['n_experts'], c['top_k'], c['d_expert']) if c['ffn'] == 'moe' else ''}"
+              f" | params total {counts['total'] / 1e6:.1f}M active {counts['active'] / 1e6:.1f}M | {gpu_name(dev)}")
+
+    def do_eval(step, n_tokens):
+        v = evaluate(model, val, c, dev, n_tokens)
+        return v
+
+    if 0 in seam_steps:
+        v = do_eval(0, c['final_eval_tokens'])
+        seam['step'].append(0); seam['tokens'].append(c['t0']); seam['val'].append(round(v, 6))
+        log.print(f"[{c['name']}] seam: val {v:.5f} before the first update")
+    if c['trace']:
+        traces['tokens'].append(c['t0']); traces['idx'].append(route_probe(model, val, dev))
+
+    for step in range(steps):
+        t = c['t0'] + step * tok_step
+        lr = lr_at(c, t)
+        for g in opt.param_groups:
+            g['lr'] = lr
+        if moes:
+            model.set_prob_tau(c['prob_select'] if c['prob_select'] > 0 and t - c['t0'] < c['prob_tokens'] else 0.0)
+        x, y = train.get(off0 + step * B, B, dev)
+        if dev.type == 'cuda':
+            torch.cuda.synchronize()
+        t0 = time.perf_counter()
+        with autocast(dev):
+            lm = model(x, y)
+            aux = model.aux_loss().to(lm.dtype) if moes else torch.zeros((), device=dev)
+        scaler.scale(lm + aux).backward()
+        scaler.unscale_(opt)
+        rgn = torch.norm(torch.stack([m.router.grad.norm() if m.router.grad is not None else torch.zeros((), device=dev) for m in moes])) if moes else torch.zeros((), device=dev)
+        gn = torch.nn.utils.clip_grad_norm_(model.parameters(), c['clip'])
+        scaler.step(opt)
+        scaler.update()
+        opt.zero_grad(set_to_none=True)
+        model.update_bias()
+        if dev.type == 'cuda':
+            torch.cuda.synchronize()
+        dt = time.perf_counter() - t0
+        if step >= c['warmup_steps_timing'] or steps <= 2 * c['warmup_steps_timing']:
+            train_time += dt
+            timed_tokens += tok_step
+        acc['loss'] += lm.detach(); acc['aux'] += aux.detach(); acc['gn'] += gn.detach(); acc['rgn'] += rgn.detach()
+
+        if (step + 1) % c['log_every'] == 0 or step == steps - 1:
+            n = (step % c['log_every']) + 1
+            lv = (acc['loss'] / n).item()
+            row = {'step': step + 1, 'tokens': t + tok_step, 'loss': round(lv, 5), 'aux': round((acc['aux'] / n).item(), 6),
+                   'lr': lr, 'gnorm': round((acc['gn'] / n).item(), 4), 'rgnorm': round((acc['rgn'] / n).item(), 5)}
+            for v in acc.values():
+                v.zero_()
+            if moes:
+                st = [m.read_stats() for m in moes]
+                row['layers'] = st
+                summ = {'maxvio': float(np.mean([s['maxvio'] for s in st])), 'maxvio_max': max(s['maxvio'] for s in st),
+                        'dead': sum(s['dead'] for s in st), 'entropy': float(np.mean([s['entropy'] for s in st])),
+                        'z': float(np.mean([s['z'] for s in st])), 'dropped': float(np.mean([s['dropped'] for s in st]))}
+            else:
+                summ = {'maxvio': None, 'maxvio_max': None, 'dead': None, 'entropy': None, 'z': None, 'dropped': None}
+            log.row(row)
+            for k in ('tokens', 'loss', 'aux', 'lr', 'gnorm', 'rgnorm'):
+                curve[k].append(row[k])
+            for k, v in summ.items():
+                curve[k].append(None if v is None else round(v, 5))
+            if not math.isfinite(lv):
+                diverged = True
+                log.print(f"[{c['name']}] diverged at step {step + 1}")
+                break
+
+        if (step + 1) in seam_steps:
+            v = do_eval(step + 1, c['eval_tokens'])
+            seam['step'].append(step + 1); seam['tokens'].append(t + tok_step); seam['val'].append(round(v, 6))
+        if t + tok_step >= next_eval and step < steps - 1:
+            v = do_eval(step + 1, c['eval_tokens'])
+            evals['tokens'].append(t + tok_step); evals['val'].append(round(v, 5))
+            evals['family_sim'].append(family_similarity(model) if moes else None)
+            if c['trace']:
+                traces['tokens'].append(t + tok_step); traces['idx'].append(route_probe(model, val, dev))
+            next_eval += c['eval_every']
+            extra = (f" maxvio {curve['maxvio'][-1]:.2f} dead {curve['dead'][-1]}" if moes and curve['maxvio'] else '')
+            log.print(f"[{c['name']}] {(t + tok_step) / 1e6:6.1f}M  train {curve['loss'][-1]:.4f}  val {v:.4f}"
+                      f"{extra}  {timed_tokens / max(train_time, 1e-9):,.0f} tok/s")
+
+    peak = torch.cuda.max_memory_allocated() if dev.type == 'cuda' else 0
+    final_val = float('nan') if diverged else evaluate(model, val, c, dev, c['final_eval_tokens'])
+    t_end = c['t0'] + steps * tok_step
+    evals['tokens'].append(t_end); evals['val'].append(round(final_val, 5))
+    evals['family_sim'].append(family_similarity(model) if moes else None)
+    if c['trace'] and not diverged:
+        traces['tokens'].append(t_end); traces['idx'].append(route_probe(model, val, dev))
+        np.savez_compressed(store.traces_dir() / f"{c['name']}.npz", tokens=np.array(traces['tokens']),
+                            idx=np.stack(traces['idx']))
+    wall = time.time() - t_start
+    gname = gpu_name(dev)
+    out = {
+        'cfg': c, 'gpu': gname, 'torch': torch.__version__, 'amp': str(amp_dtype(dev)), 'counts': counts,
+        'steps': steps, 'tokens_per_step': tok_step, 't0': c['t0'], 't_end': t_end,
+        'final_train': float(np.mean([v for v in curve['loss'][-max(1, len(curve['loss']) // 20):]])),
+        'final_val': final_val, 'diverged': diverged,
+        'tok_per_s': timed_tokens / max(train_time, 1e-9), 'train_time_s': train_time, 'wall_s': wall,
+        'peak_mem_bytes': peak, 'cost_usd': wall / 3600 * PRICE_PER_HOUR.get(gname, 2.10),
+        'curve': curve, 'evals': evals, 'seam': seam,
+        'final_bias': [m.bias.tolist() for m in moes] if moes else None,
+    }
+    if c['samples'] and not diverged:
+        out['samples'] = samples(model, dev)
+    if c['save'] and not diverged:
+        save_ckpt(model, c, c['save'])
+    log.print(f"[{c['name']}] done: val {final_val:.4f} | {out['tok_per_s']:,.0f} tok/s | peak {peak / 2**30:.2f} GiB"
+              f" | {wall:.0f}s | ${out['cost_usd']:.3f}")
+    log.close()
+    del model, opt
+    free()
+    return out
+
+
+def samples(model, dev, prompts=('The most important thing about learning is', 'In the year 1850,'), n=48):
+    import tiktoken
+    enc = tiktoken.get_encoding('gpt2')
+    torch.manual_seed(0)
+    res = []
+    model.eval()
+    for p in prompts:
+        idx = torch.tensor([enc.encode(p)], device=dev)
+        with autocast(dev):
+            o = model.generate(idx, n)
+        res.append(enc.decode(o[0].tolist()))
+    model.train()
+    for m in model.moes():
+        m.read_stats(reset=True)
+    return res

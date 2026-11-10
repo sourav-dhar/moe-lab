@@ -1,0 +1,22 @@
+[up-slice-noscale] 1525 steps x 32,768 tok from clock 50M | ffn=moe E=64 k=8 h=128 | params total 139.9M active 40.9M | NVIDIA H100 80GB HBM3
+[up-slice-noscale] seam: val 8.49938 before the first update
+[up-slice-noscale]   52.5M  train 4.5442  val 4.5650 maxvio 4.16 dead 0  34,431 tok/s
+[up-slice-noscale]   55.0M  train 4.4742  val 4.5027 maxvio 3.98 dead 0  42,620 tok/s
+[up-slice-noscale]   57.5M  train 4.4069  val 4.4661 maxvio 3.52 dead 0  48,133 tok/s
+[up-slice-noscale]   60.0M  train 4.3751  val 4.4490 maxvio 2.41 dead 0  55,374 tok/s
+[up-slice-noscale]   62.5M  train 4.3538  val 4.4280 maxvio 1.85 dead 0  62,357 tok/s
+[up-slice-noscale]   65.0M  train 4.3495  val 4.3963 maxvio 1.64 dead 0  68,836 tok/s
+[up-slice-noscale]   67.5M  train 4.2853  val 4.3733 maxvio 1.54 dead 1  74,738 tok/s
+[up-slice-noscale]   70.0M  train 4.3242  val 4.3503 maxvio 1.33 dead 2  79,832 tok/s
+[up-slice-noscale]   72.5M  train 4.2882  val 4.3278 maxvio 1.05 dead 1  84,404 tok/s
+[up-slice-noscale]   75.0M  train 4.2820  val 4.3188 maxvio 0.74 dead 2  88,584 tok/s
+[up-slice-noscale]   77.5M  train 4.2376  val 4.3001 maxvio 0.71 dead 0  92,428 tok/s
+[up-slice-noscale]   80.0M  train 4.2019  val 4.2749 maxvio 0.72 dead 0  95,868 tok/s
+[up-slice-noscale]   82.5M  train 4.2217  val 4.2592 maxvio 0.68 dead 1  98,999 tok/s
+[up-slice-noscale]   85.0M  train 4.1799  val 4.2447 maxvio 0.64 dead 0  101,875 tok/s
+[up-slice-noscale]   87.5M  train 4.1315  val 4.2098 maxvio 0.64 dead 0  104,490 tok/s
+[up-slice-noscale]   90.0M  train 4.0782  val 4.1652 maxvio 0.47 dead 0  106,943 tok/s
+[up-slice-noscale]   92.5M  train 4.0582  val 4.1382 maxvio 0.40 dead 0  109,220 tok/s
+[up-slice-noscale]   95.0M  train 4.0311  val 4.1004 maxvio 0.37 dead 0  111,385 tok/s
+[up-slice-noscale]   97.5M  train 4.0095  val 4.0678 maxvio 0.35 dead 0  113,383 tok/s
+[up-slice-noscale] done: val 4.0439 | 115,241 tok/s | peak 53.74 GiB | 512s | $0.562

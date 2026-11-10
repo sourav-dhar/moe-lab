@@ -1,0 +1,22 @@
+[up-shared-lr0.001] 1525 steps x 32,768 tok from clock 50M | ffn=moe E=60 k=4 h=128 | params total 139.9M active 40.8M | NVIDIA H100 80GB HBM3
+[up-shared-lr0.001] seam: val 4.62066 before the first update
+[up-shared-lr0.001]   52.5M  train 4.3939  val 4.4316 maxvio 4.16 dead 1  94,491 tok/s
+[up-shared-lr0.001]   55.0M  train 4.3559  val 4.3841 maxvio 5.03 dead 1  87,639 tok/s
+[up-shared-lr0.001]   57.5M  train 4.2925  val 4.3573 maxvio 5.36 dead 0  88,988 tok/s
+[up-shared-lr0.001]   60.0M  train 4.2604  val 4.3296 maxvio 4.46 dead 0  92,116 tok/s
+[up-shared-lr0.001]   62.5M  train 4.2342  val 4.3120 maxvio 3.14 dead 0  96,462 tok/s
+[up-shared-lr0.001]   65.0M  train 4.2508  val 4.2936 maxvio 2.44 dead 0  101,595 tok/s
+[up-shared-lr0.001]   67.5M  train 4.1932  val 4.2793 maxvio 2.32 dead 0  107,636 tok/s
+[up-shared-lr0.001]   70.0M  train 4.2318  val 4.2605 maxvio 2.26 dead 0  112,141 tok/s
+[up-shared-lr0.001]   72.5M  train 4.2050  val 4.2457 maxvio 2.20 dead 0  116,618 tok/s
+[up-shared-lr0.001]   75.0M  train 4.1980  val 4.2312 maxvio 1.35 dead 0  120,465 tok/s
+[up-shared-lr0.001]   77.5M  train 4.1541  val 4.2179 maxvio 2.03 dead 0  124,057 tok/s
+[up-shared-lr0.001]   80.0M  train 4.1287  val 4.2037 maxvio 1.88 dead 0  127,387 tok/s
+[up-shared-lr0.001]   82.5M  train 4.1551  val 4.1927 maxvio 1.67 dead 0  130,447 tok/s
+[up-shared-lr0.001]   85.0M  train 4.1136  val 4.1845 maxvio 1.68 dead 0  133,252 tok/s
+[up-shared-lr0.001]   87.5M  train 4.0842  val 4.1613 maxvio 1.65 dead 0  135,734 tok/s
+[up-shared-lr0.001]   90.0M  train 4.0439  val 4.1328 maxvio 1.17 dead 0  138,066 tok/s
+[up-shared-lr0.001]   92.5M  train 4.0164  val 4.1078 maxvio 0.40 dead 0  140,622 tok/s
+[up-shared-lr0.001]   95.0M  train 4.0089  val 4.0810 maxvio 0.17 dead 0  143,334 tok/s
+[up-shared-lr0.001]   97.5M  train 4.0007  val 4.0595 maxvio 0.13 dead 0  145,836 tok/s
+[up-shared-lr0.001] done: val 4.0376 | 148,145 tok/s | peak 40.88 GiB | 410s | $0.450

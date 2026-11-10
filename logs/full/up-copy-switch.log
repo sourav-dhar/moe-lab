@@ -1,0 +1,22 @@
+[up-copy-switch] 1525 steps x 32,768 tok from clock 50M | ffn=moe E=8 k=1 h=1024 | params total 139.7M active 40.6M | NVIDIA H100 80GB HBM3
+[up-copy-switch] seam: val 4.45815 before the first update
+[up-copy-switch]   52.5M  train 4.4920  val 4.5370 maxvio 0.41 dead 0  250,173 tok/s
+[up-copy-switch]   55.0M  train 4.5043  val 4.5339 maxvio 0.37 dead 0  252,297 tok/s
+[up-copy-switch]   57.5M  train 4.4499  val 4.5146 maxvio 0.28 dead 0  253,156 tok/s
+[up-copy-switch]   60.0M  train 4.4318  val 4.5030 maxvio 0.37 dead 0  253,781 tok/s
+[up-copy-switch]   62.5M  train 4.4094  val 4.4890 maxvio 0.30 dead 0  254,178 tok/s
+[up-copy-switch]   65.0M  train 4.4275  val 4.4791 maxvio 0.31 dead 0  254,668 tok/s
+[up-copy-switch]   67.5M  train 4.3740  val 4.4658 maxvio 0.25 dead 0  255,059 tok/s
+[up-copy-switch]   70.0M  train 4.4146  val 4.4453 maxvio 0.31 dead 0  255,374 tok/s
+[up-copy-switch]   72.5M  train 4.3885  val 4.4252 maxvio 0.24 dead 0  255,644 tok/s
+[up-copy-switch]   75.0M  train 4.3800  val 4.4147 maxvio 0.26 dead 0  255,882 tok/s
+[up-copy-switch]   77.5M  train 4.3346  val 4.3954 maxvio 0.22 dead 0  256,122 tok/s
+[up-copy-switch]   80.0M  train 4.3050  val 4.3816 maxvio 0.23 dead 0  256,338 tok/s
+[up-copy-switch]   82.5M  train 4.3247  val 4.3674 maxvio 0.31 dead 0  256,556 tok/s
+[up-copy-switch]   85.0M  train 4.2847  val 4.3572 maxvio 0.24 dead 0  256,730 tok/s
+[up-copy-switch]   87.5M  train 4.2485  val 4.3209 maxvio 0.22 dead 0  256,925 tok/s
+[up-copy-switch]   90.0M  train 4.1890  val 4.2782 maxvio 0.26 dead 0  257,134 tok/s
+[up-copy-switch]   92.5M  train 4.1488  val 4.2388 maxvio 0.20 dead 0  257,388 tok/s
+[up-copy-switch]   95.0M  train 4.1234  val 4.1953 maxvio 0.18 dead 0  257,683 tok/s
+[up-copy-switch]   97.5M  train 4.0963  val 4.1547 maxvio 0.17 dead 0  257,978 tok/s
+[up-copy-switch] done: val 4.1199 | 258,333 tok/s | peak 36.85 GiB | 231s | $0.254

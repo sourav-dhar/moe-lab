@@ -1,0 +1,71 @@
+{
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "configs": {
+  "dense": {
+   "tok_per_s": 172516.6425938526,
+   "step_s": 0.189941095,
+   "peak_gib": 26.882845878601074,
+   "oom": false,
+   "total": 40560000,
+   "active": 40560000,
+   "flops_per_token": 299925504,
+   "tflops": 51.74214097834911
+  },
+  "dense-wide (8x)": {
+   "tok_per_s": null,
+   "step_s": null,
+   "peak_gib": null,
+   "oom": true,
+   "total": 139650432,
+   "active": 139650432,
+   "flops_per_token": 894468096
+  },
+  "moe 64x128 k8, loop": {
+   "tok_per_s": null,
+   "step_s": null,
+   "peak_gib": null,
+   "oom": true,
+   "total": 139945344,
+   "active": 40854912,
+   "flops_per_token": 301694976
+  },
+  "moe 64x128 k8, grouped mm": {
+   "tok_per_s": null,
+   "step_s": null,
+   "peak_gib": null,
+   "oom": true,
+   "total": 139945344,
+   "active": 40854912,
+   "flops_per_token": 301694976
+  },
+  "moe 64x128 k8, cf 1.25": {
+   "tok_per_s": null,
+   "step_s": null,
+   "peak_gib": null,
+   "oom": true,
+   "total": 139945344,
+   "active": 40854912,
+   "flops_per_token": 301694976
+  },
+  "moe 8x1024 k1 (copy)": {
+   "tok_per_s": 113869.6891998625,
+   "step_s": 0.2877675370000006,
+   "peak_gib": 29.672629356384277,
+   "oom": false,
+   "total": 139687296,
+   "active": 40596864,
+   "flops_per_token": 300146688,
+   "tflops": 34.177610076928104
+  },
+  "moe 60x128 k4 + shared 512": {
+   "tok_per_s": 38051.81308267057,
+   "step_s": 0.8611416210000016,
+   "peak_gib": 33.458744049072266,
+   "oom": false,
+   "total": 139926912,
+   "active": 40836480,
+   "flops_per_token": 301584384,
+   "tflops": 11.475832608620344
+  }
+ }
+}

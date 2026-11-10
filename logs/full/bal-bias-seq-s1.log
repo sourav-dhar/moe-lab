@@ -1,0 +1,21 @@
+[bal-bias-seq-s1] 915 steps x 32,768 tok from clock 0M | ffn=moe E=64 k=8 h=128 | params total 139.9M active 40.9M | NVIDIA H100 80GB HBM3
+[bal-bias-seq-s1]    1.5M  train 7.6669  val 7.5244 maxvio 6.11 dead 90  31,535 tok/s
+[bal-bias-seq-s1]    3.0M  train 6.9105  val 6.8834 maxvio 4.68 dead 89  31,060 tok/s
+[bal-bias-seq-s1]    4.5M  train 6.6013  val 6.5360 maxvio 3.40 dead 12  38,883 tok/s
+[bal-bias-seq-s1]    6.0M  train 6.2544  val 6.2792 maxvio 2.40 dead 2  47,686 tok/s
+[bal-bias-seq-s1]    7.5M  train 6.0831  val 6.0807 maxvio 2.11 dead 0  55,058 tok/s
+[bal-bias-seq-s1]    9.0M  train 5.8953  val 5.9122 maxvio 1.62 dead 0  61,656 tok/s
+[bal-bias-seq-s1]   10.5M  train 5.7117  val 5.7551 maxvio 1.47 dead 0  67,507 tok/s
+[bal-bias-seq-s1]   12.0M  train 5.5799  val 5.6473 maxvio 1.39 dead 0  72,689 tok/s
+[bal-bias-seq-s1]   13.5M  train 5.4822  val 5.5351 maxvio 1.19 dead 0  77,277 tok/s
+[bal-bias-seq-s1]   15.0M  train 5.3824  val 5.4404 maxvio 0.98 dead 0  81,544 tok/s
+[bal-bias-seq-s1]   16.5M  train 5.3188  val 5.3493 maxvio 0.93 dead 0  85,421 tok/s
+[bal-bias-seq-s1]   18.0M  train 5.1959  val 5.2726 maxvio 0.82 dead 0  88,974 tok/s
+[bal-bias-seq-s1]   19.5M  train 5.1763  val 5.1932 maxvio 0.84 dead 0  92,201 tok/s
+[bal-bias-seq-s1]   21.0M  train 5.0595  val 5.1168 maxvio 0.79 dead 0  95,103 tok/s
+[bal-bias-seq-s1]   22.5M  train 5.0179  val 5.0546 maxvio 0.63 dead 0  97,891 tok/s
+[bal-bias-seq-s1]   24.0M  train 4.9602  val 4.9915 maxvio 0.70 dead 0  100,475 tok/s
+[bal-bias-seq-s1]   25.5M  train 4.9112  val 4.9429 maxvio 0.80 dead 0  102,856 tok/s
+[bal-bias-seq-s1]   27.0M  train 4.7948  val 4.8467 maxvio 0.61 dead 0  105,056 tok/s
+[bal-bias-seq-s1]   28.5M  train 4.6948  val 4.7532 maxvio 0.32 dead 0  107,227 tok/s
+[bal-bias-seq-s1] done: val 4.6852 | 109,267 tok/s | peak 55.90 GiB | 325s | $0.357

@@ -1,0 +1,180 @@
+"""The Session 13 GPT (12 layers x 384, 6 heads, RoPE, tied 50k embedding), with the feed-forward block that
+this session is about made swappable:
+
+    ffn = 'dense'   SwiGLU, d_ff = 1,024 wide (= 8 slices of 128, the way the lesson's 6,144 = 8 x 768)
+    ffn = 'moe'     the MoE layer of moe.py in every layer (or only in ``moe_layers``)
+
+A SwiGLU of width 1,024 has 3 x 384 x 1,024 = 1.18M weights, exactly the 2 x 384 x 1,536 of Session 13's GELU MLP,
+so the dense model is the S13 model with the lesson's expert formula (§3) in place of its MLP.
+Norms are RMSNorm (Qwen3), the residual stream is fp32, the LM head is tied to the embedding.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field, asdict
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
+
+from .moe import MoE, MoECfg, SwiGLU
+
+
+@dataclass
+class ModelCfg:
+    vocab: int = 50304
+    n_layer: int = 12
+    width: int = 384
+    n_head: int = 6
+    ffn: str = 'dense'
+    d_ff: int = 1024
+    moe: MoECfg = field(default_factory=MoECfg)
+    moe_layers: tuple = ()          # empty = every layer
+    ce_chunk: int = 0
+    rope_base: float = 10000.0
+
+    def asdict(self):
+        d = asdict(self)
+        d['moe'] = self.moe.asdict()
+        return d
+
+
+class Rotary(nn.Module):
+    def __init__(s, head_dim, base):
+        super().__init__()
+        s.register_buffer('inv', 1.0 / base ** (torch.arange(0, head_dim, 2).float() / head_dim), persistent=False)
+        s._cache = (0, None, None)
+
+    def forward(s, T, device, dtype):
+        if s._cache[0] < T or s._cache[1].device != device or s._cache[1].dtype != dtype:
+            t = torch.arange(max(T, 1024), device=device, dtype=dtype)
+            fr = torch.outer(t, s.inv.to(device, dtype))
+            s._cache = (len(t), fr.cos()[None, None], fr.sin()[None, None])
+        return s._cache[1][:, :, :T], s._cache[2][:, :, :T]
+
+
+def _rope(x, cos, sin):
+    xf = x if x.dtype == torch.float64 else x.float()
+    x1, x2 = xf.chunk(2, dim=-1)
+    return torch.cat((x1 * cos - x2 * sin, x1 * sin + x2 * cos), dim=-1).type_as(x)
+
+
+class Block(nn.Module):
+    def __init__(s, c: ModelCfg, rotary: Rotary, layer: int):
+        super().__init__()
+        C = c.width
+        s.nh, s.hd = c.n_head, C // c.n_head
+        s.ln1, s.ln2 = nn.RMSNorm(C), nn.RMSNorm(C)
+        s.qkv, s.proj = nn.Linear(C, 3 * C, bias=False), nn.Linear(C, C, bias=False)
+        use_moe = c.ffn == 'moe' and (not c.moe_layers or layer in c.moe_layers)
+        s.ffn = MoE(C, c.moe, c.n_layer) if use_moe else SwiGLU(C, c.d_ff)
+        s.rotary = [rotary]
+
+    def attn(s, x):
+        B, T, C = x.shape
+        q, k, v = (t.view(B, T, s.nh, s.hd).transpose(1, 2) for t in s.qkv(x).split(C, dim=2))
+        cos, sin = s.rotary[0](T, x.device, torch.float64 if x.dtype == torch.float64 else torch.float32)
+        q, k = _rope(q, cos, sin), _rope(k, cos, sin)
+        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        return s.proj(y.transpose(1, 2).reshape(B, T, C))
+
+    def forward(s, x):
+        x = x + s.attn(s.ln1(x))
+        return x + s.ffn(s.ln2(x))
+
+
+def _ce_sum(h, W, t):
+    return F.cross_entropy((h @ W.t()).float(), t, reduction='sum')
+
+
+class GPT(nn.Module):
+    def __init__(s, c: ModelCfg):
+        super().__init__()
+        s.cfg = c
+        s.wte = nn.Embedding(c.vocab, c.width)
+        s.rotary = Rotary(c.width // c.n_head, c.rope_base)
+        s.blocks = nn.ModuleList(Block(c, s.rotary, i) for i in range(c.n_layer))
+        s.ln_f = nn.RMSNorm(c.width)
+        for m in s.modules():
+            if isinstance(m, (nn.Linear, nn.Embedding)):
+                nn.init.normal_(m.weight, std=0.02)
+        for b in s.blocks:
+            nn.init.normal_(b.proj.weight, std=0.02 / math.sqrt(2 * c.n_layer))
+            if isinstance(b.ffn, SwiGLU):
+                nn.init.normal_(b.ffn.down.weight, std=0.02 / math.sqrt(2 * c.n_layer))
+            elif b.ffn.shared is not None:
+                nn.init.normal_(b.ffn.shared.down.weight, std=0.02 / math.sqrt(2 * c.n_layer))
+
+    # ------------------------------------------------------------------ MoE plumbing
+    def moes(s):
+        return [b.ffn for b in s.blocks if isinstance(b.ffn, MoE)]
+
+    def aux_loss(s):
+        ms = s.moes()
+        return sum(m.aux for m in ms) if ms else torch.zeros(())
+
+    def update_bias(s):
+        for m in s.moes():
+            m.update_bias()
+
+    def set_prob_tau(s, tau):
+        for m in s.moes():
+            m.prob_tau = tau
+
+    # ------------------------------------------------------------------ counting
+    def counts(s):
+        """Total and active parameters, the lesson's §1 table at this model's scale."""
+        c = s.cfg
+        emb = s.wte.weight.numel()
+        attn = sum(b.qkv.weight.numel() + b.proj.weight.numel() for b in s.blocks)
+        norms = sum(p.numel() for n, p in s.named_parameters() if 'ln' in n)
+        ffn_total = ffn_active = router = 0
+        for b in s.blocks:
+            if isinstance(b.ffn, MoE):
+                n = b.ffn.n_params()
+                ffn_total += n['experts'] + n['shared']
+                ffn_active += n['expert'] * b.ffn.c.top_k + n['shared']
+                router += n['router']
+            else:
+                p = sum(q.numel() for q in b.ffn.parameters())
+                ffn_total += p
+                ffn_active += p
+        total = emb + attn + norms + ffn_total + router
+        active = emb + attn + norms + ffn_active + router
+        return {'embedding': emb, 'attention': attn, 'norms': norms, 'router': router,
+                'ffn_total': ffn_total, 'ffn_active': ffn_active,
+                'total': total, 'active': active,
+                'non_embedding_total': total - emb, 'non_embedding_active': active - emb,
+                # training FLOPs per token: 6 x (active weights that do a matmul, LM head included) + attention scores
+                'flops_per_token': 6 * (active - norms) + 12 * c.n_layer * c.width * 1024}
+
+    # ------------------------------------------------------------------ forward
+    def hidden(s, idx):
+        x = s.wte(idx)
+        for b in s.blocks:
+            x = b(x)
+        return s.ln_f(x)
+
+    def forward(s, idx, targets=None):
+        h = s.hidden(idx)
+        W = s.wte.weight
+        if targets is None:
+            return h @ W.t()
+        if s.cfg.ce_chunk:
+            hf, tf = h.reshape(-1, h.size(-1)), targets.reshape(-1)
+            n, ch, tot = tf.numel(), s.cfg.ce_chunk, 0.0
+            for i in range(0, n, ch):
+                tot = tot + checkpoint(_ce_sum, hf[i:i + ch], W, tf[i:i + ch], use_reentrant=False)
+            return tot / n
+        logits = h @ W.t()
+        return F.cross_entropy(logits.float().view(-1, logits.size(-1)), targets.reshape(-1))
+
+    @torch.no_grad()
+    def generate(s, idx, n_new, temperature=0.8, top_k=40):
+        for _ in range(n_new):
+            logits = s(idx[:, -1024:])[:, -1].float() / temperature
+            v, _ = torch.topk(logits, top_k)
+            logits[logits < v[:, [-1]]] = -float('inf')
+            idx = torch.cat([idx, torch.multinomial(F.softmax(logits, -1), 1)], 1)
+        return idx

@@ -1,0 +1,12 @@
+[grow-clone-nobal] 762 steps x 32,768 tok from clock 75M | ffn=moe E=64 k=8 h=128 | params total 139.9M active 40.9M | NVIDIA H100 80GB HBM3
+[grow-clone-nobal] seam: val 5.87494 before the first update
+[grow-clone-nobal]   77.5M  train 4.3709  val 4.3812 maxvio 3.52 dead 22  86,377 tok/s
+[grow-clone-nobal]   80.0M  train 4.2149  val 4.3087 maxvio 4.58 dead 29  65,428 tok/s
+[grow-clone-nobal]   82.5M  train 4.2289  val 4.2774 maxvio 4.71 dead 30  63,421 tok/s
+[grow-clone-nobal]   85.0M  train 4.1801  val 4.2642 maxvio 4.89 dead 45  62,962 tok/s
+[grow-clone-nobal]   87.5M  train 4.1410  val 4.2279 maxvio 4.85 dead 60  62,525 tok/s
+[grow-clone-nobal]   90.0M  train 4.1033  val 4.1851 maxvio 4.99 dead 78  63,678 tok/s
+[grow-clone-nobal]   92.5M  train 4.0552  val 4.1471 maxvio 4.96 dead 89  65,043 tok/s
+[grow-clone-nobal]   95.0M  train 4.0348  val 4.1094 maxvio 4.97 dead 87  66,157 tok/s
+[grow-clone-nobal]   97.5M  train 4.0063  val 4.0768 maxvio 5.00 dead 97  67,358 tok/s
+[grow-clone-nobal] done: val 4.0451 | 68,382 tok/s | peak 56.01 GiB | 441s | $0.484

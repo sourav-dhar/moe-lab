@@ -1,0 +1,319 @@
+"""The mixture-of-experts feed-forward layer (lesson §3, §7, §10-14), in one module.
+
+    y = shared(x) + route_scale * sum_{i in TopK} g_i * E_i(x)          E_i(x) = W_d,i ( SiLU(W_g,i x) * W_u,i x )
+
+Everything the lesson discusses is a field of ``MoECfg``:
+
+    score          'softmax' (Qwen3, Switch) or 'sigmoid' (DeepSeek-V3, Kimi K2) turns the router logits into scores
+    top_k          the kept scores are rescaled to sum to one (``norm_topk``), then multiplied by ``route_scale`` (§7).
+                   norm_topk=False keeps the raw scores, as Switch Transformer does for top-1: with renormalisation a
+                   top-1 weight is always exactly 1, so the router gets no gradient from the language loss at all
+    d_shared       width of an always-on shared expert, 0 = none (§8)
+    balance        'none' | 'aux' (Switch loss, §12) | 'bias' (auxiliary-loss-free, §13)
+    aux_scope      0 = count load over the whole batch, g = over groups of g sequences (§14)
+    seq_aux        DeepSeek-V3's small sequence-level loss, used next to the bias
+    z_loss         ST-MoE router z-loss (§12)
+    capacity_factor  0 = dropless; otherwise each expert keeps at most N*k/E*cf tokens and drops the rest (§11)
+    router_fp32    run the router in fp32 (§7); False runs logits and softmax in bf16
+    router_init    std of the router's initial weights; 0 = zeros (needed for exact upcycling, see upcycle.py)
+
+Dispatch is **dropless and grouped**: the N*k (token, expert) assignments are sorted by expert so every expert
+runs one matmul over a contiguous block of rows (lesson §11, MegaBlocks).  ``backend='gmm'`` does all experts in
+one ``torch._grouped_mm`` call where the GPU supports it; ``'loop'`` runs one matmul per expert.
+
+The layer also keeps running statistics (load per expert, router entropy, z, dropped assignments) in buffers
+that never synchronise with the host, so logging them costs nothing until the training loop reads them.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, asdict
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+
+@dataclass
+class MoECfg:
+    n_experts: int = 64
+    top_k: int = 8
+    d_expert: int = 128
+    d_shared: int = 0
+    score: str = 'sigmoid'
+    route_scale: float = 1.0
+    norm_topk: bool = True
+    balance: str = 'bias'
+    aux_alpha: float = 0.01
+    aux_scope: int = 0
+    seq_aux: float = 1e-4
+    bias_gamma: float = 1e-3
+    z_loss: float = 0.0
+    capacity_factor: float = 0.0
+    router_fp32: bool = True
+    router_init: float = 0.002
+    backend: str = 'loop'
+    recompute: bool = False         # rebuild the gathered tokens and expert activations in backward (Megatron recipe)
+
+    def asdict(self):
+        return asdict(self)
+
+
+class SwiGLU(nn.Module):
+    """The dense feed-forward network: gate and up widen C -> H, down brings it back.  gate_up.weight is
+    [2H, C] with the gate rows first, so neuron j of the network is (gate row j, up row H+j, down column j)."""
+
+    def __init__(s, C, H):
+        super().__init__()
+        s.H = H
+        s.gate_up = nn.Linear(C, 2 * H, bias=False)
+        s.down = nn.Linear(H, C, bias=False)
+
+    def forward(s, x):
+        g, u = s.gate_up(x).chunk(2, dim=-1)
+        return s.down(F.silu(g) * u)
+
+
+def _switch_loss(Pn, idx, E, k):
+    """Switch Transformer's balance loss  E * sum_i f_i P_i, averaged over groups.
+
+    Pn: [G, n, E] normalised router probabilities; idx: [G, n, k] chosen experts.
+    f_i = share of the group's n*k assignments that went to expert i (no gradient), P_i = mean probability.
+    Perfectly even gives 1, everything on one expert gives E (lesson §12: x alpha = 0.01 and 1.28 for E = 128)."""
+    G, n, _ = Pn.shape
+    f = torch.zeros(G, E, device=Pn.device, dtype=Pn.dtype)
+    f.scatter_add_(1, idx.reshape(G, -1), torch.ones(G, n * k, device=Pn.device, dtype=Pn.dtype))
+    f = f / (n * k)
+    return E * (f * Pn.mean(1)).sum(-1).mean()
+
+
+def grouped_mm_ok(device) -> bool:
+    if device.type != 'cuda' or not hasattr(torch, '_grouped_mm'):
+        return False
+    try:
+        a = torch.randn(64, 32, device=device, dtype=torch.bfloat16)
+        b = torch.randn(2, 32, 16, device=device, dtype=torch.bfloat16)
+        offs = torch.tensor([24, 64], device=device, dtype=torch.int32)
+        o = torch._grouped_mm(a, b, offs=offs)
+        ref = torch.cat([a[:24] @ b[0], a[24:] @ b[1]])
+        return bool(torch.allclose(o.float(), ref.float(), atol=1e-1, rtol=1e-2))
+    except Exception:
+        return False
+
+
+class MoE(nn.Module):
+    def __init__(s, C: int, c: MoECfg, n_layer: int = 12):
+        super().__init__()
+        s.c, s.C = c, C
+        E, h = c.n_experts, c.d_expert
+        s.router = nn.Parameter(torch.zeros(E, C))
+        if c.router_init > 0:
+            nn.init.normal_(s.router, std=c.router_init)
+        s.w_gu = nn.Parameter(torch.empty(E, C, 2 * h).normal_(0, 0.02))
+        s.w_d = nn.Parameter(torch.empty(E, h, C).normal_(0, 0.02 / math.sqrt(2 * n_layer)))
+        s.shared = SwiGLU(C, c.d_shared) if c.d_shared else None
+        if s.shared is not None:
+            nn.init.normal_(s.shared.gate_up.weight, std=0.02)
+            nn.init.normal_(s.shared.down.weight, std=0.02 / math.sqrt(2 * n_layer))
+        s.register_buffer('bias', torch.zeros(E))                       # selection-only bias (§13)
+        s.register_buffer('family', torch.full((E,), -1, dtype=torch.long))  # which dense slice / parent expert
+        for name in ('step_counts', 'log_counts'):
+            s.register_buffer(name, torch.zeros(E), persistent=False)
+        for name in ('log_dropped', 'log_entropy', 'log_z', 'log_n', 'log_assign'):
+            s.register_buffer(name, torch.zeros(()), persistent=False)
+        s.aux = torch.zeros(())
+        s.prob_tau = 0.0          # > 0: probabilistic selection (Gumbel top-k over softmax(logits / tau))
+        s.keep = None             # bool [E] mask of experts allowed to be chosen (pruning studies)
+        s.capture = None          # list: append chosen experts and weights for analysis
+        s.track = None            # dict: per-expert output statistics (REAP score, max activation)
+        s._gmm = None
+
+    # ------------------------------------------------------------------ routing
+    def route(s, xf):
+        c = s.c
+        E, k = c.n_experts, c.top_k
+        dt = xf.device.type
+        if c.router_fp32:
+            with torch.autocast(dt, enabled=False):
+                logits = F.linear(xf.float() if xf.dtype != torch.float64 else xf, s.router.to(
+                    torch.float64 if xf.dtype == torch.float64 else torch.float32))
+                scores = logits.softmax(-1) if c.score == 'softmax' else torch.sigmoid(logits)
+        else:
+            with torch.autocast(dt, enabled=False):
+                lb = F.linear(xf.bfloat16(), s.router.bfloat16())
+                sb = lb.softmax(-1) if c.score == 'softmax' else torch.sigmoid(lb)
+            logits, scores = lb.float(), sb.float()
+        # the bias only moves under balance='bias'; otherwise it holds the upcycling tie-break (or zeros)
+        sel = scores.detach() + s.bias.to(scores.dtype)
+        if s.training and s.prob_tau > 0:
+            u = torch.rand_like(logits).clamp_(1e-9, 1 - 1e-9)
+            sel = logits.detach() / s.prob_tau - torch.log(-torch.log(u))
+        if s.keep is not None:
+            sel = sel.masked_fill(~s.keep, float('-inf'))
+        idx = sel.topk(k, dim=-1).indices                                   # [N, k]
+        w = scores.gather(1, idx)
+        if c.norm_topk:
+            w = w / w.sum(-1, keepdim=True).clamp_min(1e-20)
+        w = w * c.route_scale
+        return logits, scores, idx, w
+
+    def balance_loss(s, logits, scores, idx, B, T):
+        c = s.c
+        E, k = c.n_experts, c.top_k
+        Pn = scores if c.score == 'softmax' else scores / scores.sum(-1, keepdim=True).clamp_min(1e-20)
+        aux = logits.new_zeros(())
+        if c.balance == 'aux' and c.aux_alpha > 0:
+            g = c.aux_scope or B
+            G = max(1, B // g)
+            aux = aux + c.aux_alpha * _switch_loss(Pn.reshape(G, -1, E), idx.reshape(G, -1, k), E, k)
+        if c.seq_aux > 0:
+            aux = aux + c.seq_aux * _switch_loss(Pn.reshape(B, T, E), idx.reshape(B, T, k), E, k)
+        if c.z_loss > 0:
+            aux = aux + c.z_loss * torch.logsumexp(logits, -1).pow(2).mean()
+        return aux
+
+    # ------------------------------------------------------------------ experts
+    def experts(s, xs, counts_list, kept_counts):
+        h = s.c.d_expert
+        if s.c.backend == 'gmm' and xs.is_cuda and xs.dtype == torch.bfloat16 and s.track is None:
+            if s._gmm is None:
+                s._gmm = grouped_mm_ok(xs.device)
+            if s._gmm:
+                offs = torch.cumsum(kept_counts, 0).to(torch.int32)
+                hgu = torch._grouped_mm(xs, s.w_gu.to(xs.dtype), offs=offs)
+                a = F.silu(hgu[:, :h]) * hgu[:, h:]
+                return torch._grouped_mm(a, s.w_d.to(xs.dtype), offs=offs)
+        if s.c.backend == 'bmm' and s.track is None:
+            M = xs.shape[0]
+            cmax = max(counts_list) if counts_list else 0
+            cpad = max(64, -(-cmax // 256) * 256)            # bucketed, so cuBLAS sees few distinct shapes
+            E = len(counts_list)
+            if E * cpad <= 6 * max(M, 1):                     # padding waste bounded; else fall through to the loop
+                e_sorted = torch.repeat_interleave(torch.arange(E, device=xs.device), kept_counts)
+                pos = torch.arange(M, device=xs.device) - (torch.cumsum(kept_counts, 0) - kept_counts)[e_sorted]
+                buf = xs.new_zeros(E, cpad, xs.shape[1]).index_put((e_sorted, pos), xs)
+                hgu = torch.bmm(buf, s.w_gu.to(xs.dtype))
+                a = F.silu(hgu[..., :h]) * hgu[..., h:]
+                return torch.bmm(a, s.w_d.to(xs.dtype))[e_sorted, pos]
+        # loop: one matmul per expert.  unbind once: indexing w_gu[e] per expert would make autograd build a
+        # full-size zero gradient for the whole [E, C, 2h] tensor in every expert's backward; unbind stacks once
+        wgu, wd = s.w_gu.to(xs.dtype).unbind(0), s.w_d.to(xs.dtype).unbind(0)     # one cast per layer, not per expert
+        outs, s0 = [], 0
+        for e, n in enumerate(counts_list):
+            if n == 0:
+                continue
+            hgu = xs[s0:s0 + n] @ wgu[e]
+            o = (F.silu(hgu[:, :h]) * hgu[:, h:]) @ wd[e]
+            if s.track is not None:
+                s._track(e, o, s0, n)
+            outs.append(o)
+            s0 += n
+        return torch.cat(outs) if outs else xs.new_zeros(0, s.C)
+
+    def _track(s, e, o, s0, n):
+        t = s.track
+        with torch.no_grad():
+            nrm = o.float().norm(dim=-1)
+            wts = t['_w'][s0:s0 + n].float()
+            t['reap'][e] += (wts * nrm).sum()
+            t['n'][e] += n
+            t['maxabs'][e] = torch.maximum(t['maxabs'][e], o.float().abs().max())
+
+    # ------------------------------------------------------------------ forward
+    def forward(s, x):
+        c = s.c
+        B, T, C = x.shape
+        N, E, k = B * T, c.n_experts, c.top_k
+        xf = x.reshape(N, C)
+        logits, scores, idx, w = s.route(xf)
+
+        with torch.no_grad():
+            counts = torch.bincount(idx.reshape(-1), minlength=E).to(s.step_counts.dtype)
+            s.step_counts += counts
+            s.log_counts += counts
+            Pn = scores if c.score == 'softmax' else scores / scores.sum(-1, keepdim=True).clamp_min(1e-20)
+            s.log_entropy += -(Pn * Pn.clamp_min(1e-20).log()).sum(-1).mean().to(s.log_entropy.dtype)
+            s.log_z += torch.logsumexp(logits.float(), -1).pow(2).mean().to(s.log_z.dtype)
+            s.log_n += 1
+            s.log_assign += N * k
+        if s.capture is not None:
+            s.capture.append((idx.detach().to(torch.int16).cpu(), w.detach().float().cpu()))
+
+        s.aux = s.balance_loss(logits, scores, idx, B, T) if s.training else logits.new_zeros(())
+
+        # dispatch: k-major flattening, so within an expert all first choices come before second choices
+        flat_e = idx.t().reshape(-1)
+        flat_w = w.t().reshape(-1)
+        order = torch.argsort(flat_e, stable=True)
+        kept_counts = counts.long()
+        if c.capacity_factor > 0:
+            cap = math.ceil(N * k / E * c.capacity_factor)
+            e_sorted = flat_e[order]
+            starts = torch.cumsum(kept_counts, 0) - kept_counts
+            pos = torch.arange(order.numel(), device=x.device) - starts[e_sorted]
+            keep = pos < cap
+            order = order[keep]
+            kept_counts = torch.bincount(flat_e[order], minlength=E)
+            with torch.no_grad():
+                s.log_dropped += (N * k - order.numel())
+        tok = order % N
+        if torch.is_autocast_enabled(x.device.type):
+            xc = xf.to(torch.get_autocast_dtype(x.device.type))
+        else:
+            xc = xf
+        wsel = flat_w[order]
+        if s.track is not None:
+            s.track['_w'] = wsel.detach()
+        cl = kept_counts.tolist()
+        if c.recompute and torch.is_grad_enabled():
+            from torch.utils.checkpoint import checkpoint
+            ys = checkpoint(s._block, xc, tok, wsel, cl, kept_counts, use_reentrant=False)
+        else:
+            ys = s._block(xc, tok, wsel, cl, kept_counts)
+        acc = torch.float64 if x.dtype == torch.float64 else torch.float32
+        y = torch.zeros(N, C, device=x.device, dtype=acc).index_add_(0, tok, ys.to(acc))
+        y = y.view(B, T, C)
+        if s.shared is not None:
+            y = y + s.shared(x)
+        return y
+
+    def _block(s, xc, tok, wsel, counts_list, kept_counts):
+        ys = s.experts(xc[tok], counts_list, kept_counts)
+        return ys * wsel.to(ys.dtype).unsqueeze(-1)
+
+    # ------------------------------------------------------------------ balancing + logging
+    @torch.no_grad()
+    def update_bias(s):
+        """Auxiliary-loss-free balancing (§13): b_i += gamma * sign(mean load - load_i), after every step."""
+        c = s.c
+        if c.balance == 'bias' and c.bias_gamma > 0 and s.step_counts.sum() > 0:
+            cnt = s.step_counts
+            s.bias += c.bias_gamma * torch.sign(cnt.mean() - cnt)
+        s.step_counts.zero_()
+
+    @torch.no_grad()
+    def read_stats(s, reset=True):
+        n = max(1.0, float(s.log_n))
+        cnt = s.log_counts.clone()
+        mean = cnt.mean().clamp_min(1e-9)
+        out = {
+            'counts': cnt.long().tolist(),
+            'maxvio': float((cnt.max() - mean) / mean),
+            'dead': int((cnt == 0).sum()),
+            'entropy': float(s.log_entropy) / n,
+            'z': float(s.log_z) / n,
+            'dropped': float(s.log_dropped) / max(1.0, float(s.log_assign)),
+            'bias_absmax': float(s.bias.abs().max()),
+        }
+        if reset:
+            for b in (s.log_counts, s.log_dropped, s.log_entropy, s.log_z, s.log_n, s.log_assign):
+                b.zero_()
+        return out
+
+    def n_params(s):
+        c = s.c
+        per_exp = s.w_gu[0].numel() + s.w_d[0].numel()
+        shared = sum(p.numel() for p in s.shared.parameters()) if s.shared is not None else 0
+        return {'router': s.router.numel(), 'expert': per_exp, 'experts': per_exp * c.n_experts, 'shared': shared,
+                'total': s.router.numel() + per_exp * c.n_experts + shared,
+                'active': s.router.numel() + per_exp * c.top_k + shared}

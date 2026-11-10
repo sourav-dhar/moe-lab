@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+/data/
+/checkpoints/
+/transfer/
+/traces/
+/scratch_figures/
+/runlogs/
+*.pt
+*.npz
+.venv/
+.DS_Store
+/results/quick/
+/results/smoke/
+/logs/quick/
+/logs/smoke/

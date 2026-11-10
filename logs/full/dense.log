@@ -1,0 +1,21 @@
+[dense] 1525 steps x 32,768 tok from clock 0M | ffn=dense | params total 40.6M active 40.6M | NVIDIA H100 80GB HBM3
+[dense]    2.5M  train 7.2196  val 7.1484  348,058 tok/s
+[dense]    5.0M  train 6.5214  val 6.4818  348,106 tok/s
+[dense]    7.5M  train 6.0816  val 6.0690  348,479 tok/s
+[dense]   10.0M  train 5.7467  val 5.7596  348,758 tok/s
+[dense]   12.5M  train 5.5232  val 5.5686  348,900 tok/s
+[dense]   15.0M  train 5.3338  val 5.3941  348,991 tok/s
+[dense]   17.5M  train 5.2044  val 5.2728  349,067 tok/s
+[dense]   20.0M  train 5.1120  val 5.1634  349,120 tok/s
+[dense]   22.5M  train 5.0067  val 5.0409  349,158 tok/s
+[dense]   25.0M  train 4.8587  val 4.9400  349,212 tok/s
+[dense]   27.5M  train 4.7804  val 4.8409  349,247 tok/s
+[dense]   30.0M  train 4.6777  val 4.7705  349,276 tok/s
+[dense]   32.5M  train 4.6682  val 4.7014  349,276 tok/s
+[dense]   35.0M  train 4.6161  val 4.6506  349,247 tok/s
+[dense]   37.5M  train 4.5435  val 4.6266  349,168 tok/s
+[dense]   40.0M  train 4.5283  val 4.5906  349,102 tok/s
+[dense]   42.5M  train 4.4910  val 4.5460  349,070 tok/s
+[dense]   45.0M  train 4.4492  val 4.5178  349,082 tok/s
+[dense]   47.5M  train 4.3971  val 4.4857  349,096 tok/s
+[dense] done: val 4.4555 | 349,119 tok/s | peak 26.93 GiB | 160s | $0.176

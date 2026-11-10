@@ -1,0 +1,12 @@
+torch>=2.5
+numpy
+tiktoken
+datasets
+matplotlib
+pandas
+pillow
+nbformat
+nbconvert
+ipykernel
+modal
+pytest

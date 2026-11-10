@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Becomes Many</title>
+<meta name="description" content="ERA V5 Session 14: a dense 21M-active GPT trained on FineWeb-Edu, converted into a mixture-of-experts eight ways, balanced sixteen ways and grown from 16 to 64 experts nine ways. Every chart is drawn from the training logs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* A lab notebook in lavender ink. Colour is fixed to the entity: slate = dense, each conversion its own hue,
+   expert families = shades of one hue (lesson widget 6). Every number on the page is read from data.js. */
+:root{
+  --bg:#f7f6fb; --panel:#ffffff; --ink:#16131f; --ink-2:#4c4760; --muted:#8b86a0; --rule:#e5e2ee; --rule-2:#f0eef6;
+  --accent:#e87ba4; --accent-soft:#fbe4ee; --dense:#57606a; --good:#1baf7a; --bad:#e34948; --violet:#6250d6;
+  --grid:#ebe8f2; --code:#f1eef8; --heat-lo:#1f1b2e; --heat-mid:#f6f4fa;
+  --f-display:'Instrument Serif', Georgia, serif;
+  --f-body:'Geist', 'Segoe UI', system-ui, sans-serif;
+  --f-mono:'Geist Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --r:12px; --wrap:1160px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e0c15; --panel:#16131f; --ink:#ece9f5; --ink-2:#b1abc4; --muted:#7a748f; --rule:#29243a; --rule-2:#1d1a29;
+  --accent:#f08cb3; --accent-soft:#3a1d2b; --dense:#9aa3ab; --good:#2fc78f; --bad:#ef6a69; --violet:#9085e9;
+  --grid:#231f31; --code:#1f1b2c; --heat-lo:#05040a; --heat-mid:#2a2538; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0e0c15; --panel:#16131f; --ink:#ece9f5; --ink-2:#b1abc4; --muted:#7a748f; --rule:#29243a; --rule-2:#1d1a29;
+  --accent:#f08cb3; --accent-soft:#3a1d2b; --dense:#9aa3ab; --good:#2fc78f; --bad:#ef6a69; --violet:#9085e9;
+  --grid:#231f31; --code:#1f1b2c; --heat-lo:#05040a; --heat-mid:#2a2538; color-scheme:dark }
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:64px}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important; transition:none!important} }
+body{margin:0; background:var(--bg); color:var(--ink); font:16px/1.62 var(--f-body); -webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--wrap); margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px))}
+a{color:inherit; text-decoration-color:var(--accent); text-underline-offset:3px}
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+h1,h2,h3{margin:0; text-wrap:balance}
+h2{font:400 clamp(2rem, 4.4vw, 3rem)/1.05 var(--f-display); letter-spacing:-.01em}
+h2 em, h1 em{font-style:italic; color:var(--accent)}
+h3{font:600 1.05rem/1.3 var(--f-body)}
+p{margin:0; max-width:70ch}
+.mono, code{font-family:var(--f-mono); font-size:.86em}
+code{background:var(--code); padding:.08em .35em; border-radius:4px}
+.eyebrow{font:500 .72rem/1 var(--f-mono); letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+.lede{font-size:1.08rem; color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+b.k{font-weight:600; font-variant-numeric:tabular-nums}
+
+nav.top{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter:blur(10px); border-bottom:1px solid var(--rule)}
+nav.top .wrap{display:flex; align-items:center; gap:18px; height:52px; overflow-x:auto; scrollbar-width:none}
+nav.top .brand{font:400 1.25rem var(--f-display); white-space:nowrap; display:flex; align-items:center; gap:8px}
+nav.top .brand i{display:inline-grid; grid-template-columns:repeat(4,4px); gap:2px}
+nav.top .brand i span{width:4px; height:4px; border-radius:1px}
+nav.top a{font-size:.85rem; color:var(--ink-2); text-decoration:none; white-space:nowrap}
+nav.top a:hover{color:var(--ink)}
+nav.top .sp{flex:1}
+.theme{border:1px solid var(--rule); background:var(--panel); color:var(--ink-2); border-radius:8px; padding:4px 9px; font:500 .78rem var(--f-body); cursor:pointer}
+
+section{padding-block:76px; border-top:1px solid var(--rule)}
+.head{display:grid; gap:12px; margin-bottom:30px}
+
+/* hero */
+.hero{padding-block:52px 60px; border-top:0}
+.hero-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); gap:44px; align-items:center}
+.hero h1{font:400 clamp(3.2rem, 8vw, 6.2rem)/.92 var(--f-display); letter-spacing:-.025em}
+.hero .lede{margin-top:18px}
+.brief{margin-top:20px; border-left:2px solid var(--accent); padding:4px 0 4px 14px; font-size:.93rem; color:var(--ink-2)}
+.brief b{color:var(--ink)}
+.stage{background:var(--panel); border:1px solid var(--rule); border-radius:16px; padding:16px; position:relative}
+.stage canvas{width:100%; display:block; border-radius:10px}
+.stage-top{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px}
+.caption{font-size:.8rem; color:var(--muted); margin-top:8px; min-height:2.6em}
+
+.seg{display:inline-flex; flex-wrap:wrap; background:var(--rule-2); border-radius:9px; padding:3px; gap:2px}
+.seg button{border:0; background:transparent; color:var(--ink-2); font:500 .78rem var(--f-body); padding:6px 10px; border-radius:7px; cursor:pointer; white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--panel); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.btn{border:1px solid var(--rule); background:var(--panel); color:var(--ink); font:500 .8rem var(--f-body); padding:6px 12px; border-radius:8px; cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.play::before{content:"▶ "; font-size:.7em}
+.btn.play[data-on="1"]::before{content:"❚❚ "}
+input[type=range]{accent-color:var(--accent); width:100%}
+
+.kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:var(--r); overflow:hidden; margin-top:40px}
+.kpi{background:var(--panel); padding:18px; display:grid; gap:6px; align-content:start}
+.kpi .v{font:400 clamp(2rem,3.8vw,2.8rem)/1 var(--f-display)}
+.kpi .v small{font:500 .38em var(--f-body); color:var(--muted); margin-left:3px}
+.kpi .l{font-size:.82rem; color:var(--ink-2); line-height:1.42}
+
+.grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px}
+.grid3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px}
+.panel{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:18px; min-width:0}
+.panel h3{margin-bottom:3px}
+.panel .sub{font-size:.83rem; color:var(--muted); margin-bottom:10px}
+.span2{grid-column:span 2}
+.chart{position:relative; width:100%}
+.chart svg{display:block; width:100%; height:auto; overflow:visible}
+.chart text{font-family:var(--f-body); fill:var(--muted); font-size:11px}
+.chart .ax{stroke:var(--rule)} .chart .gl{stroke:var(--grid)}
+.chart path.ln{fill:none; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; transition:opacity .2s}
+.chart .dim{opacity:.12}
+.tip{position:absolute; pointer-events:none; background:var(--ink); color:var(--bg); font-size:.75rem; line-height:1.45; padding:7px 9px; border-radius:7px; white-space:nowrap; transform:translate(-50%, calc(-100% - 12px)); opacity:0; transition:opacity .12s; z-index:5}
+.tip.on{opacity:1}
+.tip i{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px}
+.legend{display:flex; flex-wrap:wrap; gap:4px 12px; margin:2px 0 10px; font-size:.78rem; color:var(--ink-2)}
+.legend button{display:inline-flex; align-items:center; gap:6px; border:0; background:none; color:inherit; font:inherit; cursor:pointer; padding:2px 0}
+.legend button[aria-pressed="false"]{opacity:.32}
+.legend i{width:14px; height:3px; border-radius:2px; display:inline-block}
+
+.callout{border:1px solid var(--rule); border-left:3px solid var(--accent); background:var(--panel); border-radius:10px; padding:14px 16px; font-size:.93rem; color:var(--ink-2)}
+.callout b{color:var(--ink)}
+.findings{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:22px}
+.finding{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:16px; display:grid; gap:6px; align-content:start}
+.finding .n{font:400 1.8rem/1 var(--f-display); color:var(--accent)}
+.finding h3{font-size:.98rem}
+.finding p{font-size:.86rem; color:var(--ink-2)}
+
+.tbl{overflow-x:auto; border:1px solid var(--rule); border-radius:var(--r); background:var(--panel)}
+table{border-collapse:collapse; width:100%; font-size:.84rem}
+th,td{padding:8px 12px; text-align:right; border-bottom:1px solid var(--rule-2); white-space:nowrap; font-variant-numeric:tabular-nums}
+th{font:500 .7rem var(--f-mono); letter-spacing:.05em; text-transform:uppercase; color:var(--muted); background:var(--rule-2)}
+td:first-child, th:first-child{text-align:left}
+tr:hover td{background:var(--rule-2)}
+.sw{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:7px; vertical-align:-1px}
+.pos{color:var(--bad)} .neg{color:var(--good)}
+.pill{display:inline-block; font:500 .7rem var(--f-mono); padding:2px 7px; border-radius:20px; background:var(--rule-2); color:var(--ink-2)}
+.pill.ok{background:color-mix(in srgb, var(--good) 18%, transparent); color:var(--good)}
+.pill.warn{background:color-mix(in srgb, #eda100 22%, transparent); color:#b37800}
+.pill.no{background:color-mix(in srgb, var(--bad) 16%, transparent); color:var(--bad)}
+
+.heat{display:grid; gap:10px}
+.heat canvas{width:100%; image-rendering:pixelated; border-radius:8px; background:var(--heat-lo)}
+.heat .meta{display:flex; gap:16px; flex-wrap:wrap; font:500 .8rem var(--f-mono); color:var(--ink-2)}
+.heat .meta b{color:var(--ink)}
+.scrub{display:flex; gap:10px; align-items:center}
+.cbar{display:flex; align-items:center; gap:8px; font-size:.72rem; color:var(--muted)}
+.cbar span{display:block; height:8px; width:160px; border-radius:4px}
+
+.tokens{font:400 .95rem/2.1 var(--f-mono); max-height:260px; overflow:auto; padding:6px; border:1px solid var(--rule); border-radius:8px; background:var(--bg)}
+.tokens span{padding:2px 1px; border-radius:3px; cursor:pointer; white-space:pre-wrap}
+.tokens span:hover, .tokens span.on{background:var(--accent-soft); outline:1px solid var(--accent)}
+
+.methods{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px}
+.method{border:1px solid var(--rule); border-radius:10px; padding:12px; background:var(--panel); cursor:pointer; text-align:left; font:inherit; color:inherit; display:grid; gap:6px}
+.method[aria-pressed="true"]{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft)}
+.method .t{font-weight:600; font-size:.88rem}
+.method .d{font-size:.78rem; color:var(--muted); line-height:1.4}
+.method .v{font:500 .8rem var(--f-mono)}
+
+footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--rule)}
+
+@media (max-width: 900px){
+  .hero-grid, .grid2, .grid3, .findings{grid-template-columns:minmax(0,1fr)}
+  .span2{grid-column:auto}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .methods{grid-template-columns:repeat(2,minmax(0,1fr))}
+  section{padding-block:56px}
+}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <span class="brand"><i id="brandmark"></i>One Becomes Many</span>
+  <a href="#seam">The seam</a><a href="#balance">Balance</a><a href="#grow">Growing</a><a href="#inside">Inside</a><a href="#place">Placing</a><a href="#claims">Claims</a>
+  <span class="sp"></span>
+  <a href="https://github.com/sourav-dhar/era-v5-s14-moe">GitHub ↗</a>
+  <button class="theme" id="theme" aria-label="Toggle colour theme">◐</button>
+</div></nav>
+
+<main>
+<!-- ================================================================ HERO -->
+<section class="hero"><div class="wrap">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">ERA V5 · Session 14 · Mixture-of-Experts</div>
+      <h1>One becomes <em>many</em></h1>
+      <p class="lede" style="margin-top:20px">I trained a dense GPT for 50M FineWeb-Edu tokens, cut its feed-forward network open, and rebuilt it as experts <b>eight different ways</b>. Then I made the router collapse and stopped it sixteen ways, grew 16 experts into 64 nine ways, and looked inside what they learned.</p>
+      <div class="brief"><b>The brief:</b> “Train a Linear model and convert that into an MoE! … must show they continue to train and reduce loss!”</div>
+    </div>
+    <div class="stage">
+      <div class="stage-top">
+        <span class="eyebrow" id="hero-step">dense</span>
+        <div class="seg" id="hero-method" role="group" aria-label="conversion method">
+          <button data-m="copy">copy</button><button data-m="slice" aria-pressed="true">slice</button><button data-m="partition">partition</button><button data-m="drop">drop</button><button data-m="shared">shared</button>
+        </div>
+      </div>
+      <canvas id="hero" width="1040" height="620" aria-label="Animation: a dense feed-forward network splits into 8 slices, the slices are cloned into 64 experts, and tokens are routed to 8 of them"></canvas>
+      <div class="caption" id="hero-cap"></div>
+    </div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</div></section>
+
+<!-- ================================================================ SEAM -->
+<section id="seam"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow">01 · the brief · notebook 02</div>
+    <h2>The seam: it keeps <em>learning</em></h2>
+    <p class="lede" id="seam-lede"></p>
+  </div>
+  <div class="methods" id="methods"></div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="panel span2">
+      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center">
+        <div><h3>Validation loss on one token clock</h3><div class="sub">Dense 0 → 50M, then every arm continues 50M → 100M on the same tokens. Click the legend to isolate an arm.</div></div>
+        <div style="display:flex; gap:8px"><div class="seg" id="clock-range"><button data-r="all">0 → 100M</button><button data-r="zoom" aria-pressed="true">after the seam</button></div><button class="btn play" id="clock-play">replay</button></div>
+      </div>
+      <div class="legend" id="clock-legend"></div>
+      <div class="chart" id="clock-chart"></div>
+    </div>
+    <div class="panel">
+      <h3>The seam, step by step</h3><div class="sub">Validation loss at 0, 1, 2, 5, 10 … 400 optimizer steps after the conversion. The dotted line is the dense model.</div>
+      <div class="chart" id="seam-chart"></div>
+    </div>
+    <div class="panel">
+      <h3>What each conversion forgets at step 0</h3><div class="sub">Loss jump before a single update, against the dense model on the same 2M held-out tokens.</div>
+      <div class="chart" id="jump-chart"></div>
+    </div>
+    <div class="panel">
+      <h3>Does the router learn?</h3><div class="sub">Router gradient norm. With renormalised top-1 the only expert's weight is always exactly 1.</div>
+      <div class="chart" id="rg-chart"></div>
+    </div>
+    <div class="panel">
+      <h3>Do the clones become different?</h3><div class="sub">Mean cosine similarity between clones of the same dense slice.</div>
+      <div class="chart" id="fam-chart"></div>
+    </div>
+  </div>
+  <div class="tbl" style="margin-top:18px" id="seam-table"></div>
+</div></section>
+
+<!-- ================================================================ BALANCE -->
+<section id="balance"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow">02 · collapse and balance · notebook 03</div>
+    <h2>A router left alone <em>favours a few</em></h2>
+    <p class="lede" id="bal-lede"></p>
+  </div>
+  <div class="panel">
+    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center">
+      <div><h3>Every expert, every layer, through training</h3><div class="sub">Rows are the 12 layers, columns the 64 experts. Pink = overloaded, white = its even share, black = dead (no token in a 10-step window).</div></div>
+      <div class="seg" id="heat-run"></div>
+    </div>
+    <div class="heat" style="margin-top:10px">
+      <canvas id="heat" width="1280" height="240"></canvas>
+      <div class="scrub"><button class="btn play" id="heat-play">play</button><input type="range" id="heat-scrub" min="0" max="0" value="0" aria-label="training step"></div>
+      <div class="meta" id="heat-meta"></div>
+      <div class="cbar"><span>dead</span><span style="background:linear-gradient(90deg,#14121a,#3b3550,#f4f2f8,#f0a6c4,#e87ba4,#9c1f5a)"></span><span>16× its share</span></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="panel"><h3>Balance against quality</h3><div class="sub">Imbalance over the last 10% of training against validation loss at 30M tokens. Hover a point.</div><div class="chart" id="trade-chart"></div></div>
+    <div class="panel"><h3>Dead experts over training</h3><div class="sub">Of 12 × 64 = 768.</div><div class="legend" id="dead-legend"></div><div class="chart" id="dead-chart"></div></div>
+    <div class="panel"><h3>Scope: over how many tokens is “balanced” counted?</h3><div class="sub">Expert-use entropy inside one sequence (1 = every expert equally), per layer.</div><div class="chart" id="scope-chart"></div></div>
+    <div class="panel"><h3>Capacity: what dropping costs</h3><div class="sub">Share of assignments dropped, and the loss.</div><div class="chart" id="cap-chart"></div></div>
+  </div>
+  <div class="tbl" style="margin-top:18px" id="bal-table"></div>
+</div></section>
+
+<!-- ================================================================ GROW -->
+<section id="grow"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow">03 · growing 16 → 64 · notebook 04</div>
+    <h2>Clone <em>families</em></h2>
+    <p class="lede" id="grow-lede"></p>
+  </div>
+  <div class="panel">
+    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center">
+      <div><h3>Load on every clone, after the growth</h3><div class="sub">64 experts in 16 families of 4 (shades of one hue). Mean over the 12 layers. The dotted line is an even share.</div></div>
+      <div class="seg" id="fam-run"></div>
+    </div>
+    <div class="chart" id="fam-bars" style="margin-top:8px"></div>
+    <div class="scrub"><button class="btn play" id="fam-play">play</button><input type="range" id="fam-scrub" min="0" max="0" value="0" aria-label="training step"></div>
+    <div class="heat"><div class="meta" id="fam-meta"></div></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="panel"><h3>After growth, back to 75M → 100M</h3><div class="sub">Every growth against stage A continued, and against converting straight to 64 experts.</div><div class="legend" id="grow-legend"></div><div class="chart" id="grow-chart"></div></div>
+    <div class="panel"><h3>Clones drifting apart</h3><div class="sub">Mean cosine similarity within a family.</div><div class="chart" id="grow-div"></div></div>
+  </div>
+  <div class="tbl" style="margin-top:18px" id="grow-table"></div>
+</div></section>
+
+<!-- ================================================================ INSIDE -->
+<section id="inside"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow">04 · inside the experts · notebook 05</div>
+    <h2>What did they <em>learn</em>?</h2>
+    <p class="lede" id="inside-lede"></p>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Hover a token</h3><div class="sub">Held-out FineWeb-Edu text. Each token's 8 experts in each of the 12 layers, lit on the right.</div>
+      <div class="tokens" id="tokens"></div>
+    </div>
+    <div class="panel">
+      <h3 id="tok-title">Experts chosen</h3><div class="sub" id="tok-sub">12 layers × 64 experts; brightness = router weight; colour = the dense slice the expert came from.</div>
+      <canvas id="tokgrid" width="1280" height="300" style="width:100%; border-radius:8px; background:var(--heat-lo)"></canvas>
+    </div>
+    <div class="panel"><h3>Token type or subject?</h3><div class="sub">I(label; expert) ÷ H(label) per layer.</div><div class="chart" id="mi-chart"></div></div>
+    <div class="panel"><h3>Pruning: which experts can go?</h3><div class="sub">Loss increase as experts are removed from every layer.</div><div class="chart" id="prune-chart"></div></div>
+    <div class="panel"><h3>Where does the MoE win?</h3><div class="sub">Per-token loss of the MoE minus the dense control, by the class of the predicted token.</div><div class="chart" id="wins-chart"></div></div>
+    <div class="panel"><h3>Routing settles early</h3><div class="sub">Agreement with the final routing (0 = chance), against the share of the run.</div><div class="chart" id="settle-chart"></div></div>
+  </div>
+</div></section>
+
+<!-- ================================================================ PLACE -->
+<section id="place"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow">05 · placing the experts · lesson §16</div>
+    <h2>Eight GPUs, <em>real</em> routing</h2>
+    <p class="lede" id="place-lede"></p>
+  </div>
+  <div class="grid2">
+    <div class="panel span2">
+      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center">
+        <div><h3>Dispatch and combine</h3><div class="sub">Each dot is one copy of a token. It leaves its home GPU for the GPU that holds the expert it chose, and returns.</div></div>
+        <div class="seg" id="ep-place"><button data-p="contiguous" aria-pressed="true">experts in order</button><button data-p="balanced">placed by load</button></div>
+      </div>
+      <canvas id="ep" width="1280" height="420" style="width:100%; margin-top:8px"></canvas>
+      <div class="heat"><div class="meta" id="ep-meta"></div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================================================================ CLAIMS -->
+<section id="claims"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow">06 · the lesson, checked</div>
+    <h2>What held, and what <em>moved</em></h2>
+  </div>
+  <div class="tbl" id="claims-table"></div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="panel"><h3>What one step costs</h3><div class="sub" id="bench-sub"></div><div class="chart" id="bench-chart"></div></div>
+    <div class="panel"><h3>What it all cost</h3><div class="sub">Every training run, H100 on Modal.</div><div id="cost"></div></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  ERA V5 · Session 14 · <a href="https://github.com/sourav-dhar/era-v5-s14-moe">github.com/sourav-dhar/era-v5-s14-moe</a> · every number on this page is read from <code>docs/data.js</code>, exported from the training logs by <code>tools/export_site.py</code>.
+</div></footer>
+
+<script src="data.js"></script>
+<script src="findings.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

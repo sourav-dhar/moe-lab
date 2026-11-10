@@ -1,0 +1,12 @@
+[stageA-cont] 762 steps x 32,768 tok from clock 75M | ffn=moe E=16 k=8 h=128 | params total 54.8M active 40.6M | NVIDIA H100 80GB HBM3
+[stageA-cont] seam: val 4.28944 before the first update
+[stageA-cont]   77.5M  train 4.2631  val 4.3093 maxvio 0.22 dead 0  179,158 tok/s
+[stageA-cont]   80.0M  train 4.1858  val 4.2856 maxvio 0.17 dead 0  179,232 tok/s
+[stageA-cont]   82.5M  train 4.2108  val 4.2611 maxvio 0.14 dead 0  179,505 tok/s
+[stageA-cont]   85.0M  train 4.1652  val 4.2513 maxvio 0.15 dead 0  179,734 tok/s
+[stageA-cont]   87.5M  train 4.1300  val 4.2157 maxvio 0.15 dead 0  179,896 tok/s
+[stageA-cont]   90.0M  train 4.0963  val 4.1765 maxvio 0.13 dead 0  180,037 tok/s
+[stageA-cont]   92.5M  train 4.0458  val 4.1392 maxvio 0.10 dead 0  180,044 tok/s
+[stageA-cont]   95.0M  train 4.0249  val 4.1002 maxvio 0.06 dead 0  180,327 tok/s
+[stageA-cont]   97.5M  train 3.9971  val 4.0674 maxvio 0.04 dead 0  180,603 tok/s
+[stageA-cont] done: val 4.0363 | 180,826 tok/s | peak 38.18 GiB | 179s | $0.196

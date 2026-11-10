@@ -1,0 +1,22 @@
+[up-partition] 1525 steps x 32,768 tok from clock 50M | ffn=moe E=64 k=8 h=128 | params total 139.9M active 40.9M | NVIDIA H100 80GB HBM3
+[up-partition] seam: val 4.84299 before the first update
+[up-partition]   52.5M  train 4.5340  val 4.5669 maxvio 5.34 dead 1  85,166 tok/s
+[up-partition]   55.0M  train 4.4893  val 4.5177 maxvio 5.95 dead 0  66,609 tok/s
+[up-partition]   57.5M  train 4.4152  val 4.4816 maxvio 5.74 dead 0  62,199 tok/s
+[up-partition]   60.0M  train 4.3824  val 4.4517 maxvio 5.39 dead 0  60,115 tok/s
+[up-partition]   62.5M  train 4.3635  val 4.4435 maxvio 4.00 dead 0  60,713 tok/s
+[up-partition]   65.0M  train 4.4080  val 4.4602 maxvio 3.68 dead 1  62,848 tok/s
+[up-partition]   67.5M  train 4.3211  val 4.4066 maxvio 2.89 dead 2  66,217 tok/s
+[up-partition]   70.0M  train 4.3457  val 4.3741 maxvio 2.52 dead 0  69,232 tok/s
+[up-partition]   72.5M  train 4.3119  val 4.3504 maxvio 2.04 dead 1  72,645 tok/s
+[up-partition]   75.0M  train 4.2977  val 4.3343 maxvio 1.73 dead 0  75,818 tok/s
+[up-partition]   77.5M  train 4.2550  val 4.3140 maxvio 1.43 dead 0  79,100 tok/s
+[up-partition]   80.0M  train 4.2295  val 4.3076 maxvio 1.19 dead 1  82,122 tok/s
+[up-partition]   82.5M  train 4.2489  val 4.2864 maxvio 1.23 dead 1  84,886 tok/s
+[up-partition]   85.0M  train 4.2013  val 4.2696 maxvio 1.14 dead 1  87,470 tok/s
+[up-partition]   87.5M  train 4.1543  val 4.2324 maxvio 0.89 dead 0  90,033 tok/s
+[up-partition]   90.0M  train 4.0987  val 4.1855 maxvio 0.79 dead 0  92,628 tok/s
+[up-partition]   92.5M  train 4.0579  val 4.1489 maxvio 0.76 dead 0  95,049 tok/s
+[up-partition]   95.0M  train 4.0345  val 4.1053 maxvio 0.64 dead 0  97,333 tok/s
+[up-partition]   97.5M  train 4.0158  val 4.0731 maxvio 0.46 dead 0  99,507 tok/s
+[up-partition] done: val 4.0499 | 101,597 tok/s | peak 55.82 GiB | 579s | $0.635

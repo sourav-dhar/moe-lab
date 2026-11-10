@@ -1,0 +1,21 @@
+[bal-bf16-router] 915 steps x 32,768 tok from clock 0M | ffn=moe E=64 k=8 h=128 | params total 139.9M active 40.9M | NVIDIA H100 80GB HBM3
+[bal-bf16-router]    1.5M  train 7.5714  val 7.4563 maxvio 5.66 dead 104  50,156 tok/s
+[bal-bf16-router]    3.0M  train 6.9353  val 6.8891 maxvio 4.81 dead 98  46,276 tok/s
+[bal-bf16-router]    4.5M  train 6.6038  val 6.5151 maxvio 3.62 dead 14  53,738 tok/s
+[bal-bf16-router]    6.0M  train 6.2357  val 6.2538 maxvio 2.54 dead 1  63,735 tok/s
+[bal-bf16-router]    7.5M  train 6.0554  val 6.0518 maxvio 2.34 dead 0  71,686 tok/s
+[bal-bf16-router]    9.0M  train 5.8417  val 5.8678 maxvio 1.91 dead 0  78,509 tok/s
+[bal-bf16-router]   10.5M  train 5.6621  val 5.7127 maxvio 1.61 dead 0  84,357 tok/s
+[bal-bf16-router]   12.0M  train 5.5321  val 5.5808 maxvio 1.49 dead 0  89,361 tok/s
+[bal-bf16-router]   13.5M  train 5.4171  val 5.4782 maxvio 1.22 dead 0  93,784 tok/s
+[bal-bf16-router]   15.0M  train 5.3221  val 5.3779 maxvio 1.04 dead 0  97,873 tok/s
+[bal-bf16-router]   16.5M  train 5.2580  val 5.2850 maxvio 0.95 dead 0  101,551 tok/s
+[bal-bf16-router]   18.0M  train 5.1502  val 5.2294 maxvio 0.79 dead 0  104,870 tok/s
+[bal-bf16-router]   19.5M  train 5.1065  val 5.1168 maxvio 0.86 dead 0  107,904 tok/s
+[bal-bf16-router]   21.0M  train 4.9874  val 5.0433 maxvio 0.79 dead 0  110,596 tok/s
+[bal-bf16-router]   22.5M  train 4.9543  val 4.9787 maxvio 0.76 dead 0  113,106 tok/s
+[bal-bf16-router]   24.0M  train 4.8939  val 4.9185 maxvio 0.64 dead 0  115,423 tok/s
+[bal-bf16-router]   25.5M  train 4.8543  val 4.8756 maxvio 0.55 dead 0  117,594 tok/s
+[bal-bf16-router]   27.0M  train 4.7264  val 4.7821 maxvio 0.53 dead 0  119,573 tok/s
+[bal-bf16-router]   28.5M  train 4.6318  val 4.6910 maxvio 0.38 dead 0  121,487 tok/s
+[bal-bf16-router] done: val 4.6248 | 123,305 tok/s | peak 55.88 GiB | 288s | $0.316

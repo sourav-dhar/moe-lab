@@ -1,0 +1,12 @@
+[grow-clone] 762 steps x 32,768 tok from clock 75M | ffn=moe E=64 k=8 h=128 | params total 139.9M active 40.9M | NVIDIA H100 80GB HBM3
+[grow-clone] seam: val 5.87494 before the first update
+[grow-clone]   77.5M  train 4.4133  val 4.4163 maxvio 2.78 dead 0  94,046 tok/s
+[grow-clone]   80.0M  train 4.2397  val 4.3338 maxvio 4.35 dead 0  57,448 tok/s
+[grow-clone]   82.5M  train 4.2603  val 4.3141 maxvio 4.11 dead 0  54,126 tok/s
+[grow-clone]   85.0M  train 4.2331  val 4.3233 maxvio 3.53 dead 0  57,509 tok/s
+[grow-clone]   87.5M  train 4.2228  val 4.3134 maxvio 2.91 dead 0  63,539 tok/s
+[grow-clone]   90.0M  train 4.1751  val 4.2537 maxvio 2.44 dead 0  68,756 tok/s
+[grow-clone]   92.5M  train 4.1128  val 4.2069 maxvio 1.85 dead 0  73,821 tok/s
+[grow-clone]   95.0M  train 4.0871  val 4.1642 maxvio 1.42 dead 0  78,269 tok/s
+[grow-clone]   97.5M  train 4.0572  val 4.1282 maxvio 1.08 dead 0  82,420 tok/s
+[grow-clone] done: val 4.0961 | 86,682 tok/s | peak 52.62 GiB | 350s | $0.384
