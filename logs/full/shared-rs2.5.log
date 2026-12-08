@@ -1,0 +1,21 @@
+[shared-rs2.5] 915 steps x 32,768 tok from clock 0M | ffn=moe E=63 k=7 h=128 | params total 139.9M active 40.9M | NVIDIA H100 80GB HBM3
+[shared-rs2.5]    1.5M  train 7.5070  val 7.3960 maxvio 6.70 dead 168  32,774 tok/s
+[shared-rs2.5]    3.0M  train 6.8773  val 6.8469 maxvio 5.52 dead 127  30,118 tok/s
+[shared-rs2.5]    4.5M  train 6.5423  val 6.4607 maxvio 4.56 dead 23  35,273 tok/s
+[shared-rs2.5]    6.0M  train 6.1506  val 6.1668 maxvio 3.48 dead 2  40,975 tok/s
+[shared-rs2.5]    7.5M  train 5.9538  val 5.9581 maxvio 3.19 dead 0  46,999 tok/s
+[shared-rs2.5]    9.0M  train 5.7637  val 5.7763 maxvio 2.76 dead 0  52,304 tok/s
+[shared-rs2.5]   10.5M  train 5.5831  val 5.6205 maxvio 2.50 dead 0  57,012 tok/s
+[shared-rs2.5]   12.0M  train 5.4648  val 5.5203 maxvio 2.44 dead 0  61,418 tok/s
+[shared-rs2.5]   13.5M  train 5.3610  val 5.4204 maxvio 2.04 dead 0  65,653 tok/s
+[shared-rs2.5]   15.0M  train 5.2651  val 5.3236 maxvio 1.84 dead 0  69,693 tok/s
+[shared-rs2.5]   16.5M  train 5.2224  val 5.2428 maxvio 1.44 dead 0  73,451 tok/s
+[shared-rs2.5]   18.0M  train 5.0878  val 5.1790 maxvio 1.41 dead 0  76,937 tok/s
+[shared-rs2.5]   19.5M  train 5.0723  val 5.0880 maxvio 1.37 dead 0  80,158 tok/s
+[shared-rs2.5]   21.0M  train 4.9634  val 5.0131 maxvio 1.29 dead 0  83,068 tok/s
+[shared-rs2.5]   22.5M  train 4.9233  val 4.9541 maxvio 1.45 dead 0  85,815 tok/s
+[shared-rs2.5]   24.0M  train 4.8669  val 4.8942 maxvio 1.31 dead 0  88,388 tok/s
+[shared-rs2.5]   25.5M  train 4.8290  val 4.8471 maxvio 1.25 dead 0  90,806 tok/s
+[shared-rs2.5]   27.0M  train 4.7070  val 4.7548 maxvio 1.16 dead 0  93,029 tok/s
+[shared-rs2.5]   28.5M  train 4.6098  val 4.6693 maxvio 0.90 dead 0  95,226 tok/s
+[shared-rs2.5] done: val 4.6021 | 97,313 tok/s | peak 51.76 GiB | 362s | $0.397
