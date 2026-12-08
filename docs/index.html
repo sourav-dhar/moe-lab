@@ -158,12 +158,30 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
   .methods{grid-template-columns:repeat(2,minmax(0,1fr))}
   section{padding-block:56px}
 }
+
+/* technique guide (added section; modular, own prefix) */
+.guide-head{display:grid; gap:12px; margin-bottom:26px}
+#guide-tabs{margin:0 0 6px}
+.guide-item{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:40px; align-items:center; padding:34px 0; border-top:1px solid var(--rule)}
+.guide-item[hidden]{display:none}
+.guide-item:first-child{border-top:0}
+.guide-txt{display:grid; gap:10px; justify-items:start}
+.guide-txt h3{font:400 clamp(1.5rem,2.6vw,2rem)/1.1 var(--f-display); letter-spacing:-.005em}
+.guide-txt p{font-size:.95rem; color:var(--ink-2)}
+.guide-meta{display:flex; gap:10px; align-items:center; font-size:.78rem}
+.guide-formula{font-size:.82rem; color:var(--ink); background:var(--code); padding:7px 11px; border-radius:6px; max-width:100%; overflow-wrap:anywhere}
+.guide-more{font-size:.84rem; color:var(--ink-2)}
+.guide-viz{margin:0; background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:12px}
+.guide-viz svg{display:block; width:100%; height:auto}
+.guide-viz text{font:500 9.5px var(--f-body); fill:var(--muted)}
+.guide-viz figcaption{font-size:.72rem; color:var(--muted); margin-top:4px}
+@media (max-width: 900px){ .guide-item{grid-template-columns:minmax(0,1fr); gap:18px} }
 </style>
 </head>
 <body>
 <nav class="top"><div class="wrap">
   <span class="brand"><i id="brandmark"></i>One Becomes Many</span>
-  <a href="#seam">The seam</a><a href="#balance">Balance</a><a href="#grow">Growing</a><a href="#inside">Inside</a><a href="#place">Placing</a><a href="#claims">Claims</a>
+  <a href="#seam">The seam</a><a href="#balance">Balance</a><a href="#grow">Growing</a><a href="#inside">Inside</a><a href="#place">Placing</a><a href="#claims">Claims</a><a href="#guide">Guide</a>
   <span class="sp"></span>
   <a href="https://github.com/sourav-dhar/moe-lab">GitHub ↗</a>
   <button class="theme" id="theme" aria-label="Toggle colour theme">◐</button>
@@ -335,6 +353,17 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
     <div class="panel"><h3>What it all cost</h3><div class="sub">Every training run, H100 on Modal.</div><div id="cost"></div></div>
   </div>
 </div></section>
+
+<!-- ================================================================ TECHNIQUE GUIDE -->
+<section id="guide"><div class="wrap">
+  <div class="guide-head">
+    <div class="eyebrow">07 · technique guide</div>
+    <h2>How each technique <em>works</em></h2>
+    <p class="lede">One short explanation and one moving diagram per technique and study. The status chip says whether it is queued, in review or has results; the full page for each lives in <a href="https://github.com/sourav-dhar/moe-lab/tree/main/docs/learn">docs/learn</a>. A difference in loss counts only above 0.09 with both seeds agreeing; anything smaller is reported as inconclusive.</p>
+  </div>
+  <div class="seg" id="guide-tabs" role="group" aria-label="Technique group"></div>
+  <div id="guide-list"></div>
+</div></section>
 </main>
 
 <footer><div class="wrap">
@@ -343,6 +372,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 
 <script src="data.js"></script>
 <script src="findings.js"></script>
+<script src="learn.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

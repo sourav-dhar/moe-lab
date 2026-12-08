@@ -605,6 +605,186 @@ function claims() {
   fill('cost', `<div class="kpi" style="padding:0 0 10px"><div class="v">$${tot.toFixed(2)}<small>for ${all.length} runs</small></div><div class="l">${hrs.toFixed(1)} GPU-hours. The most expensive: ${all.slice(0, 3).map(([n, r]) => `${n} ($${r.cost_usd.toFixed(2)})`).join(', ')}.</div></div>`);
 }
 
+/* ------------------------------------------------------------------ 07 technique guide (docs/learn.js) */
+function guide() {
+  const L = window.MOELAB_LEARN; const host = $('#guide-list'); if (!L || !host) return;
+  const C = { ink: 'var(--ink-2)', rule: 'var(--rule)', acc: 'var(--accent)', vio: 'var(--violet)', mut: 'var(--muted)', good: 'var(--good)', pan: 'var(--panel)' };
+  const an = (attr, vals, dur, delay = 0) => reduce ? '' : `<animate attributeName="${attr}" values="${vals}" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/>`;
+  const dot = (path, dur, delay, col = C.acc, r = 3.2) => reduce ? '' : `<circle r="${r}" fill="${col}"><animateMotion path="${path}" dur="${dur}s" begin="-${delay}s" repeatCount="indefinite"/></circle>`;
+  const tx = (x, y, s, a = 'middle', e = '') => `<text x="${x}" y="${y}" text-anchor="${a}" ${e}>${s}</text>`;
+  const rc = (x, y, w, h, o = {}) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r == null ? 3 : o.r}" fill="${o.f || 'none'}" stroke="${o.s || C.rule}" stroke-width="${o.sw || 1}" ${o.d ? `stroke-dasharray="${o.d}"` : ''} ${o.op != null ? `opacity="${o.op}"` : ''}>${o.a || ''}</rect>`;
+  const ln = (d, o = {}) => `<path d="${d}" fill="none" stroke="${o.s || C.rule}" stroke-width="${o.sw || 1}" ${o.d ? `stroke-dasharray="${o.d}"` : ''} ${o.op != null ? `opacity="${o.op}"` : ''}>${o.a || ''}</path>`;
+  const svg = (label, inner) => `<svg viewBox="0 0 320 160" role="img" aria-label="${label}">${inner}</svg>`;
+  const bars = (vals, o = {}) => { // vertical bars, grow from `from`
+    const n = vals.length, w = o.w || 34, gap = 14, x0 = o.x0 != null ? o.x0 : (320 - (n * w + (n - 1) * gap)) / 2, base = o.base || 128, H = o.H || 90, mx = o.max || Math.max(...vals);
+    return vals.map((v, i) => { const h = v / mx * H, f = o.from ? o.from[i] / mx * H : 0, x = x0 + i * (w + gap);
+      return rc(x, base - h, w, h, { f: o.col || C.acc, s: 'none', r: 2, op: o.op || .85, a: reduce ? '' : `<animate attributeName="height" values="${f};${h};${h};${f}" dur="${o.dur || 5}s" repeatCount="indefinite"/><animate attributeName="y" values="${base - f};${base - h};${base - h};${base - f}" dur="${o.dur || 5}s" repeatCount="indefinite"/>` }) + (o.lab ? tx(x + w / 2, base + 13, o.lab[i]) : ''); }).join('') + ln(`M${x0 - 8} ${base}H${x0 + n * (w + gap) - gap + 8}`);
+  };
+  const tokY = [34, 80, 126];
+  const V = {
+    moe() {
+      const picks = [[0, 1], [1, 4], [3, 5]], ey = i => 14 + i * 24;
+      let s = rc(118, 62, 44, 36, { s: C.vio, f: C.pan }) + tx(140, 84, 'router');
+      for (let i = 0; i < 6; i++) { const on = picks.some(p => p.includes(i)); s += rc(244, ey(i), 56, 18, { s: on ? C.acc : C.rule, f: on ? 'color-mix(in srgb,var(--accent) 14%,transparent)' : 'none' }) + tx(272, ey(i) + 12.5, 'E' + i); }
+      picks.forEach((p, t) => { s += rc(14, tokY[t] - 9, 34, 18, { f: C.pan, s: C.ink }) + tx(31, tokY[t] + 3.5, 'tok ' + (t + 1)) + ln(`M48 ${tokY[t]}L118 80`);
+        p.forEach((e, j) => { const d = `M48 ${tokY[t]}L118 80L244 ${ey(e) + 9}`; s += ln(`M162 80L244 ${ey(e) + 9}`, { s: C.acc, op: .45 }) + dot(d, 3.2, t * .9 + j * .15); }); });
+      return svg('Three tokens pass through a router, and each is sent to two of six experts', s);
+    },
+    score() {
+      const a = [.64, .24, .09, .03], b = [.88, .73, .5, .27];
+      return svg('Softmax scores sum to one; sigmoid scores are independent', bars(a, { x0: 20, w: 20, max: 1, H: 90, col: C.vio, lab: ['0','1','2','3'], dur: 5 }) + bars(b, { x0: 190, w: 20, max: 1, H: 90, col: C.acc, lab: ['0','1','2','3'], dur: 5 }) + tx(80, 20, 'softmax (sum = 1)', 'middle') + tx(250, 20, 'sigmoid (independent)', 'middle'));
+    },
+    bias() {
+      const to = [25, 25, 25, 25], from = [40, 30, 20, 10];
+      return svg('Expert loads move toward the mean as the bias is updated after each step', bars(to, { from, max: 40, H: 92, lab: ['E0','E1','E2','E3'], dur: 6 }) + ln('M50 70H270', { d: '4 3', s: C.ink }) + tx(272, 73, 'mean', 'start') + tx(160, 157, 'load per expert, step by step', 'middle', 'opacity=".8"'));
+    },
+    quantile() {
+      return svg('A quantile balancer equalises expert loads from 4,1,1 toward 2,2,2 tokens', bars([2, 2, 2], { from: [4, 1, 1], max: 4.5, H: 92, w: 42, lab: ['E0','E1','E2'], dur: 6 }) + ln('M72 87H250', { d: '4 3', s: C.ink }) + tx(252, 90, 'target', 'start') + tx(160, 157, 'tokens per expert: 4,1,1 → 2,2,2 (example)', 'middle'));
+    },
+    slice() {
+      let s = '';
+      for (let i = 0; i < 4; i++) s += rc(20, 20 + i * 32, 56, 26, { f: ['#2a78d6','#eb6834','#1baf7a','#eda100'][i], s: 'none', op: .8 }) + rc(244, 20 + i * 32, 56, 26, { s: C.ink, f: C.pan }) + ln(`M76 ${33 + i * 32}H244`, { s: C.rule, d: '3 3' }) + tx(272, 37 + i * 32, 'expert');
+      for (let i = 0; i < 4; i++) s += reduce ? rc(246, 22 + i * 32, 52, 22, { f: ['#2a78d6','#eb6834','#1baf7a','#eda100'][i], s: 'none', op: .8 }) : `<rect x="20" y="${20 + i * 32}" width="56" height="26" rx="3" fill="${['#2a78d6','#eb6834','#1baf7a','#eda100'][i]}" opacity=".8"><animateTransform attributeName="transform" type="translate" values="0 0;226 0;226 0;0 0" keyTimes="0;.4;.8;1" dur="6s" begin="${i * .3}s" repeatCount="indefinite"/></rect>`;
+      return svg('A dense FFN is cut into slices and each slice becomes one expert', s + tx(48, 154, 'dense FFN', 'middle') + tx(272, 154, 'experts', 'middle'));
+    },
+    window() {
+      const bs = ['A', 'B', 'A', 'B', 'A', 'B', 'A', 'B']; let s = '';
+      bs.forEach((b, i) => s += rc(16 + i * 36, 60, 30, 36, { f: b === 'A' ? 'color-mix(in srgb,var(--violet) 35%,transparent)' : 'color-mix(in srgb,var(--accent) 35%,transparent)', s: 'none' }) + tx(31 + i * 36, 82, b));
+      s += reduce ? rc(16, 52, 138, 52, { s: C.ink, sw: 1.5 }) : `<rect x="16" y="52" width="138" height="52" rx="4" fill="none" stroke="${C.ink}" stroke-width="1.5"><animate attributeName="x" values="16;16;144;144;16" dur="7s" repeatCount="indefinite"/></rect>`;
+      return svg('A window slides over micro-batches; load fractions are counted over the whole window', s + tx(160, 30, 'micro-batches of two domains (A = code, B = prose)', 'middle') + tx(160, 130, 'f counted over the last W steps; P from the current batch', 'middle'));
+    },
+    group() {
+      let s = rc(14, 66, 40, 28, { f: C.pan, s: C.ink }) + tx(34, 83, 'token');
+      const sc = ['.9', '.1', '.2', '.1', '.8', '.7', '.6', '.1'];
+      for (let g = 0; g < 2; g++) {
+        s += `<g>${rc(86 + g * 116, 20, 110, 120, { s: C.mut, d: '3 3', r: 6 })}${tx(141 + g * 116, 15, 'group ' + g, 'middle')}`;
+        for (let i = 0; i < 4; i++) { const k = g * 4 + i, x = 94 + g * 116 + (i % 2) * 50, y = 34 + Math.floor(i / 2) * 50; s += rc(x, y, 44, 40, { f: C.pan, s: C.ink }) + tx(x + 22, y + 24, sc[k]); }
+        s += (g === 0 ? an('opacity', '1;1;.22;.22;1', 7) : '') + '</g>';
+      }
+      // rings: expert 0 (picked unrestricted), expert 6 (picked after masking)
+      s += rc(92, 32, 48, 44, { s: C.acc, sw: 2, d: '4 3', r: 5, op: reduce ? 0 : 1, a: an('opacity', '1;1;0;0;1', 7) });
+      s += rc(208, 82, 48, 44, { s: C.acc, sw: 2, r: 5, op: reduce ? 1 : 0, a: an('opacity', '0;0;1;1;0', 7) });
+      return svg('A token keeps only the best group of experts; the best expert in the masked group is no longer eligible', s);
+    },
+    hash() {
+      const rows = [[5, '5, 6'], [6, '6, 7'], [7, '7, 0']]; let s = rc(10, 36, 120, 88, { f: C.pan, s: C.ink }) + tx(70, 28, 'table[token id]') ;
+      rows.forEach((r, i) => { const y = 44 + i * 26; s += rc(14, y, 112, 22, { f: 'color-mix(in srgb,var(--accent) 22%,transparent)', s: 'none', op: reduce && i ? 0 : 1, a: an('opacity', i === 0 ? '1;0;0;1' : i === 1 ? '0;1;0;0' : '0;0;1;0', 6) }) + tx(30, y + 15, 'id ' + r[0], 'start') + tx(110, y + 15, '→ ' + r[1], 'end'); });
+      for (let e = 0; e < 8; e++) { s += rc(150 + e * 20, 108, 16, 16, { f: C.pan, s: C.ink }) + tx(158 + e * 20, 135, 'E' + e, 'middle', 'style="font-size:7px"'); }
+      [[5, 6], [6, 7], [7, 0]].forEach((p, i) => p.forEach(e => s += ln(`M126 ${55 + i * 26}C 170 ${55 + i * 26} ${158 + e * 20} 80 ${158 + e * 20} 108`, { s: C.acc, op: .5, a: an('opacity', i === 0 ? '.8;0;0;.8' : i === 1 ? '0;.8;0;0' : '0;0;.8;0', 6) })));
+      return svg('A fixed lookup table maps each token id to its experts', s + tx(240, 60, 'same id,', 'middle') + tx(240, 74, 'same experts', 'middle'));
+    },
+    ec() {
+      const picks = [[0, 1, 2, 3], [4, 3, 2, 5], [5, 4, 1, 2]], cnt = [1, 2, 3, 2, 2, 2]; let s = '';
+      for (let t = 0; t < 6; t++) s += rc(24 + t * 46, 112, 34, 18, { f: C.pan, s: C.ink }) + tx(41 + t * 46, 124, 'tok ' + t) + tx(41 + t * 46, 148, '×' + cnt[t], 'middle', 'style="font-weight:600"');
+      picks.forEach((p, e) => { const ex = 70 + e * 90; s += rc(ex - 24, 12, 48, 20, { f: C.pan, s: C.vio }) + tx(ex, 26, 'expert ' + e); p.forEach((t, j) => s += ln(`M${ex} 32L${41 + t * 46} 112`, { s: C.vio, op: .45 }) + dot(`M${ex} 32L${41 + t * 46} 112`, 3, e * .5 + j * .2, C.vio, 2.6)); });
+      return svg('Each expert picks its own top tokens, so every expert gets four tokens and tokens receive one to three experts', s);
+    },
+    sinkhorn() {
+      const A = [[.88, .12], [.82, .18], [.62, .38]], B = [[.66, .34], [.54, .46], [.30, .70]]; let s = tx(110, 22, 'expert 0', 'middle') + tx(190, 22, 'expert 1', 'middle');
+      for (let r = 0; r < 3; r++) { s += tx(40, 62 + r * 34, 'tok ' + r, 'start');
+        for (let c = 0; c < 2; c++) s += rc(80 + c * 80, 40 + r * 34, 60, 28, { f: C.acc, s: 'none', r: 3, op: B[r][c], a: an('opacity', `${A[r][c]};${B[r][c]};${B[r][c]};${A[r][c]}`, 7) }) + `<text x="${110 + c * 80}" y="${59 + r * 34}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${B[r][c].toFixed(2)}</text>`; }
+      return svg('Sinkhorn rescales a score matrix until every expert column gets the same total', s + tx(160, 154, 'column sums → 1.5 and 1.5', 'middle'));
+    },
+    relu() {
+      const v = [1.2, -.4, .3, -2, .8], x0 = 40; let s = ln('M30 100H290', { s: C.ink });
+      v.forEach((y, i) => { const x = x0 + i * 50, h = y * 28, r = Math.max(y, 0) * 28;
+        s += rc(x, y > 0 ? 100 - h : 100, 30, Math.abs(h), { f: y > 0 ? C.acc : C.mut, s: 'none', r: 2, op: .8, a: y > 0 ? '' : an('opacity', '.8;.8;0;0;.8', 6) }) + tx(x + 15, 44, 'E' + i); });
+      return svg('ReLU keeps positive logits and zeroes the negative ones, so only some experts are active', s + tx(160, 16, 'logits → ReLU gates: 3 of 5 active', 'middle'));
+    },
+    mod() {
+      const ys = [30, 62, 94, 126], keep = [true, false, true, false]; let s = rc(120, 20, 80, 128, { f: C.pan, s: C.vio, r: 5 }) + tx(160, 84, 'block') + tx(160, 97, 'attn + FFN');
+      ys.forEach((y, i) => { s += rc(10, y - 9, 34, 18, { f: C.pan, s: C.ink }) + tx(27, y + 3.5, 'tok ' + i) + ln(keep[i] ? `M44 ${y}H120M200 ${y}H300` : `M44 ${y}C 90 ${y - 24} 230 ${y - 24} 300 ${y}`, { s: keep[i] ? C.acc : C.mut, d: keep[i] ? '' : '4 3', op: .6 }) + dot(keep[i] ? `M44 ${y}H300` : `M44 ${y}C 90 ${y - 24} 230 ${y - 24} 300 ${y}`, 3.4, i * .6, keep[i] ? C.acc : C.mut); });
+      return svg('Mixture-of-Depths: two tokens go through the block, the other two skip it on the residual path', s);
+    },
+    freeze() {
+      const pts = []; for (let i = 0; i <= 20; i++) { const t = i / 20; pts.push([30 + t * 150, 120 - 90 * Math.exp(-3.2 * t)]); }
+      const d = 'M' + pts.map(p => p.join(' ')).join('L') + 'L290 120';
+      return svg('Routing churn falls as training proceeds and is zero after the router is frozen (illustrative)', ln('M30 120H300', { s: C.ink }) + ln('M30 24V120', { s: C.ink }) + ln(d, { s: C.acc, sw: 2, a: reduce ? '' : '' }) + ln('M180 26V120', { d: '4 3', s: C.vio }) + tx(182, 24, 'router frozen', 'start', `style="fill:var(--violet)"`) + tx(30, 138, 'training tokens →', 'start') + tx(34, 20, 'routing churn (illustrative)', 'start') + (reduce ? '' : `<circle r="3.5" fill="${C.acc}"><animateMotion path="${d}" dur="5s" repeatCount="indefinite"/></circle>`));
+    },
+    prune() {
+      const S = [[.8, .4, .5, .3], [3.6, .12, .2, 1.8]], keep = [[0, 2], [0, 3]]; let s = tx(160, 22, 'score = |weight| × input norm; keep the best half of each row', 'middle');
+      S.forEach((r, i) => r.forEach((v, j) => { const k = keep[i].includes(j); s += rc(40 + j * 60, 40 + i * 44, 52, 36, { f: k ? C.acc : C.mut, s: 'none', op: k ? .75 : .18, a: k ? '' : an('opacity', '.8;.8;.12;.12;.8', 6) }) + `<text x="${66 + j * 60}" y="${63 + i * 44}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${v}</text>`; }));
+      return svg('Masking inside an expert: low-scoring weights in each row are zeroed', s + tx(160, 148, 'pruned entries fade; the rest stay', 'middle'));
+    },
+    gran() {
+      const rows = [[8, 1], [16, 2], [32, 4], [64, 8]]; let s = '';
+      rows.forEach(([E, k], r) => { const y = 24 + r * 30, w = 240 / E; for (let i = 0; i < E; i++) { const on = i < k; s += rc(40 + i * w, y, w - 1, 20, { f: on ? C.acc : 'none', s: C.ink, sw: .6, r: 1, op: on ? .85 : 1, a: on ? '' : '' }); } s += tx(34, y + 14, E + '×', 'end') + tx(290, y + 14, 'top-' + k, 'start'); });
+      return svg('The same total width cut into 8, 16, 32 or 64 experts; the active share stays one eighth', s + tx(160, 150, 'total and active width fixed', 'middle'));
+    },
+    shared() {
+      const a = 28.6, b = 50, W = 240; let s = rc(40, 60, W, 30, { s: C.ink, f: C.pan }) + (reduce ? rc(40, 60, W * a / 100, 30, { f: C.vio, s: 'none', op: .8 }) : `<rect x="40" y="60" height="30" rx="3" fill="${C.vio}" opacity=".8"><animate attributeName="width" values="${W * a / 100};${W * b / 100};${W * b / 100};${W * a / 100}" dur="6s" repeatCount="indefinite"/></rect>`);
+      return svg('The shared expert carries 29 percent of the output at routed scale 2.5 and 50 percent at scale 1', s + tx(40, 52, 'shared', 'start') + tx(280, 52, 'routed', 'end') + tx(160, 112, 'share = 1 / (1 + f):  f = 2.5 → 29%,  f = 1 → 50%', 'middle') + tx(160, 130, 'f = routed scale', 'middle'));
+    },
+    layers() {
+      const rows = [['all MoE', [1,1,1,1,1,1,1,1,1,1,1,1]], ['dense first 1', [0,1,1,1,1,1,1,1,1,1,1,1]], ['dense first 3', [0,0,0,1,1,1,1,1,1,1,1,1]], ['alternate', [0,1,0,1,0,1,0,1,0,1,0,1]]]; let s = '';
+      rows.forEach(([n, r], i) => { const y = 24 + i * 28; s += tx(100, y + 14, n, 'end'); r.forEach((m, j) => s += rc(108 + j * 16, y, 13, 20, { f: m ? C.acc : C.mut, s: 'none', r: 2, op: m ? .8 : .45 })); });
+      return svg('Four layer layouts: grey layers are dense feed-forward, pink layers are mixture-of-experts', s + dot('M108 134H300', 4, 0, C.ink, 2.6) + tx(160, 154, 'layers 0 … 11 (grey = dense, pink = MoE)', 'middle'));
+    },
+    softcap() {
+      const c = 30, pts = []; for (let x = 0; x <= 100; x += 4) pts.push([30 + x * 2.4, 130 - c * Math.tanh(x / c) * 3.1]);
+      const d = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
+      return svg('A soft cap squashes large logits toward 30 while leaving small ones almost unchanged', ln('M30 130H280', { s: C.ink }) + ln('M30 130L252 24', { d: '3 3', s: C.mut }) + ln(d, { s: C.acc, sw: 2 }) + ln('M30 37H280', { d: '2 3', s: C.vio }) + tx(282, 40, 'cap 30', 'start', 'style="fill:var(--violet)"') + tx(160, 150, 'logit in → logit out', 'middle') + (reduce ? '' : `<circle r="3.5" fill="${C.acc}"><animateMotion path="${d}" dur="5s" repeatCount="indefinite"/></circle>`));
+    },
+    muon() {
+      return svg('An elongated update shape becomes a circle: all directions get the same step size', `<ellipse cx="160" cy="78" rx="${reduce ? 52 : 100}" ry="${reduce ? 52 : 10}" fill="color-mix(in srgb,var(--accent) 20%,transparent)" stroke="${C.acc}" stroke-width="1.5">${an('rx', '100;52;52;100', 6)}${an('ry', '10;52;52;10', 6)}</ellipse>` + ln('M60 78H260', { s: C.rule }) + ln('M160 20V136', { s: C.rule }) + tx(160, 154, 'singular values 3.2 and 0.03 → 1 and 1', 'middle'));
+    },
+    metrics() {
+      return svg('Expert loads 40, 30, 20, 10 have a mean of 25 and a MaxVio of 0.6', bars([40, 30, 20, 10], { max: 50, H: 92, lab: ['E0','E1','E2','E3'], dur: 6 }) + ln('M50 82H270', { d: '4 3', s: C.ink }) + tx(272, 85, 'mean 25', 'start') + tx(160, 157, 'MaxVio = (max − mean) / mean = 0.6', 'middle'));
+    },
+    a2a() {
+      const gx = [40, 120, 200, 280]; let s = '';
+      gx.forEach((x, i) => s += rc(x - 28, 112, 56, 28, { f: C.pan, s: C.ink }) + tx(x, 130, 'GPU ' + i) + rc(x - 28, 112, 56, 28, { s: 'none' }));
+      gx.forEach((x, i) => gx.forEach((y, j) => { if (i !== j) { const d = `M${x} 112C ${x} 50 ${y} 50 ${y} 112`; s += ln(d, { s: C.rule, op: .9 }) + dot(d, 3.6, (i * 4 + j) * .25 % 3, i % 2 ? C.acc : C.vio, 2.6); } }));
+      return svg('All-to-all: each of four GPUs sends tokens to the GPUs that hold their chosen experts', s + tx(160, 24, 'dispatch, then the experts compute, then combine', 'middle'));
+    },
+    serve() {
+      const w = [.30, .20, .12, .10, .08, .07, .05, .04]; let s = '';
+      w.forEach((v, i) => s += rc(30 + i * 32, 118 - v * 260, 24, v * 260, { f: i < 4 ? C.acc : C.mut, s: 'none', op: i < 4 ? .85 : .3, r: 2, a: i < 4 ? '' : an('opacity', '.3;.3;.08;.08;.3', 6) }) + tx(42 + i * 32, 132, 'E' + i));
+      return svg('Serving fewer experts: the top four are kept and their weights are divided by a chosen total (illustrative weights)', s + ln('M24 118H290', { s: C.ink }) + tx(160, 18, 'keep top 4 of 8; the rest are dropped', 'middle') + tx(160, 152, 'illustrative router weights, not measured', 'middle'));
+    },
+    backend() {
+      const n = [8, 2, 1, 1, 1, 1, 1, 1], m = 8; let s = '';
+      n.forEach((v, i) => { const x = 24 + i * 34; s += rc(x, 22, 28, m * 11, { s: C.mut, d: '2 2', r: 2, op: .8 }) + rc(x, 22 + (m - v) * 11, 28, v * 11, { f: C.acc, s: 'none', r: 2, op: .85 }) + tx(x + 14, 132, 'E' + i); });
+      return svg('Padding every expert to the busiest one wastes most of the multiply when load is uneven (illustrative counts)', s + tx(160, 150, 'dashed = padded slots; solid = real tokens', 'middle'));
+    },
+    fp8() {
+      let s = ln('M20 100H300', { s: C.ink }); for (let i = 0; i < 12; i++) s += ln(`M${28 + i * 24} 94V106`, { s: C.mut });
+      const xs = [40, 85, 150, 220, 262], tg = [28, 76, 148, 220, 268];
+      xs.forEach((x, i) => s += reduce ? `<circle cx="${tg[i]}" cy="100" r="3.6" fill="${C.acc}"/>` : `<circle cy="100" r="3.6" fill="${C.acc}"><animate attributeName="cx" values="${x};${tg[i]};${tg[i]};${x}" dur="6s" repeatCount="indefinite"/></circle>`);
+      return svg('Values snap to the nearest level of a coarse 8-bit grid; a per-block scale chooses where the grid sits', s + tx(160, 70, 'value ÷ scale → nearest level → × scale', 'middle') + tx(160, 140, 'coarse grid: precision is set by the mantissa bits', 'middle'));
+    },
+    public() {
+      const names = ['OLMoE', 'Qwen3-30B-A3B', 'others']; let s = '';
+      names.forEach((n, i) => s += rc(20, 24 + i * 40, 90, 30, { f: C.pan, s: C.ink }) + tx(65, 43 + i * 40, n) + ln(`M110 ${39 + i * 40}H160`, { s: C.vio }) + dot(`M110 ${39 + i * 40}H160`, 2.4, i * .6, C.vio));
+      s += rc(160, 24, 56, 110, { f: C.pan, s: C.vio }) + tx(188, 76, 'gate') + tx(188, 90, 'hook') + ln('M216 80H250', { s: C.vio });
+      return svg('A hook on each model\'s router records which experts every token picks; only statistics are published', s + bars([14, 9, 6, 3], { x0: 240, w: 9, max: 14, H: 60, base: 110, dur: 5 }) + tx(277, 128, 'statistics', 'middle'));
+    },
+  };
+  const chip = t => { const m = { primer: ['primer', ''], queued: ['queued', ''], review: ['in review' + (t.pr ? ' · ' + t.pr : ''), 'warn'], results: ['results' + (t.pr ? ' · ' + t.pr : ''), 'ok'] }[t.status] || [t.status, '']; return `<span class="pill ${m[1]}">${m[0]}</span>`; };
+  const md = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\$/g, '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  const REPO = 'https://github.com/sourav-dhar/moe-lab/blob/main/docs/learn/';
+  const item = t => `<article class="guide-item" id="guide-${t.id}" data-g="${t.group}">
+    <div class="guide-txt">
+      <div class="guide-meta">${chip(t)}${t.issues.map(i => `<a class="mono" href="https://github.com/sourav-dhar/moe-lab/issues/${i}">#${i}</a>`).join(' ')}</div>
+      <h3>${t.title}</h3>
+      <p>${md(t.idea)}</p>
+      <div class="guide-formula mono" aria-label="formula">${md(t.formula)}</div>
+      <a class="guide-more" href="${REPO}${t.id}.md">Read the full page: worked example, failure modes, how we test it ↗</a>
+    </div>
+    <figure class="guide-viz">${(V[t.viz] || V.moe)()}<figcaption>${reduce ? 'Static diagram (reduced motion).' : 'Animated schematic.'}</figcaption></figure>
+  </article>`;
+  host.innerHTML = L.items.map(item).join('');
+  const tabs = $('#guide-tabs'); let cur = L.groups[1];
+  tabs.innerHTML = L.groups.map(g => `<button data-g="${g}" aria-pressed="${g === cur}">${g}</button>`).join('');
+  const show = () => { host.querySelectorAll('.guide-item').forEach(a => a.hidden = a.dataset.g !== cur); tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === cur)); };
+  tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cur = b.dataset.g; show(); } });
+  show();
+  if ('IntersectionObserver' in window && !reduce) {
+    const io = new IntersectionObserver(es => es.forEach(e => { const s = e.target.querySelector('svg'); if (s && s.pauseAnimations) e.isIntersecting ? s.unpauseAnimations() : s.pauseAnimations(); }), { rootMargin: '80px' });
+    host.querySelectorAll('.guide-item').forEach(a => io.observe(a));
+  }
+}
+
 function redrawAll() { CHARTS.forEach(c => c.draw()); }
-kpis(); hero(); seam(); balance(); grow(); inside(); place(); claims();
+kpis(); hero(); seam(); balance(); grow(); inside(); place(); claims(); guide();
 })();
