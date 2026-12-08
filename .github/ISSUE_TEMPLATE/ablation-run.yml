@@ -1,0 +1,15 @@
+name: Ablation run
+description: Spend GPU time on a defined comparison
+labels: [ablation]
+body:
+  - type: input
+    attributes: {label: Run names, description: Must be new; a reused name returns the old result}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Hypothesis and metric}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Pass rule, value: "|dval| > 0.09 and both seeds agree in sign; mechanism metric >= 2x on both seeds; else inconclusive."}
+  - type: input
+    attributes: {label: Estimated cost (USD), description: Output of `make ablation NAME=...`}
+    validations: {required: true}

@@ -1,0 +1,20 @@
+name: Technique
+description: A new MoE technique to implement and test
+labels: [technique]
+body:
+  - type: textarea
+    attributes: {label: Background, description: Why this technique, what it is claimed to do}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: References, description: Papers, code, with links}
+  - type: textarea
+    attributes: {label: Design, description: Module, config keys, the equations}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Tests first, description: The failing tests to write before any code}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Arms and metric, description: Arm names (unique), seeds, the metric and the verdict rule}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Cost cap (USD)}
