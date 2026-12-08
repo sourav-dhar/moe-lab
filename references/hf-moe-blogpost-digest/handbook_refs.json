@@ -1,0 +1,938 @@
+[
+ {
+  "id": "arXiv:2605.27605",
+  "title": "Laguna M.1/XS.2 Technical Report",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2604.12163",
+  "title": "Nucleus-Image: Sparse MoE for Image Generation",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2404.05019",
+  "title": "Shortcut-connected Expert Parallelism for Accelerating Mixture-of-Experts",
+  "year": 2024,
+  "topic": "systems/kernels/comm",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": null,
+  "title": "Causal Routing Bias for Aux-Loss-Free MoE Training. blog",
+  "year": null,
+  "topic": "web/code/config",
+  "source": "bib",
+  "raw": "Jonathan Chang. Causal Routing Bias for Aux-Loss-Free MoE Training. blog.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2605.27358",
+  "title": "MobileMoE: Scaling On-Device Mixture of Experts",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2609.04575",
+  "title": "Training-Free Halving of Activated Experts in Fine-Grained Mixture-of-Experts Models",
+  "year": 2026,
+  "topic": "architecture/expert design",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2204.09179",
+  "title": "On the Representation Collapse of Sparse Mixture of Experts",
+  "year": 2022,
+  "topic": "foundations/routing classics",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2202.01169",
+  "title": "Unified Scaling Laws for Routed Language Models",
+  "year": 2022,
+  "topic": "foundations/routing classics",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2602.04870",
+  "title": "Multi-Head LatentMoE and Head Parallel: Communication-Efficient and Deterministic MoE Parallelism",
+  "year": 2026,
+  "topic": "architecture/expert design",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2401.06066",
+  "title": "DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models",
+  "year": 2024,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": null,
+  "title": "DeepSeek V4.1 Flash 大规模推理部署实践 (the DeepInfer release post). Zhihu",
+  "year": null,
+  "topic": "web/code/config",
+  "source": "bib",
+  "raw": "DeepSeek-AI. DeepSeek V4.1 Flash 大规模推理部署实践 (the DeepInfer release post). Zhihu.",
+  "in_library": false
+ },
+ {
+  "id": null,
+  "title": "DeepSeek V4.1 Flash Inference Deployment Q&A. GitHub, deepseek-ai/DeepInfer",
+  "year": null,
+  "topic": "web/code/config",
+  "source": "bib",
+  "raw": "DeepSeek-AI. DeepSeek V4.1 Flash Inference Deployment Q&A. GitHub, deepseek-ai/DeepInfer.",
+  "in_library": false
+ },
+ {
+  "id": null,
+  "title": "DeepInfer. GitHub",
+  "year": null,
+  "topic": "web/code/config",
+  "source": "bib",
+  "raw": "DeepSeek-AI. DeepInfer. GitHub.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2405.04434",
+  "title": "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model",
+  "year": 2024,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2412.19437",
+  "title": "DeepSeek-V3 Technical Report",
+  "year": 2024,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2606.19348",
+  "title": "DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2609.19969",
+  "title": "DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2511.11505",
+  "title": "FarSkip-Collective: Unhobbling Blocking Communication in Mixture of Experts Models",
+  "year": 2025,
+  "topic": "systems/kernels/comm",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2601.18089",
+  "title": "LatentMoE: Toward Optimal Accuracy per FLOP and Parameter in Mixture of Experts",
+  "year": 2026,
+  "topic": "architecture/expert design",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": null,
+  "title": "The Smol Training Playbook",
+  "year": 2025,
+  "topic": "web/code/config",
+  "source": "bib",
+  "raw": "Hugging Face (2025). The Smol Training Playbook.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2101.03961",
+  "title": "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity",
+  "year": 2021,
+  "topic": "foundations/routing classics",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2211.15841",
+  "title": "MegaBlocks: Efficient Sparse Training with Mixture-of-Experts",
+  "year": 2022,
+  "topic": "systems/kernels/comm",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2602.15763",
+  "title": "GLM-5: from Vibe Coding to Agentic Engineering",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2509.21892",
+  "title": "Elastic MoE: Unlocking the Inference-Time Scalability of Mixture-of-Experts",
+  "year": 2025,
+  "topic": "architecture/expert design",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2609.13058",
+  "title": "Expert-Space Exploration in MoE Reinforcement Learning",
+  "year": 2026,
+  "topic": "RL for MoE",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2203.15556",
+  "title": "Training Compute-Optimal Large Language Models",
+  "year": 2022,
+  "topic": "scaling laws",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2512.16248",
+  "title": "Sigma-MoE-Tiny Technical Report",
+  "year": 2025,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2602.10604",
+  "title": "Step 3.5 Flash: Open Frontier-Level Intelligence with 11B Active Parameters",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2605.25704",
+  "title": "PowLU: An Activation Function for Stable Pre-Training of LLMs",
+  "year": 2026,
+  "topic": "stability",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2609.39137",
+  "title": "ID Balancing: Stable Training of Extremely Sparse MoE via PID-Based Load Control",
+  "year": 2026,
+  "topic": "stability",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2605.31268",
+  "title": "Mellum2 Technical Report",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2212.05055",
+  "title": "Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints",
+  "year": 2022,
+  "topic": "upcycling",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2506.02890",
+  "title": "Scaling Fine-Grained MoE Beyond 50B Parameters: Empirical Evaluation and Practical Insights",
+  "year": 2025,
+  "topic": "architecture/expert design",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": null,
+  "title": "awsome-distributed-ai, NCCL test recipes. GitHub",
+  "year": null,
+  "topic": "web/code/config",
+  "source": "bib",
+  "raw": "AWS Labs. awsome-distributed-ai, NCCL test recipes. GitHub.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2605.18106",
+  "title": "Symmetry-Compatible Principle for Optimizer Design: Embeddings, LM Heads, SwiGLU MLPs, and MoE Routers",
+  "year": 2026,
+  "topic": "stability",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2605.11689",
+  "title": "Slicing and Dicing: Configuring Optimal Mixtures of Experts",
+  "year": 2026,
+  "topic": "architecture/expert design",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2601.08215",
+  "title": "Towards Principled Design of Mixture-of-Experts Language Models under Memory and Inference Constraints",
+  "year": 2026,
+  "topic": "architecture/expert design",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2608.09119",
+  "title": "Motif 3: Technical Report",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2502.16982",
+  "title": "Muon is Scalable for LLM Training",
+  "year": 2025,
+  "topic": "stability",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2609.00791",
+  "title": "Instella-MoE Technical Report",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2510.11370",
+  "title": "Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers",
+  "year": 2025,
+  "topic": "RL for MoE",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2409.02060",
+  "title": "OLMoE: Open Mixture-of-Experts Language Models",
+  "year": 2024,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2609.28053",
+  "title": "Exact Quantile Balancing and Load-Error Injection for Mixture-of-Experts",
+  "year": 2026,
+  "topic": "load balancing",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": null,
+  "title": "enroot. GitHub",
+  "year": null,
+  "topic": "web/code/config",
+  "source": "bib",
+  "raw": "NVIDIA. enroot. GitHub.",
+  "in_library": false
+ },
+ {
+  "id": null,
+  "title": "nccl-tests. GitHub",
+  "year": null,
+  "topic": "web/code/config",
+  "source": "bib",
+  "raw": "NVIDIA. nccl-tests. GitHub.",
+  "in_library": false
+ },
+ {
+  "id": null,
+  "title": "Megatron-LM PR #1913, feat(moe): Fine-grained activation offloading. GitHub",
+  "year": null,
+  "topic": "web/code/config",
+  "source": "bib",
+  "raw": "NVIDIA. Megatron-LM PR #1913, feat(moe): Fine-grained activation offloading. GitHub.",
+  "in_library": false
+ },
+ {
+  "id": null,
+  "title": "DCGM Diagnostics. DCGM documentation",
+  "year": null,
+  "topic": "web/code/config",
+  "source": "bib",
+  "raw": "NVIDIA. DCGM Diagnostics. DCGM documentation.",
+  "in_library": false
+ },
+ {
+  "id": null,
+  "title": "pyxis. GitHub",
+  "year": null,
+  "topic": "web/code/config",
+  "source": "bib",
+  "raw": "NVIDIA. pyxis. GitHub.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2509.25149",
+  "title": "Pretraining Large Language Models with NVFP4",
+  "year": 2025,
+  "topic": "systems/kernels/comm",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2604.12374",
+  "title": "Nemotron 3 Super: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2606.15007",
+  "title": "Nemotron 3 Ultra: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2508.10925",
+  "title": "gpt-oss-120b & gpt-oss-20b Model Card",
+  "year": 2025,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2601.07022",
+  "title": "Solar Open Technical Report",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2501.11873",
+  "title": "Demons in the Detail: On Implementing Load Balancing Loss for Training Specialized Mixture-of-Expert Models",
+  "year": 2025,
+  "topic": "load balancing",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2608.04502",
+  "title": "AFD-Ledger: Deployment Provisioning for Attention--FFN Disaggregation",
+  "year": 2026,
+  "topic": "systems/kernels/comm",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2608.30320",
+  "title": "On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2106.04426",
+  "title": "Hash Layers For Large Sparse Models",
+  "year": 2021,
+  "topic": "foundations/routing classics",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2608.10605",
+  "title": "Compute-Optimal Is Not Cluster-Optimal: Systems-Aware Scaling for Sparse Mixture-of-Experts",
+  "year": 2026,
+  "topic": "scaling laws",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:1701.06538",
+  "title": "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer",
+  "year": 2017,
+  "topic": "foundations/routing classics",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": null,
+  "title": "Inside Step 5 Preview. blog",
+  "year": null,
+  "topic": "web/code/config",
+  "source": "bib",
+  "raw": "StepFun. Inside Step 5 Preview. blog.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2507.19427",
+  "title": "Step-3 is Large yet Affordable: Model-system Co-design for Cost-effective Decoding",
+  "year": 2025,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2409.12210",
+  "title": "Mixture of Diverse Size Experts",
+  "year": 2024,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2603.11535",
+  "title": "Expert Threshold Routing for Autoregressive Language Modeling with Dynamic Computation Allocation and Load Balancing",
+  "year": 2026,
+  "topic": "load balancing",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2505.04519",
+  "title": "Pangu Ultra MoE: How to Train Your Big MoE on Ascend NPUs",
+  "year": 2025,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2505.21411",
+  "title": "Pangu Pro MoE: Mixture of Grouped Experts for Efficient Sparsity",
+  "year": 2025,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": null,
+  "title": "Kimi K3 tech report. GitHub, MoonshotAI/Kimi-K3",
+  "year": null,
+  "topic": "web/code/config",
+  "source": "bib",
+  "raw": "Kimi Team. Kimi K3 tech report. GitHub, MoonshotAI/Kimi-K3.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2509.01322",
+  "title": "LongCat-Flash Technical Report",
+  "year": 2025,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2510.22115",
+  "title": "Every Activation Boosted: Scaling General Reasoner to 1 Trillion Open Language Foundation",
+  "year": 2025,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2607.24653",
+  "title": "Kimi K3: Open Frontier Intelligence",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2610.11959",
+  "title": "MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2507.17702",
+  "title": "Towards Greater Leverage: Scaling Laws for Efficient Mixture-of-Experts Language Models",
+  "year": 2025,
+  "topic": "scaling laws",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2412.09952",
+  "title": "Llama 3 Meets MoE: Efficient Upcycling",
+  "year": 2024,
+  "topic": "upcycling",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2408.10681",
+  "title": "HMoE: Heterogeneous Mixture of Experts for Language Modeling",
+  "year": 2024,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2408.15664",
+  "title": "Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts",
+  "year": 2024,
+  "topic": "load balancing",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2602.04705",
+  "title": "ERNIE 5.0 Technical Report",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2406.06563",
+  "title": "Skywork-MoE: A Deep Dive into Training Techniques for Mixture-of-Experts Language Models",
+  "year": 2024,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2508.07785",
+  "title": "Grove MoE: Towards Efficient and Superior MoE LLMs with Adjugate Experts",
+  "year": 2025,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2608.27874",
+  "title": "TerraceMoE: A Cost Model for Hierarchical MoE All-to-All Communication",
+  "year": 2026,
+  "topic": "systems/kernels/comm",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2603.07685",
+  "title": "Scalable Training of Mixture-of-Experts Models with Megatron Core",
+  "year": 2026,
+  "topic": "systems/kernels/comm",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2505.09388",
+  "title": "Qwen3 Technical Report",
+  "year": 2025,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2601.14327",
+  "title": "Yuan3.0 Ultra: A Trillion-Parameter Enterprise-Oriented MoE LLM",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2603.02731",
+  "title": "Practical FP4 Training for Large-Scale MoE Models on Hopper GPUs",
+  "year": 2026,
+  "topic": "systems/kernels/comm",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2507.18071",
+  "title": "Group Sequence Policy Optimization",
+  "year": 2025,
+  "topic": "RL for MoE",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2512.01374",
+  "title": "Stabilizing Reinforcement Learning with LLMs: Formulation and Practices",
+  "year": 2025,
+  "topic": "RL for MoE",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2202.09368",
+  "title": "Mixture-of-Experts with Expert Choice Routing",
+  "year": 2022,
+  "topic": "foundations/routing classics",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2504.02263",
+  "title": "MegaScale-Infer: Serving Mixture-of-Experts at Scale with Disaggregated Expert Parallelism",
+  "year": 2025,
+  "topic": "systems/kernels/comm",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2607.15810",
+  "title": "QUADS: Stabilizing NVFP4 Reinforcement Learning for MoE via QUantization-error Alignment across Dual Sides",
+  "year": 2026,
+  "topic": "RL for MoE",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2411.03884",
+  "title": "Polynomial Composition Activations: Unleashing the Dynamics of Large Language Models",
+  "year": 2024,
+  "topic": "stability",
+  "source": "bib",
+  "raw": null,
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2202.08906",
+  "title": "ST-MoE: Designing Stable and Transferable Sparse Expert Models",
+  "year": 2022,
+  "topic": "stability",
+  "source": "bib",
+  "raw": null,
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2602.17004",
+  "title": "Arcee Trinity Large Technical Report",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "code_section",
+  "raw": "Arcee AI, 2026, *Arcee Trinity Large Technical Report*, arXiv:2602.17004, §2.3.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2601.07372",
+  "title": "Conditional Memory via Scalable Lookup",
+  "year": 2026,
+  "topic": "architecture/expert design",
+  "source": "code_section",
+  "raw": "Cheng et al., 2026, *Conditional Memory via Scalable Lookup*, arXiv:2601.07372, §2.2 (suffix N-grams of canonical token ids, retrieved by hashing into embedding tables) and §2.3.",
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2509.02753",
+  "title": "LExI: Layer-Adaptive Active Experts for Efficient MoE Model Inference",
+  "year": 2025,
+  "topic": "architecture/expert design",
+  "source": "code_section",
+  "raw": "Chitty-Venkata, Madireddy, Emani and Vishwanath, 2025, *LExI: Layer-Adaptive Active Experts for Efficient MoE Model Inference*, arXiv:2509.02753.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2512.02556",
+  "title": "DeepSeek-V3.2",
+  "year": 2025,
+  "topic": "model reports",
+  "source": "code_section",
+  "raw": "DeepSeek-AI, 2025, *DeepSeek-V3.2*, arXiv:2512.02556.",
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2605.13247",
+  "title": "EMO (title not given in source; cited as \"EMO, 2026\")",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "code_section",
+  "raw": "EMO, 2026, arXiv:2605.13247, §3.3.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2604.19835",
+  "title": "Expert Upcycling (title as given in source)",
+  "year": 2026,
+  "topic": "upcycling",
+  "source": "code_section",
+  "raw": "Expert Upcycling, 2026, arXiv:2604.19835, Definition 3.1.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2603.25040",
+  "title": "Intern-S1-Pro: Scientific Multimodal Foundation Model at Trillion Scale",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "code_section",
+  "raw": "Intern-S1-Pro, 2026, *Intern-S1-Pro: Scientific Multimodal Foundation Model at Trillion Scale*, arXiv:2603.25040, §2.1 Group Routing.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2602.02276",
+  "title": "Kimi K2.5: Visual Agentic Intelligence",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "code_section",
+  "raw": "Kimi Team, 2026, *Kimi K2.5: Visual Agentic Intelligence*, arXiv:2602.02276.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2608.04505",
+  "title": "K-EXAONE 2.0 Technical Report",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "code_section",
+  "raw": "LG AI Research, 2026, *K-EXAONE 2.0 Technical Report*, arXiv:2608.04505, §2.2 Training stability.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2601.21204",
+  "title": "Scaling Embeddings Outperforms Scaling Experts in Language Models",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "code_section",
+  "raw": "Liu et al. (Meituan LongCat), 2026, *Scaling Embeddings Outperforms Scaling Experts in Language Models*, arXiv:2601.21204, Fig. 2 and §3.2.1, 280M active parameters, 300B tokens.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2502.19261",
+  "title": "Drop-Upcycling",
+  "year": 2025,
+  "topic": "upcycling",
+  "source": "code_section",
+  "raw": "Nakamura et al., 2025, *Drop-Upcycling*, arXiv:2502.19261, §5.",
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2606.04101",
+  "title": "UltraEP (Wei et al., 2026)",
+  "year": 2026,
+  "topic": "systems/kernels/comm",
+  "source": "code_section",
+  "raw": "Wei et al., 2026, *UltraEP*, arXiv:2606.04101, §8.2 and Fig. 11 (training, resumed at global batch 3,500 for 20 more).",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2412.10302",
+  "title": "DeepSeek-VL2 (source text truncated to \"DeepSeek-V\"; arXiv id matches DeepSeek-VL2 - UNVERIFIED title)",
+  "year": 2024,
+  "topic": "architecture/expert design",
+  "source": "code_section",
+  "raw": "Wu et al., 2024, *DeepSeek-V*, arXiv:2412.10302, §2.",
+  "in_library": true
+ },
+ {
+  "id": "arXiv:2601.02780",
+  "title": "MiMo-V2-Flash Technical Report",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "code_section",
+  "raw": "Xiaomi, 2026, *MiMo-V2-Flash Technical Report*, arXiv:2601.02780.",
+  "in_library": false
+ },
+ {
+  "id": "arXiv:2605.05365",
+  "title": "ZAYA1-8B Technical Report",
+  "year": 2026,
+  "topic": "model reports",
+  "source": "code_section",
+  "raw": "Zyphra, 2026, *ZAYA1-8B Technical Report*, arXiv:2605.05365, §II-A2.",
+  "in_library": false
+ }
+]

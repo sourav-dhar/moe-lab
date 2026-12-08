@@ -101,4 +101,7 @@ papers/deepseek/
 | 2025-12 | DeepSeek-V3.2: Pushing the Frontier of Open LLMs (2512.02556) | arXiv | `2025-12_2512.02556_DeepSeek-V3.2_Pushing_the_Frontier_of_Open_LLMs.pdf` | Y |
 | 2026-01 | DeepSeek-OCR 2 | github.com/deepseek-ai/DeepSeek-OCR-2 | `2026-01_github_DeepSeek-OCR-2.pdf` | N |
 
-Not found: DeepSeek-V4 (no public tech report / repo as of 2026-12-08).
+| 2026-04 | DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence (2606.19348) | arXiv | `2026-04_2606.19348_DeepSeek-V4.pdf` | Y |
+| 2026-09 | DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression (2609.19969) | arXiv | `2026-09_2609.19969_DeepSeek-V4-1-Flash.pdf` | Y |
+
+(An earlier version of this index said V4 had no public report; that was wrong. Found through the Hugging Face MoE handbook's bibliography.)
