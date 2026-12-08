@@ -143,7 +143,7 @@ Seventeen MoEs trained **from scratch for 30M tokens**, changing one thing at a 
 | aux, counted per sequence | 4.7959 | 0.23 | 0 | 3.48 | — | 139,320 |
 | aux, counted per 4 sequences | 4.6699 | 0.27 | 0 | 3.54 | — | 142,246 |
 | bias γ = 1e-3 | 4.6067 | 1.07 | 2 | 3.62 | — | 62,802 |
-| **bias γ = 1e-3 + seq 1e-4** (V5 recipe) | 4.6569 | 0.39 | 0 | 3.69 | — | 103,028 |
+| **bias γ = 1e-3 + seq 1e-4** (DeepSeek-V3 recipe) | 4.6569 | 0.39 | 0 | 3.69 | — | 103,028 |
 | bias γ = 1e-2 | 4.7899 | 0.08 | 0 | 3.60 | — | 134,320 |
 | bias, softmax scores | 4.6623 | 0.16 | 0 | 2.77 | — | 121,848 |
 | capacity factor 1.0 | 4.6748 | 0.23 | 0 | 3.45 | 4.6% | 186,079 |
@@ -357,5 +357,5 @@ python tools/export_site.py                                  # docs/data.js for 
 * D. Dai et al. *DeepSeekMoE*, 2024 (fine-grained and shared experts) · DeepSeek-V3 report, 2024 (bias balancing)
 * L. Wang et al. *Auxiliary-Loss-Free Load Balancing*, 2024 · Qwen team, *Global-batch load balancing*, 2025
 * N. Muennighoff et al. *OLMoE*, 2024 · Mixtral routing analysis, 2024 · *Super Experts*, 2025 · *REAP*, 2025
-* T. Gale et al. *MegaBlocks*, 2022 (dropless) · Lightning LM report, 2026 (clone families, probabilistic selection)
+* T. Gale et al. *MegaBlocks*, 2022 (dropless) · Komatsuzaki et al. *Sparse Upcycling*, 2022 · Qwen Team, *Qwen1.5-MoE*, 2024 (partitioned upcycling); clone-family collapse and probabilistic selection are examined in this repo
 * The papers behind every claim: [`papers/moe/INDEX.md`](papers/moe/INDEX.md) and [`papers/deepseek/INDEX.md`](papers/deepseek/INDEX.md)

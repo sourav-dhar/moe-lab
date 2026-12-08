@@ -127,7 +127,7 @@ def balance_runs():
         'bal-aux-seq':       _bal('bal-aux-seq', **sm, aux_alpha=0.01, aux_scope=1),   # scope: each sequence
         'bal-aux-g4':        _bal('bal-aux-g4', **sm, aux_alpha=0.01, aux_scope=4),    # scope: 4 sequences
         'bal-bias':          _bal('bal-bias', balance='bias', seq_aux=0.0),
-        'bal-bias-seq':      _bal('bal-bias-seq', balance='bias', seq_aux=1e-4),       # DeepSeek-V3 / V5 recipe
+        'bal-bias-seq':      _bal('bal-bias-seq', balance='bias', seq_aux=1e-4),       # DeepSeek-V3 recipe
         'bal-bias-fast':     _bal('bal-bias-fast', balance='bias', bias_gamma=1e-2),
         'bal-bias-softmax':  _bal('bal-bias-softmax', score='softmax', balance='bias'),
         'bal-cf1':           _bal('bal-cf1', **sm, aux_alpha=0.01, capacity_factor=1.0),
