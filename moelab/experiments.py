@@ -89,7 +89,7 @@ def seam_runs():
 
 
 def lr_runs():
-    """Tune both sides (Session 11): is 2e-3, the dense model's learning rate, right for a freshly upcycled MoE?
+    """Tune both sides: is 2e-3, the dense model's learning rate, right for a freshly upcycled MoE?
     The no-scale conversion behaves like a lower expert learning rate; these runs test that directly."""
     S_ = seam_runs()
     out = {}

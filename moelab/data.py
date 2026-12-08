@@ -75,4 +75,4 @@ class Windows:
 
 def data_dir():
     from .store import profile
-    return Path(os.environ.get('S14_DATA', Path(__file__).resolve().parents[1] / 'data' / f'fwe-{profile()}'))
+    return Path(os.environ.get('MOELAB_DATA', Path(__file__).resolve().parents[1] / 'data' / f'fwe-{profile()}'))

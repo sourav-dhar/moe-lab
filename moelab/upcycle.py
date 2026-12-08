@@ -1,4 +1,4 @@
-"""Growing a mixture-of-experts model from one that already works (lesson §15).
+"""Growing a mixture-of-experts model from one that already works (Sparse Upcycling).
 
 Dense -> MoE.  The dense SwiGLU has H = 1,024 neurons; neuron j is (gate row j, up row j, down column j), so any
 set S of neurons is itself a smaller SwiGLU, and an expert is simply "the network restricted to S".

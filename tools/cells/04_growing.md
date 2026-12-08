@@ -1,7 +1,7 @@
 %%md
 # 04 · Growing: from 16 experts to 64, and the clone families
 
-Notebook 02 converted the dense model straight into 64 experts. The Lightning LM path in the lesson (§15) grows in **stages**: dense → a few experts → many experts. This notebook does that at small scale and asks the questions the lesson raises about the second step.
+Notebook 02 converted the dense model straight into 64 experts. Staged upcycling grows in **stages**: dense → a few experts → many experts. This notebook does that at small scale and asks the questions the literature raises about the second step.
 
 ```
 token clock   0 ──────── 50M ──────────── 75M ──────────── 100M
@@ -23,7 +23,7 @@ At 75M every one of the 16 experts is cloned 4 times, so expert *f* becomes the 
 | `grow-clone-k32` | exact copies, **top-k 8 → 32** (Microsoft's "double top-k") | hard | bias |
 | `stageA-cont` | no growth: 16 experts continue | — | bias |
 
-**A prediction before running.** With identical clones, a token's top-8 no longer means "8 different experts". The 4 clones of its favourite family all score the same, so top-8 picks **the 4 clones of each of its 2 best families**. A token that used 8 different slices of knowledge before the growth now uses 2, and the families that were nobody's top-2 receive no tokens at all. Only top-32 (= 8 × 4) keeps every token's old choice intact. That is why the seam of every k = 8 growth jumps, and the lesson's *"collapse along clone families"* is the question of whether the families ever spread out again.
+**A prediction before running.** With identical clones, a token's top-8 no longer means "8 different experts". The 4 clones of its favourite family all score the same, so top-8 picks **the 4 clones of each of its 2 best families**. A token that used 8 different slices of knowledge before the growth now uses 2, and the families that were nobody's top-2 receive no tokens at all. Only top-32 (= 8 × 4) keeps every token's old choice intact. That is why the seam of every k = 8 growth jumps, and the known failure mode of *collapse along clone families* (Orthogonal Growth) is the question of whether the families ever spread out again.
 
 %%setup
 
@@ -62,7 +62,7 @@ ax.set_title('Growing 16 → 64 experts: the jump and the recovery'); viz.save(f
 From the routing traces: for every token of the fixed probe batch, how many **different families** its 8 experts come from (8 = as diverse as stage A; 2 = the identical-clone prediction above), and how many clones of each family receive no token at all.
 
 %%code
-FAM = A('families')                 # s14/analysis.py: distinct families among each token's experts, per snapshot
+FAM = A('families')                 # moelab/analysis.py: distinct families among each token's experts, per snapshot
 
 fig, axes = plt.subplots(1, 2, figsize=(14, 4.3))
 GROW = [k for k in G if k.startswith('grow')]
@@ -80,7 +80,7 @@ axes[0].legend(fontsize=7.5); fig.tight_layout(); viz.save(fig, '04_families'); 
 print('grey band: the probabilistic-selection window of the *-prob runs')
 
 %%code
-from s14.gif import read_loads
+from moelab.gif import read_loads
 fig, axes = plt.subplots(2, 4, figsize=(16, 6), sharey=True)
 for ax, n in zip(axes.flat, GROW):
     rows = read_loads(n)

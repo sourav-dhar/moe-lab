@@ -1,5 +1,5 @@
 """What an MoE step costs on one GPU: tokens/s and peak memory for the dense model and the MoE variants, at the
-training batch (32 x 1,024).  Lesson §6 says compute follows the active parameters and memory follows the
+training batch (32 x 1,024).  Compute follows the active parameters and memory follows the
 total; this measures how far a single-GPU PyTorch implementation is from that ideal, and why."""
 from __future__ import annotations
 

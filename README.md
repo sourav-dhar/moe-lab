@@ -2,11 +2,11 @@
 
 # One Becomes Many
 
-**ERA V5 · Session 14** · *A dense GPT, cut open and rebuilt as experts eight ways, then balanced, grown and dissected*
+**Dense → sparse** · *A dense GPT, cut open and rebuilt as experts eight ways, then balanced, grown and dissected*
 
 I trained a dense 21M-active GPT on 50M FineWeb-Edu tokens, turned its feed-forward network into a mixture-of-experts eight different ways, and kept every one of them training on the next 50M tokens. Then I made routers collapse and stopped them sixteen ways, grew 16 experts into 64 nine ways, and took the trained experts apart. Every number below comes from a training log in this repo.
 
-[**🕹️ Companion site**](https://sourav-dhar.github.io/era-v5-s14-moe/) · [**📓 Notebooks**](notebooks/) · [**Training logs**](logs/full/) · [Results JSON](results/full/) · [The MoE layer](s14/moe.py) · [The conversions](s14/upcycle.py)
+[**🕹️ Companion site**](https://sourav-dhar.github.io/moe-lab/) · [**📓 Notebooks**](notebooks/) · [**Training logs**](logs/full/) · [Results JSON](results/full/) · [The MoE layer](moelab/moe.py) · [The conversions](moelab/upcycle.py)
 
 </div>
 
@@ -16,15 +16,15 @@ I trained a dense 21M-active GPT on 50M FineWeb-Edu tokens, turned its feed-forw
 
 ## At a glance
 
-| The brief asked | What I measured |
+| Research question | What I measured |
 |---|---|
-| **Train a Linear model** | A dense GPT (the Session 13 model with the lesson's SwiGLU expert formula as its FFN: 12 layers × 384, 21.2M non-embedding, 40.6M total), 50M FineWeb-Edu tokens on an H100: validation loss **4.4555**. A second seed: 4.4472. |
+| **Train a dense model** | A dense GPT (a pre-norm RoPE GPT whose FFN is a SwiGLU expert: 12 layers × 384, 21.2M non-embedding, 40.6M total), 50M FineWeb-Edu tokens on an H100: validation loss **4.4555**. A second seed: 4.4472. |
 | **…and convert it into an MoE** | Eight conversions of the same checkpoint, all with **the same total (139.9M) and active (40.9M) size**: sparse upcycling (copy, top-1), Switch's gate, exact slicing (64 × 128, top-8), slicing without the routed scaling factor, random partition, drop-upcycling (r = 0.5), and shared + routed. Exact conversions reproduce the dense loss **to the fourth decimal** at step 0 (4.4555 → 4.4555). |
 | **Show they continue to train and reduce loss** | **Every one of them did.** From 4.4555 at the seam to **4.037–4.140** at 100M tokens ([curves](#2--the-seam-every-conversion-keeps-training)). Even the conversion that jumped to **8.50** at step 0 was back under the dense loss within 100 steps. |
 | **Your call on model size and data** | FineWeb-Edu `sample-10BT`, GPT-2 BPE, 105M training tokens, every token seen once. Dense 21M active; MoE 21.5M active / 120.6M non-embedding total (5.6× sparse, between Mixtral's 3.6 and Qwen3's 9.1). |
-| **Beyond the brief** | (a) Upcycled at 2× the dense budget, the best MoE **ties** the dense model (+0.0057, +0.0054 on two seeds), while the same MoE **from scratch beats it** (−0.027): the lesson's budget rule (§15) in my own runs. (b) **An exact seam is not what wins**: the no-scale conversion (jump +4.04) finishes ahead of the exact one. (c) Renormalised top-1 starves the router: **1,000× less gradient**. (d) No balancing: **246 of 768 experts dead** and half the speed, yet within the seed noise (0.03–0.09) on loss; over-steering the balancer costs more. (e) The **z-loss broke a sigmoid router** that uses the bias method (+0.29). (f) Growing 16 → 64 experts with top-8 drops every token to **2.01 distinct families**, exactly as predicted; top-32 keeps the function exact and was the best upcycled run, at 4× compute. (g) Experts carry **4.5–12× more information about the kind of token than about the subject**, and a few of them produce extreme activations that matter 8× more than random ones. |
+| **Further findings** | (a) Upcycled at 2× the dense budget, the best MoE **ties** the dense model (+0.0057, +0.0054 on two seeds), while the same MoE **from scratch beats it** (−0.027): Skywork-MoE's budget rule in my own runs. (b) **An exact seam is not what wins**: the no-scale conversion (jump +4.04) finishes ahead of the exact one. (c) Renormalised top-1 starves the router: **1,000× less gradient**. (d) No balancing: **246 of 768 experts dead** and half the speed, yet within the seed noise (0.03–0.09) on loss; over-steering the balancer costs more. (e) The **z-loss broke a sigmoid router** that uses the bias method (+0.29). (f) Growing 16 → 64 experts with top-8 drops every token to **2.01 distinct families**, exactly as predicted; top-32 keeps the function exact and was the best upcycled run, at 4× compute. (g) Experts carry **4.5–12× more information about the kind of token than about the subject**, and a few of them produce extreme activations that matter 8× more than random ones. |
 
-> The lesson says growing an MoE "keeps what the smaller model already learned, and the hard part is making the copies become different" (§15). I found the second half to be the whole story. Keeping what the dense model knew was easy: four of the eight conversions are exact. Getting 64 identical-looking experts to divide the work took most of the 50M continuation tokens, and that, not the seam, decided which conversion won.
+> The usual account of growing an MoE (Sparse Upcycling, Drop-Upcycling) is that it keeps what the smaller model already learned, and that the hard part is making the copies become different. I found the second half to be the whole story. Keeping what the dense model knew was easy: four of the eight conversions are exact. Getting 64 identical-looking experts to divide the work took most of the 50M continuation tokens, and that, not the seam, decided which conversion won.
 
 ---
 
@@ -32,8 +32,8 @@ I trained a dense 21M-active GPT on 50M FineWeb-Edu tokens, turned its feed-forw
 
 | | |
 |---|---|
-| **Model** | GPT, 12 layers × 384 wide × 6 heads, pre-norm **RMSNorm**, RoPE, no biases, LM head tied to the 50,304 × 384 embedding. The FFN is the lesson's expert (§3), $E(x) = W^{down}(\text{SiLU}(W^{gate}x) \odot W^{up}x)$, **SwiGLU of width 1,024** = 8 slices of 128, the way the lesson's 6,144 = 8 × 768. 3 × 384 × 1,024 = 1.18M weights per layer, exactly Session 13's GELU MLP. |
-| **MoE** | 64 experts × 128 wide, top-8 (or 8 × 1,024 top-1, or shared 512 + 60 × 128 top-4): **8× the FFN weights, the same FFN work per token**. Sigmoid scores, top-k rescaled to sum to 1, routed scaling factor where the conversion needs it, auxiliary-loss-free bias balancing (γ = 0.001) + a 1e-4 sequence-level loss, **router in fp32**, **dropless** grouped dispatch. Every choice is a config field in [`s14/moe.py`](s14/moe.py). |
+| **Model** | GPT, 12 layers × 384 wide × 6 heads, pre-norm **RMSNorm**, RoPE, no biases, LM head tied to the 50,304 × 384 embedding. The FFN is the standard gated expert, $E(x) = W^{down}(\text{SiLU}(W^{gate}x) \odot W^{up}x)$, **SwiGLU of width 1,024** = 8 slices of 128, the way Qwen3-30B-A3B's 6,144 = 8 × 768. 3 × 384 × 1,024 = 1.18M weights per layer, exactly a standard 4×-wide GELU MLP. |
+| **MoE** | 64 experts × 128 wide, top-8 (or 8 × 1,024 top-1, or shared 512 + 60 × 128 top-4): **8× the FFN weights, the same FFN work per token**. Sigmoid scores, top-k rescaled to sum to 1, routed scaling factor where the conversion needs it, auxiliary-loss-free bias balancing (γ = 0.001) + a 1e-4 sequence-level loss, **router in fp32**, **dropless** grouped dispatch. Every choice is a config field in [`moelab/moe.py`](moelab/moe.py). |
 | **Data** | FineWeb-Edu `sample-10BT`, GPT-2 BPE: **105M training tokens** and 2M held-out tokens from separate documents, cut into 1,025-token windows and shuffled once with a fixed seed. |
 | **The token clock** | Every run lives on one clock from 0 to 100M. Dense: 0 → 50M. Every conversion: 50M → 100M, **on the windows that come next**, so no token is ever seen twice and every arm sees the same tokens. LR: warmup-stable-decay (2M warmup, flat 2e-3, linear decay over 85–100M to 10%); a continuation re-warms over 1M tokens because it starts with a fresh AdamW. The dense control restarts the same way (and `dense-full`, trained straight through, shows the restart costs **0.002**). |
 | **Training** | AdamW (0.9, 0.95), clip 1.0, batch 32 × 1,024, bf16 autocast with an fp32 residual stream, weight decay 0, dropout 0. |
@@ -46,7 +46,7 @@ I trained a dense 21M-active GPT on 50M FineWeb-Edu tokens, turned its feed-forw
 
 ## 1 · The dense model, and the arithmetic
 
-The lesson's §1 table, as functions in [`s14/theory.py`](s14/theory.py) and checked by the tests (30.53B total, 3.35B active, 455 GiB of training state, 20.1 GFLOP per token, 45.1 GB of all-to-all, 87.4 GiB per B200), and the same arithmetic at this repo's scale:
+The Qwen3-30B-A3B accounting (total vs active parameters, training state, FLOPs, all-to-all), as functions in [`moelab/theory.py`](moelab/theory.py) and checked by the tests (30.53B total, 3.35B active, 455 GiB of training state, 20.1 GFLOP per token, 45.1 GB of all-to-all, 87.4 GiB per B200), and the same arithmetic at this repo's scale:
 
 | | total | active | non-embedding total ÷ active | FLOP / token | training state |
 |---|--:|--:|--:|--:|--:|
@@ -58,7 +58,7 @@ The lesson's §1 table, as functions in [`s14/theory.py`](s14/theory.py) and che
 
 <p align="center"><img src="figures/01_accounting.png" width="85%"></p>
 
-**What a step costs.** On paper the MoE does the dense model's FLOPs. On one H100 it trains at **72–150k tokens/s against the dense model's 350k**. The difference is the dispatch machinery of §11 and §16 run on one GPU: route 32,768 tokens, sort 262,144 (token, expert) assignments, gather, run 64 small matmuls, scatter back. None of that is matrix math. And when the load is uneven, every padded expert block grows to the busiest expert's size: the collapsed runs ran at **48k**, the capacity-factor runs, whose shapes never change, at **186k**.
+**What a step costs.** On paper the MoE does the dense model's FLOPs. On one H100 it trains at **72–150k tokens/s against the dense model's 350k**. The difference is the dispatch machinery (MegaBlocks-style grouped dispatch, expert-parallel all-to-all) run on one GPU: route 32,768 tokens, sort 262,144 (token, expert) assignments, gather, run 64 small matmuls, scatter back. None of that is matrix math. And when the load is uneven, every padded expert block grows to the busiest expert's size: the collapsed runs ran at **48k**, the capacity-factor runs, whose shapes never change, at **186k**.
 
 <p align="center"><img src="figures/01_dense.png" width="90%"></p>
 
@@ -85,7 +85,7 @@ At 50M tokens the dense model scores **4.4555**. Each conversion starts from tha
 <p align="center"><img src="figures/02_seam.png" width="100%"></p>
 <p align="center"><img src="figures/02_curves.png" width="100%"></p>
 
-**The brief, answered.** Every conversion kept training, and every one reduced the loss: from 4.4555 at the seam to between **4.0365 and 4.1404** at 100M. The conversions that broke the function healed fast: drop-upcycling was back to 4.58 after 100 steps, the no-scale slice from 8.50 to 4.54.
+**Answer.** Every conversion kept training, and every one reduced the loss: from 4.4555 at the seam to between **4.0365 and 4.1404** at 100M. The conversions that broke the function healed fast: drop-upcycling was back to 4.58 after 100 steps, the no-scale slice from 8.50 to 4.54.
 
 ### What I learned at the seam
 
@@ -99,7 +99,7 @@ At 50M tokens the dense model scores **4.4555**. Each conversion starts from tha
 
 **4 · Copies diverge on their own.** Even the router-starved copies did not stay identical: their mean cosine similarity fell from 0.96 to **0.71**, because each copy was trained on different tokens. Drop-upcycled clones started at 0.25 and stayed low (0.17).
 
-**5 · The lesson's budget rule, in my runs.** This setup sits exactly on Skywork's line (§15): the MoE phase costs as much as the whole dense phase, 2×. There the best upcycled MoE only **ties** the dense model trained on the same tokens, while the **same MoE trained from scratch beats the dense model by 0.027** at the same active compute. It is not ahead all the way: it trails the dense model by up to 0.16 for most of the run, draws level at 72.5M tokens, overtakes it at 75M, and widens the lead through the learning-rate decay (−0.012 at 85M, −0.027 at 100M). The MoE's extra capacity pays only once it has seen enough tokens, which is OLMoE's catch-up observation at small scale. The total-parameter-matched dense model, at 3.4× the compute, reaches 3.9686; the from-scratch MoE recovers **44% of that gap at 1× compute**.
+**5 · The upcycling budget rule, in my runs.** This setup sits exactly on Skywork-MoE's line: the MoE phase costs as much as the whole dense phase, 2×. There the best upcycled MoE only **ties** the dense model trained on the same tokens, while the **same MoE trained from scratch beats the dense model by 0.027** at the same active compute. It is not ahead all the way: it trails the dense model by up to 0.16 for most of the run, draws level at 72.5M tokens, overtakes it at 75M, and widens the lead through the learning-rate decay (−0.012 at 85M, −0.027 at 100M). The MoE's extra capacity pays only once it has seen enough tokens, which is OLMoE's catch-up observation at small scale. The total-parameter-matched dense model, at 3.4× the compute, reaches 3.9686; the from-scratch MoE recovers **44% of that gap at 1× compute**.
 
 <p align="center"><img src="figures/02_scratch.png" width="80%"></p>
 
@@ -113,7 +113,7 @@ At 50M tokens the dense model scores **4.4555**. Each conversion starts from tha
 
 The dense control differs by 0.0007 between seeds, and the gap is the same to within 0.0003. The tie is real: at this budget the upcycled MoE is 0.005 behind, not ahead.
 
-**7 · Tune both sides.** Every arm above re-warmed to the dense model's peak learning rate, 2e-3. The no-scale slice, whose experts move the output 8× less per update, beat the exact slice, which suggested the upcycled experts want a smaller step. Session 11's rule is that a comparison means nothing until both sides are tuned, so the dense control and two conversions were rerun at 1e-3 and 5e-4:
+**7 · Tune both sides.** Every arm above re-warmed to the dense model's peak learning rate, 2e-3. The no-scale slice, whose experts move the output 8× less per update, beat the exact slice, which suggested the upcycled experts want a smaller step. A comparison means nothing until both sides are tuned, so the dense control and two conversions were rerun at 1e-3 and 5e-4:
 
 | arm | lr 2e-3 | lr 1e-3 | lr 5e-4 |
 |---|--:|--:|--:|
@@ -167,15 +167,15 @@ A from-scratch MoE at 30M tokens moves by **0.03–0.09 between seeds alone**, s
 
 **Collapse is real, and it keeps going.** With no balancing the softmax router left **246 of 768 experts dead**, and the count was *still rising* at 30M tokens (from about 145 at 13M); the sigmoid router left 112. Their losses sit inside the noise band of the balanced runs. At this budget collapse costs **parameters and throughput** (48k vs 103–137k tokens/s, because the busiest expert sets the size of every padded block), not measurable quality: the 8 experts a token still gets are enough for 30M tokens.
 
-**Balancing too hard costs quality, and it is the one balancing effect above the noise.** A bias step of 1e-2 over-steers: MaxVio 0.08, and **+0.13 to +0.18** against γ = 1e-3. Switch's auxiliary loss at α = 0.01 and 0.1 sits at the bad end of the balanced runs (4.707, 4.719), but α = 0.001's two seeds (4.639, 4.727) straddle it, so §12's "large α hurts perplexity" is suggested here, not shown.
+**Balancing too hard costs quality, and it is the one balancing effect above the noise.** A bias step of 1e-2 over-steers: MaxVio 0.08, and **+0.13 to +0.18** against γ = 1e-3. Switch's auxiliary loss at α = 0.01 and 0.1 sits at the bad end of the balanced runs (4.707, 4.719), but α = 0.001's two seeds (4.639, 4.727) straddle it, so Switch's "large α hurts perplexity" is suggested here, not shown.
 
 **The z-loss broke the router.** On a sigmoid router with the bias method, ST-MoE's z-loss (designed for softmax routers) pushed every logit strongly negative (z from 17 to **0.2**). The scores shrank to about 0.02, the bias balancer's fixed 0.001 steps became comparable to the scores themselves, and **the bias, not the router, chose the experts**. Loss **+0.29**, three times the seed spread and the worst run in the study. Two recipes that each work alone do not compose.
 
-**Scope (§14).** Counting the Switch loss over each sequence forces every sequence to use every expert: within-sequence expert entropy **0.993**, against 0.988 over groups of 4 sequences, 0.984 over the whole batch, and 0.72 with no balancing. That is the mechanism the Qwen team blamed for blocking specialisation, measured directly. Its loss (+0.089 against whole-batch) is at the edge of the noise.
+**Scope (global-batch balancing, Qwen).** Counting the Switch loss over each sequence forces every sequence to use every expert: within-sequence expert entropy **0.993**, against 0.988 over groups of 4 sequences, 0.984 over the whole batch, and 0.72 with no balancing. That is the mechanism the Qwen team blamed for blocking specialisation, measured directly. Its loss (+0.089 against whole-batch) is at the edge of the noise.
 
-**Capacity (§11).** Factor 1.0 still dropped 4.6% of (token, expert) assignments at the end of training and factor 1.25 dropped 0.3%; neither ended worse than dropless (−0.033, −0.052, inside the noise), so MegaBlocks' quality gain from dropless routing does not show at 30M tokens. What capacity bought was speed: fixed shapes ran **1.35× faster** than dropless on one GPU.
+**Capacity (GShard, Switch, MegaBlocks).** Factor 1.0 still dropped 4.6% of (token, expert) assignments at the end of training and factor 1.25 dropped 0.3%; neither ended worse than dropless (−0.033, −0.052, inside the noise), so MegaBlocks' quality gain from dropless routing does not show at 30M tokens. What capacity bought was speed: fixed shapes ran **1.35× faster** than dropless on one GPU.
 
-**Router precision (§7).** A bf16 router did not diverge at this scale (4.6248) and router init at the usual scale did not hurt (4.6004). Switch's instability came from a far larger model; both are within noise here.
+**Router precision (Switch).** A bf16 router did not diverge at this scale (4.6248) and router init at the usual scale did not hurt (4.6004). Switch's instability came from a far larger model; both are within noise here.
 
 ---
 
@@ -201,7 +201,7 @@ Stage A converts the dense model into **16 experts × 128, top-8** (exact slicin
 
 **Families spread out again, but never fully.** Distinct families per token recovered to **5–6 within 5M tokens** and ended at 5.9–6.6, never back to 8.
 
-**Probabilistic selection protects clones from dying, not the loss.** Without balancing, hard top-k left **105 experts dead**; sampling the top-8 from the router's softmax for the first 5M tokens cut that to **42**: the Lightning LM effect (§15) at small scale. With the bias balancer on, no expert died either way, and probabilistic selection *slowed* the families' recovery during its window (3.3 vs 5.6 families per token at 80M) and ended 0.018 worse.
+**Probabilistic selection protects clones from dying, not the loss.** Without balancing, hard top-k left **105 experts dead**; sampling the top-8 from the router's softmax for the first 5M tokens cut that to **42**: the staged-growth effect at small scale. With the bias balancer on, no expert died either way, and probabilistic selection *slowed* the families' recovery during its window (3.3 vs 5.6 families per token at 80M) and ended 0.018 worse.
 
 **Switching probabilistic selection off is a cliff.** With the bias balancer on, the step at which sampling gives way to hard top-k (80M tokens) **killed 70 clones at once**; the balancer revived them within about 5M tokens. Without balancing, dead clones kept climbing to the end (120 hard, 45 probabilistic). A sampling window needs a ramp down, not a switch.
 
@@ -215,9 +215,9 @@ Stage A also says something about the direct conversions: with 16 experts it was
 
 ## 5 · Inside the experts
 
-All on held-out text, from the trained models of §2 (`up-shared`, the best conversion, and `moe-scratch`).
+All on held-out text, from the trained models of section 2 (`up-shared`, the best conversion, and `moe-scratch`).
 
-**Kind of token, not subject (§9).** The mutual information between a token's class (punctuation, digit, newline, function word, capitalised word, word start, word piece) and its experts is **4.5× (upcycled) to 12× (scratch)** the mutual information between its document's topic (math, biology, history, health, computing, physics/chemistry) and its experts. The first layer of the upcycled model carries the most (0.41). **Topic information rises in the last two layers** (to 0.10–0.13), the lesson's observation that later layers route by what the model is about to predict.
+**Kind of token, not subject (OLMoE).** The mutual information between a token's class (punctuation, digit, newline, function word, capitalised word, word start, word piece) and its experts is **4.5× (upcycled) to 12× (scratch)** the mutual information between its document's topic (math, biology, history, health, computing, physics/chemistry) and its experts. The first layer of the upcycled model carries the most (0.41). **Topic information rises in the last two layers** (to 0.10–0.13), consistent with reports that later layers route by what the model is about to predict.
 
 <p align="center"><img src="figures/05_type_vs_topic.png" width="100%"></p>
 
@@ -225,7 +225,7 @@ All on held-out text, from the trained models of §2 (`up-shared`, the best conv
 
 **A few experts matter far more than the rest (Super Experts).** In the from-scratch MoE, three experts produce activations up to **2,464**. Masking those three costs **+0.0195**; masking three random experts costs +0.0023 (range +0.0017 to +0.0030): **8×**.
 
-**Pruning (REAP).** Removing the half of every layer's experts with the lowest REAP score (router-weighted output norm) costs the upcycled model **+0.022 (0.5%)**: the lesson's "half the experts can be removed with under 2% loss" holds for it. The from-scratch MoE loses **+0.227**: its experts are less redundant. In both, REAP beats random, and in the from-scratch model removing the *least-used* experts first is **worse than random** (+0.600 vs +0.405): rarely chosen experts are not unimportant ones.
+**Pruning (REAP).** Removing the half of every layer's experts with the lowest REAP score (router-weighted output norm) costs the upcycled model **+0.022 (0.5%)**: the REAP report that half the experts can be removed with under 2% loss holds for it. The from-scratch MoE loses **+0.227**: its experts are less redundant. In both, REAP beats random, and in the from-scratch model removing the *least-used* experts first is **worse than random** (+0.600 vs +0.405): rarely chosen experts are not unimportant ones.
 
 <p align="center"><img src="figures/05_pruning.png" width="100%"></p>
 
@@ -237,7 +237,7 @@ All on held-out text, from the trained models of §2 (`up-shared`, the best conv
 
 ## 6 · Placing the experts: expert parallelism with real routing
 
-Lesson §16 places 128 experts on 8 GPUs. The same layout for the 64-expert `up-partition` model, **8 experts per GPU**, with its **real routing** on 131k held-out tokens:
+Qwen3-30B-A3B places 128 experts on 8 GPUs under expert parallelism. The same layout for the 64-expert `up-partition` model, **8 experts per GPU**, with its **real routing** on 131k held-out tokens:
 
 | | measured |
 |---|--:|
@@ -247,48 +247,48 @@ Lesson §16 places 128 experts on 8 GPUs. The same layout for the 64-expert `up-
 | GPU-level MaxVio, experts placed by measured load (EPLB-style greedy) | **0.004** mean, 0.015 worst |
 | all-to-all per 1,024-token sequence (dispatch + combine, fwd + bwd) | 264 MB: **0.59 ms** on NVLink 4, 5.3 ms on one 50 GB/s network card |
 
-Expert-level balance (MaxVio 0.37 in this model) mostly averages out across 8 experts per GPU, and placing by measured load removes 90% of what is left. That is DeepSeek's EPLB idea (§17) working on a model 10⁴× smaller.
+Expert-level balance (MaxVio 0.37 in this model) mostly averages out across 8 experts per GPU, and placing by measured load removes 90% of what is left. That is DeepSeek's EPLB idea working on a model 10⁴× smaller.
 
 <p align="center"><img src="figures/05_ep.png" width="90%"></p>
 
 ---
 
-## Lesson claims, checked
+## Published claims, checked
 
-| § | The lesson says | What I measured | |
+| Source | The literature says | What I measured | |
 |---|---|---|:-:|
-| §15 | Growing keeps what the smaller model already learned | Exact conversions reproduce the dense loss at step 0 to 4 decimals; every conversion kept training to 4.04–4.14 | ✅ |
-| §15 | Upcycling pays only below ~2× the dense budget (Skywork) | At exactly 2×: upcycled +0.0057/+0.0054 (two seeds) vs dense; from scratch −0.027 | ✅ |
-| §15 | The hard part is making copies different | Fine-grained conversions spent 23–45M of 50M tokens at MaxVio > 1 while clones separated; that, not the seam, set the ranking | ✅ |
-| §15 | Clones need probabilistic selection early, or they die | Without balancing: 105 → 42 dead. With the bias method nobody died, and it did not help the loss | ⚠️ depends on balancing |
-| §15 / Orthogonal Growth | Keeping top-k fixed when growing performs worse | Top-8 after ×4 cloning: 2.01 families per token, +1.59 jump. Top-32: exact | ✅ and why |
-| §5 | An MoE reaches a bigger dense model's quality for a small one's compute | From scratch, after overtaking at 75M: 44% of the way to the 8× FFN dense model at 1× compute (3.4× less) | ✅ partly |
-| §7 | The routed scaling factor restores the layer's output size | Without it: +4.04 at the seam (each slice counts 1/8) | ✅ |
-| §7 | Switch diverged with a bf16 router | No divergence at this scale (4.6248 vs 4.6569 fp32) | ⚠️ scale |
-| §9 | Experts specialise by kind of token, not subject | Token class MI 4.5–12× topic MI; topic rises only in the last layers | ✅ |
-| §9 | Consecutive tokens share experts above chance | First choice repeated 3–19% vs 1.6%, rising with depth | ✅ |
-| §9 | A few experts matter far more (Super Experts) | Top-3 by activation: +0.0195 vs +0.0023 random | ✅ |
-| §9 | Half the experts can be removed with <2% loss (REAP) | Upcycled: +0.5%. From scratch: +5.7% | ⚠️ model-dependent |
-| §9 | Routing is 60% settled after 1% of training (OLMoE) | 4–22% at 2.5–5% here; OLMoE's 1% is 500× this run | ⚠️ scale |
-| §10 | A router left alone favours a few; the rest stop learning | 246 dead of 768, still rising at 30M | ✅ |
-| §11 | Dropping tokens costs quality | Capacity 1.0 (4.6% dropped) and 1.25 ended 0.033 / 0.052 *better* than dropless; 1.35× faster | ❌ not at this scale |
-| §12 | Small α collapses, large α hurts perplexity | α 0.001 → 0.01 → 0.1: 4.639 → 4.707 → 4.719, but α = 0.001's second seed is 4.727: inside the 0.03–0.09 seed spread | ⚠️ within noise |
-| §12 | The z-loss keeps the router stable | On a sigmoid + bias router it destroyed routing (+0.29) | ❌ for this recipe |
-| §13 | The bias balances without touching the language gradient | γ = 1e-3: 2 dead, MaxVio 1.07; γ = 1e-2 over-steers (+0.13–0.18, above the noise) | ✅ |
-| §14 | Balancing small groups blocks specialisation | Per-sequence: the most uniform use inside each sequence (entropy 0.993 vs 0.984); loss +0.089, at the edge of the noise | ✅ mechanism |
-| §16 | Every token travels; keep EP inside a node | 12.5% of copies stay home; 0.59 ms NVLink vs 5.3 ms network per sequence | ✅ |
+| Sparse Upcycling | Growing keeps what the smaller model already learned | Exact conversions reproduce the dense loss at step 0 to 4 decimals; every conversion kept training to 4.04–4.14 | ✅ |
+| Skywork-MoE | Upcycling pays only below ~2× the dense budget (Skywork) | At exactly 2×: upcycled +0.0057/+0.0054 (two seeds) vs dense; from scratch −0.027 | ✅ |
+| Drop-Upcycling | The hard part is making copies different | Fine-grained conversions spent 23–45M of 50M tokens at MaxVio > 1 while clones separated; that, not the seam, set the ranking | ✅ |
+| Growth literature | Clones need probabilistic selection early, or they die | Without balancing: 105 → 42 dead. With the bias method nobody died, and it did not help the loss | ⚠️ depends on balancing |
+| Orthogonal Growth | Keeping top-k fixed when growing performs worse | Top-8 after ×4 cloning: 2.01 families per token, +1.59 jump. Top-32: exact | ✅ and why |
+| Switch · GLaM | An MoE reaches a bigger dense model's quality for a small one's compute | From scratch, after overtaking at 75M: 44% of the way to the 8× FFN dense model at 1× compute (3.4× less) | ✅ partly |
+| DeepSeek-V3 | The routed scaling factor restores the layer's output size | Without it: +4.04 at the seam (each slice counts 1/8) | ✅ |
+| Switch Transformer | Switch diverged with a bf16 router | No divergence at this scale (4.6248 vs 4.6569 fp32) | ⚠️ scale |
+| OLMoE | Experts specialise by kind of token, not subject | Token class MI 4.5–12× topic MI; topic rises only in the last layers | ✅ |
+| OLMoE · Mixtral | Consecutive tokens share experts above chance | First choice repeated 3–19% vs 1.6%, rising with depth | ✅ |
+| Super Experts | A few experts matter far more (Super Experts) | Top-3 by activation: +0.0195 vs +0.0023 random | ✅ |
+| REAP | Half the experts can be removed with <2% loss (REAP) | Upcycled: +0.5%. From scratch: +5.7% | ⚠️ model-dependent |
+| OLMoE | Routing is 60% settled after 1% of training (OLMoE) | 4–22% at 2.5–5% here; OLMoE's 1% is 500× this run | ⚠️ scale |
+| Shazeer 2017 · Switch | A router left alone favours a few; the rest stop learning | 246 dead of 768, still rising at 30M | ✅ |
+| MegaBlocks | Dropping tokens costs quality | Capacity 1.0 (4.6% dropped) and 1.25 ended 0.033 / 0.052 *better* than dropless; 1.35× faster | ❌ not at this scale |
+| Switch Transformer | Small α collapses, large α hurts perplexity | α 0.001 → 0.01 → 0.1: 4.639 → 4.707 → 4.719, but α = 0.001's second seed is 4.727: inside the 0.03–0.09 seed spread | ⚠️ within noise |
+| ST-MoE | The z-loss keeps the router stable | On a sigmoid + bias router it destroyed routing (+0.29) | ❌ for this recipe |
+| DeepSeek-V3 | The bias balances without touching the language gradient | γ = 1e-3: 2 dead, MaxVio 1.07; γ = 1e-2 over-steers (+0.13–0.18, above the noise) | ✅ |
+| Qwen global-batch balancing | Balancing small groups blocks specialisation | Per-sequence: the most uniform use inside each sequence (entropy 0.993 vs 0.984); loss +0.089, at the edge of the noise | ✅ mechanism |
+| DeepSeek-V3 · Qwen3 | Every token travels; keep EP inside a node | 12.5% of copies stay home; 0.59 ms NVLink vs 5.3 ms network per sequence | ✅ |
 
 ---
 
 ## What it cost
 
-All on Modal H100 80GB at $3.95/GPU-hour, including evaluation: ****$20.73 for 51 training runs, 5.2 GPU-hours**, plus about $1 of analysis, benchmarks and failed attempts**. Per run: [`results/full/run_*.json`](results/full/) (`cost_usd`, `wall_s`). The MoE runs cost 2–5× the dense runs per token for the reasons in §1.
+All on Modal H100 80GB at $3.95/GPU-hour, including evaluation: ****$20.73 for 51 training runs, 5.2 GPU-hours**, plus about $1 of analysis, benchmarks and failed attempts**. Per run: [`results/full/run_*.json`](results/full/) (`cost_usd`, `wall_s`). The MoE runs cost 2–5× the dense runs per token for the reasons in section 1.
 
 ---
 
 ## What went wrong on the way
 
-* **The A100 ran out of memory.** S13 ran on an A100-40GB. The fine-grained MoE at batch 32 needs 55–59 GiB: the (token, expert) copies are 8× a dense FFN's input, and S13's lesson that the 50k-vocabulary logits take 16 GiB still applied. I moved everything to an H100 80GB rather than shrink the batch and break comparability with S13.
+* **The A100 ran out of memory.** An earlier baseline ran on an A100-40GB. The fine-grained MoE at batch 32 needs 55–59 GiB: the (token, expert) copies are 8× a dense FFN's input, and the 50k-vocabulary logits alone take 16 GiB. I moved everything to an H100 80GB rather than shrink the batch and break comparability with that baseline.
 * **My expert loop was 25× too slow, twice.** The first profile showed 2.4 s per step against the dense model's 0.09. First bug: indexing `w_gu[e]` inside the loop made autograd allocate a full-size zero gradient for all 64 experts in every expert's backward; `unbind` fixed that. That did not help, though: the real culprit, found with `torch.profiler`, was **0.5 ms of CPU time inside every `aten::mm`**, because every expert got a different number of tokens every step and cuBLAS searched for an algorithm on almost every call. A padded batched backend (one `bmm` for all experts, padded to a 256-row bucket) brought the step to 0.26 s. `torch._grouped_mm` would be the real fix, but in torch 2.8 it does not run on the A100.
 * **Uneven load makes the padded backend slow.** When one expert takes most tokens, padding every expert to its size wastes too much, so the layer falls back to the loop. The collapsed and freshly upcycled runs therefore ran 2–3× slower: imbalance is a throughput problem before it is a quality problem.
 * **The scaling factor I nearly forgot.** My first slice conversion was exact only in the tests' float64 world with the factor set; without it, the jump is +4.04. I kept that mistake as an arm of the study, and it turned out to be one of the most informative.
@@ -299,28 +299,28 @@ All on Modal H100 80GB at $3.95/GPU-hour, including evaluation: ****$20.73 for 5
 
 ## The MoE layer, in brief
 
-[`s14/moe.py`](s14/moe.py) is one module; everything the lesson discusses is a field of `MoECfg`:
+[`moelab/moe.py`](moelab/moe.py) is one module; every design choice discussed here is a field of `MoECfg`:
 
 ```python
 logits = x @ W_router.T                          # fp32 (router_fp32) or bf16
 scores = softmax(logits) | sigmoid(logits)       # score
-choice = topk(scores + bias, k)                  # bias only for choosing (§13); Gumbel top-k if probabilistic
-w      = scores[choice] / sum(scores[choice]) * route_scale     # norm_topk, routed scaling factor (§7)
+choice = topk(scores + bias, k)                  # bias only for choosing (DeepSeek-V3); Gumbel top-k if probabilistic
+w      = scores[choice] / sum(scores[choice]) * route_scale     # norm_topk, routed scaling factor (DeepSeek-V3)
 # dispatch: sort the N·k (token, expert) assignments by expert (k-major, so first choices win capacity),
-# optionally drop beyond capacity (§11), run every expert's SwiGLU, weight, scatter back, + shared expert
+# optionally drop beyond capacity (GShard / Switch), run every expert's SwiGLU, weight, scatter back, + shared expert
 y      = shared(x) + Σ w_i · E_i(x)
 aux    = α·Switch(f, P) at scope g  +  seq_aux·Switch per sequence  +  z_loss·logsumexp²
 after each step:  bias_i += γ · sign(mean load − load_i)
 ```
 
-**Tests** ([`tests/test_moe.py`](tests/test_moe.py), 24 tests, CPU, float64): the lesson's worked router example (0.55 / 0.45 softmax, 0.507 / 0.493 sigmoid) and its bias example; every number of §1, §11, §12, §16, §17 (30.53B, 3.35B, 640 slots, 0.01 / 1.28, 45.1 GB, 61.9 / 87.4 GiB); grouped dispatch equal to a token-by-token reference, gradients included, for all backends; copy and slice upcycling exact; growth with k × m exact; renormalised top-1 giving the router exactly zero language gradient; capacity dropping; the bias sign rule; probabilistic selection reaching every expert without duplicates.
+**Tests** ([`tests/test_moe.py`](tests/test_moe.py), 24 tests, CPU, float64): a worked router example (0.55 / 0.45 softmax, 0.507 / 0.493 sigmoid) and a bias example; the Qwen3-30B-A3B accounting, capacity, balance-loss and expert-parallel arithmetic (30.53B, 3.35B, 640 slots, 0.01 / 1.28, 45.1 GB, 61.9 / 87.4 GiB); grouped dispatch equal to a token-by-token reference, gradients included, for all backends; copy and slice upcycling exact; growth with k × m exact; renormalised top-1 giving the router exactly zero language gradient; capacity dropping; the bias sign rule; probabilistic selection reaching every expert without duplicates.
 
 ## Repository
 
 ```
-s14/                 moe.py (the layer) · model.py (GPT, dense or MoE) · upcycle.py (8 conversions, 3 growths)
+moelab/                 moe.py (the layer) · model.py (GPT, dense or MoE) · upcycle.py (8 conversions, 3 growths)
                      train.py (one run = one dict; writes the logs) · experiments.py (every run of the study)
-                     analysis.py (specialisation, pruning, super experts, EP simulation) · theory.py (the lesson's arithmetic)
+                     analysis.py (specialisation, pruning, super experts, EP simulation) · theory.py (parameter / FLOP / memory arithmetic)
                      probe.py (step cost) · gif.py (animated loads) · viz.py · data.py · store.py · profiles.py
 notebooks/           01 dense · 02 the seam · 03 balance · 04 growing · 05 inside   (executed, with outputs)
 logs/full/           every run: <name>.log (console) + <name>.jsonl (per 10 steps, per layer, per expert)
@@ -336,7 +336,7 @@ tests/               test_moe.py
 pip install -r requirements.txt
 python -m pytest -q tests                                    # 24 tests, CPU, ~30 s
 
-S14_GPU=H100 modal deploy tools/modal_app.py
+MOELAB_GPU=H100 modal deploy tools/modal_app.py
 modal run tools/modal_app.py --task prep                     # 105M + 2M FineWeb-Edu tokens
 python tools/spawn.py wave:dense                             # then, once dense50 exists:
 python tools/spawn.py wave:seam wave:balance wave:stageA     # then, once stageA exists:
@@ -346,7 +346,7 @@ python tools/spawn.py nb:01 nb:02 nb:03 nb:04 nb:05          # notebooks read th
 python tools/export_site.py                                  # docs/data.js for the site
 ```
 
-`S14_PROFILE=quick` runs every code path on a CPU in minutes; `colab` runs the main comparisons at a fifth of the tokens.
+`MOELAB_PROFILE=quick` runs every code path on a CPU in minutes; `colab` runs the main comparisons at a fifth of the tokens.
 
 ## References
 
@@ -358,4 +358,4 @@ python tools/export_site.py                                  # docs/data.js for 
 * L. Wang et al. *Auxiliary-Loss-Free Load Balancing*, 2024 · Qwen team, *Global-batch load balancing*, 2025
 * N. Muennighoff et al. *OLMoE*, 2024 · Mixtral routing analysis, 2024 · *Super Experts*, 2025 · *REAP*, 2025
 * T. Gale et al. *MegaBlocks*, 2022 (dropless) · Lightning LM report, 2026 (clone families, probabilistic selection)
-* ERA V5 Session 14 lesson, §1–§20
+* The papers behind every claim: [`papers/moe/INDEX.md`](papers/moe/INDEX.md) and [`papers/deepseek/INDEX.md`](papers/deepseek/INDEX.md)

@@ -1,0 +1,1674 @@
+[
+ {
+  "date": "2017-01-23",
+  "arxiv_id": "1701.06538",
+  "title": "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer",
+  "category": "01_foundations",
+  "file": "01_foundations/2017-01_1701.06538_Outrageously-Large-Neural-Networks.pdf",
+  "summary": "The capacity of a neural network to absorb information is limited by its number of parameters"
+ },
+ {
+  "date": "2020-06-30",
+  "arxiv_id": "2006.16668",
+  "title": "GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding",
+  "category": "01_foundations",
+  "file": "01_foundations/2020-06_2006.16668_GShard-Scaling-Giant-Models-with-Conditional-Com.pdf",
+  "summary": "Neural network scaling has been critical for improving the model quality in many real-world machine learning applications with vast amounts of training data and compute"
+ },
+ {
+  "date": "2021-01-11",
+  "arxiv_id": "2101.03961",
+  "title": "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity",
+  "category": "01_foundations",
+  "file": "01_foundations/2021-01_2101.03961_Switch-Transformers.pdf",
+  "summary": "In deep learning, models typically reuse the same parameters for all inputs"
+ },
+ {
+  "date": "2021-03-30",
+  "arxiv_id": "2103.16716",
+  "title": "BASE Layers: Simplifying Training of Large, Sparse Models",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2021-03_2103.16716_BASE-Layers.pdf",
+  "summary": "We introduce a new balanced assignment of experts (BASE) layer for large language models that greatly simplifies existing high capacity sparse layers"
+ },
+ {
+  "date": "2021-06-07",
+  "arxiv_id": "2106.03760",
+  "title": "DSelect-k: Differentiable Selection in the Mixture of Experts with Applications to Multi-Task Learning",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2021-06_2106.03760_DSelect-k.pdf",
+  "summary": "The Mixture-of-Experts (MoE) architecture is showing promising results in improving parameter sharing in multi-task learning (MTL) and in scaling high-capacity neural networks"
+ },
+ {
+  "date": "2021-06-08",
+  "arxiv_id": "2106.04426",
+  "title": "Hash Layers For Large Sparse Models",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2021-06_2106.04426_Hash-Layers-For-Large-Sparse-Models.pdf",
+  "summary": "We investigate the training of sparse layers that use different parameters for different inputs based on hashing in large Transformer models"
+ },
+ {
+  "date": "2021-10-08",
+  "arxiv_id": "2110.04260",
+  "title": "Taming Sparsely Activated Transformer with Stochastic Experts",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2021-10_2110.04260_Taming-Sparsely-Activated-Transformer-with-Stoch.pdf",
+  "summary": "Sparsely activated models (SAMs), such as Mixture-of-Experts (MoE), can easily scale to have outrageously large amounts of parameters without significant increase in computational cost"
+ },
+ {
+  "date": "2021-12-29",
+  "arxiv_id": "2112.14397",
+  "title": "EvoMoE: An Evolutional Mixture-of-Experts Training Framework via Dense-To-Sparse Gate",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2021-12_2112.14397_EvoMoE-An-Evolutional-Mixture-of-Experts-Trainin.pdf",
+  "summary": "Mixture-of-experts (MoE) is becoming popular due to its success in improving the model quality, especially in Transformers"
+ },
+ {
+  "date": "2022-02-18",
+  "arxiv_id": "2202.09368",
+  "title": "Mixture-of-Experts with Expert Choice Routing",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2022-02_2202.09368_Mixture-of-Experts-with-Expert-Choice-Routing.pdf",
+  "summary": "Sparsely-activated Mixture-of-experts (MoE) models allow the number of parameters to greatly increase while keeping the amount of computation for a given token or a given sample unchanged"
+ },
+ {
+  "date": "2022-04-18",
+  "arxiv_id": "2204.08396",
+  "title": "StableMoE: Stable Routing Strategy for Mixture of Experts",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2022-04_2204.08396_StableMoE.pdf",
+  "summary": "The Mixture-of-Experts (MoE) technique can scale up the model size of Transformers with an affordable computational overhead"
+ },
+ {
+  "date": "2022-04-20",
+  "arxiv_id": "2204.09179",
+  "title": "On the Representation Collapse of Sparse Mixture of Experts",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2022-04_2204.09179_On-the-Representation-Collapse-of-Sparse-Mixture.pdf",
+  "summary": "Sparse mixture of experts provides larger model capacity while requiring a constant computational overhead"
+ },
+ {
+  "date": "2023-06-06",
+  "arxiv_id": "2306.03745",
+  "title": "Soft Merging of Experts with Adaptive Routing",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2023-06_2306.03745_Soft-Merging-of-Experts-with-Adaptive-Routing.pdf",
+  "summary": "Sparsely activated neural networks with conditional computation learn to route their inputs through different \"expert\" subnetworks, providing a form of modularity that densely activated models lack"
+ },
+ {
+  "date": "2023-08-02",
+  "arxiv_id": "2308.00951",
+  "title": "From Sparse to Soft Mixtures of Experts",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2023-08_2308.00951_From-Sparse-to-Soft-Mixtures-of-Experts.pdf",
+  "summary": "Sparse mixture of expert architectures (MoEs) scale model capacity without significant increases in training or inference costs"
+ },
+ {
+  "date": "2024-05-06",
+  "arxiv_id": "2405.03133",
+  "title": "Lory: Fully Differentiable Mixture-of-Experts for Autoregressive Language Model Pre-training",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2024-05_2405.03133_Lory-Fully-Differentiable-Mixture-of-Experts-for.pdf",
+  "summary": "Mixture-of-experts (MoE) models facilitate efficient scaling; however, training the router network introduces the challenge of optimizing a non-differentiable, discrete objective"
+ },
+ {
+  "date": "2024-08-13",
+  "arxiv_id": "2408.06793",
+  "title": "Layerwise Recurrent Router for Mixture-of-Experts",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2024-08_2408.06793_Layerwise-Recurrent-Router-for-Mixture-of-Expert.pdf",
+  "summary": "The scaling of large language models (LLMs) has revolutionized their capabilities in various tasks, yet this growth must be matched with efficient computational strategies"
+ },
+ {
+  "date": "2024-12-19",
+  "arxiv_id": "2412.14711",
+  "title": "ReMoE: Fully Differentiable Mixture-of-Experts with ReLU Routing",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2024-12_2412.14711_ReMoE-Fully-Differentiable-Mixture-of-Experts-wi.pdf",
+  "summary": "Sparsely activated Mixture-of-Experts (MoE) models are widely adopted to scale up model capacity without increasing the computation budget"
+ },
+ {
+  "date": "2025-01-21",
+  "arxiv_id": "2501.11873",
+  "title": "Demons in the Detail: On Implementing Load Balancing Loss for Training Specialized Mixture-of-Expert Models",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2025-01_2501.11873_Demons-in-the-Detail.pdf",
+  "summary": "This paper revisits the implementation of $\\textbf{L}$oad-$\\textbf{b}$alancing $\\textbf{L}$oss (LBL) when training Mixture-of-Experts (MoEs) models"
+ },
+ {
+  "date": "2026-05-01",
+  "arxiv_id": "2605.00604",
+  "title": "Affinity Is Not Enough: Recovering the Free Energy Principle in Mixture-of-Experts",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2026-05_2605.00604_Affinity-Is-Not-Enough.pdf",
+  "summary": "Sparse MoE routing fails at domain transitions, where the current token belongs to one distribution and the next to another"
+ },
+ {
+  "date": "2026-05-08",
+  "arxiv_id": "2605.16349",
+  "title": "Geometric Asymmetry in MoE Specialization: Functional Decorrelation and Representational Overlap",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2026-05_2605.16349_Geometric-Asymmetry-in-MoE-Specialization.pdf",
+  "summary": "Mixture-of-Experts (MoE) architectures achieve scalable capacity through sparse routing, yet the geometric structure of expert specialization remains poorly understood"
+ },
+ {
+  "date": "2026-05-12",
+  "arxiv_id": "2605.12476",
+  "title": "Routers Learn the Geometry of Their Experts: Geometric Coupling in Sparse Mixture-of-Experts",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2026-05_2605.12476_Routers-Learn-the-Geometry-of-Their-Experts.pdf",
+  "summary": "Sparse Mixture-of-Experts (SMoE) models enable scaling language models efficiently, but training them remains challenging, as routing can collapse onto few experts and auxiliary load-balancing loss..."
+ },
+ {
+  "date": "2026-05-27",
+  "arxiv_id": "2605.29121",
+  "title": "A Minimal Bifurcation Model of Load Imbalance in a Softmax Mixture-of-Experts Router",
+  "category": "02_routing_and_balancing",
+  "file": "02_routing_and_balancing/2026-05_2605.29121_A-Minimal-Bifurcation-Model-of-Load-Imbalance-in.pdf",
+  "summary": "We propose a minimal dynamical model of adaptive softmax routing for a two-expert Mixture-of-Experts (MoE) layer"
+ },
+ {
+  "date": "2021-06-10",
+  "arxiv_id": "2106.05974",
+  "title": "Scaling Vision with Sparse Mixture of Experts",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2021-06_2106.05974_Scaling-Vision-with-Sparse-Mixture-of-Experts.pdf",
+  "summary": "Sparsely-gated Mixture of Experts networks (MoEs) have demonstrated excellent scalability in Natural Language Processing"
+ },
+ {
+  "date": "2021-12-13",
+  "arxiv_id": "2112.06905",
+  "title": "GLaM: Efficient Scaling of Language Models with Mixture-of-Experts",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2021-12_2112.06905_GLaM-Efficient-Scaling-of-Language-Models-with-M.pdf",
+  "summary": "Scaling language models with more data, compute and parameters has driven significant progress in natural language processing"
+ },
+ {
+  "date": "2021-12-20",
+  "arxiv_id": "2112.10684",
+  "title": "Efficient Large Scale Language Modeling with Mixtures of Experts",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2021-12_2112.10684_Efficient-Large-Scale-Language-Modeling-with-Mix.pdf",
+  "summary": "Mixture of Experts layers (MoEs) enable efficient scaling of language models through conditional computation"
+ },
+ {
+  "date": "2022-05-24",
+  "arxiv_id": "2205.12399",
+  "title": "Sparse Mixers: Combining MoE and Mixing to build a more efficient BERT",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2022-05_2205.12399_Sparse-Mixers.pdf",
+  "summary": "We combine the capacity of sparsely gated Mixture-of-Experts (MoE) with the speed and stability of linear, mixing transformations to design the Sparse Mixer encoder model"
+ },
+ {
+  "date": "2022-06-06",
+  "arxiv_id": "2206.02770",
+  "title": "Multimodal Contrastive Learning with LIMoE: the Language-Image Mixture of Experts",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2022-06_2206.02770_Multimodal-Contrastive-Learning-with-LIMoE.pdf",
+  "summary": "Large sparsely-activated models have obtained excellent performance in multiple domains"
+ },
+ {
+  "date": "2022-10-11",
+  "arxiv_id": "2210.05144",
+  "title": "Mixture of Attention Heads: Selecting Attention Heads Per Token",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2022-10_2210.05144_Mixture-of-Attention-Heads.pdf",
+  "summary": "Mixture-of-Experts (MoE) networks have been proposed as an efficient way to scale up model capacity and implement conditional computing"
+ },
+ {
+  "date": "2022-12-15",
+  "arxiv_id": "2212.08066",
+  "title": "Mod-Squad: Designing Mixture of Experts As Modular Multi-Task Learners",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2022-12_2212.08066_Mod-Squad.pdf",
+  "summary": "Optimization in multi-task learning (MTL) is more challenging than single-task learning (STL), as the gradient from different tasks can be contradictory"
+ },
+ {
+  "date": "2023-05-29",
+  "arxiv_id": "2306.00008",
+  "title": "Brainformers: Trading Simplicity for Efficiency",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2023-05_2306.00008_Brainformers.pdf",
+  "summary": "Transformers are central to recent successes in natural language processing and computer vision"
+ },
+ {
+  "date": "2023-12-13",
+  "arxiv_id": "2312.07987",
+  "title": "SwitchHead: Accelerating Transformers with Mixture-of-Experts Attention",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2023-12_2312.07987_SwitchHead.pdf",
+  "summary": "Despite many recent works on Mixture of Experts (MoEs) for resource-efficient Transformer language models, existing methods mostly focus on MoEs for feedforward layers"
+ },
+ {
+  "date": "2024-01-08",
+  "arxiv_id": "2401.04088",
+  "title": "Mixtral of Experts",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-01_2401.04088_Mixtral-of-Experts.pdf",
+  "summary": "We introduce Mixtral 8x7B, a Sparse Mixture of Experts (SMoE) language model"
+ },
+ {
+  "date": "2024-01-29",
+  "arxiv_id": "2401.15947",
+  "title": "MoE-LLaVA: Mixture of Experts for Large Vision-Language Models",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-01_2401.15947_MoE-LLaVA.pdf",
+  "summary": "Recent advances demonstrate that scaling Large Vision-Language Models (LVLMs) effectively improves downstream task performances"
+ },
+ {
+  "date": "2024-01-29",
+  "arxiv_id": "2402.01739",
+  "title": "OpenMoE: An Early Effort on Open Mixture-of-Experts Language Models",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-01_2402.01739_OpenMoE.pdf",
+  "summary": "To help the open-source community have a better understanding of Mixture-of-Experts (MoE) based large language models (LLMs), we train and release OpenMoE, a series of fully open-sourced and reprod..."
+ },
+ {
+  "date": "2024-04-02",
+  "arxiv_id": "2404.02258",
+  "title": "Mixture-of-Depths: Dynamically allocating compute in transformer-based language models",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-04_2404.02258_Mixture-of-Depths.pdf",
+  "summary": "Transformer-based language models spread FLOPs uniformly across input sequences"
+ },
+ {
+  "date": "2024-04-11",
+  "arxiv_id": "2404.07413",
+  "title": "JetMoE: Reaching Llama2 Performance with 0.1M Dollars",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-04_2404.07413_JetMoE-Reaching-Llama2-Performance-with-0-1M-Dol.pdf",
+  "summary": "Large Language Models (LLMs) have achieved remarkable results, but their increasing resource demand has become a major obstacle to the development of powerful and accessible super-human intelligence"
+ },
+ {
+  "date": "2024-04-22",
+  "arxiv_id": "2404.14219",
+  "title": "Phi-3 Technical Report: A Highly Capable Language Model Locally on Your Phone",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-04_2404.14219_Phi-3-Technical-Report.pdf",
+  "summary": "We introduce phi-3-mini, a 3.8 billion parameter language model trained on 3.3 trillion tokens, whose overall performance, as measured by both academic benchmarks and internal testing, rivals that ..."
+ },
+ {
+  "date": "2024-04-23",
+  "arxiv_id": "2404.15045",
+  "title": "Multi-Head Mixture-of-Experts",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-04_2404.15045_Multi-Head-Mixture-of-Experts.pdf",
+  "summary": "Sparse Mixtures of Experts (SMoE) scales model capacity without significant increases in training and inference costs, but exhibits the following two issues: (1) Low expert activation, where only a..."
+ },
+ {
+  "date": "2024-05-28",
+  "arxiv_id": "2405.17976",
+  "title": "Yuan 2.0-M32: Mixture of Experts with Attention Router",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-05_2405.17976_Yuan-2-0-M32.pdf",
+  "summary": "Yuan 2.0-M32, with a similar base architecture as Yuan-2.0 2B, uses a mixture-of-experts architecture with 32 experts of which 2 experts are active"
+ },
+ {
+  "date": "2024-06-03",
+  "arxiv_id": "2406.06563",
+  "title": "Skywork-MoE: A Deep Dive into Training Techniques for Mixture-of-Experts Language Models",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-06_2406.06563_Skywork-MoE.pdf",
+  "summary": "In this technical report, we introduce the training methodologies implemented in the development of Skywork-MoE, a high-performance mixture-of-experts (MoE) large language model (LLM) with 146 bill..."
+ },
+ {
+  "date": "2024-07-04",
+  "arxiv_id": "2407.04153",
+  "title": "Mixture of A Million Experts",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-07_2407.04153_Mixture-of-A-Million-Experts.pdf",
+  "summary": "The feedforward (FFW) layers in standard transformer architectures incur a linear increase in computational costs and activation memory as the hidden layer width grows"
+ },
+ {
+  "date": "2024-07-15",
+  "arxiv_id": "2407.10671",
+  "title": "Qwen2 Technical Report",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-07_2407.10671_Qwen2-Technical-Report.pdf",
+  "summary": "This report introduces the Qwen2 series, the latest addition to our large language models and large multimodal models"
+ },
+ {
+  "date": "2024-09-03",
+  "arxiv_id": "2409.02060",
+  "title": "OLMoE: Open Mixture-of-Experts Language Models",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-09_2409.02060_OLMoE-Open-Mixture-of-Experts-Language-Models.pdf",
+  "summary": "We introduce OLMoE, a fully open, state-of-the-art language model leveraging sparse Mixture-of-Experts (MoE)"
+ },
+ {
+  "date": "2024-09-18",
+  "arxiv_id": "2409.12136",
+  "title": "GRIN: GRadient-INformed MoE",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-09_2409.12136_GRIN-GRadient-INformed-MoE.pdf",
+  "summary": "Mixture-of-Experts (MoE) models scale more effectively than dense models due to sparse computation through expert routing, selectively activating only a small subset of expert modules"
+ },
+ {
+  "date": "2024-11-04",
+  "arxiv_id": "2411.02265",
+  "title": "Hunyuan-Large: An Open-Source MoE Model with 52 Billion Activated Parameters by Tencent",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-11_2411.02265_Hunyuan-Large.pdf",
+  "summary": "In this paper, we introduce Hunyuan-Large, which is currently the largest open-source Transformer-based mixture of experts model, with a total of 389 billion parameters and 52 billion activation pa..."
+ },
+ {
+  "date": "2024-11-25",
+  "arxiv_id": "2411.16205",
+  "title": "MH-MoE: Multi-Head Mixture-of-Experts",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-11_2411.16205_MH-MoE-Multi-Head-Mixture-of-Experts.pdf",
+  "summary": "Multi-Head Mixture-of-Experts (MH-MoE) demonstrates superior performance by using the multi-head mechanism to collectively attend to information from various representation spaces within different ..."
+ },
+ {
+  "date": "2024-12-12",
+  "arxiv_id": "2412.09764",
+  "title": "Memory Layers at Scale",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-12_2412.09764_Memory-Layers-at-Scale.pdf",
+  "summary": "Memory layers use a trainable key-value lookup mechanism to add extra parameters to a model without increasing FLOPs"
+ },
+ {
+  "date": "2024-12-19",
+  "arxiv_id": "2412.15115",
+  "title": "Qwen2.5 Technical Report",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2024-12_2412.15115_Qwen2-5-Technical-Report.pdf",
+  "summary": "In this report, we introduce Qwen2.5, a comprehensive series of large language models (LLMs) designed to meet diverse needs"
+ },
+ {
+  "date": "2025-01-14",
+  "arxiv_id": "2501.08313",
+  "title": "MiniMax-01: Scaling Foundation Models with Lightning Attention",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2025-01_2501.08313_MiniMax-01.pdf",
+  "summary": "We introduce MiniMax-01 series, including MiniMax-Text-01 and MiniMax-VL-01, which are comparable to top-tier models while offering superior capabilities in processing longer contexts"
+ },
+ {
+  "date": "2025-03-07",
+  "arxiv_id": "2503.05139",
+  "title": "Every FLOP Counts: Scaling a 300B Mixture-of-Experts LING LLM without Premium GPUs",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2025-03_2503.05139_Every-FLOP-Counts.pdf",
+  "summary": "In this technical report, we tackle the challenges of training large-scale Mixture of Experts (MoE) models, focusing on overcoming cost inefficiency and resource limitations prevalent in such systems"
+ },
+ {
+  "date": "2025-05-12",
+  "arxiv_id": "2505.07608",
+  "title": "MiMo: Unlocking the Reasoning Potential of Language Model -- From Pretraining to Posttraining",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2025-05_2505.07608_MiMo-Unlocking-the-Reasoning-Potential-of-Langua.pdf",
+  "summary": "We present MiMo-7B, a large language model born for reasoning tasks, with optimization across both pre-training and post-training stages"
+ },
+ {
+  "date": "2025-05-14",
+  "arxiv_id": "2505.09388",
+  "title": "Qwen3 Technical Report",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2025-05_2505.09388_Qwen3-Technical-Report.pdf",
+  "summary": "In this work, we present Qwen3, the latest version of the Qwen model family"
+ },
+ {
+  "date": "2025-06-06",
+  "arxiv_id": "2506.05767",
+  "title": "dots.llm1 Technical Report",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2025-06_2506.05767_dots-llm1-Technical-Report.pdf",
+  "summary": "Mixture of Experts (MoE) models have emerged as a promising paradigm for scaling language models efficiently by activating only a subset of parameters for each input token"
+ },
+ {
+  "date": "2025-06-16",
+  "arxiv_id": "2506.13585",
+  "title": "MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2025-06_2506.13585_MiniMax-M1.pdf",
+  "summary": "We introduce MiniMax-M1, the world's first open-weight, large-scale hybrid-attention reasoning model"
+ },
+ {
+  "date": "2025-07-14",
+  "arxiv_id": "2507.10524",
+  "title": "Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2025-07_2507.10524_Mixture-of-Recursions.pdf",
+  "summary": "Scaling language models unlocks impressive capabilities, but the accompanying computational and memory demands make both training and deployment expensive"
+ },
+ {
+  "date": "2025-07-25",
+  "arxiv_id": "2507.19427",
+  "title": "Step-3 is Large yet Affordable: Model-system Co-design for Cost-effective Decoding",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2025-07_2507.19427_Step-3-is-Large-yet-Affordable.pdf",
+  "summary": "Large language models (LLMs) face low hardware efficiency during decoding, especially for long-context reasoning tasks"
+ },
+ {
+  "date": "2025-07-28",
+  "arxiv_id": "2507.20534",
+  "title": "Kimi K2: Open Agentic Intelligence",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2025-07_2507.20534_Kimi-K2.pdf",
+  "summary": "We introduce Kimi K2, a Mixture-of-Experts (MoE) large language model with 32 billion activated parameters and 1 trillion total parameters"
+ },
+ {
+  "date": "2025-08-08",
+  "arxiv_id": "2508.06471",
+  "title": "GLM-4.5: Agentic, Reasoning, and Coding (ARC) Foundation Models",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2025-08_2508.06471_GLM-4-5.pdf",
+  "summary": "We present GLM-4.5, an open-source Mixture-of-Experts (MoE) large language model with 355B total parameters and 32B activated parameters, featuring a hybrid reasoning method that supports both thin..."
+ },
+ {
+  "date": "2025-08-08",
+  "arxiv_id": "2508.10925",
+  "title": "gpt-oss-120b & gpt-oss-20b Model Card",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2025-08_2508.10925_gpt-oss-120b-gpt-oss-20b-Model-Card.pdf",
+  "summary": "We present gpt-oss-120b and gpt-oss-20b, two open-weight reasoning models that push the frontier of accuracy and inference cost"
+ },
+ {
+  "date": "2025-09-01",
+  "arxiv_id": "2509.01322",
+  "title": "LongCat-Flash Technical Report",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2025-09_2509.01322_LongCat-Flash-Technical-Report.pdf",
+  "summary": "We introduce LongCat-Flash, a 560-billion-parameter Mixture-of-Experts (MoE) language model designed for both computational efficiency and advanced agentic capabilities"
+ },
+ {
+  "date": "2025-10-25",
+  "arxiv_id": "2510.22115",
+  "title": "Every Activation Boosted: Scaling General Reasoner to 1 Trillion Open Language Foundation",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2025-10_2510.22115_Every-Activation-Boosted.pdf",
+  "summary": "We introduce Ling 2.0, a series reasoning-oriented language foundation built upon the principle that every activation boosts reasoning capability"
+ },
+ {
+  "date": "2026-05-11",
+  "arxiv_id": "2605.11255",
+  "title": "HEBATRON: A Hebrew-Specialized Open-Weight Mixture-of-Experts Language Model",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2026-05_2605.11255_HEBATRON.pdf",
+  "summary": "We present Hebatron, a Hebrew-specialized open-weight large language model built on the NVIDIA Nemotron-3 sparse Mixture-of-Experts architecture"
+ },
+ {
+  "date": "2026-05-11",
+  "arxiv_id": "2605.10933",
+  "title": "DECO: Sparse Mixture-of-Experts with Dense-Comparable Performance on End-Side Devices",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2026-05_2605.10933_DECO-Sparse-Mixture-of-Experts-with-Dense-Compar.pdf",
+  "summary": "While Mixture-of-Experts (MoE) scales model capacity without proportionally increasing computation, its massive total parameter footprint creates significant storage and memory-access bottlenecks, ..."
+ },
+ {
+  "date": "2026-05-11",
+  "arxiv_id": "2605.10875",
+  "title": "Compute Where it Counts: Self Optimizing Language Models",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2026-05_2605.10875_Compute-Where-it-Counts.pdf",
+  "summary": "Efficient LLM inference research has largely focused on reducing the cost of each decoding step (e.g., using quantization, pruning, or sparse attention), typically applying a uniform computation bu..."
+ },
+ {
+  "date": "2026-05-17",
+  "arxiv_id": "2605.17598",
+  "title": "Mixture of Experts for Low-Resource LLMs",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2026-05_2605.17598_Mixture-of-Experts-for-Low-Resource-LLMs.pdf",
+  "summary": "Mixture-of-Experts (MoE) architectures enable efficient model scaling, yet expert routing behavior across underrepresented languages remains poorly understood"
+ },
+ {
+  "date": "2026-05-23",
+  "arxiv_id": "2605.24681",
+  "title": "Mix-MoE: Improving Multilingual Machine Translation of Large Language Models through Mixed MoEs",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2026-05_2605.24681_Mix-MoE.pdf",
+  "summary": "Large Language Models (LLMs) have shown great promise in multilingual machine translation (MT), even with limited bilingual supervision"
+ },
+ {
+  "date": "2026-05-27",
+  "arxiv_id": "2605.27849",
+  "title": "FPMoE: A Sparse Mixture-of-Experts Approach to Functional Code Generation",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2026-05_2605.27849_FPMoE-A-Sparse-Mixture-of-Experts-Approach-to-Fu.pdf",
+  "summary": "Despite rapid progress in LLM-based code generation, existing models are predominantly trained on imperative languages, leaving functional programming languages (FPLs) such as Haskell, OCaml, and S..."
+ },
+ {
+  "date": "2026-05-29",
+  "arxiv_id": "2605.30876",
+  "title": "dMoE: dLLMs with Learnable Block Experts",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2026-05_2605.30876_dMoE-dLLMs-with-Learnable-Block-Experts.pdf",
+  "summary": "Diffusion Large Language Models (dLLMs) have recently emerged as a promising alternative to autoregressive models, offering competitive performance while naturally supporting parallel decoding"
+ },
+ {
+  "date": "2026-05-31",
+  "arxiv_id": "2606.01062",
+  "title": "DAG-MoE: From Simple Mixture to Structural Aggregation in Mixture-of-Experts",
+  "category": "03_architectures_and_model_reports",
+  "file": "03_architectures_and_model_reports/2026-05_2606.01062_DAG-MoE.pdf",
+  "summary": "Mixture-of-Experts (MoE) models have become a leading approach for decoupling parameter count from computational cost in large language models, yet effectively scaling MoE performance remains a cha..."
+ },
+ {
+  "date": "2022-02-02",
+  "arxiv_id": "2202.01169",
+  "title": "Unified Scaling Laws for Routed Language Models",
+  "category": "04_scaling_laws",
+  "file": "04_scaling_laws/2022-02_2202.01169_Unified-Scaling-Laws-for-Routed-Language-Models.pdf",
+  "summary": "The performance of a language model has been shown to be effectively modeled as a power-law in its parameter count"
+ },
+ {
+  "date": "2024-02-12",
+  "arxiv_id": "2402.07871",
+  "title": "Scaling Laws for Fine-Grained Mixture of Experts",
+  "category": "04_scaling_laws",
+  "file": "04_scaling_laws/2024-02_2402.07871_Scaling-Laws-for-Fine-Grained-Mixture-of-Experts.pdf",
+  "summary": "Mixture of Experts (MoE) models have emerged as a primary solution for reducing the computational cost of Large Language Models"
+ },
+ {
+  "date": "2024-04-03",
+  "arxiv_id": "2404.02852",
+  "title": "Toward Inference-optimal Mixture-of-Expert Large Language Models",
+  "category": "04_scaling_laws",
+  "file": "04_scaling_laws/2024-04_2404.02852_Toward-Inference-optimal-Mixture-of-Expert-Large.pdf",
+  "summary": "Mixture-of-Expert (MoE) based large language models (LLMs), such as the recent Mixtral and DeepSeek-MoE, have shown great promise in scaling model size without suffering from the quadratic growth o..."
+ },
+ {
+  "date": "2025-02-07",
+  "arxiv_id": "2502.05172",
+  "title": "Joint MoE Scaling Laws: Mixture of Experts Can Be Memory Efficient",
+  "category": "04_scaling_laws",
+  "file": "04_scaling_laws/2025-02_2502.05172_Joint-MoE-Scaling-Laws.pdf",
+  "summary": "Mixture of Experts (MoE) architectures have significantly increased computational efficiency in both research and real-world applications of large-scale machine learning models"
+ },
+ {
+  "date": "2025-07-23",
+  "arxiv_id": "2507.17702",
+  "title": "Towards Greater Leverage: Scaling Laws for Efficient Mixture-of-Experts Language Models",
+  "category": "04_scaling_laws",
+  "file": "04_scaling_laws/2025-07_2507.17702_Towards-Greater-Leverage.pdf",
+  "summary": "Mixture-of-Experts (MoE) has become a dominant architecture for scaling Large Language Models (LLMs) efficiently by decoupling total parameters from computational cost"
+ },
+ {
+  "date": "2026-05-12",
+  "arxiv_id": "2605.11689",
+  "title": "Slicing and Dicing: Configuring Optimal Mixtures of Experts",
+  "category": "04_scaling_laws",
+  "file": "04_scaling_laws/2026-05_2605.11689_Slicing-and-Dicing.pdf",
+  "summary": "Mixture-of-Experts (MoE) architectures have become standard in large language models, yet many of their core design choices - expert count, granularity, shared experts, load balancing, token droppi..."
+ },
+ {
+  "date": "2026-05-13",
+  "arxiv_id": "2605.14200",
+  "title": "How to Scale Mixture-of-Experts: From muP to the Maximally Scale-Stable Parameterization",
+  "category": "04_scaling_laws",
+  "file": "04_scaling_laws/2026-05_2605.14200_How-to-Scale-Mixture-of-Experts.pdf",
+  "summary": "Recent frontier large language models predominantly rely on Mixture-of-Experts (MoE) architectures"
+ },
+ {
+  "date": "2022-12-09",
+  "arxiv_id": "2212.05055",
+  "title": "Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints",
+  "category": "05_upcycling_growth_and_conversion",
+  "file": "05_upcycling_growth_and_conversion/2022-12_2212.05055_Sparse-Upcycling.pdf",
+  "summary": "Training large, deep neural networks to convergence can be prohibitively expensive"
+ },
+ {
+  "date": "2023-03-24",
+  "arxiv_id": "2303.14177",
+  "title": "Scaling Expert Language Models with Unsupervised Domain Discovery",
+  "category": "05_upcycling_growth_and_conversion",
+  "file": "05_upcycling_growth_and_conversion/2023-03_2303.14177_Scaling-Expert-Language-Models-with-Unsupervised.pdf",
+  "summary": "Large language models are typically trained densely: all parameters are updated with respect to all inputs"
+ },
+ {
+  "date": "2023-05-20",
+  "arxiv_id": "2305.12281",
+  "title": "Lifelong Language Pretraining with Distribution-Specialized Experts",
+  "category": "05_upcycling_growth_and_conversion",
+  "file": "05_upcycling_growth_and_conversion/2023-05_2305.12281_Lifelong-Language-Pretraining-with-Distribution-.pdf",
+  "summary": "Pretraining on a large-scale corpus has become a standard method to build general language models (LMs)"
+ },
+ {
+  "date": "2024-03-12",
+  "arxiv_id": "2403.07816",
+  "title": "Branch-Train-MiX: Mixing Expert LLMs into a Mixture-of-Experts LLM",
+  "category": "05_upcycling_growth_and_conversion",
+  "file": "05_upcycling_growth_and_conversion/2024-03_2403.07816_Branch-Train-MiX.pdf",
+  "summary": "We investigate efficient methods for training Large Language Models (LLMs) to possess capabilities in multiple specialized domains, such as coding, math reasoning and world knowledge"
+ },
+ {
+  "date": "2024-10-10",
+  "arxiv_id": "2410.07524",
+  "title": "Upcycling Large Language Models into Mixture of Experts",
+  "category": "05_upcycling_growth_and_conversion",
+  "file": "05_upcycling_growth_and_conversion/2024-10_2410.07524_Upcycling-Large-Language-Models-into-Mixture-of-.pdf",
+  "summary": "Upcycling pre-trained dense language models into sparse mixture-of-experts (MoE) models is an efficient approach to increase the model capacity of already trained models"
+ },
+ {
+  "date": "2025-02-26",
+  "arxiv_id": "2502.19261",
+  "title": "Drop-Upcycling: Training Sparse Mixture of Experts with Partial Re-initialization",
+  "category": "05_upcycling_growth_and_conversion",
+  "file": "05_upcycling_growth_and_conversion/2025-02_2502.19261_Drop-Upcycling.pdf",
+  "summary": "The Mixture of Experts (MoE) architecture reduces the training and inference cost significantly compared to a dense model of equivalent capacity"
+ },
+ {
+  "date": "2022-02-17",
+  "arxiv_id": "2202.08906",
+  "title": "ST-MoE: Designing Stable and Transferable Sparse Expert Models",
+  "category": "06_training_stability_and_optimizers",
+  "file": "06_training_stability_and_optimizers/2022-02_2202.08906_ST-MoE-Designing-Stable-and-Transferable-Sparse-.pdf",
+  "summary": "Scale has opened new frontiers in natural language processing -- but at a high cost"
+ },
+ {
+  "date": "2023-03-02",
+  "arxiv_id": "2303.01610",
+  "title": "Sparse MoE as the New Dropout: Scaling Dense and Self-Slimmable Transformers",
+  "category": "06_training_stability_and_optimizers",
+  "file": "06_training_stability_and_optimizers/2023-03_2303.01610_Sparse-MoE-as-the-New-Dropout.pdf",
+  "summary": "Despite their remarkable achievement, gigantic transformers encounter significant drawbacks, including exorbitant computational and memory footprints during training, as well as severe collapse evi..."
+ },
+ {
+  "date": "2023-05-24",
+  "arxiv_id": "2305.14705",
+  "title": "Mixture-of-Experts Meets Instruction Tuning:A Winning Combination for Large Language Models",
+  "category": "06_training_stability_and_optimizers",
+  "file": "06_training_stability_and_optimizers/2023-05_2305.14705_Mixture-of-Experts-Meets-Instruction-Tuning.pdf",
+  "summary": "Sparse Mixture-of-Experts (MoE) is a neural architecture design that can be utilized to add learnable parameters to Large Language Models (LLMs) without increasing inference cost"
+ },
+ {
+  "date": "2024-04-08",
+  "arxiv_id": "2404.05567",
+  "title": "Dense Training, Sparse Inference: Rethinking Training of Mixture-of-Experts Language Models",
+  "category": "06_training_stability_and_optimizers",
+  "file": "06_training_stability_and_optimizers/2024-04_2404.05567_Dense-Training-Sparse-Inference.pdf",
+  "summary": "Mixture-of-Experts (MoE) language models can reduce computational costs by 2-4$\\times$ compared to dense models without sacrificing performance, making them more efficient in computation-bounded sc..."
+ },
+ {
+  "date": "2024-08-23",
+  "arxiv_id": "2408.13359",
+  "title": "Power Scheduler: A Batch Size and Token Number Agnostic Learning Rate Scheduler",
+  "category": "06_training_stability_and_optimizers",
+  "file": "06_training_stability_and_optimizers/2024-08_2408.13359_Power-Scheduler.pdf",
+  "summary": "Finding the optimal learning rate for language model pretraining is a challenging task"
+ },
+ {
+  "date": "2025-02-24",
+  "arxiv_id": "2502.16982",
+  "title": "Muon is Scalable for LLM Training",
+  "category": "06_training_stability_and_optimizers",
+  "file": "06_training_stability_and_optimizers/2025-02_2502.16982_Muon-is-Scalable-for-LLM-Training.pdf",
+  "summary": "Recently, the Muon optimizer based on matrix orthogonalization has demonstrated strong results in training small-scale language models, but the scalability to larger models has not been proven"
+ },
+ {
+  "date": "2026-05-08",
+  "arxiv_id": "2605.08292",
+  "title": "Hierarchical Mixture-of-Experts with Two-Stage Optimization",
+  "category": "06_training_stability_and_optimizers",
+  "file": "06_training_stability_and_optimizers/2026-05_2605.08292_Hierarchical-Mixture-of-Experts-with-Two-Stage-O.pdf",
+  "summary": "Sparse Mixture-of-Experts (MoE) models scale capacity by routing each token to a small subset of experts"
+ },
+ {
+  "date": "2026-05-30",
+  "arxiv_id": "2606.00761",
+  "title": "Confidence-Adaptive SwiGLU for Mixture-of-Experts",
+  "category": "06_training_stability_and_optimizers",
+  "file": "06_training_stability_and_optimizers/2026-05_2606.00761_Confidence-Adaptive-SwiGLU-for-Mixture-of-Expert.pdf",
+  "summary": "SwiGLU has become a standard gated activation in modern Transformer MLPs, yet its gate sharpness -- the smoothness and selectivity of the gating function -- is typically fixed throughout training"
+ },
+ {
+  "date": "2022-01-14",
+  "arxiv_id": "2201.05596",
+  "title": "DeepSpeed-MoE: Advancing Mixture-of-Experts Inference and Training to Power Next-Generation AI Scale",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2022-01_2201.05596_DeepSpeed-MoE.pdf",
+  "summary": "As the training of giant dense models hits the boundary on the availability and capability of the hardware resources today, Mixture-of-Experts (MoE) models become one of the most promising model ar..."
+ },
+ {
+  "date": "2022-05-20",
+  "arxiv_id": "2205.10034",
+  "title": "MoESys: A Distributed and Efficient Mixture-of-Experts Training and Inference System for Internet Services",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2022-05_2205.10034_MoESys-A-Distributed-and-Efficient-Mixture-of-Ex.pdf",
+  "summary": "While modern internet services, such as chatbots, search engines, and online advertising, demand the use of large-scale deep neural networks (DNNs), distributed training and inference over heteroge..."
+ },
+ {
+  "date": "2022-06-07",
+  "arxiv_id": "2206.03382",
+  "title": "Tutel: Adaptive Mixture-of-Experts at Scale",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2022-06_2206.03382_Tutel-Adaptive-Mixture-of-Experts-at-Scale.pdf",
+  "summary": "Sparsely-gated mixture-of-experts (MoE) has been widely adopted to scale deep learning models to trillion-plus parameters with fixed computational cost"
+ },
+ {
+  "date": "2022-11-29",
+  "arxiv_id": "2211.15841",
+  "title": "MegaBlocks: Efficient Sparse Training with Mixture-of-Experts",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2022-11_2211.15841_MegaBlocks.pdf",
+  "summary": "We present MegaBlocks, a system for efficient Mixture-of-Experts (MoE) training on GPUs"
+ },
+ {
+  "date": "2023-03-10",
+  "arxiv_id": "2303.06182",
+  "title": "Towards MoE Deployment: Mitigating Inefficiencies in Mixture-of-Expert (MoE) Inference",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2023-03_2303.06182_Towards-MoE-Deployment.pdf",
+  "summary": "Mixture-of-Experts (MoE) models have gained popularity in achieving state-of-the-art performance in a wide range of tasks in computer vision and natural language processing"
+ },
+ {
+  "date": "2023-03-11",
+  "arxiv_id": "2303.06318",
+  "title": "A Hybrid Tensor-Expert-Data Parallelism Approach to Optimize Mixture-of-Experts Training",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2023-03_2303.06318_A-Hybrid-Tensor-Expert-Data-Parallelism-Approach.pdf",
+  "summary": "Mixture-of-Experts (MoE) is a neural network architecture that adds sparsely activated expert blocks to a base model, increasing the number of parameters without impacting computational costs"
+ },
+ {
+  "date": "2023-04-08",
+  "arxiv_id": "2304.03946",
+  "title": "FlexMoE: Scaling Large-scale Sparse Pre-trained Model Training via Dynamic Device Placement",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2023-04_2304.03946_FlexMoE.pdf",
+  "summary": "With the increasing data volume, there is a trend of using large-scale pre-trained models to store the knowledge into an enormous number of model parameters"
+ },
+ {
+  "date": "2023-08-23",
+  "arxiv_id": "2308.12066",
+  "title": "Pre-gated MoE: An Algorithm-System Co-Design for Fast and Scalable Mixture-of-Expert Inference",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2023-08_2308.12066_Pre-gated-MoE.pdf",
+  "summary": "Large language models (LLMs) based on transformers have made significant strides in recent years, the success of which is driven by scaling up their model size"
+ },
+ {
+  "date": "2024-01-16",
+  "arxiv_id": "2401.08383",
+  "title": "Exploiting Inter-Layer Expert Affinity for Accelerating Mixture-of-Experts Model Inference",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2024-01_2401.08383_Exploiting-Inter-Layer-Expert-Affinity-for-Accel.pdf",
+  "summary": "In large language models like the Generative Pre-trained Transformer, the Mixture of Experts paradigm has emerged as a powerful technique for enhancing model expressiveness and accuracy"
+ },
+ {
+  "date": "2024-10-24",
+  "arxiv_id": "2410.19123",
+  "title": "Read-ME: Refactorizing LLMs as Router-Decoupled Mixture of Experts with System Co-Design",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2024-10_2410.19123_Read-ME.pdf",
+  "summary": "The proliferation of large language models (LLMs) has led to the adoption of Mixture-of-Experts (MoE) architectures that dynamically leverage specialized subnetworks for improved efficiency and per..."
+ },
+ {
+  "date": "2025-02-27",
+  "arxiv_id": "2502.19811",
+  "title": "Comet: Fine-grained Computation-communication Overlapping for Mixture-of-Experts",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2025-02_2502.19811_Comet-Fine-grained-Computation-communication-Ove.pdf",
+  "summary": "Mixture-of-experts (MoE) has been extensively employed to scale large language models to trillion-plus parameters while maintaining a fixed computational cost"
+ },
+ {
+  "date": "2025-05-16",
+  "arxiv_id": "2505.11432",
+  "title": "MegaScale-MoE: Large-Scale Communication-Efficient Training of Mixture-of-Experts Models in Production",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2025-05_2505.11432_MegaScale-MoE.pdf",
+  "summary": "We present MegaScale-MoE, a production system tailored for the efficient training of large-scale mixture-of-experts (MoE) models"
+ },
+ {
+  "date": "2026-05-01",
+  "arxiv_id": "2605.00342",
+  "title": "Making Every Verified Token Count: Adaptive Verification for MoE Speculative Decoding",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2026-05_2605.00342_Making-Every-Verified-Token-Count.pdf",
+  "summary": "Tree-based speculative decoding accelerates autoregressive generation by verifying multiple draft candidates in parallel, but this advantage weakens for sparse Mixture-of-Experts (MoE) models"
+ },
+ {
+  "date": "2026-05-07",
+  "arxiv_id": "2605.05607",
+  "title": "Accelerating MoE with Dynamic In-Switch Computing on Multi-GPUs",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2026-05_2605.05607_Accelerating-MoE-with-Dynamic-In-Switch-Computin.pdf",
+  "summary": "Mixture-of-Experts (MoE) has been adopted by many leading large models to reduce computational requirements"
+ },
+ {
+  "date": "2026-05-11",
+  "arxiv_id": "2605.11277",
+  "title": "Sieve: Dynamic Expert-Aware PIM Acceleration for Evolving Mixture-of-Experts Models",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2026-05_2605.11277_Sieve-Dynamic-Expert-Aware-PIM-Acceleration-for-.pdf",
+  "summary": "Mixture-of-Experts (MoE) has become a dominant architecture for scaling large language models (LLMs)"
+ },
+ {
+  "date": "2026-05-20",
+  "arxiv_id": "2605.21100",
+  "title": "NanoCP: Taming Load Imbalance in Data-Expert Parallel Decoding under Variable-Length Workloads",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2026-05_2605.21100_NanoCP-Taming-Load-Imbalance-in-Data-Expert-Para.pdf",
+  "summary": "Modern serving systems for Mixture-of-Experts (MoE) models adopt hybrid data-expert parallelism: expert parallelism (EP) shards experts across GPUs to scale capacity, while data parallelism (DP) re..."
+ },
+ {
+  "date": "2026-05-27",
+  "arxiv_id": "2605.29135",
+  "title": "Rotary GPU: Exploring Local Execution Paths for Large Mixture-of-Experts Models Under Limited GPU Memory",
+  "category": "07_systems_and_inference",
+  "file": "07_systems_and_inference/2026-05_2605.29135_Rotary-GPU.pdf",
+  "summary": "Large language models have achieved remarkable capabilities through scaling, and this paper does not challenge that"
+ },
+ {
+  "date": "2023-10-02",
+  "arxiv_id": "2310.01334",
+  "title": "Merge, Then Compress: Demystify Efficient SMoE with Hints from Its Routing Policy",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2023-10_2310.01334_Merge-Then-Compress.pdf",
+  "summary": "Sparsely activated Mixture-of-Experts (SMoE) has shown promise to scale up the learning capacity of neural networks, however, they have issues like (a) High Memory Usage, due to duplication of the ..."
+ },
+ {
+  "date": "2023-12-15",
+  "arxiv_id": "2312.09979",
+  "title": "LoRAMoE: Alleviate World Knowledge Forgetting in Large Language Models via MoE-Style Plugin",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2023-12_2312.09979_LoRAMoE.pdf",
+  "summary": "Supervised fine-tuning (SFT) is a crucial step for large language models (LLMs), enabling them to align with human instructions and enhance their capabilities in downstream tasks"
+ },
+ {
+  "date": "2024-02-22",
+  "arxiv_id": "2402.14800",
+  "title": "Not All Experts are Equal: Efficient Expert Pruning and Skipping for Mixture-of-Experts Large Language Models",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2024-02_2402.14800_Not-All-Experts-are-Equal.pdf",
+  "summary": "A pivotal advancement in the progress of large language models (LLMs) is the emergence of the Mixture-of-Experts (MoE) LLMs"
+ },
+ {
+  "date": "2024-04-07",
+  "arxiv_id": "2404.05089",
+  "title": "SEER-MoE: Sparse Expert Efficiency through Regularization for Mixture-of-Experts",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2024-04_2404.05089_SEER-MoE.pdf",
+  "summary": "The advancement of deep learning has led to the emergence of Mixture-of-Experts (MoEs) models, known for their dynamic allocation of computational resources based on input"
+ },
+ {
+  "date": "2026-04-30",
+  "arxiv_id": "2604.27818",
+  "title": "MASCing: Configurable Mixture-of-Experts Behavior via Activation Steering Masks",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2026-04_2604.27818_MASCing.pdf",
+  "summary": "Large language models (LLMs) operate under safety requirements that vary across applications and evolve with emerging threats and deployment policies"
+ },
+ {
+  "date": "2026-05-08",
+  "arxiv_id": "2607.20426",
+  "title": "Knowledge Injection Exists in MoE? Exploring Expert-Aware Contrast Decoding in MoE for Mitigating LLMs'Hallucinations",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2026-05_2607.20426_Knowledge-Injection-Exists-in-MoE-Exploring-Expe.pdf",
+  "summary": "Existing LLM hallucination mitigation methods, including prompt engineering and model optimization, either hardly alter models'internal knowledge or have poor cross-domain generalization"
+ },
+ {
+  "date": "2026-05-11",
+  "arxiv_id": "2605.18795",
+  "title": "HELLoRA: Hot Experts Layer-Level Low-Rank Adaptation for Mixture-of-Experts Models",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2026-05_2605.18795_HELLoRA.pdf",
+  "summary": "Low-Rank Adaptation (LoRA) dominates parameter-efficient fine-tuning of large language models, yet most variants target dense architectures"
+ },
+ {
+  "date": "2026-05-13",
+  "arxiv_id": "2605.13997",
+  "title": "HodgeCover: Higher-Order Topological Coverage Drives Compression of Sparse Mixture-of-Experts",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2026-05_2605.13997_HodgeCover.pdf",
+  "summary": "Sparse Mixture-of-Experts (MoE) layers route tokens through a handful of experts, and learning-free compression of these layers reduces inference cost without retraining"
+ },
+ {
+  "date": "2026-05-15",
+  "arxiv_id": "2605.16686",
+  "title": "Scalable Knowledge Editing for Mixture-of-Experts LLMs via Tensor-Structured Updates",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2026-05_2605.16686_Scalable-Knowledge-Editing-for-Mixture-of-Expert.pdf",
+  "summary": "Knowledge editing (KE) provides a lightweight alternative to repeated fine-tuning of LLMs"
+ },
+ {
+  "date": "2026-05-18",
+  "arxiv_id": "2605.18643",
+  "title": "Post-Trained MoE Can Skip Half Experts via Self-Distillation",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2026-05_2605.18643_Post-Trained-MoE-Can-Skip-Half-Experts-via-Self-.pdf",
+  "summary": "Mixture-of-Experts (MoE) scales language models efficiently through sparse expert activation, and its dynamic variant further reduces computation by adjusting the activated experts in an input-depe..."
+ },
+ {
+  "date": "2026-05-21",
+  "arxiv_id": "2605.23078",
+  "title": "GEMQ: Global Expert-Level Mixed-Precision Quantization for MoE LLMs",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2026-05_2605.23078_GEMQ-Global-Expert-Level-Mixed-Precision-Quantiz.pdf",
+  "summary": "Mixture-of-Experts Large Language Models (MoE-LLMs) achieve strong performance but incur substantial memory overhead due to massive expert parameters"
+ },
+ {
+  "date": "2026-05-22",
+  "arxiv_id": "2606.00079",
+  "title": "BitsMoE: Cost-Aware Bit Allocation in Spectral Space for MoE LLM Quantization",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2026-05_2606.00079_BitsMoE.pdf",
+  "summary": "Mixture-of-Experts (MoE) large language models incur substantial memory costs due to their large expert parameter counts"
+ },
+ {
+  "date": "2026-05-27",
+  "arxiv_id": "2605.28207",
+  "title": "Pruning and Distilling Mixture-of-Experts into Dense Language Models",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2026-05_2605.28207_Pruning-and-Distilling-Mixture-of-Experts-into-D.pdf",
+  "summary": "Mixture-of-Experts (MoE) is now the dominant architecture for frontier language models, yet it requires all expert parameters to be loaded in memory, making it less preferable for memory-constraine..."
+ },
+ {
+  "date": "2026-05-28",
+  "arxiv_id": "2605.29708",
+  "title": "RASET: Router-Agnostic Safety-Critical Expert Tuning Exposes Localized Safety Enforcement Failures in Mixture-of-Experts LLMs",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2026-05_2605.29708_RASET-Router-Agnostic-Safety-Critical-Expert-Tun.pdf",
+  "summary": "Mixture-of-Experts (MoE) LLMs rely on sparse, router-driven expert activation, yet how safety alignment interacts with routed expert specialization remains underexplored"
+ },
+ {
+  "date": "2026-05-28",
+  "arxiv_id": "2605.29350",
+  "title": "ConMoE: MoE Compression as Expert Selection and Functional Assignment",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2026-05_2605.29350_ConMoE-MoE-Compression-as-Expert-Selection-and-F.pdf",
+  "summary": "Sparse Mixture-of-Experts (MoE) models scale model capacity through sparse activation, but storing their full parameters remains costly in GPU memory"
+ },
+ {
+  "date": "2026-05-30",
+  "arxiv_id": "2606.00651",
+  "title": "MESA: Improving MoE Safety Alignment via Decentralized Expertise",
+  "category": "08_compression_pruning_and_editing",
+  "file": "08_compression_pruning_and_editing/2026-05_2606.00651_MESA-Improving-MoE-Safety-Alignment-via-Decentra.pdf",
+  "summary": "Mixture-of-Experts (MoE) architectures scale Large Language Models (LLMs) efficiently, enabling greater capacity with reduced computational cost by dynamically routing inputs to relevant experts, y..."
+ },
+ {
+  "date": "2024-01-08",
+  "arxiv_id": "2401.04081",
+  "title": "MoE-Mamba: Efficient Selective State Space Models with Mixture of Experts",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2024-01_2401.04081_MoE-Mamba.pdf",
+  "summary": "State Space Models (SSMs) have become serious contenders in the field of sequential modeling, challenging the dominance of Transformers"
+ },
+ {
+  "date": "2024-02-01",
+  "arxiv_id": "2402.01771",
+  "title": "BlackMamba: Mixture of Experts for State-Space Models",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2024-02_2402.01771_BlackMamba.pdf",
+  "summary": "State-space models (SSMs) have recently demonstrated competitive performance to transformers at large-scale language modeling benchmarks while achieving linear time and memory complexity as a funct..."
+ },
+ {
+  "date": "2024-03-28",
+  "arxiv_id": "2403.19887",
+  "title": "Jamba: A Hybrid Transformer-Mamba Language Model",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2024-03_2403.19887_Jamba-A-Hybrid-Transformer-Mamba-Language-Model.pdf",
+  "summary": "We present Jamba, a new base large language model based on a novel hybrid Transformer-Mamba mixture-of-experts (MoE) architecture"
+ },
+ {
+  "date": "2024-05-25",
+  "arxiv_id": "2405.16039",
+  "title": "MoEUT: Mixture-of-Experts Universal Transformers",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2024-05_2405.16039_MoEUT-Mixture-of-Experts-Universal-Transformers.pdf",
+  "summary": "Previous work on Universal Transformers (UTs) has demonstrated the importance of parameter sharing across layers"
+ },
+ {
+  "date": "2025-02-18",
+  "arxiv_id": "2502.13189",
+  "title": "MoBA: Mixture of Block Attention for Long-Context LLMs",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2025-02_2502.13189_MoBA-Mixture-of-Block-Attention-for-Long-Context.pdf",
+  "summary": "Scaling the effective context length is essential for advancing large language models (LLMs) toward artificial general intelligence (AGI)"
+ },
+ {
+  "date": "2025-05-10",
+  "arxiv_id": "2505.06708",
+  "title": "Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2025-05_2505.06708_Gated-Attention-for-Large-Language-Models.pdf",
+  "summary": "Gating mechanisms have been widely utilized, from early models like LSTMs and Highway Networks to recent state space models, linear attention, and also softmax attention"
+ },
+ {
+  "date": "2025-10-30",
+  "arxiv_id": "2510.26692",
+  "title": "Kimi Linear: An Expressive, Efficient Attention Architecture",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2025-10_2510.26692_Kimi-Linear.pdf",
+  "summary": "We introduce Kimi Linear, a hybrid linear attention architecture that, for the first time, outperforms full attention under fair comparisons across various scenarios -- including short-context, lon..."
+ },
+ {
+  "date": "2026-05-07",
+  "arxiv_id": "2605.06221",
+  "title": "UniPrefill: Universal Long-Context Prefill Acceleration via Block-wise Dynamic Sparsification",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2026-05_2605.06221_UniPrefill.pdf",
+  "summary": "As large language models (LLMs) continue to advance rapidly, they are becoming increasingly capable while simultaneously demanding ever-longer context lengths"
+ },
+ {
+  "date": "2026-05-08",
+  "arxiv_id": "2605.08453",
+  "title": "Sink vs. diagonal patterns as mechanisms for attention switch and oversmoothing prevention",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2026-05_2605.08453_Sink-vs-diagonal-patterns-as-mechanisms-for-atte.pdf",
+  "summary": "This paper studies the role of sinks and diagonal patterns as attention switch and anti-oversmoothing mechanisms"
+ },
+ {
+  "date": "2026-05-12",
+  "arxiv_id": "2605.12193",
+  "title": "BFLA: Block-Filtered Long-Context Attention Mechanism",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2026-05_2605.12193_BFLA-Block-Filtered-Long-Context-Attention-Mecha.pdf",
+  "summary": "We propose Block-Filtered Long-Context Attention (BFLA), a training-free sparse prefill method that combines deterministic Lightning-style block indexing, query-tile sharing, and length-adaptive Ra..."
+ },
+ {
+  "date": "2026-05-15",
+  "arxiv_id": "2605.18865",
+  "title": "From Sparsity to Simplicity: Enabling Simpler Sequential Replacements via Sparse Attention Distillation",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2026-05_2605.18865_From-Sparsity-to-Simplicity.pdf",
+  "summary": "Self-attention serves as the core foundation of large-scale transformer pretraining, but its quadratic token interaction cost makes inference expensive"
+ },
+ {
+  "date": "2026-05-16",
+  "arxiv_id": "2605.16839",
+  "title": "CompactAttention: Accelerating Chunked Prefill with Block-Union KV Selection",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2026-05_2605.16839_CompactAttention.pdf",
+  "summary": "Chunked prefill has become a widely adopted serving strategy for long-context large language models, but efficient attention computation in this regime remains challenging"
+ },
+ {
+  "date": "2026-05-20",
+  "arxiv_id": "2605.20813",
+  "title": "PulseCol: Periodically Refreshed Column-Sparse Attention for Accelerating Diffusion Language Models",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2026-05_2605.20813_PulseCol.pdf",
+  "summary": "Inference in diffusion large language models (dLLMs) is computationally expensive, as full self-attention must be repeatedly executed at each step of the denoising process without KV cache"
+ },
+ {
+  "date": "2026-05-20",
+  "arxiv_id": "2605.20670",
+  "title": "LT2: Linear-Time Looped Transformers",
+  "category": "09_sparse_attention_and_hybrids",
+  "file": "09_sparse_attention_and_hybrids/2026-05_2605.20670_LT2-Linear-Time-Looped-Transformers.pdf",
+  "summary": "Looped Transformers (LT) have emerged as a powerful architecture by iterating their layers multiple times before decoding the final token"
+ },
+ {
+  "date": "2024-06-26",
+  "arxiv_id": "2407.06204",
+  "title": "A Survey on Mixture of Experts in Large Language Models",
+  "category": "10_surveys_and_analysis",
+  "file": "10_surveys_and_analysis/2024-06_2407.06204_A-Survey-on-Mixture-of-Experts-in-Large-Language.pdf",
+  "summary": "Large language models (LLMs) have garnered unprecedented advancements across diverse fields, ranging from natural language processing to computer vision and beyond"
+ },
+ {
+  "date": "2024-06-26",
+  "arxiv_id": "2406.18219",
+  "title": "A Closer Look into Mixture-of-Experts in Large Language Models",
+  "category": "10_surveys_and_analysis",
+  "file": "10_surveys_and_analysis/2024-06_2406.18219_A-Closer-Look-into-Mixture-of-Experts-in-Large-L.pdf",
+  "summary": "Mixture-of-experts (MoE) is gaining increasing attention due to its unique properties and remarkable performance, especially for language tasks"
+ },
+ {
+  "date": "2025-07-15",
+  "arxiv_id": "2507.11181",
+  "title": "Mixture of Experts in Large Language Models",
+  "category": "10_surveys_and_analysis",
+  "file": "10_surveys_and_analysis/2025-07_2507.11181_Mixture-of-Experts-in-Large-Language-Models.pdf",
+  "summary": "This paper presents a comprehensive review of the Mixture-of-Experts (MoE) architecture in large language models, highlighting its ability to significantly enhance model performance while maintaini..."
+ },
+ {
+  "date": "2026-05-07",
+  "arxiv_id": "2605.06415",
+  "title": "E = T*H/(O+B): A Dimensionless Control Parameter for Mixture-of-Experts Ecology",
+  "category": "10_surveys_and_analysis",
+  "file": "10_surveys_and_analysis/2026-05_2605.06415_E-T-H-O-B.pdf",
+  "summary": "We introduce E = T*H/(O+B), a dimensionless control parameter that predicts whether Mixture-of-Experts (MoE) models will develop a healthy expert ecology or collapse into dead experts"
+ },
+ {
+  "date": "2026-04-30",
+  "arxiv_id": "2604.27723",
+  "title": "Optimized Deferral for Imbalanced Settings",
+  "category": "_triage",
+  "file": "_triage/2026-04_2604.27723_Optimized-Deferral-for-Imbalanced-Settings.pdf",
+  "summary": "Learning algorithms can be significantly improved by routing complex or uncertain inputs to specialized experts, balancing accuracy with computational cost"
+ },
+ {
+  "date": "2026-05-01",
+  "arxiv_id": "2605.01061",
+  "title": "PRISM: Exposing and Resolving Spurious Isolation in Federated Multimodal Continual Learning",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.01061_PRISM-Exposing-and-Resolving-Spurious-Isolation-.pdf",
+  "summary": "While current federated multimodal continual learning over mixture-of-experts low-rank adaptation (MoE-LoRA) is built on the unverified assumption that routing isolates task-specific knowledge into..."
+ },
+ {
+  "date": "2026-05-01",
+  "arxiv_id": "2605.00384",
+  "title": "PrefMoE: Robust Preference Modeling with Mixture-of-Experts Reward Learning",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.00384_PrefMoE.pdf",
+  "summary": "Preference-based reinforcement learning offers a scalable alternative to manual reward engineering by learning reward structures from comparative feedback"
+ },
+ {
+  "date": "2026-05-01",
+  "arxiv_id": "2605.00799",
+  "title": "GMGaze: MoE-Based Context-Aware Gaze Estimation with CLIP and Multiscale Transformer",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.00799_GMGaze-MoE-Based-Context-Aware-Gaze-Estimation-w.pdf",
+  "summary": "Gaze estimation methods commonly use facial appearances to predict the direction of a person gaze"
+ },
+ {
+  "date": "2026-05-03",
+  "arxiv_id": "2605.02012",
+  "title": "Shifted asymmetric Laplace mixtures of experts",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.02012_Shifted-asymmetric-Laplace-mixtures-of-experts.pdf",
+  "summary": "Mixtures of experts (MoE) models provide a flexible framework for modelling heterogeneity in data for regression and model-based clustering and classification"
+ },
+ {
+  "date": "2026-05-04",
+  "arxiv_id": "2605.02641",
+  "title": "Mamoda2.5: Enhancing Unified Multimodal Model with DiT-MoE",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.02641_Mamoda2-5.pdf",
+  "summary": "We present Mamoda2.5, a unified AR-Diffusion framework that seamlessly integrates multimodal understanding and generation within a single architecture"
+ },
+ {
+  "date": "2026-05-04",
+  "arxiv_id": "2605.02444",
+  "title": "M\\textsuperscript{4}Fuse: Lightweight State-Space MoE with a Cross-Scale Gating Bridge for Brain Tumor Segmentation",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.02444_M-textsuperscript-4-Fuse.pdf",
+  "summary": "Encoder-decoder imbalance and the reliance on large input volumes make many 3D brain tumor segmentation models both compute-heavy and brittle"
+ },
+ {
+  "date": "2026-05-04",
+  "arxiv_id": "2605.02184",
+  "title": "RAFNet: Region-Aware Fusion Network for Pansharpening",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.02184_RAFNet-Region-Aware-Fusion-Network-for-Pansharpe.pdf",
+  "summary": "Pansharpening aims to generate high-resolution multispectral (HRMS) images by fusing low-resolution multispectral (LRMS) and high-resolution panchromatic (PAN) images"
+ },
+ {
+  "date": "2026-05-05",
+  "arxiv_id": "2605.03716",
+  "title": "Unified Multimodal Visual Tracking with Dual Mixture-of-Experts",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.03716_Unified-Multimodal-Visual-Tracking-with-Dual-Mix.pdf",
+  "summary": "Multimodal visual object tracking can be divided into to several kinds of tasks (e.g"
+ },
+ {
+  "date": "2026-05-05",
+  "arxiv_id": "2605.03348",
+  "title": "Toward Structural Multimodal Representations: Specialization, Selection, and Sparsification via Mixture-of-Experts",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.03348_Toward-Structural-Multimodal-Representations.pdf",
+  "summary": "We propose S3 (Specialization, Selection, Sparsification), a framework that rethinks multimodal learning through a structural perspective"
+ },
+ {
+  "date": "2026-05-06",
+  "arxiv_id": "2605.04528",
+  "title": "YOTOnet: Zero-Shot Cross-Domain Fault Diagnosis via Domain-Conditioned Mixture of Experts",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.04528_YOTOnet.pdf",
+  "summary": "Mechanical equipment forms the critical backbone of modern industrial production, yet domain shift severely limits the generalization of deep learning based fault diagnosis models across different ..."
+ },
+ {
+  "date": "2026-05-06",
+  "arxiv_id": "2605.04712",
+  "title": "SPHERE: Mitigating the Loss of Spectral Plasticity in Mixture-of-Experts for Deep Reinforcement Learning",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.04712_SPHERE-Mitigating-the-Loss-of-Spectral-Plasticit.pdf",
+  "summary": "In deep reinforcement learning (DRL), an agent is trained from a stream of experience"
+ },
+ {
+  "date": "2026-05-06",
+  "arxiv_id": "2605.05330",
+  "title": "Graph Normalization: Fast Binarizing Dynamics for Differentiable MWIS",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.05330_Graph-Normalization.pdf",
+  "summary": "We introduce Graph Normalization (GN), a principled dynamical system on graphs that serves as a differentiable approximation engine for the NP-hard Maximum Weight Independent Set (MWIS) problem"
+ },
+ {
+  "date": "2026-05-06",
+  "arxiv_id": "2605.04449",
+  "title": "GEM: Graph-Enhanced Mixture-of-Experts with ReAct Agents for Dialogue State Tracking",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.04449_GEM-Graph-Enhanced-Mixture-of-Experts-with-ReAct.pdf",
+  "summary": "Dialogue State Tracking (DST) requires precise extraction of structured information from multi-domain conversations, a task where Large Language Models (LLMs) struggle despite their impressive gene..."
+ },
+ {
+  "date": "2026-05-06",
+  "arxiv_id": "2605.04569",
+  "title": "LIVEditor-14B: Lightning Unified Video Editing via In-Context Sparse Attention",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.04569_LIVEditor-14B.pdf",
+  "summary": "Video editing has evolved toward In-Context Learning (ICL) paradigms, yet the resulting quadratic attention costs create a critical computational bottleneck"
+ },
+ {
+  "date": "2026-05-07",
+  "arxiv_id": "2605.06447",
+  "title": "Scene-Adaptive Continual Learning for CSI-based Human Activity Recognition with Mixture of Experts",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.06447_Scene-Adaptive-Continual-Learning-for-CSI-based-.pdf",
+  "summary": "Channel state information (CSI)-based human activity recognition (HAR) is vulnerable to performance degradation under domain shifts across varying physical environments"
+ },
+ {
+  "date": "2026-05-07",
+  "arxiv_id": "2605.07039",
+  "title": "PACEvolve++: Improving Test-time Learning for Evolutionary Search Agents",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.07039_PACEvolve.pdf",
+  "summary": "Large language models have become drivers of evolutionary search, but most systems rely on a fixed, prompt-elicited policy to sample next candidates"
+ },
+ {
+  "date": "2026-05-07",
+  "arxiv_id": "2605.06127",
+  "title": "Continuous Expert Assembly: Instance-Conditioned Low-Rank Residuals for All-in-One Image Restoration",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.06127_Continuous-Expert-Assembly.pdf",
+  "summary": "Real-world image degradation is often unknown, spatially non-uniform, and compositional, requiring all-in-one restoration models to adapt a single set of weights to diverse local corruption pattern..."
+ },
+ {
+  "date": "2026-05-07",
+  "arxiv_id": "2605.06112",
+  "title": "Dynamic Pondering Sparsity-aware Mixture-of-Experts Transformer for Event Stream based Visual Object Tracking",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.06112_Dynamic-Pondering-Sparsity-aware-Mixture-of-Expe.pdf",
+  "summary": "Despite significant progress, RGB-based trackers remain vulnerable to challenging imaging conditions, such as low illumination and fast motion"
+ },
+ {
+  "date": "2026-05-08",
+  "arxiv_id": "2605.16353",
+  "title": "StrLoRA: Towards Streaming Continual Visual Instruction Tuning for MLLMs",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.16353_StrLoRA.pdf",
+  "summary": "Continual Visual Instruction Tuning (CVIT) enables Multimodal Large Language Models to incrementally acquire new abilities"
+ },
+ {
+  "date": "2026-05-08",
+  "arxiv_id": "2605.08322",
+  "title": "SDG-MoE: Signed Debate Graph Mixture-of-Experts",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.08322_SDG-MoE.pdf",
+  "summary": "Sparse MoE models achieve a good balance between capacity and compute by routing each token to a small subset of experts"
+ },
+ {
+  "date": "2026-05-08",
+  "arxiv_id": "2605.07494",
+  "title": "DIMoE-Adapters: Dynamic Expert Evolution for Continual Learning in Vision-Language Models",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.07494_DIMoE-Adapters.pdf",
+  "summary": "Continual learning enables vision-language models to accumulate knowledge and adapt to evolving tasks without retraining from scratch"
+ },
+ {
+  "date": "2026-05-09",
+  "arxiv_id": "2605.08648",
+  "title": "FLUX: Geometry-Aware Longitudinal Flow Matching with Mixture of Experts",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.08648_FLUX-Geometry-Aware-Longitudinal-Flow-Matching-w.pdf",
+  "summary": "Many biological systems evolve through continuous local dynamics while switching between latent regimes defined by learning, stimulus context, internal state, or developmental stage"
+ },
+ {
+  "date": "2026-05-10",
+  "arxiv_id": "2605.09355",
+  "title": "FLAME: Adaptive Mixture-of-Experts for Continual Multimodal Multi-Task Learning",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.09355_FLAME-Adaptive-Mixture-of-Experts-for-Continual-.pdf",
+  "summary": "Real-world model deployment across multiple domains requires multimodal models to operate under two complementary regimes: (1) multi-task pretraining, tasks are co-available at design time where re..."
+ },
+ {
+  "date": "2026-05-12",
+  "arxiv_id": "2605.12584",
+  "title": "Towards Robust Federated Multimodal Graph Learning under Modality Heterogeneity",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.12584_Towards-Robust-Federated-Multimodal-Graph-Learni.pdf",
+  "summary": "Recently, multimodal graph learning (MGL) has garnered significant attention for integrating diverse modality information and structured context to support various network applications"
+ },
+ {
+  "date": "2026-05-12",
+  "arxiv_id": "2605.11760",
+  "title": "M$^4$-SAM: Multi-Modal Mixture-of-Experts with Memory-Augmented SAM for RGB-D Video Salient Object Detection",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.11760_M-4-SAM.pdf",
+  "summary": "The Segment Anything Model 2 (SAM2) has emerged as a foundation model for universal segmentation"
+ },
+ {
+  "date": "2026-05-12",
+  "arxiv_id": "2605.11444",
+  "title": "Leveraging Multimodal Large Language Models for All-in-One Image Restoration via a Mixture of Frequency Experts",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.11444_Leveraging-Multimodal-Large-Language-Models-for-.pdf",
+  "summary": "All-in-one image restoration seeks to recover clean images from inputs affected by diverse and unknown degradations using a unified framework"
+ },
+ {
+  "date": "2026-05-13",
+  "arxiv_id": "2605.15235",
+  "title": "MuteBench: Modality Unavailability Tolerance Evaluation for Incomplete Multimodal Fusion",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.15235_MuteBench.pdf",
+  "summary": "Multimodal physiological data powers clinical AI systems from intensive care units to wearable devices, but sensors routinely fail in practice"
+ },
+ {
+  "date": "2026-05-13",
+  "arxiv_id": "2605.13465",
+  "title": "Z-Order Transformer for Feed-Forward Gaussian Splatting",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.13465_Z-Order-Transformer-for-Feed-Forward-Gaussian-Sp.pdf",
+  "summary": "Recent advances in 3D Gaussian Splatting (3DGS) have enabled significant progress in photorealistic novel view synthesis"
+ },
+ {
+  "date": "2026-05-13",
+  "arxiv_id": "2605.15880",
+  "title": "FSCM: Frequency-Enhanced Spatial-Spectral Coupled Mamba for Infrared Hyperspectral Image Colorization",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.15880_FSCM-Frequency-Enhanced-Spatial-Spectral-Coupled.pdf",
+  "summary": "Thermal infrared imaging is robust to illumination variations and smoke interference, making it important for all-weather perception"
+ },
+ {
+  "date": "2026-05-13",
+  "arxiv_id": "2605.13161",
+  "title": "A$_3$B$_2$: Adaptive Asymmetric Adapter for Alleviating Branch Bias in Vision-Language Image Classification with Few-Shot Learning",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.13161_A-3-B-2.pdf",
+  "summary": "Efficient transfer learning methods for large-scale vision-language models ($e.g.$, CLIP) enable strong few-shot transfer, yet existing adaptation methods follow a fixed fine-tuning paradigm that i..."
+ },
+ {
+  "date": "2026-05-14",
+  "arxiv_id": "2605.14513",
+  "title": "HEART: Exploiting Head Heterogeneity in Sparse Attention for Video Diffusion",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.14513_HEART-Exploiting-Head-Heterogeneity-in-Sparse-At.pdf",
+  "summary": "Sparse attention accelerates video diffusion by allowing each attention head to focus on only a small subset of interactions"
+ },
+ {
+  "date": "2026-05-15",
+  "arxiv_id": "2605.15888",
+  "title": "CHoE: Cross-Domain Heterogeneous Graph Prompt Learning via Structure-Conditioned Experts",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.15888_CHoE-Cross-Domain-Heterogeneous-Graph-Prompt-Lea.pdf",
+  "summary": "Heterogeneous Graph Prompt Learning (HGPL)has emerged as a promising paradigm for bridging the gap between the objectives of pre-training foundation models and their downstream applications in hete..."
+ },
+ {
+  "date": "2026-05-15",
+  "arxiv_id": "2605.16690",
+  "title": "UB-SMoE: Universally Balanced Sparse Mixture-of-Experts for Resource-adaptive Federated Fine-tuning of Foundation Models",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.16690_UB-SMoE.pdf",
+  "summary": "Heterogeneous LoRA-rank methods address system heterogeneity in federated fine-tuning of foundation models by assigning client-specific ranks based on computational capabilities"
+ },
+ {
+  "date": "2026-05-15",
+  "arxiv_id": "2605.16579",
+  "title": "Attend Locally, Remember Linearly: Linear Attention as Cross-Frame Memory for Autoregressive Video Diffusion",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.16579_Attend-Locally-Remember-Linearly.pdf",
+  "summary": "Autoregressive (AR) video diffusion is a powerful paradigm for streaming and interactive video generation"
+ },
+ {
+  "date": "2026-05-17",
+  "arxiv_id": "2605.17577",
+  "title": "TAME: Test-Time Adversarial Prompt Tuning via Mixture-of-Experts for Vision-Language Models",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.17577_TAME-Test-Time-Adversarial-Prompt-Tuning-via-Mix.pdf",
+  "summary": "Large-scale pre-trained Vision-Language models (VLMs), such as CLIP, exhibit strong zero-shot generalization, yet remain highly vulnerable to imperceptible adversarial perturbations, raising seriou..."
+ },
+ {
+  "date": "2026-05-17",
+  "arxiv_id": "2605.17633",
+  "title": "SparseSAM: Structured Sparsification of Activations in Segment Anything Models",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.17633_SparseSAM.pdf",
+  "summary": "The Segment Anything Model (SAM) achieves strong open-vocabulary segmentation, but its ViT-based image encoders dominate inference latency and memory"
+ },
+ {
+  "date": "2026-05-19",
+  "arxiv_id": "2605.19279",
+  "title": "FPED: A Functional-Network Prior-Guided Mixture-of-Experts Framework for Interpretable Brain Decoding",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.19279_FPED-A-Functional-Network-Prior-Guided-Mixture-o.pdf",
+  "summary": "Visual image reconstruction from functional Magnetic Resonance Imaging (fMRI) is a fundamental task in brain decoding, providing a crucial pathway for understanding human perceptual mechanisms and ..."
+ },
+ {
+  "date": "2026-05-19",
+  "arxiv_id": "2605.19997",
+  "title": "CAT-MoEformer: Context-Aware Temporal MoE Transformer for Beam Prediction",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.19997_CAT-MoEformer.pdf",
+  "summary": "This paper proposes CAT-MoEformer, a context-aware transformer with scene-conditioned mixture-of-experts (MoE) feed-forward networks, for proactive mmWave beam prediction from compressed uplink pil..."
+ },
+ {
+  "date": "2026-05-19",
+  "arxiv_id": "2605.19595",
+  "title": "A novel YOLO26-MoE optimized by an LLM agent for insulator fault detection considering UAV images",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.19595_A-novel-YOLO26-MoE-optimized-by-an-LLM-agent-for.pdf",
+  "summary": "The inspection of electrical power line insulators is essential for ensuring grid reliability and preventing failures caused by damaged or degraded insulation components"
+ },
+ {
+  "date": "2026-05-20",
+  "arxiv_id": "2605.20678",
+  "title": "Dynamic TMoE: A Drift-Aware Dynamic Mixture of Experts Framework for Non-Stationary Time Series Forecasting",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.20678_Dynamic-TMoE.pdf",
+  "summary": "Non-stationary time series forecasting is challenged by evolving distribution shifts that static models struggle to capture"
+ },
+ {
+  "date": "2026-05-20",
+  "arxiv_id": "2605.20891",
+  "title": "HDMoE: A Hierarchical Decoupling-Fusion Mixture-of-Experts Framework for Multimodal Cancer Survival Prediction",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.20891_HDMoE-A-Hierarchical-Decoupling-Fusion-Mixture-o.pdf",
+  "summary": "Multimodal survival prediction, a crucial yet challenging task, demands the integration of multimodal medical data (\\eg Whole Slide Images (WSIs) and Genomic Profiles) to achieve accurate prognosti..."
+ },
+ {
+  "date": "2026-05-20",
+  "arxiv_id": "2605.21264",
+  "title": "FedCoE: Bridging Generalization and Personalization via Federated Coordinated Dual-level MoEs",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.21264_FedCoE-Bridging-Generalization-and-Personalizati.pdf",
+  "summary": "Federated Learning (FL) has emerged as a promising paradigm for privacy-preserving distributed learning"
+ },
+ {
+  "date": "2026-05-21",
+  "arxiv_id": "2605.24032",
+  "title": "Volador 1.0: A Data-Driven Air-Sea Full-Coupling Regional Forecast Model with Submesoscale-Permitting Based on MOE-Swin-Transformer Framework",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.24032_Volador-1-0.pdf",
+  "summary": "A data-driven air-sea full-coupling regional forecast model with submesoscale-permitting, named \"Volador 1.0\", is developed for the South China Sea (SCS)"
+ },
+ {
+  "date": "2026-05-21",
+  "arxiv_id": "2605.22476",
+  "title": "Structured-Sparse Attention for Entity Tracking with Subquadratic Sequence Complexity",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.22476_Structured-Sparse-Attention-for-Entity-Tracking-.pdf",
+  "summary": "Entity tracking requires maintaining and updating latent states for entities and attributes over long sequences"
+ },
+ {
+  "date": "2026-05-21",
+  "arxiv_id": "2605.23080",
+  "title": "The Attribution Contract for Generative Language Models",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.23080_The-Attribution-Contract-for-Generative-Language.pdf",
+  "summary": "Feature attribution scores each part of an input by how much it explains a model's output"
+ },
+ {
+  "date": "2026-05-21",
+  "arxiv_id": "2605.22779",
+  "title": "FAME: Failure-Aware Mixture-of-Experts for Message-Level Log Anomaly Detection",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.22779_FAME-Failure-Aware-Mixture-of-Experts-for-Messag.pdf",
+  "summary": "Production systems generate millions of log lines daily, yet most anomaly detectors operate at the session or window-level, flagging groups of lines rather than identifying the specific message res..."
+ },
+ {
+  "date": "2026-05-22",
+  "arxiv_id": "2605.23188",
+  "title": "SpikingMoE: SDPrompt-Guided Dynamic Expert Fusion in Spiking Neural Networks",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.23188_SpikingMoE.pdf",
+  "summary": "Spiking Neural Networks (SNNs) provide an energy-efficient paradigm for visual recognition"
+ },
+ {
+  "date": "2026-05-22",
+  "arxiv_id": "2605.23477",
+  "title": "Semantically Structured Mixture-of-Experts for Compositional Robotic Manipulation",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.23477_Semantically-Structured-Mixture-of-Experts-for-C.pdf",
+  "summary": "Diffusion-based policies have established a new standard for precise robotic manipulation but face a critical scalability bottleneck: high-performance models are computationally expensive, while li..."
+ },
+ {
+  "date": "2026-05-22",
+  "arxiv_id": "2605.23245",
+  "title": "SimInsert: Seamless Video Object Insertion via Regional Sparse Attention Fusion",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.23245_SimInsert.pdf",
+  "summary": "Video object insertion requires ensuring spatio-temporal coherence and interactive realism, extending far beyond simple content placement"
+ },
+ {
+  "date": "2026-05-22",
+  "arxiv_id": "2605.23183",
+  "title": "GMENet: Generative Mixture of Experts Network for Multi-Center Glioma Diagnosis with Incomplete Imaging Sequences",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.23183_GMENet-Generative-Mixture-of-Experts-Network-for.pdf",
+  "summary": "Contemporary glioma diagnosis integrates molecular features with histopathology to guide clinical decision-making"
+ },
+ {
+  "date": "2026-05-22",
+  "arxiv_id": "2605.23868",
+  "title": "Vision Transformers Need Better Token Interaction",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.23868_Vision-Transformers-Need-Better-Token-Interactio.pdf",
+  "summary": "Vision Transformers (ViTs) can learn strong image-level representations while their patch representations become less effective for dense prediction during prolonged training"
+ },
+ {
+  "date": "2026-05-22",
+  "arxiv_id": "2605.24225",
+  "title": "ECo-MoE: Embodiment-Conditioned Mixture of Experts Increases the Evolvability of Robots",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.24225_ECo-MoE.pdf",
+  "summary": "In this paper, we introduce a model of evolution and learning in robots that co-optimizes a distribution of latent design vectors (genotypes) and a mixture of control experts (neural modules), whic..."
+ },
+ {
+  "date": "2026-05-23",
+  "arxiv_id": "2605.24399",
+  "title": "ConceptM$^3$oE: Concept-Guided Multimodal Mixture of Experts for Interpretable Computational Pathology",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.24399_ConceptM-3-oE.pdf",
+  "summary": "Healthcare models are transitioning from unimodal prediction toward multimodal reasoning over heterogeneous diagnostic inputs"
+ },
+ {
+  "date": "2026-05-24",
+  "arxiv_id": "2605.25166",
+  "title": "AME-TS: Anchored Mixture-of-Experts for Time Series Forecasting",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.25166_AME-TS-Anchored-Mixture-of-Experts-for-Time-Seri.pdf",
+  "summary": "Time series forecasting models are increasingly scaled through large Transformer backbones, yet most existing approaches process all series through a shared dense computation path despite substanti..."
+ },
+ {
+  "date": "2026-05-25",
+  "arxiv_id": "2608.14560",
+  "title": "Agentic Kernel Optimization: Generating State-of-the-Art GPU Kernels Without Hand-Written CUDA",
+  "category": "_triage",
+  "file": "_triage/2026-05_2608.14560_Agentic-Kernel-Optimization.pdf",
+  "summary": "We study whether general-purpose code agents can produce state-of-the-art GPU kernels without any manually written CUDA code"
+ },
+ {
+  "date": "2026-05-25",
+  "arxiv_id": "2605.26376",
+  "title": "BioFact-MoE: Biologically Factorized Mixture of Experts for Vision-Language Prognostic Modeling in Hepatocellular Carcinoma",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.26376_BioFact-MoE.pdf",
+  "summary": "Hepatocellular carcinoma (HCC) is biologically heterogeneous, shaped by the interplay between hepatic functional reserve and tumor-related oncologic factors; thus, similar survival outcomes may ref..."
+ },
+ {
+  "date": "2026-05-26",
+  "arxiv_id": "2605.27722",
+  "title": "NUCLEUS-MoE: Unified Model of Pool Boiling for Liquid Cooling",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.27722_NUCLEUS-MoE.pdf",
+  "summary": "Two-phase boiling enables heat transfer rates an order of magnitude higher than single-phase cooling, but it remains difficult to model due to the strong coupling between phase change, turbulence, ..."
+ },
+ {
+  "date": "2026-05-27",
+  "arxiv_id": "2605.28084",
+  "title": "SMILE-Next: Teaching Large Language Models to Detect, Classify, and Reason about Laughter",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.28084_SMILE-Next.pdf",
+  "summary": "Laughter is a complex social signal that conveys communicative intent beyond amusement"
+ },
+ {
+  "date": "2026-05-27",
+  "arxiv_id": "2605.28175",
+  "title": "Mixture-of-Experts Knowledge Graph Retrieval-Augmented Generation for Multi-Agent LLM-based Recommendation",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.28175_Mixture-of-Experts-Knowledge-Graph-Retrieval-Aug.pdf",
+  "summary": "Large language models (LLMs) have recently been adopted for recommendations due to their ability to understand user intent and item semantics"
+ },
+ {
+  "date": "2026-05-27",
+  "arxiv_id": "2605.28229",
+  "title": "VidPrism: Heterogeneous Mixture of Experts for Image-to-Video Transfer",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.28229_VidPrism.pdf",
+  "summary": "With the rapid development of pre-training technologies, adapting large-scale Vision-Language Models (VLMs) for video understanding \\emph{\\ie} image-to-video transfer learning has become a dominant..."
+ },
+ {
+  "date": "2026-05-28",
+  "arxiv_id": "2605.30325",
+  "title": "Veda: Scalable Video Diffusion via Distilled Sparse Attention",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.30325_Veda-Scalable-Video-Diffusion-via-Distilled-Spar.pdf",
+  "summary": "Scaling Diffusion Transformers to generate high-resolution, long videos is constrained by the quadratic cost of self-attention, and existing sparse attention methods degrade under high sparsity"
+ },
+ {
+  "date": "2026-05-29",
+  "arxiv_id": "2605.31485",
+  "title": "Graphical einops: bridging tensor networks and computation graphs",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.31485_Graphical-einops.pdf",
+  "summary": "Architecture diagrams are ubiquitous in deep learning, but they are usually only representational: the tensor-program identities they suggest are still proved by prose and tensor-axis manipulation"
+ },
+ {
+  "date": "2026-05-29",
+  "arxiv_id": "2605.31010",
+  "title": "MoG: Mixture of Experts for Graph-based Retrieval-Augmented Generation",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.31010_MoG-Mixture-of-Experts-for-Graph-based-Retrieval.pdf",
+  "summary": "Retrieval-augmented generation is intensively studied to ground large language models on external evidence"
+ },
+ {
+  "date": "2026-05-29",
+  "arxiv_id": "2605.30983",
+  "title": "Can BEV Perception Gracefully Degrade under Sensor Failures?",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.30983_Can-BEV-Perception-Gracefully-Degrade-under-Sens.pdf",
+  "summary": "Despite the remarkable success of multi-modal bird's-eye view (BEV) perception in autonomous driving, standard fusion models can be highly brittle to sensor corruptions, causing catastrophic perfor..."
+ },
+ {
+  "date": "2026-05-29",
+  "arxiv_id": "2605.31302",
+  "title": "MoE-dqINR: A Unified Mixture-of-Experts Implicit Neural Representation Framework for Scan-Specific Dynamic and Quantitative MRI Reconstruction",
+  "category": "_triage",
+  "file": "_triage/2026-05_2605.31302_MoE-dqINR.pdf",
+  "summary": "Undersampled magnetic resonance imaging (MRI) reconstruction seeks to recover temporally or contrast-varying image series from incomplete multicoil k-space data while preserving state-dependent fid..."
+ },
+ {
+  "date": "2026-05-30",
+  "arxiv_id": "2606.00844",
+  "title": "MoEIoU: Rethinking Bounding-Box Regression as a Mixture of Experts",
+  "category": "_triage",
+  "file": "_triage/2026-05_2606.00844_MoEIoU-Rethinking-Bounding-Box-Regression-as-a-M.pdf",
+  "summary": "Bounding-box regression is a fundamental component of object detection, playing a critical role in precise object localization"
+ },
+ {
+  "date": "2026-05-31",
+  "arxiv_id": "2606.01162",
+  "title": "Deft Scheduling of Dynamic Cloud Workflows with Varying Deadlines via Mixture-of-Experts",
+  "category": "_triage",
+  "file": "_triage/2026-05_2606.01162_Deft-Scheduling-of-Dynamic-Cloud-Workflows-with-.pdf",
+  "summary": "Workflow scheduling in cloud computing demands the intelligent allocation of dynamically arriving, graph-structured workflows with varying deadlines onto ever-changing virtual machine resources"
+ },
+ {
+  "date": "2026-05-31",
+  "arxiv_id": "2606.01502",
+  "title": "Move the Query, Not the Cache: Characterizing Cross-Instance Latent Attention Redistribution Across GPU Fabrics",
+  "category": "_triage",
+  "file": "_triage/2026-05_2606.01502_Move-the-Query-Not-the-Cache.pdf",
+  "summary": "Frontier LLMs increasingly decide what a query attends to with a sparse-attention indexer that picks a few KV-cache blocks per query: attention's unit is now a small, reusable chunk"
+ }
+]

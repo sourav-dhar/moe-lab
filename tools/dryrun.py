@@ -13,7 +13,7 @@ import nbformat
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT / 'notebooks')
-os.environ.setdefault('S14_FIGURES', str(ROOT / 'scratch_figures'))
+os.environ.setdefault('MOELAB_FIGURES', str(ROOT / 'scratch_figures'))
 
 for arg in sys.argv[1:]:
     nb = nbformat.read(next((ROOT / 'notebooks').glob(f'{arg}*.ipynb')), 4)

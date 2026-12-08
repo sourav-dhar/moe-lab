@@ -1,7 +1,7 @@
 """One look for every figure: thin marks, recessive grid, colour fixed to the *entity*, never its rank.
 
 Every run owns one colour for the whole repo and the companion site.  Expert families (the clones of one
-dense slice, or of one parent expert) are drawn as shades of one hue, the way lesson widget 6 draws them.
+dense slice, or of one parent expert) are drawn as shades of one hue, one hue per family.
 """
 from __future__ import annotations
 
@@ -81,7 +81,7 @@ def family_colors(family, n_fam=None):
 
 
 def save(fig, name, root=None):
-    root = Path(root or os.environ.get('S14_FIGURES') or Path(__file__).resolve().parents[1] / 'figures')
+    root = Path(root or os.environ.get('MOELAB_FIGURES') or Path(__file__).resolve().parents[1] / 'figures')
     root.mkdir(parents=True, exist_ok=True)
     fig.savefig(root / f'{name}.png')
     return root / f'{name}.png'
@@ -104,7 +104,7 @@ def mtok(ax, axis='x'):
 
 
 def fig_path(name):
-    """Where a figure file goes: $S14_FIGURES (the Modal volume) or figures/ in the repo."""
-    root = Path(os.environ.get('S14_FIGURES') or Path(__file__).resolve().parents[1] / 'figures')
+    """Where a figure file goes: $MOELAB_FIGURES (the Modal volume) or figures/ in the repo."""
+    root = Path(os.environ.get('MOELAB_FIGURES') or Path(__file__).resolve().parents[1] / 'figures')
     root.mkdir(parents=True, exist_ok=True)
     return root / name

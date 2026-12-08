@@ -1,4 +1,4 @@
-"""results/, logs/ and traces/  ->  docs/data.js  (one global, S14 = {...}), trimmed for the web.
+"""results/, logs/ and traces/  ->  docs/data.js  (one global, MOELAB = {...}), trimmed for the web.
 
     python tools/export_site.py            (after `modal volume get` has pulled results/ logs/ traces/)
 
@@ -101,7 +101,7 @@ def main(profile='full'):
             d['example_text'] = [enc.decode([t]) for t in d['example_tokens']]
     dst = ROOT / 'docs' / 'data.js'
     dst.parent.mkdir(exist_ok=True)
-    dst.write_text('window.S14 = ' + json.dumps(out, separators=(',', ':'), default=float) + ';\n', encoding='utf-8')
+    dst.write_text('window.MOELAB = ' + json.dumps(out, separators=(',', ':'), default=float) + ';\n', encoding='utf-8')
     print(f"wrote {dst} ({dst.stat().st_size / 1024:.0f} KiB): {len(out['runs'])} runs, {len(out['frames'])} animations, "
           f"{len(out['ana'])} analyses")
 

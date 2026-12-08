@@ -1,0 +1,226 @@
+{
+  "metadata": {
+    "total_papers": 24,
+    "moe_relevant": 5,
+    "generated": "2026-12-08T23:36:56.208208",
+    "download_date": "2026-12-08"
+  },
+  "papers": [
+    {
+      "date": "2026-01-12",
+      "title": "Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models",
+      "arxiv_id": "2601.07372",
+      "filename": "2026-01_2601.07372_Conditional_Memory_via_Scalable_Lookup_A_New_Axis.pdf",
+      "why": "Memory architecture innovation",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2601.07372"
+    },
+    {
+      "date": "2025-12-31",
+      "title": "mHC: Manifold-Constrained Hyper-Connections",
+      "arxiv_id": "2512.24880",
+      "filename": "2025-12_2512.24880_mHC_Manifold-Constrained_Hyper-Connections.pdf",
+      "why": "DeepSeek research contribution",
+      "moe": "Y",
+      "arxiv_url": "https://arxiv.org/abs/2512.24880"
+    },
+    {
+      "date": "2025-10-21",
+      "title": "DeepSeek-OCR: Contexts Optical Compression",
+      "arxiv_id": "2510.18234",
+      "filename": "2025-10_2510.18234_DeepSeek-OCR_Contexts_Optical_Compression.pdf",
+      "why": "Optical character recognition",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2510.18234"
+    },
+    {
+      "date": "2025-05-14",
+      "title": "Insights into DeepSeek-V3: Scaling Challenges and Reflections on Hardware for AI Architectures",
+      "arxiv_id": "2505.09343",
+      "filename": "2025-05_2505.09343_Insights_into_DeepSeek-V3_Scaling_Challenges_and_R.pdf",
+      "why": "Latest flagship DeepSeek model generation",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2505.09343"
+    },
+    {
+      "date": "2025-04-30",
+      "title": "DeepSeek-Prover-V2: Advancing Formal Mathematical Reasoning via Reinforcement Learning for Subgoal Decomposition",
+      "arxiv_id": "2504.21801",
+      "filename": "2025-04_2504.21801_DeepSeek-Prover-V2_Advancing_Formal_Mathematical_R.pdf",
+      "why": "Formal theorem proving capability",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2504.21801"
+    },
+    {
+      "date": "2025-02-16",
+      "title": "Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention",
+      "arxiv_id": "2502.11089",
+      "filename": "2025-02_2502.11089_Native_Sparse_Attention_Hardware-Aligned_and_Nativ.pdf",
+      "why": "Sparse architecture optimization",
+      "moe": "Y",
+      "arxiv_url": "https://arxiv.org/abs/2502.11089"
+    },
+    {
+      "date": "2025-01-29",
+      "title": "Janus-Pro: Unified Multimodal Understanding and Generation with Data and Model Scaling",
+      "arxiv_id": "2501.17811",
+      "filename": "2025-01_2501.17811_Janus-Pro_Unified_Multimodal_Understanding_and_Gen.pdf",
+      "why": "Multimodal understanding and generation",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2501.17811"
+    },
+    {
+      "date": "2025-01-22",
+      "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+      "arxiv_id": "2501.12948",
+      "filename": "2025-01_2501.12948_DeepSeek-R1_Incentivizing_Reasoning_Capability_in.pdf",
+      "why": "Reasoning and chain-of-thought",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2501.12948"
+    },
+    {
+      "date": "2024-12-27",
+      "title": "DeepSeek-V3 Technical Report",
+      "arxiv_id": "2412.19437",
+      "filename": "2024-12_2412.19437_DeepSeek-V3_Technical_Report.pdf",
+      "why": "Latest flagship DeepSeek model generation",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2412.19437"
+    },
+    {
+      "date": "2024-12-13",
+      "title": "DeepSeek-VL2: Mixture-of-Experts Vision-Language Models for Advanced Multimodal Understanding",
+      "arxiv_id": "2412.10302",
+      "filename": "2024-12_2412.10302_DeepSeek-VL2_Mixture-of-Experts_Vision-Language_Mo.pdf",
+      "why": "MoE architecture innovation",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2412.10302"
+    },
+    {
+      "date": "2024-11-12",
+      "title": "JanusFlow: Harmonizing Autoregression and Rectified Flow for Unified Multimodal Understanding and Generation",
+      "arxiv_id": "2411.07975",
+      "filename": "2024-11_2411.07975_JanusFlow_Harmonizing_Autoregression_and_Rectified.pdf",
+      "why": "Multimodal understanding and generation",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2411.07975"
+    },
+    {
+      "date": "2024-10-17",
+      "title": "Janus: Decoupling Visual Encoding for Unified Multimodal Understanding and Generation",
+      "arxiv_id": "2410.13848",
+      "filename": "2024-10_2410.13848_Janus_Decoupling_Visual_Encoding_for_Unified_Multi.pdf",
+      "why": "Multimodal understanding and generation",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2410.13848"
+    },
+    {
+      "date": "2024-08-28",
+      "title": "Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts",
+      "arxiv_id": "2408.15664",
+      "filename": "2024-08_2408.15664_Auxiliary-Loss-Free_Load_Balancing_Strategy_for_Mi.pdf",
+      "why": "MoE architecture innovation",
+      "moe": "Y",
+      "arxiv_url": "https://arxiv.org/abs/2408.15664"
+    },
+    {
+      "date": "2024-08-26",
+      "title": "Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning",
+      "arxiv_id": "2408.14158",
+      "filename": "2024-08_2408.14158_Fire-Flyer_AI-HPC_A_Cost-Effective_Software-Hardwa.pdf",
+      "why": "Hardware efficiency and co-design",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2408.14158"
+    },
+    {
+      "date": "2024-08-15",
+      "title": "DeepSeek-Prover-V1.5: Harnessing Proof Assistant Feedback for Reinforcement Learning and Monte-Carlo Tree Search",
+      "arxiv_id": "2408.08152",
+      "filename": "2024-08_2408.08152_DeepSeek-Prover-V15_Harnessing_Proof_Assistant_Fee.pdf",
+      "why": "Formal theorem proving capability",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2408.08152"
+    },
+    {
+      "date": "2024-07-02",
+      "title": "Let the Expert Stick to His Last: Expert-Specialized Fine-Tuning for Sparse Architectural Large Language Models",
+      "arxiv_id": "2407.01906",
+      "filename": "2024-07_2407.01906_Let_the_Expert_Stick_to_His_Last_Expert-Specialize.pdf",
+      "why": "Sparse architecture optimization",
+      "moe": "Y",
+      "arxiv_url": "https://arxiv.org/abs/2407.01906"
+    },
+    {
+      "date": "2024-06-17",
+      "title": "DeepSeek-Coder-V2: Breaking the Barrier of Closed-Source Models in Code Intelligence",
+      "arxiv_id": "2406.11931",
+      "filename": "2024-06_2406.11931_DeepSeek-Coder-V2_Breaking_the_Barrier_of_Closed-S.pdf",
+      "why": "Code generation capability",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2406.11931"
+    },
+    {
+      "date": "2024-05-23",
+      "title": "DeepSeek-Prover: Advancing Theorem Proving in LLMs through Large-Scale Synthetic Data",
+      "arxiv_id": "2405.14333",
+      "filename": "2024-05_2405.14333_DeepSeek-Prover_Advancing_Theorem_Proving_in_LLMs.pdf",
+      "why": "Formal theorem proving capability",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2405.14333"
+    },
+    {
+      "date": "2024-05-07",
+      "title": "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model",
+      "arxiv_id": "2405.04434",
+      "filename": "2024-05_2405.04434_DeepSeek-V2_A_Strong_Economical_and_Efficient_Mixt.pdf",
+      "why": "MoE architecture innovation",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2405.04434"
+    },
+    {
+      "date": "2024-03-08",
+      "title": "DeepSeek-VL: Towards Real-World Vision-Language Understanding",
+      "arxiv_id": "2403.05525",
+      "filename": "2024-03_2403.05525_DeepSeek-VL_Towards_Real-World_Vision-Language_Und.pdf",
+      "why": "Multimodal vision-language model",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2403.05525"
+    },
+    {
+      "date": "2024-02-05",
+      "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models",
+      "arxiv_id": "2402.03300",
+      "filename": "2024-02_2402.03300_DeepSeekMath_Pushing_the_Limits_of_Mathematical_Re.pdf",
+      "why": "Reasoning and chain-of-thought",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2402.03300"
+    },
+    {
+      "date": "2024-01-25",
+      "title": "DeepSeek-Coder: When the Large Language Model Meets Programming -- The Rise of Code Intelligence",
+      "arxiv_id": "2401.14196",
+      "filename": "2024-01_2401.14196_DeepSeek-Coder_When_the_Large_Language_Model_Meets.pdf",
+      "why": "Code generation capability",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2401.14196"
+    },
+    {
+      "date": "2024-01-11",
+      "title": "DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models",
+      "arxiv_id": "2401.06066",
+      "filename": "2024-01_2401.06066_DeepSeekMoE_Towards_Ultimate_Expert_Specialization.pdf",
+      "why": "MoE architecture innovation",
+      "moe": "Y",
+      "arxiv_url": "https://arxiv.org/abs/2401.06066"
+    },
+    {
+      "date": "2024-01-05",
+      "title": "DeepSeek LLM: Scaling Open-Source Language Models with Longtermism",
+      "arxiv_id": "2401.02954",
+      "filename": "2024-01_2401.02954_DeepSeek_LLM_Scaling_Open-Source_Language_Models_w.pdf",
+      "why": "Scaling analysis and insights",
+      "moe": "N",
+      "arxiv_url": "https://arxiv.org/abs/2401.02954"
+    }
+  ]
+}

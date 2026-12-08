@@ -1,6 +1,6 @@
 """Fire-and-forget: spawn jobs on the deployed app, so they never depend on this machine staying up.
 
-    S14_GPU=H100 modal deploy tools/modal_app.py
+    MOELAB_GPU=H100 modal deploy tools/modal_app.py
     python tools/spawn.py wave:balance train:up-drop analyze:model:up-drop nb:02
 
 Training is cached per run (results/<profile>/run_<name>.json), so spawning a finished run costs nothing.
@@ -11,7 +11,7 @@ from pathlib import Path
 import modal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-APP = 'era-v5-s14-moe'
+APP = 'moe-lab'
 
 
 def main(jobs):

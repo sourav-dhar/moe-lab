@@ -1,17 +1,17 @@
 %%md
-# 03 · Balance: collapse, and the four ways the lesson stops it
+# 03 · Balance: collapse, and the four ways to stop it
 
-Lesson §10: *"A router left alone favours a few experts, and the rest stop learning."* This notebook trains the same 64 × 128, top-8 MoE **from scratch for 30M tokens, 17 ways**, and changes one thing at a time:
+Known failure (Shazeer 2017, Switch): *a router left alone favours a few experts, and the rest stop learning.* This notebook trains the same 64 × 128, top-8 MoE **from scratch for 30M tokens, 17 ways**, and changes one thing at a time:
 
-| group | runs | lesson |
+| group | runs | source |
 |---|---|---|
-| no balancing | `bal-none` (softmax), `bal-none-sigmoid` | §10 collapse |
-| Switch auxiliary loss | α = 0.1, **0.01** (Switch), 0.001 (Qwen3's config) | §12 |
-| aux-loss-free bias | γ = 0.001 alone, + 1e-4 sequence loss (the V5 recipe), γ = 0.01, with softmax scores | §13 |
-| balancing scope | Switch loss counted over **each sequence**, **groups of 4 sequences**, **the whole batch** | §14 |
-| capacity | capacity factor **1.0**, **1.25**, and dropless | §11 |
-| router stability | z-loss 1e-3, router in **bf16**, router init at the usual scale (0.02) instead of Switch's ⅒ | §7, §12 |
-| reference | the dense model on the same 30M tokens | §5 |
+| no balancing | `bal-none` (softmax), `bal-none-sigmoid` | Shazeer 2017 · Switch |
+| Switch auxiliary loss | α = 0.1, **0.01** (Switch), 0.001 (Qwen3's config) | Switch |
+| aux-loss-free bias | γ = 0.001 alone, + 1e-4 sequence loss (the DeepSeek-V3 recipe), γ = 0.01, with softmax scores | DeepSeek-V3 |
+| balancing scope | Switch loss counted over **each sequence**, **groups of 4 sequences**, **the whole batch** | Qwen global-batch |
+| capacity | capacity factor **1.0**, **1.25**, and dropless | GShard · Switch |
+| router stability | z-loss 1e-3, router in **bf16**, router init at the usual scale (0.02) instead of Switch's ⅒ | Switch · ST-MoE |
+| reference | the dense model on the same 30M tokens | Switch · GLaM |
 
 Everything else (data order, learning rate, schedule over a 30M horizon) is shared.
 
@@ -39,7 +39,7 @@ print(f"{'bal-dense':<18}{dense30:>8.4f}{dense30-ref:>+15.4f}   (dense model, sa
 %%md
 ## 1 · Collapse, and what each method does to it
 
-MaxVio is the lesson's measure (§10): (busiest expert − average) ÷ average, so 0 is perfectly even and 7 means one expert takes 8× its share. A *dead* expert received no token in a 10-step window.
+MaxVio (DeepSeek-V3's measure): (busiest expert − average) ÷ average, so 0 is perfectly even and 7 means one expert takes 8× its share. A *dead* expert received no token in a 10-step window.
 
 %%code
 show = ['bal-none', 'bal-none-sigmoid', 'bal-aux', 'bal-aux-1e-3', 'bal-bias', 'bal-bias-seq', 'bal-bias-fast']
@@ -59,7 +59,7 @@ axes[2].legend(fontsize=7.5)
 fig.tight_layout(); viz.save(fig, '03_collapse'); plt.show()
 
 %%code
-from s14.gif import load_gif, read_loads
+from moelab.gif import load_gif, read_loads
 print(load_gif(['bal-none', 'bal-aux', 'bal-bias-seq'], viz.fig_path('03_collapse.gif'),
                titles=['no balancing', 'Switch aux loss α = 0.01', 'bias γ = 0.001 + seq 1e-4']))
 fig, axes = plt.subplots(1, 3, figsize=(15.5, 3.3))
@@ -74,7 +74,7 @@ viz.save(fig, '03_loads_end'); plt.show()
 %%md
 ## 2 · The auxiliary loss pulls against the language loss
 
-Lesson §12: *"a small α let the load collapse, and a large α made the model's perplexity worse."* The gradient of the balance loss flows into the same router weights as the language loss. Three values of α, and the bias method, which never touches the gradient, on one plot of loss against imbalance:
+Switch Transformer: *a small α lets the load collapse, and a large α makes the model's perplexity worse.* The gradient of the balance loss flows into the same router weights as the language loss. Three values of α, and the bias method, which never touches the gradient, on one plot of loss against imbalance:
 
 %%code
 fig, ax = plt.subplots(figsize=(7.5, 4.6))
@@ -93,10 +93,10 @@ for n in ('bal-aux-1e-3', 'bal-aux', 'bal-aux-1e-1'):
 %%md
 ## 3 · Scope: over how many tokens is "balanced" counted?
 
-Lesson §14: balancing each small group forces every group to use every expert, which *"blocks experts from specializing."* Same Switch loss (α = 0.01), counted over each sequence, over groups of 4 sequences (Qwen's micro-batch case), and over the whole batch of 32. If the lesson is right, the narrow scopes should look *more* balanced inside each sequence and *less* specialised: each sequence spreads its tokens over more experts. The routing traces (the experts chosen for a fixed 16k-token probe batch) measure exactly that.
+Global-batch balancing (Qwen, *Demons in the Detail*): balancing each small group forces every group to use every expert, which blocks experts from specializing. Same Switch loss (α = 0.01), counted over each sequence, over groups of 4 sequences (Qwen's micro-batch case), and over the whole batch of 32. If that is right, the narrow scopes should look *more* balanced inside each sequence and *less* specialised: each sequence spreads its tokens over more experts. The routing traces (the experts chosen for a fixed 16k-token probe batch) measure exactly that.
 
 %%code
-SC = A('scope')                                   # s14/analysis.py: entropy of expert use inside each sequence
+SC = A('scope')                                   # moelab/analysis.py: entropy of expert use inside each sequence
 fig, ax = plt.subplots(figsize=(8, 4))
 for i, (n, lab) in enumerate([('bal-aux-seq', 'each sequence'), ('bal-aux-g4', '4 sequences'), ('bal-aux', 'whole batch (32)')]):
     h = SC[n]
@@ -108,7 +108,7 @@ viz.save(fig, '03_scope'); plt.show()
 %%md
 ## 4 · Capacity: what dropping costs
 
-Lesson §11: each expert gets N·k/E × factor slots, and a token that arrives late skips that expert through the residual. Capacity 1.0 and 1.25 against dropless, all with the Switch loss so the load is comparable.
+Capacity factor (GShard, Switch): each expert gets N·k/E × factor slots, and a token that arrives late skips that expert through the residual. Capacity 1.0 and 1.25 against dropless, all with the Switch loss so the load is comparable.
 
 %%code
 fig, axes = plt.subplots(1, 2, figsize=(12.5, 4))
@@ -125,7 +125,7 @@ fig.tight_layout(); viz.save(fig, '03_capacity'); plt.show()
 %%md
 ## 5 · Router stability: z-loss, bf16, and the size of the first step
 
-Lesson §7: Switch diverged with a bf16 router and was stabilised by casting only the router to fp32 and by initialising at one tenth of the usual scale. §12: the z-loss penalises large logits. At this scale and learning rate, none of these may be *needed*; what they change is measurable anyway: the size of the router logits (z = mean of logsumexp²) and the loss.
+Switch Transformer: it diverged with a bf16 router and was stabilised by casting only the router to fp32 and by initialising at one tenth of the usual scale. ST-MoE: the z-loss penalises large logits. At this scale and learning rate, none of these may be *needed*; what they change is measurable anyway: the size of the router logits (z = mean of logsumexp²) and the loss.
 
 %%code
 fig, axes = plt.subplots(1, 2, figsize=(12.5, 4))
