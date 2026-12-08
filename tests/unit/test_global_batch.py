@@ -72,3 +72,8 @@ def test_history_not_persistent_and_arms_registered():
     from moelab import arms
     assert set(arms.runs()) >= {'bal-gb-w8', 'bal-gb-w64', 'bal-gb-w8-s1', 'bal-gb-w64-s1'}
     assert arms.waves()['gb']
+
+
+def test_train_defaults_cover_aux_window():
+    from moelab import train
+    assert train.DEFAULTS['aux_window'] == 1
