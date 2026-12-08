@@ -10,12 +10,12 @@ set S of neurons is itself a smaller SwiGLU, and an expert is simply "the networ
                a zero router every score is equal, every chosen weight is 1/k, and route_scale = k restores each
                slice's weight to 1.  A tiny tie-break in the selection bias (-1e-6 x clone index) makes every
                token choose clone 0 of each slice, so with k = S the MoE is *exactly* the dense network.
-    partition  every expert takes a random h of the H neurons (Qwen1.5-MoE / Lightning LM style, overlapping).
+    partition  every expert takes a random h of the H neurons (Qwen1.5-MoE style, overlapping).
                With route_scale = H/h the expected output equals the dense output, but not each token's.
     drop       slice, then redraw a fraction r of every expert's neurons from N(mean, std) of the dense matrix
                (Drop-upcycling, Nakamura et al. 2025; r = 0.5 was their best).  Deliberately not exact.
     shared     a random half of the neurons becomes an always-on shared expert; the routed experts take random
-               h-subsets of the other half (the Lightning LM 5B recipe: dense network -> shared + partitioned routed).
+               h-subsets of the other half (dense network -> shared + partitioned routed experts).
 
 MoE -> more experts.  Every expert f becomes m clones f*m + c, which form "family f".
 

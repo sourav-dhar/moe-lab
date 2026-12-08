@@ -16,7 +16,7 @@ __pycache__/
 /logs/quick/
 /logs/smoke/
 
-# lab-derived notes: TSAI's rule (29 Nov 2026) is no public model-design detail before TSAI publishes it
+# local-only scratch notes
 docs/research/_private/
 # paper PDFs are ~840 MB: keep the indexes, re-download with tools/fetch_papers.py
 papers/**/*.pdf
