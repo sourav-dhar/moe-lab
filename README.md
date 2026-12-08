@@ -280,6 +280,50 @@ Expert-level balance (MaxVio 0.37 in this model) mostly averages out across 8 ex
 
 ---
 
+## Technique guide
+
+Each technique and study in this repo has a plain-English page in [`docs/learn/`](docs/learn/README.md): the idea, how it works with a small worked example (computed and checked with Python), why it might help and when it fails, what moe-lab tests, and how to read the result. The [companion page](https://sourav-dhar.github.io/moe-lab/#guide) has the same entries with an animated diagram each. Statuses are updated as studies move from queued to results, and nothing above is removed when they do.
+
+**How to read this repo.** The sections above are finished results: every number comes from a training log in `logs/` or a JSON in `results/`. The table below is the roadmap for what comes next ([epic #7](https://github.com/sourav-dhar/moe-lab/issues/7)): each row is a study that is queued, in review or finished, and will add its result to a section of this README when it lands. A loss difference counts only if |Δval| > 0.09 and both seeds agree in sign (seed noise at 30M tokens is 0.03 to 0.09); a mechanism metric (MaxVio, dead experts, GPUs per token) counts if it changes at least 2× on both seeds; anything else is reported as *inconclusive*.
+
+| Technique | In one line | Issue | Status | Guide |
+|---|---|---|---|---|
+| **What is an MoE layer?** | Many small feed-forward experts and a router that picks a few per token. | – | primer (arms in this README) | [`00-what-is-an-moe-layer.md`](docs/learn/00-what-is-an-moe-layer.md) |
+| **Router scoring: softmax vs sigmoid** | Softmax makes experts compete; sigmoid scores each independently, which suits bias balancing. | [#21](https://github.com/sourav-dhar/moe-lab/issues/21) | primer (arms in this README) | [`01-router-scoring.md`](docs/learn/01-router-scoring.md) |
+| **Load balancing: aux loss vs bias** | Penalise uneven load in the loss, or nudge a per-expert bias after each step. | [#20](https://github.com/sourav-dhar/moe-lab/issues/20) | primer (arms in this README) | [`02-load-balancing.md`](docs/learn/02-load-balancing.md) |
+| **Upcycling and growth** | Turn a trained dense FFN into experts, or clone experts to grow, and keep training. | – | primer (arms in this README) | [`03-upcycling-and-growth.md`](docs/learn/03-upcycling-and-growth.md) |
+| **Global-batch load balancing** | Count expert load over many micro-batches instead of one, so balance is enforced on the average and experts may specialise. | [#8](https://github.com/sourav-dhar/moe-lab/issues/8) | in review ([PR #33](https://github.com/sourav-dhar/moe-lab/pull/33)) | [`global-batch-balancing.md`](docs/learn/global-batch-balancing.md) |
+| **Group / node-limited routing** | Restrict each token to experts in at most M groups (nodes) so all-to-all traffic stops growing with k. | [#9](https://github.com/sourav-dhar/moe-lab/issues/9) | in review ([PR #34](https://github.com/sourav-dhar/moe-lab/pull/34)) | [`group-limited-routing.md`](docs/learn/group-limited-routing.md) |
+| **Hash routing** | Pick each token's experts from a fixed table indexed by token id; nothing is learned. | [#10](https://github.com/sourav-dhar/moe-lab/issues/10) | in review ([PR #35](https://github.com/sourav-dhar/moe-lab/pull/35)) | [`hash-routing.md`](docs/learn/hash-routing.md) |
+| **Expert-choice routing** | Invert the choice: each expert picks its top-c tokens, so load is perfectly even by construction. | [#11](https://github.com/sourav-dhar/moe-lab/issues/11) | queued | [`expert-choice.md`](docs/learn/expert-choice.md) |
+| **Sinkhorn / BASE balanced assignment** | Solve routing as a balanced assignment so every expert gets an equal share, then use plain top-k at inference. | [#12](https://github.com/sourav-dhar/moe-lab/issues/12) | queued | [`sinkhorn-base.md`](docs/learn/sinkhorn-base.md) |
+| **Soft MoE and ReMoE** | Make routing differentiable: Soft MoE mixes all tokens into slots (and leaks the future); ReMoE uses ReLU gates and stays causal. | [#15](https://github.com/sourav-dhar/moe-lab/issues/15) | queued | [`soft-moe-and-remoe.md`](docs/learn/soft-moe-and-remoe.md) |
+| **Mixture-of-Depths** | Let only a fraction of tokens go through each block; the rest skip it on the residual path. | [#14](https://github.com/sourav-dhar/moe-lab/issues/14) | queued | [`mixture-of-depths.md`](docs/learn/mixture-of-depths.md) |
+| **StableMoE and multi-token prediction** | Freeze the router after a while so routing stops churning; add a head that predicts a further token. | [#16](https://github.com/sourav-dhar/moe-lab/issues/16) | queued | [`stablemoe-and-mtp.md`](docs/learn/stablemoe-and-mtp.md) |
+| **Deletion tuning and masking on MoE** | Compare removing whole experts, zeroing weights inside experts, and merging experts at the same parameter budget. | [#13](https://github.com/sourav-dhar/moe-lab/issues/13) | queued | [`deletion-tuning-and-masking.md`](docs/learn/deletion-tuning-and-masking.md) |
+| **Expert granularity** | Hold total and active FFN width fixed and vary how many experts it is cut into: 8×1024 down to 256×32. | [#17](https://github.com/sourav-dhar/moe-lab/issues/17) | queued | [`expert-granularity.md`](docs/learn/expert-granularity.md) |
+| **Shared experts** | One expert that always runs: how much of the layer's output should it carry? | [#18](https://github.com/sourav-dhar/moe-lab/issues/18) | queued | [`shared-experts.md`](docs/learn/shared-experts.md) |
+| **Dense-first layers and layer placement** | Should the first layers be ordinary dense FFNs, and where should MoE layers go? | [#19](https://github.com/sourav-dhar/moe-lab/issues/19) | queued | [`dense-first-layers.md`](docs/learn/dense-first-layers.md) |
+| **Balancer shootout** | Quantile, linear and sign bias, sigmoid+aux and softmax+z-loss against a forced-even speed ceiling. | [#20](https://github.com/sourav-dhar/moe-lab/issues/20) | queued | [`balancer-shootout.md`](docs/learn/balancer-shootout.md) |
+| **Router numerics** | Renormalisation, routed scale, soft-capping and bf16 versus fp32 routers: small details that can move loss. | [#21](https://github.com/sourav-dhar/moe-lab/issues/21) | queued | [`router-numerics.md`](docs/learn/router-numerics.md) |
+| **Muon optimizer** | Orthogonalise each weight-matrix update so every step has the same size in every direction. | [#22](https://github.com/sourav-dhar/moe-lab/issues/22) | queued | [`muon.md`](docs/learn/muon.md) |
+| **Monitoring metrics** | Fourteen cheap signals from the handbook that say whether routing is healthy. | [#23](https://github.com/sourav-dhar/moe-lab/issues/23) | queued | [`monitoring-metrics.md`](docs/learn/monitoring-metrics.md) |
+| **Expert parallelism** | Shard the experts over GPUs and move tokens with an all-to-all; then balance, place, overlap and cap. | [#24](https://github.com/sourav-dhar/moe-lab/issues/24), [#25](https://github.com/sourav-dhar/moe-lab/issues/25), [#26](https://github.com/sourav-dhar/moe-lab/issues/26) | queued | [`expert-parallelism.md`](docs/learn/expert-parallelism.md) |
+| **Serving studies** | Evaluate trained checkpoints with fewer experts per token, 4-bit experts, and routing replay. | [#27](https://github.com/sourav-dhar/moe-lab/issues/27) | queued | [`serving-studies.md`](docs/learn/serving-studies.md) |
+| **Dispatch backends and capacity** | How tokens are grouped for the experts: loop, padded bmm or grouped GEMM, and what capacity padding costs. | [#28](https://github.com/sourav-dhar/moe-lab/issues/28) | queued | [`dispatch-backends.md`](docs/learn/dispatch-backends.md) |
+| **FP8 / FP4 expert matmuls** | Run the expert multiplies in 8-bit or 4-bit floating point with block scales; keep router, norms and attention in bf16. | [#29](https://github.com/sourav-dhar/moe-lab/issues/29) | queued | [`fp8-fp4-experts.md`](docs/learn/fp8-fp4-experts.md) |
+| **Public-MoE analyses** | Run this repo's analyses on released MoEs to see whether what we find at 20M active holds at scale. | [#30](https://github.com/sourav-dhar/moe-lab/issues/30) | queued | [`public-moe-analyses.md`](docs/learn/public-moe-analyses.md) |
+
+**Reading order for newcomers.**
+
+1. [What is an MoE layer?](docs/learn/00-what-is-an-moe-layer.md), then [router scoring](docs/learn/01-router-scoring.md), [load balancing](docs/learn/02-load-balancing.md) and [upcycling and growth](docs/learn/03-upcycling-and-growth.md): the four primers the sections above assume.
+2. Sections 1 to 3 of this README (the arithmetic, the seam, balance), now that the vocabulary is familiar.
+3. [Global-batch balancing](docs/learn/global-batch-balancing.md), [group-limited routing](docs/learn/group-limited-routing.md) and [hash routing](docs/learn/hash-routing.md): the first three studies.
+4. [Expert parallelism](docs/learn/expert-parallelism.md), then section 6 of this README (placing the experts).
+5. Everything else in any order; the [guide index](docs/learn/README.md) groups the pages.
+
+---
+
 ## What it cost
 
 All on Modal H100 80GB at $3.95/GPU-hour, including evaluation: ****$20.73 for 51 training runs, 5.2 GPU-hours**, plus about $1 of analysis, benchmarks and failed attempts**. Per run: [`results/full/run_*.json`](results/full/) (`cost_usd`, `wall_s`). The MoE runs cost 2–5× the dense runs per token for the reasons in section 1.
