@@ -1,0 +1,21 @@
+[df-3-s1] 915 steps x 32,768 tok from clock 0M | ffn=moe E=64 k=8 h=128 | params total 115.1M active 40.8M | NVIDIA H100 80GB HBM3
+[df-3-s1]    1.5M  train 7.4498  val 7.3279 maxvio 5.63 dead 73  30,453 tok/s
+[df-3-s1]    3.0M  train 6.8903  val 6.8789 maxvio 4.89 dead 83  29,203 tok/s
+[df-3-s1]    4.5M  train 6.5724  val 6.4992 maxvio 3.44 dead 10  37,373 tok/s
+[df-3-s1]    6.0M  train 6.2007  val 6.2196 maxvio 2.49 dead 0  46,453 tok/s
+[df-3-s1]    7.5M  train 6.0095  val 5.9880 maxvio 2.28 dead 0  54,227 tok/s
+[df-3-s1]    9.0M  train 5.7877  val 5.8182 maxvio 1.96 dead 0  61,258 tok/s
+[df-3-s1]   10.5M  train 5.6123  val 5.6516 maxvio 1.77 dead 0  67,522 tok/s
+[df-3-s1]   12.0M  train 5.4813  val 5.5489 maxvio 1.61 dead 0  73,158 tok/s
+[df-3-s1]   13.5M  train 5.3816  val 5.4358 maxvio 1.25 dead 0  78,199 tok/s
+[df-3-s1]   15.0M  train 5.2816  val 5.3394 maxvio 1.05 dead 0  82,962 tok/s
+[df-3-s1]   16.5M  train 5.2282  val 5.2542 maxvio 0.90 dead 0  87,345 tok/s
+[df-3-s1]   18.0M  train 5.0953  val 5.1790 maxvio 0.75 dead 0  91,379 tok/s
+[df-3-s1]   19.5M  train 5.0769  val 5.0876 maxvio 0.72 dead 0  95,110 tok/s
+[df-3-s1]   21.0M  train 4.9569  val 5.0109 maxvio 0.67 dead 0  98,494 tok/s
+[df-3-s1]   22.5M  train 4.9179  val 4.9478 maxvio 0.74 dead 0  101,687 tok/s
+[df-3-s1]   24.0M  train 4.8555  val 4.8869 maxvio 0.83 dead 0  104,652 tok/s
+[df-3-s1]   25.5M  train 4.8208  val 4.8461 maxvio 0.82 dead 0  107,370 tok/s
+[df-3-s1]   27.0M  train 4.7005  val 4.7510 maxvio 0.91 dead 0  109,855 tok/s
+[df-3-s1]   28.5M  train 4.6061  val 4.6621 maxvio 0.67 dead 0  112,272 tok/s
+[df-3-s1] done: val 4.5969 | 114,555 tok/s | peak 49.61 GiB | 310s | $0.341
