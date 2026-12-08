@@ -143,6 +143,8 @@ def run_config(shape, ep_size, overlap, routing, grids, rank, world, dev, steps,
 
     for _ in range(warm):
         step(False)
+    for m in moes:
+        m.step_counts.zero_()
     if cuda:
         torch.cuda.synchronize()
     dist.barrier()
@@ -166,7 +168,7 @@ def run_config(shape, ep_size, overlap, routing, grids, rank, world, dev, steps,
         step_ms = wall / steps * 1e3
         parts = {'forward': 0.0, 'backward': 0.0, 'grad_sync': 0.0, 'optimizer': 0.0}
     st = timer.summary()
-    bd = {k: v * 1e3 / steps for k, v in parts.items()}
+    bd = {k: v / steps for k, v in parts.items()}                 # events are already in ms
     for k in STAGES:
         bd[k] = st.get(k, 0.0) * 1e3 / steps
     if overlap:
@@ -176,7 +178,8 @@ def run_config(shape, ep_size, overlap, routing, grids, rank, world, dev, steps,
         bd['backward_other'] = max(0.0, bd['backward'] - bd['a2a_bwd'])
     a2a = None if overlap or ep_size == 1 else (bd['a2a_fwd'] + bd['a2a_bwd']) / max(step_ms, 1e-9)
     peak = (torch.cuda.max_memory_allocated() if cuda else 0) / 2 ** 30
-    mine = dict(step_ms=step_ms, bd=bd, peak=peak, rows=rows / steps / len(moes), off=off / steps, a2a=a2a)
+    emm = float(sum((m.step_counts.max() / m.step_counts.mean().clamp_min(1e-9)) for m in moes) / len(moes))
+    mine = dict(expert_mm=emm, step_ms=step_ms, bd=bd, peak=peak, rows=rows / steps / len(moes), off=off / steps, a2a=a2a)
     allr = _gather_obj(mine, world)
     mean = lambda f: sum(f(r) for r in allr) / world  # noqa: E731
     keys = [k for k in bd if all(r['bd'][k] is not None for r in allr)]
@@ -195,7 +198,7 @@ def run_config(shape, ep_size, overlap, routing, grids, rank, world, dev, steps,
                rows_max_over_mean=float((ep_rows.max(1).values / ep_rows.mean(1)).mean()),
                bytes_measured=meas, bytes_theory=th, bytes_ratio=(meas / th if th else None),
                a2a_gb_per_s=(meas / (a2a_t / 1e3) / 1e9 if a2a_t else None),
-               backend=backend, tokens_per_gpu=N, steps=steps)
+               expert_max_over_mean=mean(lambda r: r['expert_mm']), backend=backend, tokens_per_gpu=N, steps=steps)
     model = opt = None
     if cuda:
         torch.cuda.empty_cache()
@@ -281,6 +284,19 @@ def worker(rank, world, job, outfile):
                         if rank == 0:
                             print(f"[{time.time() - t0:6.0f}s] {shape} ep={e} ov={overlap} {routing}: {r['step_ms']:.1f} ms "
                                   f"a2a={r['a2a_share']} max/mean={r['rows_max_over_mean']:.2f} peak={r['peak_gib']:.1f}GiB", flush=True)
+        if job.get('loop_arms'):             # overlap without the padding of 'bmm' (half micro-batches pad badly)
+            for shape in job['shapes']:
+                for e in [x for x in job['eps'] if x > 1]:
+                    for overlap in (False, True):
+                        stop = torch.tensor([float(time.time() - t0 > budget)], device=dev)
+                        dist.broadcast(stop, 0)
+                        if stop.item():
+                            res['meta']['stopped_by_budget'] = True
+                            continue
+                        r = run_config(shape, e, overlap, 'even', grids, rank, world, dev, job['steps'], job['warm'], 'loop')
+                        res['runs'].append(r)
+                        if rank == 0:
+                            print(f"[{time.time() - t0:6.0f}s] LOOP {shape} ep={e} ov={overlap}: {r['step_ms']:.1f} ms", flush=True)
         res['meta']['wall_s'] = time.time() - t0
         if rank == 0:
             with open(outfile, 'w') as f:
