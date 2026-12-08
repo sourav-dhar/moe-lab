@@ -1,0 +1,21 @@
+[bal-gb-w8] 915 steps x 32,768 tok from clock 0M | ffn=moe E=64 k=8 h=128 | params total 139.9M active 40.9M | NVIDIA H100 80GB HBM3
+[bal-gb-w8]    1.5M  train 7.5674  val 7.4619 maxvio 4.18 dead 145  35,956 tok/s
+[bal-gb-w8]    3.0M  train 6.9277  val 6.9100 maxvio 2.77 dead 100  34,240 tok/s
+[bal-gb-w8]    4.5M  train 6.6060  val 6.5323 maxvio 1.77 dead 12  46,408 tok/s
+[bal-gb-w8]    6.0M  train 6.2279  val 6.2635 maxvio 1.35 dead 0  56,412 tok/s
+[bal-gb-w8]    7.5M  train 6.0368  val 6.0293 maxvio 1.09 dead 0  64,698 tok/s
+[bal-gb-w8]    9.0M  train 5.8137  val 5.8281 maxvio 1.12 dead 0  71,898 tok/s
+[bal-gb-w8]   10.5M  train 5.6380  val 5.6728 maxvio 1.07 dead 0  78,117 tok/s
+[bal-gb-w8]   12.0M  train 5.5046  val 5.5789 maxvio 1.06 dead 0  83,499 tok/s
+[bal-gb-w8]   13.5M  train 5.4141  val 5.4695 maxvio 1.03 dead 0  88,120 tok/s
+[bal-gb-w8]   15.0M  train 5.3193  val 5.3768 maxvio 1.02 dead 0  92,301 tok/s
+[bal-gb-w8]   16.5M  train 5.2641  val 5.2877 maxvio 1.00 dead 0  96,061 tok/s
+[bal-gb-w8]   18.0M  train 5.1560  val 5.2402 maxvio 0.98 dead 0  99,430 tok/s
+[bal-gb-w8]   19.5M  train 5.1424  val 5.1574 maxvio 0.93 dead 0  102,480 tok/s
+[bal-gb-w8]   21.0M  train 5.0422  val 5.0940 maxvio 0.96 dead 0  105,178 tok/s
+[bal-gb-w8]   22.5M  train 4.9992  val 5.0389 maxvio 0.92 dead 0  107,700 tok/s
+[bal-gb-w8]   24.0M  train 4.9570  val 4.9768 maxvio 0.92 dead 0  110,005 tok/s
+[bal-gb-w8]   25.5M  train 4.9082  val 4.9234 maxvio 0.95 dead 0  112,109 tok/s
+[bal-gb-w8]   27.0M  train 4.7835  val 4.8327 maxvio 0.89 dead 0  114,010 tok/s
+[bal-gb-w8]   28.5M  train 4.6746  val 4.7370 maxvio 0.91 dead 0  115,788 tok/s
+[bal-gb-w8] done: val 4.6658 | 117,440 tok/s | peak 57.04 GiB | 307s | $0.337
