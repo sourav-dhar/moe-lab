@@ -207,6 +207,7 @@ WAVES = {
                'grow-clone-nobal', 'grow-clone-prob-nobal', 'grow-clone-k32'],
 }
 
+sys.path.insert(0, '/root/repo')              # inside the container the repo is mounted here, not at ROOT
 from moelab import arms as _arms          # waves contributed by moelab/arms/*.py
 WAVES.update(_arms.waves())
 
