@@ -25,3 +25,6 @@ papers/.meta.json
 # third-party handbook source (licence unstated): keep local, cite the URL
 references/hf-moe-blogpost/
 references/hf-moe-blogpost-md/
+.coverage
+.hypothesis/
+.pytest_cache/

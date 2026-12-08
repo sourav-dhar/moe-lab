@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "moelab"
+version = "0.1.0"
+description = "Mixture-of-experts lab: upcycling, balancing, growing and dissecting a small MoE, with every number reproducible."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Sourav Dhar" }]
+dependencies = ["torch>=2.5", "numpy", "tiktoken"]
+
+[project.optional-dependencies]
+dev = [
+  "pytest", "pytest-cov", "pytest-xdist", "hypothesis", "ruff", "pyyaml", "nbformat", "pre-commit", "pip-audit",
+]
+modal = ["modal"]
+hf = ["datasets", "huggingface_hub"]
+
+[project.urls]
+Homepage = "https://github.com/sourav-dhar/moe-lab"
+
+[tool.setuptools.packages.find]
+include = ["moelab*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+  "unit: fast, pure CPU",
+  "integration: several modules together, tiny CPU model",
+  "e2e: stub data to site data, CPU",
+  "regression: golden numbers and published results",
+  "gpu: needs a CUDA device (skipped otherwise)",
+]
+
+[tool.coverage.run]
+source = ["moelab"]
+
+# The repo style uses `s` for self and semicolons, so only syntax errors and pyflakes rules are enforced.
+[tool.ruff]
+line-length = 140
+extend-exclude = ["papers", "references", "notebooks"]
+
+[tool.ruff.lint]
+select = ["E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# existing modules: `del model` after a closure use is reported as undefined; unused imports/locals predate the gate
+"moelab/*.py" = ["F401", "F821", "F841"]
+"tests/test_moe.py" = ["F401"]
+"tools/fetch_arxiv_meta.py" = ["F401"]
