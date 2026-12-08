@@ -20,3 +20,8 @@ __pycache__/
 docs/research/_private/
 # paper PDFs are ~840 MB: keep the indexes, re-download with tools/fetch_papers.py
 papers/**/*.pdf
+papers/.meta.json
+
+# third-party handbook source (licence unstated): keep local, cite the URL
+references/hf-moe-blogpost/
+references/hf-moe-blogpost-md/
