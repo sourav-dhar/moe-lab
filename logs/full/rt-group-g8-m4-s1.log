@@ -1,0 +1,21 @@
+[rt-group-g8-m4-s1] 915 steps x 32,768 tok from clock 0M | ffn=moe E=64 k=8 h=128 | params total 139.9M active 40.9M | NVIDIA H100 80GB HBM3
+[rt-group-g8-m4-s1]    1.5M  train 7.6029  val 7.5096 maxvio 6.53 dead 133  38,200 tok/s
+[rt-group-g8-m4-s1]    3.0M  train 6.9040  val 6.8784 maxvio 5.68 dead 150  30,398 tok/s
+[rt-group-g8-m4-s1]    4.5M  train 6.6077  val 6.5242 maxvio 5.46 dead 102  30,720 tok/s
+[rt-group-g8-m4-s1]    6.0M  train 6.2470  val 6.2759 maxvio 4.79 dead 22  32,426 tok/s
+[rt-group-g8-m4-s1]    7.5M  train 6.0620  val 6.0562 maxvio 4.20 dead 12  35,493 tok/s
+[rt-group-g8-m4-s1]    9.0M  train 5.8440  val 5.8599 maxvio 3.77 dead 5  39,860 tok/s
+[rt-group-g8-m4-s1]   10.5M  train 5.6686  val 5.7144 maxvio 3.48 dead 3  43,830 tok/s
+[rt-group-g8-m4-s1]   12.0M  train 5.5320  val 5.5915 maxvio 3.31 dead 3  47,416 tok/s
+[rt-group-g8-m4-s1]   13.5M  train 5.4355  val 5.5251 maxvio 2.71 dead 2  50,895 tok/s
+[rt-group-g8-m4-s1]   15.0M  train 5.3399  val 5.3953 maxvio 2.20 dead 1  54,380 tok/s
+[rt-group-g8-m4-s1]   16.5M  train 5.2805  val 5.3105 maxvio 1.72 dead 1  57,696 tok/s
+[rt-group-g8-m4-s1]   18.0M  train 5.1522  val 5.2373 maxvio 1.32 dead 0  60,843 tok/s
+[rt-group-g8-m4-s1]   19.5M  train 5.1275  val 5.1447 maxvio 1.34 dead 1  63,815 tok/s
+[rt-group-g8-m4-s1]   21.0M  train 5.0142  val 5.0724 maxvio 1.27 dead 0  66,536 tok/s
+[rt-group-g8-m4-s1]   22.5M  train 4.9726  val 5.0022 maxvio 1.21 dead 0  69,162 tok/s
+[rt-group-g8-m4-s1]   24.0M  train 4.9194  val 4.9428 maxvio 1.23 dead 0  71,628 tok/s
+[rt-group-g8-m4-s1]   25.5M  train 4.8783  val 4.8983 maxvio 1.15 dead 2  73,970 tok/s
+[rt-group-g8-m4-s1]   27.0M  train 4.7613  val 4.8141 maxvio 1.14 dead 2  76,137 tok/s
+[rt-group-g8-m4-s1]   28.5M  train 4.6637  val 4.7220 maxvio 1.03 dead 1  78,248 tok/s
+[rt-group-g8-m4-s1] done: val 4.6549 | 80,225 tok/s | peak 57.70 GiB | 438s | $0.480
