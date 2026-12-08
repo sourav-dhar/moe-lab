@@ -59,7 +59,8 @@ def figure(files):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    name, res = files[-1]
+    pick = [f for f in files if f[0] == 'bench_h100x8.json'] or files[-1:]
+    name, res = pick[0]
     shapes = [s for s in ('tier0', 'large') if any(r['shape'] == s for r in res['runs'])]
     fig, axs = plt.subplots(len(shapes), 2, figsize=(11, 3.6 * len(shapes)), squeeze=False)
     cats = [('router', '#9ecae1'), ('permute', '#6baed6'), ('a2a_fwd', '#d62728'), ('expert', '#2ca02c'),
@@ -103,7 +104,7 @@ def main():
         m = res['meta']
         md += [f"## {name}: {m['world']} x {m['device']}, torch {m['torch']}", '',
                f"GPU correctness (EP == single-GPU reference): {'PASS' if res['correctness']['pass'] else 'FAIL'}; "
-               f"est. cost ${m.get('est_cost_usd', 0):.2f}; wall {m.get('wall_s', 0):.0f} s; budget stop: {m.get('stopped_by_budget', False)}", '',
+               f"GPU-time cost ${m['container_wall_s'] * m['world'] * m['price_per_gpu_hour'] / 3600:.2f} (container time x {m['world']} GPUs x ${m['price_per_gpu_hour']}/h; queueing excluded); wall {m.get('wall_s', 0):.0f} s; budget stop: {m.get('stopped_by_budget', False)}", '',
                '### Step table (backend bmm)', '', table(res['runs'], 'bmm'), '',
                '### Step table (backend loop; overlap comparison without bmm padding, even routing)', '', table(res['runs'], 'loop'), '',
                '### Stage breakdown, ms per step (overlap off, bmm)', '', breakdown_table(res['runs']), '',
