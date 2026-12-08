@@ -32,11 +32,12 @@ from moelab.moe import MoECfg, grouped_mm_ok  # noqa: E402
 
 SHAPES = {
     'tier0': dict(n_layer=12, width=384, n_head=6, n_experts=64, d_expert=128, top_k=8, seq=1024, mb=8),
-    'large': dict(n_layer=8, width=1024, n_head=16, n_experts=64, d_expert=512, top_k=8, seq=1024, mb=8),
+    'large': dict(n_layer=8, width=1024, n_head=16, n_experts=64, d_expert=512, top_k=8, seq=1024, mb=4),
     'tiny': dict(n_layer=2, width=32, n_head=2, n_experts=8, d_expert=16, top_k=2, seq=16, mb=2),
 }
 ROUTINGS = ('natural', 'even', 'collapsed')
 STAGES = ('router', 'permute', 'a2a_fwd', 'expert', 'combine', 'a2a_bwd')
+TRACE = [False]
 SCHEMA_RUN = ('shape', 'ep', 'dp', 'overlap', 'routing', 'step_ms', 'tokens_per_s_per_gpu', 'breakdown_ms', 'a2a_share',
               'peak_gib', 'rows_max_over_mean', 'bytes_measured', 'bytes_theory')
 
@@ -99,7 +100,13 @@ def run_config(shape, ep_size, overlap, routing, grids, rank, world, dev, steps,
         torch.cuda.synchronize()
     dist.barrier()
 
+    def tr(msg):
+        if TRACE[0]:
+            torch.cuda.synchronize()
+            print(f'[r{rank} {time.time() % 1000:.1f}] {msg}', flush=True)
+
     def step(measure):
+        tr('step start')
         for m in moes:
             m.stat_rows = m.stat_off = 0
         if measure:
@@ -110,7 +117,9 @@ def run_config(shape, ep_size, overlap, routing, grids, rank, world, dev, steps,
             loss = model(idx, tgt) + model.aux_loss().to(dev)
         if measure and cuda:
             e[1].record()
+        tr('fwd done')
         loss.backward()
+        tr('bwd done')
         if measure and cuda:
             e[2].record()
         if ep_size > 1:
@@ -230,16 +239,26 @@ def correctness(rank, world, dev, group):
 def worker(rank, world, job, outfile):
     cuda = job.get('device', 'cuda') == 'cuda'
     dev = torch.device('cuda', rank) if cuda else torch.device('cpu')
-    ep.init_process_group(rank, world, backend='nccl' if cuda else 'gloo', port=job.get('port', 29533))
+    ep.init_process_group(rank, world, backend='nccl' if cuda else 'gloo', port=job.get('port', 29533),
+                          timeout_s=job.get('nccl_timeout', 600))
+    TRACE[0] = bool(job.get('trace'))
+    if job.get('debug_s'):
+        import faulthandler
+        faulthandler.dump_traceback_later(job['debug_s'], exit=False)
     try:
         res = {'meta': dict(world=world, device=torch.cuda.get_device_name(0) if cuda else 'cpu', torch=torch.__version__,
                             grouped_mm=bool(cuda and grouped_mm_ok(dev)), job={k: v for k, v in job.items() if k != 'port'}),
                'runs': []}
         if job.get('check', True):
             res['correctness'] = correctness(rank, world, dev, dist.group.WORLD)
+            if rank == 0:
+                print('correctness', json.dumps(res['correctness']), flush=True)
+        if rank == 0:
+            print('grids', flush=True)
         grids = {e: ep.make_grid(e) for e in job['eps'] if e > 1}
         t0 = time.time()
         budget = job.get('budget_s', 1e9)
+        run_config(job['shapes'][0], 1, False, 'even', grids, rank, world, dev, 2, 3, job.get('backend') or ('bmm' if cuda else 'loop'))   # discarded: cuda / cuBLAS warm-up
         for shape in job['shapes']:
             for e in job['eps']:
                 for routing in job['routings']:
@@ -251,7 +270,7 @@ def worker(rank, world, job, outfile):
                         if stop.item():
                             res['meta']['stopped_by_budget'] = True
                             continue
-                        backend = 'gmm' if cuda else 'loop'
+                        backend = job.get('backend') or ('bmm' if cuda else 'loop')
                         r = run_config(shape, e, overlap, routing, grids, rank, world, dev, job['steps'], job['warm'], backend)
                         res['runs'].append(r)
                         if rank == 0:
