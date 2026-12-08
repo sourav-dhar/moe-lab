@@ -1,0 +1,21 @@
+[rt-hash-s1] 915 steps x 32,768 tok from clock 0M | ffn=moe E=64 k=8 h=128 | params total 139.9M active 40.9M | NVIDIA H100 80GB HBM3
+[rt-hash-s1]    1.5M  train 7.3996  val 7.2646 maxvio 0.80 dead 0  176,298 tok/s
+[rt-hash-s1]    3.0M  train 6.6317  val 6.6300 maxvio 0.77 dead 0  176,361 tok/s
+[rt-hash-s1]    4.5M  train 6.3430  val 6.2796 maxvio 0.77 dead 0  176,385 tok/s
+[rt-hash-s1]    6.0M  train 6.0085  val 6.0409 maxvio 0.76 dead 0  176,419 tok/s
+[rt-hash-s1]    7.5M  train 5.8312  val 5.8422 maxvio 0.76 dead 0  176,457 tok/s
+[rt-hash-s1]    9.0M  train 5.6435  val 5.6782 maxvio 0.79 dead 0  176,449 tok/s
+[rt-hash-s1]   10.5M  train 5.5014  val 5.5512 maxvio 0.80 dead 0  176,466 tok/s
+[rt-hash-s1]   12.0M  train 5.3851  val 5.4514 maxvio 0.77 dead 0  176,464 tok/s
+[rt-hash-s1]   13.5M  train 5.2954  val 5.3578 maxvio 0.80 dead 0  176,479 tok/s
+[rt-hash-s1]   15.0M  train 5.2196  val 5.2798 maxvio 0.80 dead 0  176,488 tok/s
+[rt-hash-s1]   16.5M  train 5.1669  val 5.2062 maxvio 0.78 dead 0  176,467 tok/s
+[rt-hash-s1]   18.0M  train 5.0440  val 5.1415 maxvio 0.76 dead 0  176,464 tok/s
+[rt-hash-s1]   19.5M  train 5.0450  val 5.0752 maxvio 0.78 dead 0  176,442 tok/s
+[rt-hash-s1]   21.0M  train 4.9506  val 5.0127 maxvio 0.75 dead 0  176,409 tok/s
+[rt-hash-s1]   22.5M  train 4.9209  val 4.9630 maxvio 0.78 dead 0  176,390 tok/s
+[rt-hash-s1]   24.0M  train 4.8751  val 4.9091 maxvio 0.79 dead 0  176,390 tok/s
+[rt-hash-s1]   25.5M  train 4.8447  val 4.8650 maxvio 0.79 dead 0  176,391 tok/s
+[rt-hash-s1]   27.0M  train 4.7348  val 4.7935 maxvio 0.76 dead 0  176,383 tok/s
+[rt-hash-s1]   28.5M  train 4.6426  val 4.7047 maxvio 0.79 dead 0  176,368 tok/s
+[rt-hash-s1] done: val 4.6422 | 176,376 tok/s | peak 39.73 GiB | 220s | $0.242
