@@ -4,7 +4,7 @@
 pytest==9.2.0
 pytest-cov==7.1.0
 pytest-xdist==3.8.0
-hypothesis==6.170.34
+hypothesis>=6.100,<6.170
 ruff==0.17.6
 pyyaml==6.0.4
 nbformat==5.11.1
