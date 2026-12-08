@@ -181,7 +181,7 @@ def run_config(shape, ep_size, overlap, routing, grids, rank, world, dev, steps,
                bytes_measured=meas, bytes_theory=th, bytes_ratio=(meas / th if th else None),
                a2a_gb_per_s=(meas / (a2a_t / 1e3) / 1e9 if a2a_t else None),
                backend=backend, tokens_per_gpu=N, steps=steps)
-    del model, opt
+    model = opt = None
     if cuda:
         torch.cuda.empty_cache()
     return out
