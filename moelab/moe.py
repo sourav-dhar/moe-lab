@@ -46,6 +46,7 @@ class MoECfg:
     balance: str = 'bias'
     aux_alpha: float = 0.01
     aux_scope: int = 0
+    aux_window: int = 1             # >1: load fractions f_i counted over the last W forward passes (global-batch balancing)
     seq_aux: float = 1e-4
     bias_gamma: float = 1e-3
     z_loss: float = 0.0
@@ -122,6 +123,8 @@ class MoE(nn.Module):
         for name in ('log_dropped', 'log_entropy', 'log_z', 'log_n', 'log_assign'):
             s.register_buffer(name, torch.zeros(()), persistent=False)
         s.aux = torch.zeros(())
+        if c.aux_window > 1:      # per-forward expert counts of the previous W-1 passes, newest last; never saved
+            s.register_buffer('hist', torch.zeros(c.aux_window - 1, E), persistent=False)
         s.prob_tau = 0.0          # > 0: probabilistic selection (Gumbel top-k over softmax(logits / tau))
         s.keep = None             # bool [E] mask of experts allowed to be chosen (pruning studies)
         s.capture = None          # list: append chosen experts and weights for analysis
@@ -157,15 +160,30 @@ class MoE(nn.Module):
         w = w * c.route_scale
         return logits, scores, idx, w
 
+    def _windowed_loss(s, Pn, idx):
+        """E * sum_i f_i P_i with f_i the share of assignments to expert i over the last W passes (this one plus
+        W-1 stored, no gradient); P_i is the current batch's mean probability.  History moves only in training."""
+        E = s.c.n_experts
+        cur = torch.bincount(idx.reshape(-1), minlength=E).to(Pn.dtype).detach()
+        tot = cur.sum() + s.hist.sum().to(Pn.dtype)
+        f = (cur + s.hist.sum(0).to(Pn.dtype)) / tot
+        if s.training:
+            with torch.no_grad():
+                s.hist = torch.cat([s.hist[1:], cur.to(s.hist.dtype)[None]])
+        return E * (f * Pn.mean(0)).sum()
+
     def balance_loss(s, logits, scores, idx, B, T):
         c = s.c
         E, k = c.n_experts, c.top_k
         Pn = scores if c.score == 'softmax' else scores / scores.sum(-1, keepdim=True).clamp_min(1e-20)
         aux = logits.new_zeros(())
         if c.balance == 'aux' and c.aux_alpha > 0:
-            g = c.aux_scope or B
-            G = max(1, B // g)
-            aux = aux + c.aux_alpha * _switch_loss(Pn.reshape(G, -1, E), idx.reshape(G, -1, k), E, k)
+            if c.aux_window > 1:
+                aux = aux + c.aux_alpha * s._windowed_loss(Pn, idx)
+            else:
+                g = c.aux_scope or B
+                G = max(1, B // g)
+                aux = aux + c.aux_alpha * _switch_loss(Pn.reshape(G, -1, E), idx.reshape(G, -1, k), E, k)
         if c.seq_aux > 0:
             aux = aux + c.seq_aux * _switch_loss(Pn.reshape(B, T, E), idx.reshape(B, T, k), E, k)
         if c.z_loss > 0:
