@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes. Published results under `results/full`, `logs/full` and `figures/` are never edited; new work adds new files.
+
+## Unreleased
+- Test pyramid (unit, integration, e2e, regression) with a tiny `ci` profile that trains on stub token files.
+- CI: lint, tests on Python 3.10-3.12, e2e job, site checks, notebook checks, guards (secrets, audit, attribution,
+  results immutability, no removal), owner-only manual Modal workflow behind a cost guard.
+- `results/MANIFEST.sha256`, `docs/claims.yaml` (README numbers tied to results), `tools/cost_guard.py`.
+- Packaging (`pyproject.toml`, extras `dev`, `modal`, `hf`), Makefile, license, citation, contributing and security notes.
+- `vocab` is now a training config key (default 50304, so every existing number is unchanged).
+- `tools/export_site.py` accepts `--out FILE` and reads `MOELAB_RESULTS` / `MOELAB_LOGS`.
+
+## 0.1.0
+- One Becomes Many: eight dense-to-MoE conversions, balancing study, growth study, expert analysis, expert-parallel placement.

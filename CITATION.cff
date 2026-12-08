@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "One Becomes Many: converting, balancing, growing and dissecting a small mixture-of-experts"
+type: software
+authors:
+  - family-names: Dhar
+    given-names: Sourav
+repository-code: "https://github.com/sourav-dhar/moe-lab"
+license: MIT
+version: 0.1.0
