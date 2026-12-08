@@ -1,0 +1,72 @@
+"""Estimate what a run will cost before it is launched, and refuse the ones that should not run.
+
+    python tools/cost_guard.py NAME [--max-usd 5] [--profile full] [--tokens N]
+
+USD = tokens / tok_per_s * 3.95 / 3600 * 1.3   (H100 price, 30% margin for evaluation and start-up).
+tok_per_s is measured on the closest existing result (same ffn, then nearest expert shape and balancing), or 50,000.
+Refuses (exit 1) if NAME already has a result (store.cached would hand back the old one) or the estimate is above
+--max-usd.
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+PRICE, MARGIN, FALLBACK = 3.95, 1.3, 50_000
+SHAPE = ('ffn', 'n_experts', 'top_k', 'd_expert', 'd_shared', 'd_ff', 'balance', 'capacity_factor', 'recompute')
+
+
+def distance(a, b):
+    return sum(a.get(k) != b.get(k) for k in SHAPE)
+
+
+def closest_tok_per_s(cfg, results):
+    """results: [(cfg, tok_per_s)].  Nearest by shape; ties go to the first."""
+    best = None
+    for c, t in results:
+        if t and (best is None or distance(cfg, c) < best[0]):
+            best = (distance(cfg, c), t)
+    return best[1] if best else FALLBACK
+
+
+def estimate_usd(tokens, tok_per_s):
+    return tokens / tok_per_s * PRICE / 3600 * MARGIN
+
+
+def load_results(d):
+    out = []
+    for p in sorted(Path(d).glob('run_*.json')):
+        r = json.loads(p.read_text())
+        out.append((r['cfg'], r.get('tok_per_s')))
+    return out
+
+
+def main(argv):
+    name = argv[0]
+    opt = lambda k, d: argv[argv.index(k) + 1] if k in argv else d       # noqa: E731
+    profile, max_usd = opt('--profile', 'full'), float(opt('--max-usd', 5))
+    from moelab import experiments
+    from moelab.train import full_cfg
+    rdir = ROOT / 'results' / profile
+    if (rdir / f'run_{name}.json').exists():
+        print(f'REFUSED: {name} already has a result (reusing a run name returns the old result); pick a new name')
+        return 1
+    runs = experiments.all_runs()
+    if name not in runs:
+        print(f'REFUSED: unknown run {name!r}')
+        return 1
+    cfg = full_cfg(runs[name])
+    tokens = int(opt('--tokens', cfg['tokens']))
+    tps = closest_tok_per_s(cfg, load_results(rdir))
+    usd = estimate_usd(tokens, tps)
+    print(f'{name}: {tokens:,} tokens at {tps:,.0f} tok/s -> ${usd:.2f} (limit ${max_usd:.2f})')
+    if usd > max_usd:
+        print('REFUSED: estimate above --max-usd')
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

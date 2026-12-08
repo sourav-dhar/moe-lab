@@ -1,12 +1,13 @@
 """results/, logs/ and traces/  ->  docs/data.js  (one global, MOELAB = {...}), trimmed for the web.
 
-    python tools/export_site.py            (after `modal volume get` has pulled results/ logs/ traces/)
+    python tools/export_site.py [profile] [--out FILE]   (after `modal volume get` has pulled results/ logs/ traces/)
 
 Per run: curves (thinned), evaluations, the seam, family similarity, throughput and cost.
 Per selected run: frames of the per-layer, per-expert load from the training log, for the animated heatmaps.
 Analyses (ana_*.json) are copied with their large matrices trimmed.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -72,9 +73,10 @@ def frames(name, n, logs):
     return out
 
 
-def main(profile='full'):
-    res = ROOT / 'results' / profile
-    logs = ROOT / 'logs' / profile
+def main(profile='full', *argv):
+    out_path = Path(argv[argv.index('--out') + 1]) if '--out' in argv else ROOT / 'docs' / 'data.js'
+    res = Path(os.environ.get('MOELAB_RESULTS', ROOT / 'results')) / profile
+    logs = Path(os.environ.get('MOELAB_LOGS', ROOT / 'logs')) / profile
     out = {'profile': profile, 'runs': {}, 'frames': {}, 'ana': {}, 'bench': {}}
     for p in sorted(res.glob('run_*.json')):
         out['runs'][p.stem[4:]] = run_view(json.loads(p.read_text()))
@@ -94,12 +96,14 @@ def main(profile='full'):
     for p in sorted(res.glob('bench_throughput_*.json')):
         d = json.loads(p.read_text())
         out['bench'][d['gpu']] = d
-    import tiktoken
-    enc = tiktoken.get_encoding('gpt2')
+    enc = None
     for k, d in out['ana'].items():
         if 'example_tokens' in d:
+            if enc is None:
+                import tiktoken
+                enc = tiktoken.get_encoding('gpt2')
             d['example_text'] = [enc.decode([t]) for t in d['example_tokens']]
-    dst = ROOT / 'docs' / 'data.js'
+    dst = out_path
     dst.parent.mkdir(exist_ok=True)
     dst.write_text('window.MOELAB = ' + json.dumps(out, separators=(',', ':'), default=float) + ';\n', encoding='utf-8')
     print(f"wrote {dst} ({dst.stat().st_size / 1024:.0f} KiB): {len(out['runs'])} runs, {len(out['frames'])} animations, "
