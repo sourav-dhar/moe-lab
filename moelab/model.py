@@ -168,7 +168,7 @@ class GPT(nn.Module):
                 tot = tot + checkpoint(_ce_sum, hf[i:i + ch], W, tf[i:i + ch], use_reentrant=False)
             return tot / n
         logits = h @ W.t()
-        return F.cross_entropy(logits.float().view(-1, logits.size(-1)), targets.reshape(-1))
+        return F.cross_entropy((logits if logits.dtype == torch.float64 else logits.float()).view(-1, logits.size(-1)), targets.reshape(-1))
 
     @torch.no_grad()
     def generate(s, idx, n_new, temperature=0.8, top_k=40):
