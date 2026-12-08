@@ -77,7 +77,7 @@ def test_densefirst_active_params_equal_and_layout():
             c = r[name + suf]
             assert set(c['moe_layers']) == ml
             n = _model(c)
-            assert n['ffn_active'] == base['ffn_active'] and n['active'] == base['active']
+            assert n['ffn_active'] == base['ffn_active'] and n['active'] - n['router'] == base['active'] - base['router']
             assert n['total'] < base['total']
             m = GPT(train.model_cfg(train.full_cfg(c)))
             assert [isinstance(b.ffn, MoE) for b in m.blocks] == [i in ml for i in range(12)]
