@@ -9,7 +9,7 @@
     modal run tools/modal_app.py --task pull                         # results, logs, traces, notebooks -> repo
 
 The volume holds data, checkpoints, results, logs and traces under /vol.  Every GPU job checks the card it was
-given: memory limits and tokens/s are only comparable on the card that was asked for (see S13's lesson: Modal
+given: memory limits and tokens/s are only comparable on the card that was asked for (Modal
 sometimes serves an 80GB A100 for a 40GB request).
 """
 import os
@@ -21,26 +21,26 @@ import modal
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-GPU = os.environ.get('S14_GPU', 'H100')
-TORCH = os.environ.get('S14_TORCH', '2.8.0')
+GPU = os.environ.get('MOELAB_GPU', 'H100')
+TORCH = os.environ.get('MOELAB_TORCH', '2.8.0')
 image = (modal.Image.debian_slim(python_version='3.11')
-         .env({'S14_GPU': GPU})
+         .env({'MOELAB_GPU': GPU})
          .pip_install(f'torch=={TORCH}', 'numpy', 'tiktoken', 'datasets', 'matplotlib', 'pandas', 'pillow',
                       'nbformat', 'nbconvert', 'ipykernel', 'matplotlib-inline')
          .add_local_dir(ROOT, '/root/repo', ignore=['.venv', '.git', 'data', 'checkpoints', 'results', 'logs',
                                                      'traces', 'docs', 'figures', 'runlogs', 'transfer', 'scratch_figures', '**/__pycache__', 'notebooks/*.ipynb']))
 
-app = modal.App('era-v5-s14-moe', image=image)
-vol = modal.Volume.from_name('era-v5-s14', create_if_missing=True)
-ENV = {'S14_DATA': '/vol/data/fwe', 'S14_RESULTS': '/vol/results', 'S14_CKPT': '/vol/ckpt', 'S14_LOGS': '/vol/logs',
-       'S14_TRACES': '/vol/traces', 'S14_FIGURES': '/vol/figures',
+app = modal.App('moe-lab', image=image)
+vol = modal.Volume.from_name('moe-lab-data', create_if_missing=True)
+ENV = {'MOELAB_DATA': '/vol/data/fwe', 'MOELAB_RESULTS': '/vol/results', 'MOELAB_CKPT': '/vol/ckpt', 'MOELAB_LOGS': '/vol/logs',
+       'MOELAB_TRACES': '/vol/traces', 'MOELAB_FIGURES': '/vol/figures',
        'PYTHONPATH': '/root/repo', 'HF_HUB_DISABLE_PROGRESS_BARS': '1'}
 RETRY = modal.Retries(max_retries=4, initial_delay=2.0, backoff_coefficient=1.0)
 
 
 def _env(profile='full'):
     os.environ.update(ENV)
-    os.environ['S14_PROFILE'] = profile
+    os.environ['MOELAB_PROFILE'] = profile
     sys.path.insert(0, '/root/repo')
 
 
@@ -67,8 +67,8 @@ def wrong_gpu():
 @app.function(cpu=8, memory=16384, timeout=4 * 3600, volumes={'/vol': vol})
 def prep(profile: str = 'full'):
     _env(profile)
-    from s14.data import prepare
-    from s14.profiles import P
+    from moelab.data import prepare
+    from moelab.profiles import P
     meta = prepare('/vol/data/fwe', **P()['data'])
     vol.commit()
     return meta
@@ -80,9 +80,9 @@ def train(name: str, profile: str = 'full', force: bool = False):
         raise RuntimeError('served an 80GB card; retrying')
     _env(profile)
     vol.reload()
-    from s14 import store
-    from s14.experiments import all_runs, seed_runs
-    from s14.train import run
+    from moelab import store
+    from moelab.experiments import all_runs, seed_runs
+    from moelab.train import run
     committer()
     runs = dict(all_runs())
     for b in ('up-copy', 'up-copy-switch', 'up-slice', 'up-partition', 'up-drop', 'up-shared'):
@@ -113,7 +113,7 @@ def smoke():
     """Tiny model on the real data and GPU: every run type, plus a check that the grouped-mm backend agrees."""
     _env('smoke')
     import torch
-    from s14.moe import MoE, MoECfg, grouped_mm_ok
+    from moelab.moe import MoE, MoECfg, grouped_mm_ok
     out = {'gpu': torch.cuda.get_device_name(0), 'torch': torch.__version__, 'grouped_mm': grouped_mm_ok(torch.device('cuda'))}
     torch.manual_seed(0)
     m = MoE(384, MoECfg(n_experts=64, top_k=8, d_expert=128, router_init=0.05), 12).cuda()
@@ -130,7 +130,7 @@ def smoke():
 def bench(profile: str = 'full'):
     _env(profile)
     vol.reload()
-    from s14 import probe
+    from moelab import probe
     r = probe.throughput()
     vol.commit()
     return r
@@ -142,7 +142,7 @@ def profile_step(cfg: dict):
     _env('full')
     import torch
     from torch.profiler import profile, ProfilerActivity
-    from s14.train import autocast, build, device, full_cfg, make_opt
+    from moelab.train import autocast, build, device, full_cfg, make_opt
     dev = device()
     c = full_cfg(cfg)
     model = build(c, dev)
@@ -171,7 +171,7 @@ def analyze(what: str, profile: str = 'full'):
         raise RuntimeError('served an 80GB card; retrying')
     _env(profile)
     vol.reload()
-    from s14 import analysis
+    from moelab import analysis
     r = analysis.run(what)
     vol.commit()
     return what, sorted(r) if isinstance(r, dict) else r

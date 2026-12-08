@@ -1,9 +1,9 @@
 %%md
 # 02 · The seam: turning the dense model into an MoE, and showing it keeps learning
 
-> **Brief.** *…convert that into an MoE! … must show they continue to train and reduce loss!*
+> **Question.** *Does every conversion keep training and keep reducing loss?*
 
-At 50M tokens the dense model is cut open and its feed-forward network is rebuilt as experts. Every arm below starts from **the same dense checkpoint**, trains on **the same next 50M tokens in the same order**, and has **the same total and active size** (notebook 01). The only thing that differs is **how the experts start** (lesson §15):
+At 50M tokens the dense model is cut open and its feed-forward network is rebuilt as experts. Every arm below starts from **the same dense checkpoint**, trains on **the same next 50M tokens in the same order**, and has **the same total and active size** (notebook 01). The only thing that differs is **how the experts start** (Sparse Upcycling):
 
 | arm | how the experts start | exact at the seam? |
 |---|---|---|
@@ -17,7 +17,7 @@ At 50M tokens the dense model is cut open and its feed-forward network is rebuil
 | `up-shared` | a random half of the neurons → shared expert; the other half → 60 routed experts, top-4 | in expectation only |
 | `moe-scratch` | the same 64 × 128 MoE trained from random weights for all 100M tokens | — |
 
-All MoE arms use the lesson's V5 recipe (§20): sigmoid scores, auxiliary-loss-free bias balancing (γ = 0.001) with a 1e-4 sequence-level loss, router in fp32, dropless.
+All MoE arms use the DeepSeek-V3 recipe: sigmoid scores, auxiliary-loss-free bias balancing (γ = 0.001) with a 1e-4 sequence-level loss, router in fp32, dropless.
 
 %%setup
 
@@ -67,7 +67,7 @@ fig.tight_layout(); viz.save(fig, '02_seam'); plt.show()
 %%md
 ## 2 · Does it keep training? The whole token clock
 
-The brief's test. The dense curve runs from 0 to 50M; every arm continues from there to 100M. The learning rate is warmup-stable-decay on one clock (flat 2e-3, linear decay over 85M–100M), and every continuation, the dense control included, re-warms over its first 1M tokens with a fresh optimizer, so the restart costs every arm the same. `dense-full` trains straight through with no restart, to show what the restart itself costs.
+The test. The dense curve runs from 0 to 50M; every arm continues from there to 100M. The learning rate is warmup-stable-decay on one clock (flat 2e-3, linear decay over 85M–100M), and every continuation, the dense control included, re-warms over its first 1M tokens with a fresh optimizer, so the restart costs every arm the same. `dense-full` trains straight through with no restart, to show what the restart itself costs.
 
 %%code
 fig, axes = plt.subplots(1, 2, figsize=(13, 4.6))
@@ -119,7 +119,7 @@ print(f"seed spread of the dense control: {abs(final['dense-cont'] - sd['dense-c
 %%md
 ## 4 · Loss per unit of compute
 
-The lesson's claim (§5) is that an MoE buys quality with total parameters while paying compute for active ones. Plotting each run's loss against the **training FLOPs it actually spent** (6 × active parameters × tokens, dense phase included) puts the dense model, the 8× wide dense model and the MoEs on one axis.
+The standard claim (Switch, GLaM) is that an MoE buys quality with total parameters while paying compute for active ones. Plotting each run's loss against the **training FLOPs it actually spent** (6 × active parameters × tokens, dense phase included) puts the dense model, the 8× wide dense model and the MoEs on one axis.
 
 %%code
 fig, ax = plt.subplots(figsize=(8.5, 4.6))
@@ -140,7 +140,7 @@ viz.save(fig, '02_flops'); plt.show()
 Two things decide whether an upcycled MoE becomes more than a copy of the dense model.
 
 * **The router must get a gradient.** With renormalised top-1, the one chosen weight is always exactly 1, so the language loss cannot reach the router at all (`tests/test_moe.py::test_top1_renormalised_router_gets_no_lm_gradient`). Only the tiny sequence-level balance loss moves it. Switch Transformer's un-normalised gate is the fix, at the price of an inexact seam.
-* **Clones must become different.** Every clone of a slice starts identical (cosine 1.0). The lesson's warning (§15): *"the hard part is making the copies become different from each other."*
+* **Clones must become different.** Every clone of a slice starts identical (cosine 1.0). The known difficulty (Sparse Upcycling, Drop-Upcycling): the hard part is making the copies become different from each other.
 
 %%code
 fig, axes = plt.subplots(1, 3, figsize=(15, 4))
@@ -168,7 +168,7 @@ fig.tight_layout(); viz.save(fig, '02_inside'); plt.show()
 `up-slice` starts with every token choosing clone 0 of every slice (the tie-break), so 56 of its 64 experts receive no tokens at first. The bias balancer raises the bias of every idle expert by 0.001 per step until it wins selections. These are the loads per layer and expert at the start and at the end.
 
 %%code
-from s14.gif import read_loads, load_gif
+from moelab.gif import read_loads, load_gif
 rows = read_loads('up-slice')
 fig, axes = plt.subplots(1, 3, figsize=(15, 3.2))
 for ax, j, t in zip(axes, [0, min(30, len(rows) - 1), len(rows) - 1], ['first logged step', 'after ~300 steps', 'end']):
@@ -181,9 +181,9 @@ viz.save(fig, '02_slice_loads'); plt.show()
 print(load_gif(['up-slice', 'up-drop'], viz.fig_path('02_takeover.gif'), titles=['slice (exact start)', 'drop-upcycling r = 0.5']))
 
 %%md
-## 7 · From scratch against upcycled: the lesson's budget rule
+## 7 · From scratch against upcycled: the budget rule
 
-Lesson §15: *"Upcycling saves compute only up to a point… Skywork's rule is to train from scratch once the mixture-of-experts budget reaches twice the cost of the standard model."* This repo sits exactly on that line: 50M dense tokens, then 50M MoE tokens at the same active compute, so the MoE phase costs as much as the whole dense phase. The same 64 × 128 MoE trained from scratch on all 100M tokens, and the dense model trained straight through, are the two references.
+Skywork-MoE's rule: upcycling saves compute only up to a point; train from scratch once the mixture-of-experts budget reaches twice the cost of the standard model. This repo sits exactly on that line: 50M dense tokens, then 50M MoE tokens at the same active compute, so the MoE phase costs as much as the whole dense phase. The same 64 × 128 MoE trained from scratch on all 100M tokens, and the dense model trained straight through, are the two references.
 
 %%code
 fig, ax = plt.subplots(figsize=(10, 4.4))
@@ -205,7 +205,7 @@ print(f"at 100M: MoE scratch {runs['moe-scratch']['final_val']:.4f}  dense {runs
 %%md
 ## 8 · Tune both sides: is the dense learning rate right for an upcycled MoE?
 
-Every arm above re-warmed to the dense model's peak learning rate, 2e-3. The no-scale slice conversion, whose experts move the output 8× less per update, ended *better* than the exact one, which hints that the upcycled experts want a smaller step. Session 11's rule was that a comparison means nothing until both sides are tuned, so the dense control and two conversions were rerun at 1e-3 and 5e-4.
+Every arm above re-warmed to the dense model's peak learning rate, 2e-3. The no-scale slice conversion, whose experts move the output 8× less per update, ended *better* than the exact one, which hints that the upcycled experts want a smaller step. A comparison means nothing until both sides are tuned, so the dense control and two conversions were rerun at 1e-3 and 5e-4.
 
 %%code
 LR = X.lr_runs()

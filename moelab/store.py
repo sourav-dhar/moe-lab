@@ -2,10 +2,10 @@
 
 Paths are set by environment variables so the same code runs on Modal (a shared volume), on Colab and locally:
 
-    S14_RESULTS   results/<profile>/<key>.json
-    S14_CKPT      checkpoints/<profile>/<name>.pt
-    S14_LOGS      logs/<profile>/<name>.jsonl + .log    (the per-step training logs the brief asks for)
-    S14_TRACES    traces/<profile>/<name>.npz            (routing snapshots of a fixed probe batch)
+    MOELAB_RESULTS   results/<profile>/<key>.json
+    MOELAB_CKPT      checkpoints/<profile>/<name>.pt
+    MOELAB_LOGS      logs/<profile>/<name>.jsonl + .log    (the per-step training logs)
+    MOELAB_TRACES    traces/<profile>/<name>.npz            (routing snapshots of a fixed probe batch)
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def profile() -> str:
-    return os.environ.get('S14_PROFILE', 'full')
+    return os.environ.get('MOELAB_PROFILE', 'full')
 
 
 def _dir(env: str, default: str) -> Path:
@@ -27,19 +27,19 @@ def _dir(env: str, default: str) -> Path:
 
 
 def results_dir() -> Path:
-    return _dir('S14_RESULTS', 'results')
+    return _dir('MOELAB_RESULTS', 'results')
 
 
 def ckpt_dir() -> Path:
-    return _dir('S14_CKPT', 'checkpoints')
+    return _dir('MOELAB_CKPT', 'checkpoints')
 
 
 def logs_dir() -> Path:
-    return _dir('S14_LOGS', 'logs')
+    return _dir('MOELAB_LOGS', 'logs')
 
 
 def traces_dir() -> Path:
-    return _dir('S14_TRACES', 'traces')
+    return _dir('MOELAB_TRACES', 'traces')
 
 
 def path(key: str) -> Path:

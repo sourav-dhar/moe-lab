@@ -5,13 +5,13 @@ import pytest
 import torch
 import torch.nn.functional as F
 
-from s14 import theory
-from s14.model import GPT, ModelCfg
-from s14.moe import MoE, MoECfg, SwiGLU, _switch_loss
-from s14.upcycle import dense_to_moe, grow_experts
+from moelab import theory
+from moelab.model import GPT, ModelCfg
+from moelab.moe import MoE, MoECfg, SwiGLU, _switch_loss
+from moelab.upcycle import dense_to_moe, grow_experts
 
 torch.set_default_dtype(torch.float64)
-LOGITS = [2.0, 0.5, 1.2, -0.3, 0.9, 1.8, -1.0, 0.1]          # lesson §7, token A
+LOGITS = [2.0, 0.5, 1.2, -0.3, 0.9, 1.8, -1.0, 0.1]          # worked router example, token A
 
 
 def tiny(ffn='dense', **moe):
@@ -27,7 +27,7 @@ def router_layer(score, k=2):
     return m
 
 
-# ---------------------------------------------------------------- the lesson's numbers
+# ---------------------------------------------------------------- published numbers
 def test_router_worked_example_softmax():
     m = router_layer('softmax')
     _, scores, idx, w = m.route(torch.ones(1, 1))
@@ -41,7 +41,7 @@ def test_router_worked_example_sigmoid_and_bias():
     _, scores, idx, w = m.route(torch.ones(1, 1))
     assert [round(float(v), 3) for v in scores[0]] == [0.881, 0.622, 0.769, 0.426, 0.711, 0.858, 0.269, 0.525]
     assert [round(float(v), 3) for v in w[0]] == [0.507, 0.493]
-    # §13: a bias of -0.5 on expert 5 lowers its selection score to 0.358, so expert 2 is chosen in its place,
+    # DeepSeek-V3: a bias of -0.5 on expert 5 lowers its selection score to 0.358, so expert 2 is chosen in its place,
     # and the weights still come from the original scores
     m.bias[5] = -0.5
     _, scores, idx, w = m.route(torch.ones(1, 1))
@@ -49,7 +49,7 @@ def test_router_worked_example_sigmoid_and_bias():
     assert abs(float(w[0][0]) - 0.881 / (0.881 + 0.769)) < 1e-3
 
 
-def test_lesson_parameter_counts():
+def test_published_parameter_counts():
     c = theory.counts()
     assert round(c['attention_layer'] / 1e6, 2) == 18.87
     assert round(c['expert'] / 1e6, 2) == 4.72
@@ -61,7 +61,7 @@ def test_lesson_parameter_counts():
     assert round(c['flops_per_token'] / 1e9, 1) == 20.1
 
 
-def test_lesson_capacity_aux_combinations():
+def test_published_capacity_aux_combinations():
     assert theory.capacity(8192, 8, 128, 1.25) == 640
     assert round(theory.switch_aux(0.01, 128), 4) == 0.01
     assert round(theory.switch_aux(0.01, 128, collapsed=True), 2) == 1.28
@@ -70,7 +70,7 @@ def test_lesson_capacity_aux_combinations():
     assert theory.combinations(16, 2) == 120 and theory.combinations(8, 2) == 28
 
 
-def test_lesson_communication_and_memory():
+def test_published_communication_and_memory():
     assert round(theory.all_to_all_bytes(8192, 8, 2048, 8, 48) / 1e9, 1) == 45.1
     m = theory.ep_memory()
     assert round(m['experts_gib'], 1) == 54.0 and round(m['dense_gib'], 1) == 7.9
@@ -95,7 +95,7 @@ def test_maxvio():
 
 # ---------------------------------------------------------------- the layer is what it says it is
 def reference_moe(m: MoE, x):
-    """Token by token, expert by expert: the formula of lesson §3, no sorting, no grouping."""
+    """Token by token, expert by expert: the gated-expert formula, no sorting, no grouping."""
     xf = x.reshape(-1, x.shape[-1])
     _, _, idx, w = m.route(xf)
     h = m.c.d_expert
@@ -188,7 +188,7 @@ def test_slice_upcycling_is_exact_with_route_scale_k():
     dense = GPT(tiny())
     moe = dense_to_moe(dense, tiny('moe', n_experts=16, top_k=8, d_expert=8, route_scale=8.0, router_init=0.0), 'slice')
     assert _same_function(dense, moe)
-    # without the routed scaling factor every slice counts 1/8: the lesson's reason for the factor (§7)
+    # without the routed scaling factor every slice counts 1/8: the reason for the routed scaling factor (DeepSeek-V3)
     weak = dense_to_moe(dense, tiny('moe', n_experts=16, top_k=8, d_expert=8, route_scale=1.0, router_init=0.0), 'slice')
     assert not _same_function(dense, weak, atol=1e-3)
 
@@ -219,7 +219,7 @@ def test_growth_with_k_times_m_is_exact():
 
 def test_parameter_counts_of_the_study_models():
     d = GPT(ModelCfg()).counts()
-    assert 21.0e6 < d['non_embedding_total'] < 21.5e6           # Session 13's 21.2M
+    assert 21.0e6 < d['non_embedding_total'] < 21.5e6           # the 21.2M baseline
     m = GPT(ModelCfg(ffn='moe', moe=MoECfg(n_experts=64, top_k=8, d_expert=128))).counts()
     assert m['ffn_total'] == 8 * d['ffn_total'] and m['ffn_active'] == d['ffn_active']
 

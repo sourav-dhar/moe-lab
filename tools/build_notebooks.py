@@ -14,19 +14,19 @@ MARK = re.compile(r'^%%(md|code|setup)\s*$')
 SETUP = r'''# --- setup: works on Modal, on Colab (clones the repo) and locally -------------------------
 import os, sys, json, math
 from pathlib import Path
-if 'google.colab' in sys.modules and not Path('/content/era-v5-s14-moe').exists():
-    !git clone -q https://github.com/sourav-dhar/era-v5-s14-moe /content/era-v5-s14-moe
+if 'google.colab' in sys.modules and not Path('/content/moe-lab').exists():
+    !git clone -q https://github.com/sourav-dhar/moe-lab /content/moe-lab
     !pip -q install tiktoken datasets
-    os.environ.setdefault('S14_PROFILE', 'colab')
-    os.chdir('/content/era-v5-s14-moe/notebooks')
+    os.environ.setdefault('MOELAB_PROFILE', 'colab')
+    os.chdir('/content/moe-lab/notebooks')
 ROOT = Path.cwd().parent if Path.cwd().name == 'notebooks' else Path.cwd()
 sys.path.insert(0, str(ROOT))
 
 import numpy as np, torch, matplotlib.pyplot as plt
-from s14 import store, viz, theory, experiments as X
-from s14.profiles import P
-from s14.train import run, gpu_name, device
-from s14.data import prepare, data_dir
+from moelab import store, viz, theory, experiments as X
+from moelab.profiles import P
+from moelab.train import run, gpu_name, device
+from moelab.data import prepare, data_dir
 viz.style()
 GiB = 2**30
 PROF = store.profile()
@@ -40,12 +40,12 @@ def R(name, cfg=None):
             pool.update(X.seed_runs(b))
         cfg = pool[name]
     if store.load(f'run_{name}') is None and not CUDA and PROF == 'full':
-        raise RuntimeError(f'{name} is not trained yet: run it on a GPU (tools/modal_app.py) or use S14_PROFILE=quick')
+        raise RuntimeError(f'{name} is not trained yet: run it on a GPU (tools/modal_app.py) or use MOELAB_PROFILE=quick')
     return store.cached(f'run_{name}', lambda: run(cfg))
 
 def A(key):
-    """An analysis result (s14/analysis.py), computed now if missing."""
-    from s14 import analysis
+    """An analysis result (moelab/analysis.py), computed now if missing."""
+    from moelab import analysis
     k = key.replace(':', '_')
     return store.cached(f'ana_{k}', lambda: analysis.run(key))
 

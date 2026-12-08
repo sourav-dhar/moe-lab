@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>One Becomes Many</title>
-<meta name="description" content="ERA V5 Session 14: a dense 21M-active GPT trained on FineWeb-Edu, converted into a mixture-of-experts eight ways, balanced sixteen ways and grown from 16 to 64 experts nine ways. Every chart is drawn from the training logs.">
+<meta name="description" content="moe-lab: a dense 21M-active GPT trained on FineWeb-Edu, converted into a mixture-of-experts eight ways, balanced sixteen ways and grown from 16 to 64 experts nine ways. Every chart is drawn from the training logs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
 /* A lab notebook in lavender ink. Colour is fixed to the entity: slate = dense, each conversion its own hue,
-   expert families = shades of one hue (lesson widget 6). Every number on the page is read from data.js. */
+   expert families = shades of one hue. Every number on the page is read from data.js. */
 :root{
   --bg:#f7f6fb; --panel:#ffffff; --ink:#16131f; --ink-2:#4c4760; --muted:#8b86a0; --rule:#e5e2ee; --rule-2:#f0eef6;
   --accent:#e87ba4; --accent-soft:#fbe4ee; --dense:#57606a; --good:#1baf7a; --bad:#e34948; --violet:#6250d6;
@@ -165,7 +165,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
   <span class="brand"><i id="brandmark"></i>One Becomes Many</span>
   <a href="#seam">The seam</a><a href="#balance">Balance</a><a href="#grow">Growing</a><a href="#inside">Inside</a><a href="#place">Placing</a><a href="#claims">Claims</a>
   <span class="sp"></span>
-  <a href="https://github.com/sourav-dhar/era-v5-s14-moe">GitHub ↗</a>
+  <a href="https://github.com/sourav-dhar/moe-lab">GitHub ↗</a>
   <button class="theme" id="theme" aria-label="Toggle colour theme">◐</button>
 </div></nav>
 
@@ -174,10 +174,10 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 <section class="hero"><div class="wrap">
   <div class="hero-grid">
     <div>
-      <div class="eyebrow">ERA V5 · Session 14 · Mixture-of-Experts</div>
+      <div class="eyebrow">moe-lab · dense-to-sparse study</div>
       <h1>One becomes <em>many</em></h1>
       <p class="lede" style="margin-top:20px">I trained a dense GPT for 50M FineWeb-Edu tokens, cut its feed-forward network open, and rebuilt it as experts <b>eight different ways</b>. Then I made the router collapse and stopped it sixteen ways, grew 16 experts into 64 nine ways, and looked inside what they learned.</p>
-      <div class="brief"><b>The brief:</b> “Train a Linear model and convert that into an MoE! … must show they continue to train and reduce loss!”</div>
+      <div class="brief"><b>The question:</b> can a trained dense GPT be converted into a mixture-of-experts that keeps training and keeps reducing loss, and what decides which conversion wins?</div>
     </div>
     <div class="stage">
       <div class="stage-top">
@@ -196,7 +196,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 <!-- ================================================================ SEAM -->
 <section id="seam"><div class="wrap">
   <div class="head">
-    <div class="eyebrow">01 · the brief · notebook 02</div>
+    <div class="eyebrow">01 · the seam · notebook 02</div>
     <h2>The seam: it keeps <em>learning</em></h2>
     <p class="lede" id="seam-lede"></p>
   </div>
@@ -307,7 +307,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 <!-- ================================================================ PLACE -->
 <section id="place"><div class="wrap">
   <div class="head">
-    <div class="eyebrow">05 · placing the experts · lesson §16</div>
+    <div class="eyebrow">05 · placing the experts</div>
     <h2>Eight GPUs, <em>real</em> routing</h2>
     <p class="lede" id="place-lede"></p>
   </div>
@@ -326,7 +326,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 <!-- ================================================================ CLAIMS -->
 <section id="claims"><div class="wrap">
   <div class="head">
-    <div class="eyebrow">06 · the lesson, checked</div>
+    <div class="eyebrow">06 · published claims, checked</div>
     <h2>What held, and what <em>moved</em></h2>
   </div>
   <div class="tbl" id="claims-table"></div>
@@ -338,7 +338,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 </main>
 
 <footer><div class="wrap">
-  ERA V5 · Session 14 · <a href="https://github.com/sourav-dhar/era-v5-s14-moe">github.com/sourav-dhar/era-v5-s14-moe</a> · every number on this page is read from <code>docs/data.js</code>, exported from the training logs by <code>tools/export_site.py</code>.
+  moe-lab · <a href="https://github.com/sourav-dhar/moe-lab">github.com/sourav-dhar/moe-lab</a> · every number on this page is read from <code>docs/data.js</code>, exported from the training logs by <code>tools/export_site.py</code>.
 </div></footer>
 
 <script src="data.js"></script>

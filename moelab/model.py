@@ -1,11 +1,11 @@
-"""The Session 13 GPT (12 layers x 384, 6 heads, RoPE, tied 50k embedding), with the feed-forward block that
+"""A GPT (12 layers x 384, 6 heads, RoPE, tied 50k embedding), with the feed-forward block that
 this session is about made swappable:
 
-    ffn = 'dense'   SwiGLU, d_ff = 1,024 wide (= 8 slices of 128, the way the lesson's 6,144 = 8 x 768)
+    ffn = 'dense'   SwiGLU, d_ff = 1,024 wide (= 8 slices of 128, the way Qwen3-30B-A3B's 6,144 = 8 x 768)
     ffn = 'moe'     the MoE layer of moe.py in every layer (or only in ``moe_layers``)
 
-A SwiGLU of width 1,024 has 3 x 384 x 1,024 = 1.18M weights, exactly the 2 x 384 x 1,536 of Session 13's GELU MLP,
-so the dense model is the S13 model with the lesson's expert formula (§3) in place of its MLP.
+A SwiGLU of width 1,024 has 3 x 384 x 1,024 = 1.18M weights, exactly the 2 x 384 x 1,536 of a 4x-wide GELU MLP,
+so the dense model is a standard GPT with a gated expert as its FFN.
 Norms are RMSNorm (Qwen3), the residual stream is fp32, the LM head is tied to the embedding.
 """
 from __future__ import annotations
@@ -124,7 +124,7 @@ class GPT(nn.Module):
 
     # ------------------------------------------------------------------ counting
     def counts(s):
-        """Total and active parameters, the lesson's §1 table at this model's scale."""
+        """Total and active parameters, the Qwen3-30B-A3B accounting at this model's scale."""
         c = s.cfg
         emb = s.wte.weight.numel()
         attn = sum(b.qkv.weight.numel() + b.proj.weight.numel() for b in s.blocks)

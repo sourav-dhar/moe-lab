@@ -1,22 +1,22 @@
 %%md
 # 01 · The dense model, and the arithmetic of the MoE it will become
 
-> **Brief.** *Train a Linear model and convert that into an MoE! Your call on model size and data trained on, but must show they continue to train and reduce loss!*
+> **Question.** *Can a trained dense GPT be converted into a mixture-of-experts that keeps training and keeps reducing loss, and what decides which conversion wins?*
 >
-> In class, "linear model" meant a **dense** transformer: the one whose feed-forward block is plain linear layers, before any of it is turned into experts.
+> "Dense" here means a standard transformer whose feed-forward block is plain linear layers, before any of it is turned into experts.
 
 This notebook does three things.
 
-1. It builds the dense model and the MoE it will become, and counts both the way lesson §1 counts Qwen3-30B-A3B: **total** parameters (what memory pays for) and **active** parameters (what compute pays for).
-2. It measures what one MoE training step actually costs on one GPU, against the dense step. The lesson's rule (§6) is that compute follows the active parameters; a single-GPU PyTorch implementation has to earn that.
+1. It builds the dense model and the MoE it will become, and counts both the way the Qwen3 report counts Qwen3-30B-A3B: **total** parameters (what memory pays for) and **active** parameters (what compute pays for).
+2. It measures what one MoE training step actually costs on one GPU, against the dense step. The standard rule is that compute follows the active parameters; a single-GPU PyTorch implementation has to earn that.
 3. It trains the dense model for the first 50M tokens of the token clock. Every MoE in this repo starts from that checkpoint.
 
 %%setup
 
 %%md
-## 1 · Two sizes, at the lesson's scale and at ours
+## 1 · Two sizes, at Qwen3's scale and at ours
 
-First the lesson's own model. `s14/theory.py` holds §1's arithmetic as functions, and the test suite checks every number it prints.
+First the reference model, Qwen3-30B-A3B. `moelab/theory.py` holds its arithmetic as functions, and the test suite checks every number it prints.
 
 %%code
 q = theory.counts()
@@ -30,17 +30,17 @@ print(f"\ntraining state at 16 B/param: {q['train_state_gib']:.0f} GiB   |   wor
 print(f'total ÷ active = {q["total"]/q["active"]:.1f}')
 
 %%md
-Now ours. The dense model is the Session 13 GPT (12 layers × 384, 6 heads, RoPE, tied 50k embedding), with its MLP replaced by the lesson's expert formula (§3), a **SwiGLU of width 1,024**:
+Now ours. The dense model is a GPT (12 layers × 384, 6 heads, RoPE, tied 50k embedding), with a gated expert formula as its FFN: a **SwiGLU of width 1,024**:
 
 $$E(x) = W^{\text{down}}\big(\text{SiLU}(W^{\text{gate}}x) \odot W^{\text{up}}x\big)$$
 
-That is 3 × 384 × 1,024 = 1.18M weights per layer, exactly as many as S13's 2 × 384 × 1,536 GELU MLP. And 1,024 = 8 × 128, the way the lesson's 6,144 = 8 × 768: **the dense network is eight slices of 128 neurons**, and that is the unit every conversion in notebook 02 works with.
+That is 3 × 384 × 1,024 = 1.18M weights per layer, exactly as many as a 4×-wide GELU MLP, 2 × 384 × 1,536. And 1,024 = 8 × 128, the way Qwen3-30B-A3B's 6,144 = 8 × 768: **the dense network is eight slices of 128 neurons**, and that is the unit every conversion in notebook 02 works with.
 
 The main MoE has **64 experts of width 128, top-8**. One token uses 8 × 128 = 1,024 of width, so it does the dense model's work. The layer stores 64 × 128 = 8,192 of width, eight times as much.
 
 %%code
-from s14.model import GPT, ModelCfg
-from s14.moe import MoECfg
+from moelab.model import GPT, ModelCfg
+from moelab.moe import MoECfg
 shapes = {
     'dense (SwiGLU 1,024)':          ModelCfg(),
     'MoE 64 × 128, top-8':           ModelCfg(ffn='moe', moe=MoECfg(n_experts=64, top_k=8, d_expert=128)),
@@ -64,7 +64,7 @@ Every MoE here has **the same total (139.7–139.9M) and the same active size (4
 |---|--:|--:|
 | Mixtral 8x7B | 3.6 | |
 | **this repo's MoE** | **3.4** | **5.6** |
-| Qwen3-30B-A3B (the lesson's model) | 9.1 | |
+| Qwen3-30B-A3B | 9.1 | |
 | DeepSeek-V3 | 18.1 | |
 
 The tied 50k × 384 embedding (19.3M) is a fifth of the active model here, so it pulls the overall ratio down; the transformer itself is 5.6× sparse, between Mixtral and Qwen3.
@@ -91,7 +91,7 @@ viz.save(fig, '01_accounting'); plt.show()
 %%md
 ## 2 · What one step costs on one GPU
 
-Lesson §6: *compute follows the active parameters, memory follows the total.* On paper the 64-expert MoE does the dense model's FLOPs. In practice the step has to **sort 262,144 (token, expert) assignments by expert, gather the tokens, run 64 small matmuls, and scatter the results back** (§11, §16 steps 2–9, all on one GPU). This is the cost of that machinery, at the training batch of 32 × 1,024 tokens.
+*Compute follows the active parameters, memory follows the total.* On paper the 64-expert MoE does the dense model's FLOPs. In practice the step has to **sort 262,144 (token, expert) assignments by expert, gather the tokens, run 64 small matmuls, and scatter the results back** (grouped dispatch and the expert-parallel steps, all on one GPU). This is the cost of that machinery, at the training batch of 32 × 1,024 tokens.
 
 `backend='loop'` runs one matmul per expert; `backend='gmm'` runs all 64 in one `torch._grouped_mm` call, which PyTorch 2.8 supports on Hopper (sm90) but not on the A100.
 
@@ -127,7 +127,7 @@ viz.save(fig, '01_throughput'); plt.show()
 %%md
 The numbers say three things.
 
-* **The MoE is about 2.7× slower per token than the dense model** on one H100, although it does the same FLOPs. The extra time is the dispatch machinery (§11): routing, sorting 262k assignments, gathering, scattering, and the balance statistics. None of it is matrix math, so the matrix units sit partly idle.
+* **The MoE is about 2.7× slower per token than the dense model** on one H100, although it does the same FLOPs. The extra time is the dispatch machinery: routing, sorting 262k assignments, gathering, scattering, and the balance statistics. None of it is matrix math, so the matrix units sit partly idle.
 * **The per-expert loop was the slowest by far** until I split the expert weights with `unbind` and, more importantly, stopped giving cuBLAS a new matrix shape for every expert at every step. The padded batched backend (one `bmm` for all 64 experts, padded to a 256-row bucket) is the one every run uses. See *What went wrong on the way* in the README.
 * **Memory follows the total, plus the dispatch buffers.** The MoE holds 3.4× the dense model's weights, and the (token, expert) copies are 8× the token activations of a dense FFN input.
 

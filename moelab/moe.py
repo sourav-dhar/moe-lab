@@ -1,24 +1,24 @@
-"""The mixture-of-experts feed-forward layer (lesson §3, §7, §10-14), in one module.
+"""The mixture-of-experts feed-forward layer (Switch, DeepSeekMoE, DeepSeek-V3, MegaBlocks), in one module.
 
     y = shared(x) + route_scale * sum_{i in TopK} g_i * E_i(x)          E_i(x) = W_d,i ( SiLU(W_g,i x) * W_u,i x )
 
-Everything the lesson discusses is a field of ``MoECfg``:
+Every design choice is a field of ``MoECfg``:
 
     score          'softmax' (Qwen3, Switch) or 'sigmoid' (DeepSeek-V3, Kimi K2) turns the router logits into scores
-    top_k          the kept scores are rescaled to sum to one (``norm_topk``), then multiplied by ``route_scale`` (§7).
+    top_k          the kept scores are rescaled to sum to one (``norm_topk``), then multiplied by ``route_scale`` (DeepSeek-V3).
                    norm_topk=False keeps the raw scores, as Switch Transformer does for top-1: with renormalisation a
                    top-1 weight is always exactly 1, so the router gets no gradient from the language loss at all
-    d_shared       width of an always-on shared expert, 0 = none (§8)
-    balance        'none' | 'aux' (Switch loss, §12) | 'bias' (auxiliary-loss-free, §13)
-    aux_scope      0 = count load over the whole batch, g = over groups of g sequences (§14)
+    d_shared       width of an always-on shared expert, 0 = none (DeepSeekMoE)
+    balance        'none' | 'aux' (Switch loss) | 'bias' (auxiliary-loss-free, DeepSeek-V3)
+    aux_scope      0 = count load over the whole batch, g = over groups of g sequences (Qwen global-batch balancing)
     seq_aux        DeepSeek-V3's small sequence-level loss, used next to the bias
-    z_loss         ST-MoE router z-loss (§12)
-    capacity_factor  0 = dropless; otherwise each expert keeps at most N*k/E*cf tokens and drops the rest (§11)
-    router_fp32    run the router in fp32 (§7); False runs logits and softmax in bf16
+    z_loss         ST-MoE router z-loss
+    capacity_factor  0 = dropless; otherwise each expert keeps at most N*k/E*cf tokens and drops the rest (GShard / Switch)
+    router_fp32    run the router in fp32 (Switch); False runs logits and softmax in bf16
     router_init    std of the router's initial weights; 0 = zeros (needed for exact upcycling, see upcycle.py)
 
 Dispatch is **dropless and grouped**: the N*k (token, expert) assignments are sorted by expert so every expert
-runs one matmul over a contiguous block of rows (lesson §11, MegaBlocks).  ``backend='gmm'`` does all experts in
+runs one matmul over a contiguous block of rows (MegaBlocks).  ``backend='gmm'`` does all experts in
 one ``torch._grouped_mm`` call where the GPU supports it; ``'loop'`` runs one matmul per expert.
 
 The layer also keeps running statistics (load per expert, router entropy, z, dropped assignments) in buffers
@@ -79,7 +79,7 @@ def _switch_loss(Pn, idx, E, k):
 
     Pn: [G, n, E] normalised router probabilities; idx: [G, n, k] chosen experts.
     f_i = share of the group's n*k assignments that went to expert i (no gradient), P_i = mean probability.
-    Perfectly even gives 1, everything on one expert gives E (lesson §12: x alpha = 0.01 and 1.28 for E = 128)."""
+    Perfectly even gives 1, everything on one expert gives E (Switch: x alpha = 0.01 and 1.28 for E = 128)."""
     G, n, _ = Pn.shape
     f = torch.zeros(G, E, device=Pn.device, dtype=Pn.dtype)
     f.scatter_add_(1, idx.reshape(G, -1), torch.ones(G, n * k, device=Pn.device, dtype=Pn.dtype))
@@ -115,7 +115,7 @@ class MoE(nn.Module):
         if s.shared is not None:
             nn.init.normal_(s.shared.gate_up.weight, std=0.02)
             nn.init.normal_(s.shared.down.weight, std=0.02 / math.sqrt(2 * n_layer))
-        s.register_buffer('bias', torch.zeros(E))                       # selection-only bias (§13)
+        s.register_buffer('bias', torch.zeros(E))                       # selection-only bias (DeepSeek-V3)
         s.register_buffer('family', torch.full((E,), -1, dtype=torch.long))  # which dense slice / parent expert
         for name in ('step_counts', 'log_counts'):
             s.register_buffer(name, torch.zeros(E), persistent=False)
@@ -284,7 +284,7 @@ class MoE(nn.Module):
     # ------------------------------------------------------------------ balancing + logging
     @torch.no_grad()
     def update_bias(s):
-        """Auxiliary-loss-free balancing (§13): b_i += gamma * sign(mean load - load_i), after every step."""
+        """Auxiliary-loss-free balancing (DeepSeek-V3): b_i += gamma * sign(mean load - load_i), after every step."""
         c = s.c
         if c.balance == 'bias' and c.bias_gamma > 0 and s.step_counts.sum() > 0:
             cnt = s.step_counts

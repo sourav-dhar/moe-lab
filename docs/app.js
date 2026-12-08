@@ -1,9 +1,9 @@
-/* One Becomes Many — every chart reads window.S14 (docs/data.js, exported from the training logs).
-   Narrative sentences live in findings.js (window.S14_TEXT) and are filled with numbers computed here. */
+/* One Becomes Many — every chart reads window.MOELAB (docs/data.js, exported from the training logs).
+   Narrative sentences live in findings.js (window.MOELAB_TEXT) and are filled with numbers computed here. */
 (function () {
 'use strict';
-const D = window.S14 || { runs: {}, frames: {}, ana: {}, bench: {} };
-const T = window.S14_TEXT || {};
+const D = window.MOELAB || { runs: {}, frames: {}, ana: {}, bench: {} };
+const T = window.MOELAB_TEXT || {};
 const RUNS = D.runs, FR = D.frames, ANA = D.ana;
 const $ = s => document.querySelector(s);
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -592,7 +592,7 @@ function place() {
 function claims() {
   if (T.claims) {
     const rows = T.claims(ctx, RUNS, ANA).map(([sec, claim, got, s]) => `<tr><td class="mono">${sec}</td><td style="white-space:normal; text-align:left; max-width:340px">${claim}</td><td style="white-space:normal; text-align:left">${got}</td><td><span class="pill ${s}">${{ ok: 'holds', warn: 'depends', no: 'did not hold' }[s]}</span></td></tr>`).join('');
-    fill('claims-table', `<table><thead><tr><th>§</th><th style="text-align:left">the lesson says</th><th style="text-align:left">what I measured</th><th></th></tr></thead><tbody>${rows}</tbody></table>`);
+    fill('claims-table', `<table><thead><tr><th>source</th><th style="text-align:left">the literature says</th><th style="text-align:left">what I measured</th><th></th></tr></thead><tbody>${rows}</tbody></table>`);
   }
   const b = Object.values(D.bench)[0];
   if (b) {

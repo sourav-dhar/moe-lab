@@ -66,7 +66,7 @@ _CAPPED = False
 def device():
     global _CAPPED
     if torch.cuda.is_available():
-        cap = os.environ.get('S14_MEM_CAP_GIB')
+        cap = os.environ.get('MOELAB_MEM_CAP_GIB')
         if cap and not _CAPPED:
             total = torch.cuda.get_device_properties(0).total_memory
             torch.cuda.set_per_process_memory_fraction(min(1.0, float(cap) * 2**30 / total))

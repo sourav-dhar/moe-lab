@@ -1,15 +1,15 @@
 %%md
 # 05 · Inside the experts: what they learned, which ones matter, and where they would live
 
-Lesson §9 makes four claims about trained experts, and §16 says where they run. Every one of them is checked here on the trained models from notebook 02:
+The OLMoE and Super-Experts papers make four claims about trained experts, and DeepSeek-V3 and Qwen3 say where they run. Every one of them is checked here on the trained models from notebook 02:
 
 1. *"Most experts specialize by the kind of token, and only some by the subject of the text."*
 2. *Consecutive tokens share an expert far more often than chance* (Mixtral: 24–28% vs 12.5%).
 3. *A few experts matter far more than the rest* (Super Experts), and *half the experts can be removed with little loss* (REAP).
 4. *Routing settles early* (OLMoE: 60% settled after 1% of training).
-5. And §16: what the routing means for **expert parallelism** on 8 GPUs: how much traffic stays home, and how uneven the GPUs are.
+5. And, as in DeepSeek-V3 and Qwen3: what the routing means for **expert parallelism** on 8 GPUs: how much traffic stays home, and how uneven the GPUs are.
 
-One more question the lesson does not ask: **which tokens does the MoE actually win on?**
+One more question the papers do not ask: **which tokens does the MoE actually win on?**
 
 %%setup
 
@@ -137,7 +137,7 @@ print(f"mean Δ {W['mean_delta']:+.4f}; MoE better on {W['frac_better']:.1%} of 
 %%md
 ## 7 · Placing the experts: expert parallelism with real routing
 
-Lesson §16 puts Qwen3's 128 experts on 8 GPUs, 16 each. The same layout for this model: 64 experts, **8 per GPU**, each GPU holding 1/8 of the batch's tokens. The routing is the model's real routing on held-out text, so the imbalance is the real one, not a uniform assumption. (The shared-expert model has 60 routed experts, which do not divide over 8 GPUs, so this section uses the 64-expert `up-partition` model.)
+Qwen3-30B-A3B puts 128 experts on 8 GPUs, 16 each. The same layout for this model: 64 experts, **8 per GPU**, each GPU holding 1/8 of the batch's tokens. The routing is the model's real routing on held-out text, so the imbalance is the real one, not a uniform assumption. (The shared-expert model has 60 routed experts, which do not divide over 8 GPUs, so this section uses the 64-expert `up-partition` model.)
 
 %%code
 EP_MODEL = 'up-partition'

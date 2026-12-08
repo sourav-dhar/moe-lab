@@ -1,4 +1,4 @@
-"""Looking inside trained experts (lesson §9, §16) — every function reads a saved checkpoint and held-out text.
+"""Looking inside trained experts (OLMoE, DeepSeek-V3) — every function reads a saved checkpoint and held-out text.
 
     run('model:up-drop')        specialisation, co-routing, pruning, super experts, top-k at inference, similarity
     run('wins:up-drop')         per-token loss of the MoE against dense-cont: where the extra parameters pay
@@ -305,7 +305,7 @@ def wins(name, dense='dense-cont'):
 
 # ------------------------------------------------------------------ expert parallelism, simulated
 def ep_sim(name, gpus=8):
-    """The model's real routing, placed on 8 virtual GPUs the way lesson §16 places Qwen3 on one node."""
+    """The model's real routing, placed on 8 virtual GPUs the way Qwen3 is placed on one node."""
     dev = device()
     model, c = load_ckpt(name, dev)
     moes = model.moes()

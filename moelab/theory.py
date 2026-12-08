@@ -1,13 +1,13 @@
-"""The lesson's arithmetic as functions, so the tests can check every number it prints and the notebooks can
+"""The parameter, FLOP and memory arithmetic as functions, so the tests can check every number it prints and the notebooks can
 apply the same formulas to the model trained here.
 
-    counts(shape)            total / active parameters (§1, §6)
-    capacity(...)            expert capacity (§11)
-    switch_aux(...)          the auxiliary loss at the even and the collapsed extreme (§12)
-    combinations(E, k)       number of expert groups a token can use (§8)
-    all_to_all_bytes(...)    dispatch + combine traffic of one sequence (§16)
-    ep_memory(...)           per-GPU training memory under expert parallelism + ZeRO-1 (§17, §19)
-    maxvio(load)             maximum violation (§10)
+    counts(shape)            total / active parameters (Qwen3 report)
+    capacity(...)            expert capacity
+    switch_aux(...)          the auxiliary loss at the even and the collapsed extreme (Switch)
+    combinations(E, k)       number of expert groups a token can use (DeepSeekMoE)
+    all_to_all_bytes(...)    dispatch + combine traffic of one sequence (DeepSeek-V3)
+    ep_memory(...)           per-GPU training memory under expert parallelism + ZeRO-1
+    maxvio(load)             maximum violation (DeepSeek-V3)
 """
 from __future__ import annotations
 
