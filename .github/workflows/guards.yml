@@ -1,0 +1,67 @@
+name: guards
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+concurrency: {group: "guards-${{ github.ref }}", cancel-in-progress: true}
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: gitleaks/gitleaks-action@v2
+        env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pip-audit && pip-audit -r requirements-core.txt -r requirements-dev.txt
+
+  attribution:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: no AI attribution in commit messages or the PR text
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          { git log --format=%B "$BASE..$HEAD"; printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY"; } | python tools/check_attribution.py -
+
+  results-immutable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: every file listed in results/MANIFEST.sha256 is unchanged (additions are fine)
+        run: python tools/make_manifest.py --check
+      - name: no edited or deleted file under results/ logs/ figures/ papers/, no deleted notebook
+        if: github.event_name == 'pull_request'
+        env: {BASE: "${{ github.event.pull_request.base.sha }}"}
+        run: |
+          bad=$(git diff --name-status --diff-filter=MDR "$BASE...HEAD" | grep -E $'\t(results|logs|figures|papers)/' | grep -v MANIFEST.sha256 || true)
+          gone=$(git diff --name-status --diff-filter=D "$BASE...HEAD" | grep -E $'\tnotebooks/' || true)
+          if [ -n "$bad$gone" ]; then echo "protected files changed:"; echo "$bad"; echo "$gone"; exit 1; fi
+
+  no-removal:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: README headings, images and page findings from the base branch still exist
+        run: python tools/check_no_removal.py --base "${{ github.event.pull_request.base.sha }}"

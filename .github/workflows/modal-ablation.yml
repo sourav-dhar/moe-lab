@@ -1,0 +1,30 @@
+name: modal-ablation
+# Manual only, owner only. Spends GPU money: tools/cost_guard.py runs first and refuses a reused name or a big estimate.
+on:
+  workflow_dispatch:
+    inputs:
+      name: {description: "Run name (must be new)", required: true}
+      max_usd: {description: "Refuse above this estimate", default: "5"}
+permissions: {contents: read}
+concurrency: modal-ablation
+
+jobs:
+  run:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    environment: modal
+    timeout-minutes: 180
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      NAME: ${{ inputs.name }}
+      MAX_USD: ${{ inputs.max_usd }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements-core.txt modal
+      - name: cost guard
+        run: python tools/cost_guard.py "$NAME" --max-usd "$MAX_USD"
+      - name: train (ephemeral app; never deploys)
+        run: modal run tools/modal_app.py --task train --names "$NAME"
