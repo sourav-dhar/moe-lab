@@ -35,7 +35,7 @@ def r4(x):
 def run_view(r):
     c = r['cfg']
     keep = ('name', 'ffn', 'n_experts', 'top_k', 'd_expert', 'd_shared', 'score', 'route_scale', 'norm_topk', 'balance',
-            'aux_alpha', 'aux_scope', 'seq_aux', 'bias_gamma', 'z_loss', 'capacity_factor', 'router_fp32', 'router_init',
+            'aux_alpha', 'aux_scope', 'aux_window', 'seq_aux', 'bias_gamma', 'z_loss', 'capacity_factor', 'router_fp32', 'router_init',
             'init', 'prob_select', 'prob_tokens', 't0', 'tokens', 'seed', 'd_ff')
     cur = r['curve']
     idx = thin(cur['tokens'])
