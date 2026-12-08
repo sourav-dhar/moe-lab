@@ -45,7 +45,7 @@ DEFAULTS = dict(
     name='run', ffn='dense', d_ff=1024, moe_layers=(),
     # MoE layer (see moe.MoECfg)
     n_experts=64, top_k=8, d_expert=128, d_shared=0, score='sigmoid', route_scale=1.0, norm_topk=True, balance='bias',
-    aux_alpha=0.01, aux_scope=0, seq_aux=1e-4, bias_gamma=1e-3, z_loss=0.0, capacity_factor=0.0,
+    aux_alpha=0.01, aux_scope=0, aux_window=1, seq_aux=1e-4, bias_gamma=1e-3, z_loss=0.0, capacity_factor=0.0,
     router_fp32=True, router_init=0.002, backend='bmm', recompute=False,
     # where the weights come from: None = scratch | {'from': ckpt, 'kind': 'resume'|'upcycle'|'grow', ...}
     init=None, prob_select=0.0, prob_tokens=0,
