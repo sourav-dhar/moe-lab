@@ -221,8 +221,15 @@ def correctness(rank, world, dev, group):
         C = 384 if cuda else 32
         ref = MoE(C, c, 4).to(dev)
         ref.router.data.normal_(0, 0.5)
-        e = ep.EPMoE.from_moe(ref, group)
         n = 4096 if cuda else 16
+        base = type(ref).route
+
+        def chunked(xf, ref=ref, base=base, n=n):      # route in blocks of n rows, like each EP rank does: with one big
+            parts = [base(ref, xf[i:i + n]) for i in range(0, xf.shape[0], n)]     # GEMM a near-tie can flip an expert
+            return tuple(torch.cat(t) for t in zip(*parts))
+        ref.route = chunked
+        e = ep.EPMoE.from_moe(ref, group)
+        del e.__dict__['route']                        # from_moe copies the instance dict: EP uses the class route
         g = torch.Generator().manual_seed(7)
         xg = torch.randn(world * n, C, generator=g).to(dev)
         wt = torch.randn(world * n, C, generator=g).to(dev)
