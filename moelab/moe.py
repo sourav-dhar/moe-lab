@@ -54,6 +54,8 @@ class MoECfg:
     router_fp32: bool = True
     router_init: float = 0.002
     backend: str = 'loop'
+    n_group: int = 0                # group/node-limited routing (DeepSeek-V2/V3): experts split into n_group groups; 0 = off
+    topk_group: int = 0             # each token may use experts from at most this many groups
     recompute: bool = False         # rebuild the gathered tokens and expert activations in backward (Megatron recipe)
 
     def asdict(self):
@@ -107,6 +109,10 @@ class MoE(nn.Module):
         super().__init__()
         s.c, s.C = c, C
         E, h = c.n_experts, c.d_expert
+        if c.n_group:
+            assert E % c.n_group == 0, 'n_experts must be divisible by n_group'
+            assert 1 <= c.topk_group <= c.n_group, 'need 1 <= topk_group <= n_group'
+            assert c.top_k <= c.topk_group * (E // c.n_group), 'top_k must fit inside topk_group groups'
         s.router = nn.Parameter(torch.zeros(E, C))
         if c.router_init > 0:
             nn.init.normal_(s.router, std=c.router_init)
@@ -153,6 +159,12 @@ class MoE(nn.Module):
             sel = logits.detach() / s.prob_tau - torch.log(-torch.log(u))
         if s.keep is not None:
             sel = sel.masked_fill(~s.keep, float('-inf'))
+        if c.n_group:                                                       # keep the best topk_group groups per token
+            per = E // c.n_group
+            g2 = sel.view(-1, c.n_group, per).topk(min(2, per), dim=-1).values.clamp(min=-1e4).sum(-1)
+            gi = g2.topk(c.topk_group, dim=-1).indices
+            gm = torch.zeros_like(g2, dtype=torch.bool).scatter_(1, gi, True)
+            sel = sel.masked_fill(~gm.repeat_interleave(per, dim=1), float('-inf'))
         idx = sel.topk(k, dim=-1).indices                                   # [N, k]
         w = scores.gather(1, idx)
         if c.norm_topk:
