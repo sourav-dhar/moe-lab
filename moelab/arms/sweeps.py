@@ -28,6 +28,8 @@ def runs():
     for suf, seed in SEEDS.items():
         for tag, (e, k, d) in GRAN.items():
             kw = dict(score='softmax', norm_topk=False) if k == 1 else {}
+            if k >= 16:             # 16-32 copies per token: recompute expert activations, chunk the LM head (80 GB)
+                kw.update(recompute=True, ce_chunk=4096)
             n = f'gran-{tag}{suf}'
             out[n] = _bal(n, n_experts=e, top_k=k, d_expert=d, balance='bias', seq_aux=1e-4, seed=seed, save='', **kw)
         for tag, rs in SHARED.items():
