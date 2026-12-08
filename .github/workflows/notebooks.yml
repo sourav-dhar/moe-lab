@@ -1,0 +1,18 @@
+name: notebooks
+on:
+  push: {branches: [main]}
+  pull_request:
+    paths: ["notebooks/**", "tools/cells/**", "tools/build_notebooks.py", "tools/check_notebooks.py"]
+permissions: {contents: read}
+
+jobs:
+  notebooks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install nbformat==5.11.1
+      - name: nbformat validation and consistency with tools/cells/*.md
+        run: python tools/check_notebooks.py
