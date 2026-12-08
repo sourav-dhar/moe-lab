@@ -79,9 +79,10 @@ class Block(nn.Module):
         y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
         return s.proj(y.transpose(1, 2).reshape(B, T, C))
 
-    def forward(s, x):
+    def forward(s, x, tokens=None):
         x = x + s.attn(s.ln1(x))
-        return x + s.ffn(s.ln2(x))
+        h = s.ln2(x)
+        return x + (s.ffn(h, tokens) if tokens is not None else s.ffn(h))
 
 
 def _ce_sum(h, W, t):
@@ -152,8 +153,9 @@ class GPT(nn.Module):
     # ------------------------------------------------------------------ forward
     def hidden(s, idx):
         x = s.wte(idx)
+        tok = idx if s.cfg.moe.router == 'hash' else None
         for b in s.blocks:
-            x = b(x)
+            x = b(x, tok) if tok is not None else b(x)
         return s.ln_f(x)
 
     def forward(s, idx, targets=None):

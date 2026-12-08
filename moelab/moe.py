@@ -57,6 +57,9 @@ class MoECfg:
     n_group: int = 0                # group/node-limited routing (DeepSeek-V2/V3): experts split into n_group groups; 0 = off
     # groups are ranked by the sum of their top-2 selection scores (the V3 rule; V2 ranks by the max per device)
     topk_group: int = 0             # each token may use experts from at most this many groups; needs n_group > 0
+    router: str = 'learned'         # 'learned' | 'hash' (fixed token-id -> experts table, Hash Layers; balance forced off)
+    hash_seed: int = 0
+    hash_vocab: int = 50304
     recompute: bool = False         # rebuild the gathered tokens and expert activations in backward (Megatron recipe)
 
     def asdict(self):
@@ -124,6 +127,10 @@ class MoE(nn.Module):
         if s.shared is not None:
             nn.init.normal_(s.shared.gate_up.weight, std=0.02)
             nn.init.normal_(s.shared.down.weight, std=0.02 / math.sqrt(2 * n_layer))
+        if c.router == 'hash':
+            g = torch.Generator().manual_seed(c.hash_seed)
+            s.register_buffer('hash_table', torch.rand(c.hash_vocab, E, generator=g).argsort(-1)[:, :c.top_k],
+                              persistent=False)                         # [vocab, k] distinct experts per token id
         s.register_buffer('bias', torch.zeros(E))                       # selection-only bias (DeepSeek-V3)
         s.register_buffer('family', torch.full((E,), -1, dtype=torch.long))  # which dense slice / parent expert
         for name in ('step_counts', 'log_counts'):
@@ -140,9 +147,13 @@ class MoE(nn.Module):
         s._gmm = None
 
     # ------------------------------------------------------------------ routing
-    def route(s, xf):
+    def route(s, xf, tokens=None):
         c = s.c
         E, k = c.n_experts, c.top_k
+        if c.router == 'hash':
+            idx = s.hash_table[tokens.reshape(-1)]
+            z = xf.new_zeros(xf.shape[0], E)
+            return z, z, idx, xf.new_full(idx.shape, c.route_scale / k)
         dt = xf.device.type
         if c.router_fp32:
             with torch.autocast(dt, enabled=False):
@@ -253,12 +264,12 @@ class MoE(nn.Module):
             t['maxabs'][e] = torch.maximum(t['maxabs'][e], o.float().abs().max())
 
     # ------------------------------------------------------------------ forward
-    def forward(s, x):
+    def forward(s, x, tokens=None):
         c = s.c
         B, T, C = x.shape
         N, E, k = B * T, c.n_experts, c.top_k
         xf = x.reshape(N, C)
-        logits, scores, idx, w = s.route(xf)
+        logits, scores, idx, w = s.route(xf, tokens)
 
         with torch.no_grad():
             counts = torch.bincount(idx.reshape(-1), minlength=E).to(s.step_counts.dtype)
@@ -272,7 +283,7 @@ class MoE(nn.Module):
         if s.capture is not None:
             s.capture.append((idx.detach().to(torch.int16).cpu(), w.detach().float().cpu()))
 
-        s.aux = s.balance_loss(logits, scores, idx, B, T) if s.training else logits.new_zeros(())
+        s.aux = s.balance_loss(logits, scores, idx, B, T) if s.training and c.router != 'hash' else logits.new_zeros(())
 
         # dispatch: k-major flattening, so within an expert all first choices come before second choices
         flat_e = idx.t().reshape(-1)
@@ -319,7 +330,7 @@ class MoE(nn.Module):
     def update_bias(s):
         """Auxiliary-loss-free balancing (DeepSeek-V3): b_i += gamma * sign(mean load - load_i), after every step."""
         c = s.c
-        if c.balance == 'bias' and c.bias_gamma > 0 and s.step_counts.sum() > 0:
+        if c.balance == 'bias' and c.router != 'hash' and c.bias_gamma > 0 and s.step_counts.sum() > 0:
             cnt = s.step_counts
             s.bias += c.bias_gamma * torch.sign(cnt.mean() - cnt)
         s.step_counts.zero_()
