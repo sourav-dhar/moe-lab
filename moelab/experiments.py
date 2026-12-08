@@ -180,6 +180,8 @@ def all_runs():
     out = {}
     for f in (dense_runs, seam_runs, lr_runs, balance_runs, growth_runs):
         out.update(f())
+    from . import arms                     # plugin modules: moelab/arms/*.py (names must not collide)
+    out.update(arms.runs(existing=out))
     return out
 
 

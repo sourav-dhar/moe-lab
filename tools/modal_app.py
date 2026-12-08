@@ -207,6 +207,9 @@ WAVES = {
                'grow-clone-nobal', 'grow-clone-prob-nobal', 'grow-clone-k32'],
 }
 
+from moelab import arms as _arms          # waves contributed by moelab/arms/*.py
+WAVES.update(_arms.waves())
+
 
 def _train_many(names, profile, force=False):
     for res in train.starmap([(n, profile, force) for n in names], order_outputs=False, return_exceptions=True):
