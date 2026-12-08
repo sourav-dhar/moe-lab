@@ -31,7 +31,7 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements-dev.txt
-      - name: unit, integration, regression (coverage gate: 50% overall, 80% for moe.py; measured 55% / 85%)
+      - name: unit, integration, regression (coverage gates 50% overall and 80% for moe.py, measured 55% and 85%)
         run: |
           python -m pytest tests -q -n auto -m "not e2e" --cov=moelab --cov-report=term --cov-fail-under=50
           python -m coverage report --include=moelab/moe.py --fail-under=80
