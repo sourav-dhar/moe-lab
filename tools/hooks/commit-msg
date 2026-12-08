@@ -1,0 +1,3 @@
+#!/bin/sh
+# commit-msg hook: reject AI-attribution trailers and phrases.  Installed by pre-commit (see .pre-commit-config.yaml).
+exec python3 "$(git rev-parse --show-toplevel)/tools/check_attribution.py" "$1"

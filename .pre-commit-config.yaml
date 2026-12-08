@@ -1,0 +1,18 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      - id: ruff
+  - repo: local
+    hooks:
+      - id: no-ai-attribution
+        name: reject AI-attribution in the commit message
+        entry: tools/hooks/commit-msg
+        language: script
+        stages: [commit-msg]
+      - id: results-immutable
+        name: published results/logs/figures unchanged
+        entry: python tools/make_manifest.py --check
+        language: system
+        pass_filenames: false
+        files: ^(results|logs|figures)/

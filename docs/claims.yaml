@@ -1,0 +1,223 @@
+# Numbers quoted in README.md, each tied to the results file and key that backs it.
+# tools/check_numbers.py asserts (1) README.md contains `text` and (2) prefix + format(value * scale, fmt) + suffix == text.
+# Fields: id, text, file, key (dotted path; integers index lists) | glob + agg (sum|count), optional scale, fmt, prefix, suffix.
+# To quote a new number in the README, add it here first.
+claims:
+  - id: val100-dense-cont
+    text: "4.0308"
+    file: results/full/run_dense-cont.json
+    key: final_val
+    fmt: ".4f"
+  - id: val100-up-copy
+    text: "4.1404"
+    file: results/full/run_up-copy.json
+    key: final_val
+    fmt: ".4f"
+  - id: val100-up-copy-switch
+    text: "4.1199"
+    file: results/full/run_up-copy-switch.json
+    key: final_val
+    fmt: ".4f"
+  - id: val100-up-slice
+    text: "4.0913"
+    file: results/full/run_up-slice.json
+    key: final_val
+    fmt: ".4f"
+  - id: val100-up-slice-noscale
+    text: "4.0439"
+    file: results/full/run_up-slice-noscale.json
+    key: final_val
+    fmt: ".4f"
+  - id: val100-up-partition
+    text: "4.0499"
+    file: results/full/run_up-partition.json
+    key: final_val
+    fmt: ".4f"
+  - id: val100-up-drop
+    text: "4.0681"
+    file: results/full/run_up-drop.json
+    key: final_val
+    fmt: ".4f"
+  - id: val100-up-shared
+    text: "4.0365"
+    file: results/full/run_up-shared.json
+    key: final_val
+    fmt: ".4f"
+  - id: val100-moe-scratch
+    text: "4.0022"
+    file: results/full/run_moe-scratch.json
+    key: final_val
+    fmt: ".4f"
+  - id: val100-dense-full
+    text: "4.0288"
+    file: results/full/run_dense-full.json
+    key: final_val
+    fmt: ".4f"
+  - id: val100-dense-wide
+    text: "3.9686"
+    file: results/full/run_dense-wide.json
+    key: final_val
+    fmt: ".4f"
+  - id: val30-bal-none
+    text: "4.6670"
+    file: results/full/run_bal-none.json
+    key: final_val
+    fmt: ".4f"
+  - id: val30-bal-none-sigmoid
+    text: "4.6540"
+    file: results/full/run_bal-none-sigmoid.json
+    key: final_val
+    fmt: ".4f"
+  - id: val30-bal-aux-1e-1
+    text: "4.7187"
+    file: results/full/run_bal-aux-1e-1.json
+    key: final_val
+    fmt: ".4f"
+  - id: val30-bal-aux
+    text: "4.7074"
+    file: results/full/run_bal-aux.json
+    key: final_val
+    fmt: ".4f"
+  - id: val30-bal-aux-1e-3
+    text: "4.6393"
+    file: results/full/run_bal-aux-1e-3.json
+    key: final_val
+    fmt: ".4f"
+  - id: val30-bal-aux-seq
+    text: "4.7959"
+    file: results/full/run_bal-aux-seq.json
+    key: final_val
+    fmt: ".4f"
+  - id: val30-bal-aux-g4
+    text: "4.6699"
+    file: results/full/run_bal-aux-g4.json
+    key: final_val
+    fmt: ".4f"
+  - id: val30-bal-bias
+    text: "4.6067"
+    file: results/full/run_bal-bias.json
+    key: final_val
+    fmt: ".4f"
+  - id: val30-bal-bias-seq
+    text: "4.6569"
+    file: results/full/run_bal-bias-seq.json
+    key: final_val
+    fmt: ".4f"
+  - id: val30-bal-bias-fast
+    text: "4.7899"
+    file: results/full/run_bal-bias-fast.json
+    key: final_val
+    fmt: ".4f"
+  - id: val30-bal-bias-softmax
+    text: "4.6623"
+    file: results/full/run_bal-bias-softmax.json
+    key: final_val
+    fmt: ".4f"
+  - id: val30-bal-cf1
+    text: "4.6748"
+    file: results/full/run_bal-cf1.json
+    key: final_val
+    fmt: ".4f"
+  - id: val30-bal-cf125
+    text: "4.6556"
+    file: results/full/run_bal-cf125.json
+    key: final_val
+    fmt: ".4f"
+  - id: seam0-up-copy-switch
+    text: "4.4582"
+    file: results/full/run_up-copy-switch.json
+    key: seam.val.0
+    fmt: ".4f"
+  - id: seam0-up-slice-noscale
+    text: "8.4994"
+    file: results/full/run_up-slice-noscale.json
+    key: seam.val.0
+    fmt: ".4f"
+  - id: seam0-up-partition
+    text: "4.8430"
+    file: results/full/run_up-partition.json
+    key: seam.val.0
+    fmt: ".4f"
+  - id: seam0-up-drop
+    text: "5.4908"
+    file: results/full/run_up-drop.json
+    key: seam.val.0
+    fmt: ".4f"
+  - id: seam0-up-shared
+    text: "4.6207"
+    file: results/full/run_up-shared.json
+    key: seam.val.0
+    fmt: ".4f"
+  - id: seam0-dense-cont
+    text: "4.4555"
+    file: results/full/run_dense-cont.json
+    key: seam.val.0
+    fmt: ".4f"
+  - id: toks-bal-none
+    text: "47,650"
+    file: results/full/run_bal-none.json
+    key: tok_per_s
+    fmt: ",.0f"
+  - id: toks-bal-none-sigmoid
+    text: "48,486"
+    file: results/full/run_bal-none-sigmoid.json
+    key: tok_per_s
+    fmt: ",.0f"
+  - id: toks-bal-aux-1e-1
+    text: "128,088"
+    file: results/full/run_bal-aux-1e-1.json
+    key: tok_per_s
+    fmt: ",.0f"
+  - id: toks-bal-cf1
+    text: "186,079"
+    file: results/full/run_bal-cf1.json
+    key: tok_per_s
+    fmt: ",.0f"
+  - id: params-dense-total
+    text: "40.6M"
+    file: results/full/run_dense-cont.json
+    key: counts.total
+    fmt: ".1f"
+    scale: 0.000001
+    suffix: "M"
+  - id: params-moe-total
+    text: "139.9M"
+    file: results/full/run_up-slice.json
+    key: counts.total
+    fmt: ".1f"
+    scale: 0.000001
+    suffix: "M"
+  - id: params-moe-active
+    text: "40.9M"
+    file: results/full/run_up-slice.json
+    key: counts.active
+    fmt: ".1f"
+    scale: 0.000001
+    suffix: "M"
+  - id: params-wide-total
+    text: "139.7M"
+    file: results/full/run_dense-wide.json
+    key: counts.total
+    fmt: ".1f"
+    scale: 0.000001
+    suffix: "M"
+  - id: params-shared-active
+    text: "40.8M"
+    file: results/full/run_up-shared.json
+    key: counts.active
+    fmt: ".1f"
+    scale: 0.000001
+    suffix: "M"
+  - id: cost-total
+    text: "$20.73"
+    key: cost_usd
+    glob: results/full/run_*.json
+    agg: sum
+    fmt: ".2f"
+    prefix: "$"
+  - id: runs-count
+    text: "51 training runs"
+    glob: results/full/run_*.json
+    agg: count
+    fmt: "d"
+    suffix: " training runs"
