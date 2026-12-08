@@ -50,7 +50,7 @@ DEFAULTS = dict(
     # where the weights come from: None = scratch | {'from': ckpt, 'kind': 'resume'|'upcycle'|'grow', ...}
     init=None, prob_select=0.0, prob_tokens=0,
     # model + data
-    n_layer=12, width=384, n_head=6, seq=1024, batch=32, ce_chunk=0,
+    n_layer=12, width=384, n_head=6, seq=1024, batch=32, ce_chunk=0, vocab=50304,
     # the token clock and the schedule
     t0=0, tokens=50_000_000, horizon=100_000_000,
     lr=2e-3, warmup=2_000_000, rewarm=1_000_000, decay_frac=0.15, min_lr_frac=0.1,
@@ -98,7 +98,7 @@ def full_cfg(cfg):
 
 def model_cfg(c) -> ModelCfg:
     mc = MoECfg(**{k: c[k] for k in MOE_KEYS})
-    return ModelCfg(n_layer=c['n_layer'], width=c['width'], n_head=c['n_head'], ffn=c['ffn'], d_ff=c['d_ff'],
+    return ModelCfg(vocab=c['vocab'], n_layer=c['n_layer'], width=c['width'], n_head=c['n_head'], ffn=c['ffn'], d_ff=c['d_ff'],
                     moe=mc, moe_layers=tuple(c['moe_layers']), ce_chunk=c['ce_chunk'])
 
 
