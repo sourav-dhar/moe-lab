@@ -62,7 +62,7 @@ def greedy_placement(load, G, replicas=0):
             if done:
                 break
         if not done:
-            raise RuntimeError('cannot place expert %d' % e)
+            raise RuntimeError(f'cannot place expert {e}')
     return gpus
 
 
@@ -169,6 +169,7 @@ def study_from_counts(cd, ca, topics, Gs=(8, 16), min_tokens=20000, k=8):
 def run(name, n_seq=1024):
     """Capture the model's routing on held-out text, label documents by topic, run the placement study."""
     import torch
+
     from . import analysis
     from .train import device, load_ckpt
     dev = device()
