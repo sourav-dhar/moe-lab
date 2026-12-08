@@ -1,6 +1,7 @@
 import pytest
 import torch
-from moelab import arms, experiments, train
+
+from moelab import experiments, train
 from moelab.arms import sweeps
 from moelab.model import GPT
 from moelab.moe import MoE, MoECfg
