@@ -81,7 +81,13 @@ def _gather_obj(o, world):
     return out
 
 
+_WARMED = set()
+
+
 def run_config(shape, ep_size, overlap, routing, grids, rank, world, dev, steps, warm, backend):
+    if (shape, ep_size, overlap) not in _WARMED:   # first use pays allocator / cuBLAS / NCCL set-up: discard one run
+        _WARMED.add((shape, ep_size, overlap))
+        run_config(shape, ep_size, overlap, 'even', grids, rank, world, dev, 2, 3, backend)
     s = SHAPES[shape]
     cuda = dev.type == 'cuda'
     grid = grids.get(ep_size)
@@ -258,7 +264,6 @@ def worker(rank, world, job, outfile):
         grids = {e: ep.make_grid(e) for e in job['eps'] if e > 1}
         t0 = time.time()
         budget = job.get('budget_s', 1e9)
-        run_config(job['shapes'][0], 1, False, 'even', grids, rank, world, dev, 2, 3, job.get('backend') or ('bmm' if cuda else 'loop'))   # discarded: cuda / cuBLAS warm-up
         for shape in job['shapes']:
             for e in job['eps']:
                 for routing in job['routings']:
