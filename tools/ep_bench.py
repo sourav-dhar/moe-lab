@@ -212,7 +212,8 @@ def correctness(rank, world, dev, group):
     out = {}
     if cuda:
         torch.backends.cuda.matmul.allow_tf32 = False
-    for tag, dt, backend in (('fp32', None, 'loop'), ('bf16', torch.bfloat16, 'gmm')):
+    for tag, dt, backend, ovl in (('fp32', None, 'loop', False), ('bf16', torch.bfloat16, 'gmm', False),
+                                  ('fp32_overlap', None, 'loop', True), ('bf16_overlap', torch.bfloat16, 'gmm', True)):
         if dt is not None and not cuda:
             continue
         torch.manual_seed(0)
@@ -229,6 +230,7 @@ def correctness(rank, world, dev, group):
             return tuple(torch.cat(t) for t in zip(*parts))
         ref.route = chunked
         e = ep.EPMoE.from_moe(ref, group)
+        e.overlap = ovl
         del e.__dict__['route']                        # from_moe copies the instance dict: EP uses the class route
         g = torch.Generator().manual_seed(7)
         xg = torch.randn(world * n, C, generator=g).to(dev)
@@ -245,7 +247,7 @@ def correctness(rank, world, dev, group):
         rel = lambda a, b: float((a.detach().float() - b.detach().float()).norm() / b.detach().float().norm().clamp_min(1e-12))  # noqa: E731
         out[tag] = dict(out=rel(ye, yr[rank * n:(rank + 1) * n]), dx=rel(xe.grad, xr.grad[rank * n:(rank + 1) * n]),
                         dw_gu=rel(e.w_gu.grad, ref.w_gu.grad[sl]), dw_d=rel(e.w_d.grad, ref.w_d.grad[sl]))
-    tol = {'fp32': 1e-4, 'bf16': 5e-2}
+    tol = {'fp32': 1e-4, 'bf16': 5e-2, 'fp32_overlap': 1e-4, 'bf16_overlap': 5e-2}
     allr = _gather_obj(out, world)
     res = {'per_rank': allr, 'tolerance': tol}
     res['pass'] = all(v <= tol[t] for r in allr for t, d in r.items() for v in d.values())
@@ -274,23 +276,25 @@ def worker(rank, world, job, outfile):
         grids = {e: ep.make_grid(e) for e in job['eps'] if e > 1}
         t0 = time.time()
         budget = job.get('budget_s', 1e9)
-        for shape in job['shapes']:
-            for e in job['eps']:
-                for routing in job['routings']:
-                    for overlap in ([False, True] if e > 1 else [False]):
-                        if overlap and not job.get('overlap', True):
-                            continue
-                        stop = torch.tensor([float(time.time() - t0 > budget)], device=dev)
-                        dist.broadcast(stop, 0)
-                        if stop.item():
-                            res['meta']['stopped_by_budget'] = True
-                            continue
-                        backend = job.get('backend') or ('bmm' if cuda else 'loop')
-                        r = run_config(shape, e, overlap, routing, grids, rank, world, dev, job['steps'], job['warm'], backend)
-                        res['runs'].append(r)
-                        if rank == 0:
-                            print(f"[{time.time() - t0:6.0f}s] {shape} ep={e} ov={overlap} {routing}: {r['step_ms']:.1f} ms "
-                                  f"a2a={r['a2a_share']} max/mean={r['rows_max_over_mean']:.2f} peak={r['peak_gib']:.1f}GiB", flush=True)
+        for rep_i in range(job.get('repeats', 1)):      # repeats outermost: off/on of one config are never far apart in time
+            for shape in job['shapes']:
+                for e in job['eps']:
+                    for routing in job['routings']:
+                        for overlap in ([False, True] if e > 1 else [False]):
+                            if overlap and not job.get('overlap', True):
+                                continue
+                            stop = torch.tensor([float(time.time() - t0 > budget)], device=dev)
+                            dist.broadcast(stop, 0)
+                            if stop.item():
+                                res['meta']['stopped_by_budget'] = True
+                                continue
+                            backend = job.get('backend') or ('bmm' if cuda else 'loop')
+                            r = run_config(shape, e, overlap, routing, grids, rank, world, dev, job['steps'], job['warm'], backend)
+                            r['repeat'] = rep_i
+                            res['runs'].append(r)
+                            if rank == 0:
+                                print(f"[{time.time() - t0:6.0f}s] {shape} ep={e} ov={overlap} {routing}: {r['step_ms']:.1f} ms "
+                                      f"a2a={r['a2a_share']} max/mean={r['rows_max_over_mean']:.2f} peak={r['peak_gib']:.1f}GiB", flush=True)
         if job.get('loop_arms'):             # overlap without the padding of 'bmm' (half micro-batches pad badly)
             for shape in job['shapes']:
                 for e in [x for x in job['eps'] if x > 1]:
