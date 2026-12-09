@@ -27,9 +27,9 @@ ENV = {'MOELAB_DATA': '/vol/data/fwe', 'MOELAB_RESULTS': '/vol/results', 'MOELAB
        'PYTHONPATH': '/root/repo'}
 
 # EP placement: E=64,k=8 unless noted
-EP_MODELS = ['bal-bias-s1', 'bal-bias-seq-s1', 'bal-aux-1e-3-s1', 'up-slice-lr0.001', 'up-shared-lr0.001',
-             'up-shared-lr0.0005', 'stageA', 'grow-clone-k32']
-K8_MODELS = ['bal-bias-s1', 'bal-aux-1e-3-s1', 'up-slice-lr0.001']
+EP_MODELS = ['bal-none', 'bal-aux', 'bal-aux-g4', 'bal-bias', 'bal-bias-seq', 'bal-aux-1e-3', 'up-shared', 'moe-scratch',
+             'bal-bias-s1', 'bal-bias-seq-s1', 'bal-aux-1e-3-s1']
+K8_MODELS = ['bal-bias', 'bal-aux-1e-3', 'bal-bias-s1', 'bal-aux-1e-3-s1']
 
 
 def _setup():
