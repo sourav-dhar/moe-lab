@@ -113,7 +113,7 @@ def test_replay_gives_zero_flips_and_identical_output():
     for mo in moes:
         del mo.__dict__['route']
     ref_idx = [torch.cat([u for u, _ in r]) for r in rec]
-    # a second run with a *different* router precision AND batch split, but forced indices
+    # a second run with a different batch split and forced indices (both runs use the fp32 router)
     rec2 = [[] for _ in moes]
     rp = ss.Replay(ref_idx)
     for l, mo in enumerate(moes):
@@ -127,6 +127,32 @@ def test_replay_gives_zero_flips_and_identical_output():
         assert ss.flip_fraction(a, b) == 0.0
         assert torch.equal(a, b)
     assert l2 == pytest.approx(ref, abs=1e-5)
+
+
+def test_spearman_averages_ties_and_matches_scipy_formula():
+    assert ss._rank([3, 1, 1, 2]).tolist() == [3.0, 0.5, 0.5, 2.0]
+    assert ss._spearman([1, 2, 3, 4], [10, 20, 30, 40]) == pytest.approx(1.0)
+    assert ss._spearman([1, 1, 2, 2], [1, 2, 1, 2]) == pytest.approx(0.0)
+
+
+def test_serve_route_rejects_keep_mask():
+    m = tiny()
+    mo = m.moes()[0]
+    mo.keep = torch.ones(16, dtype=torch.bool)
+    with pytest.raises(AssertionError):
+        ss.serve_route(mo, torch.randn(4, 32).double())
+
+
+def test_mxfp4_tie_goes_to_smaller_magnitude():
+    # group absmax 6 -> scale 2^(2-2)=1; 2.5 is exactly between grid points 2 and 3 -> 2 (smaller)
+    w = torch.zeros(1, 32); w[0, 0] = 6.0; w[0, 1] = 2.5
+    q = ss.fake_quant(w, 'mxfp4', dim=1)
+    assert q[0, 1].item() == 2.0
+
+
+def test_eval_args_follow_stored_config():
+    assert ss._eval_args({'eval_batch': 16, 'final_eval_tokens': 2_097_152, 'seq': 1024}) == (2048, 16)
+    assert ss._eval_args({'eval_batch': 8, 'final_eval_tokens': 1000, 'seq': 1024}) == (8, 8)
 
 
 def test_flip_fraction_basics():
