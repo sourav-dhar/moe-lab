@@ -1,6 +1,6 @@
 # allenai/OLMoE-1B-7B-0924: inference-only study
 
-Measured on one NVIDIA A100-SXM4-80GB (bfloat16, transformers 5.27.0, torch 2.8.0+cu128), model revision `6d84c48581ece794365f2b8e9cfb043c68ade9c5`. 16 MoE layers, 64 experts, top-8.
+Measured on one NVIDIA A100-SXM4-80GB (bfloat16, transformers 5.27.0, torch 2.8.0+cu128), model revision `6d84c48581ece794365f2b8e9cfb043c68ade9c5` (read from the snapshot folder name of the Hugging Face cache the weights were loaded from, not from the Hub API). 16 MoE layers, 64 experts, top-8.
 
 ## Sample
 
@@ -44,7 +44,7 @@ Mean over layers: MaxVio 1.204, dead 0.00, near-dead 0.00, entropy/ln E 0.901, f
 
 ## C. Expert-parallel simulation, 8 virtual GPUs
 
-Max/mean GPU load per layer (1.0 = perfect), placements fitted on the calibration counts and measured on the held-out counts; `greedy_oracle` fits on the held-out counts themselves.
+Max/mean GPU load per layer (1.0 = perfect), placements fitted on the calibration counts and measured on the held-out counts; `greedy_oracle` fits on the held-out counts themselves. Placements (`inorder`, `greedy`, `rep_m_G`, `rep_m_2G`) are defined in `moelab/ep_study.py` (`make_placement`, `inorder_placement`, `greedy_placement`).
 
 | placement | mean over layers | worst layer |
 |---|---|---|
@@ -70,12 +70,12 @@ Experts are deleted per layer (router row removed, softmax over the remaining ex
 
 Verdict rule: a score beats random only if its Δ is below the lowest random seed by more than the random seeds' own spread (max - min); worse is the mirror; anything else is inconclusive. The issue's 0.09 / two-seed rule is for training noise and does not apply to a deterministic evaluation of one released checkpoint; the random seeds measure selection noise only, and calibration-set noise is NOT measured (one calibration set).
 
-- 12.5%, reap: Δ 0.1039 (random 0.1842 to 0.1990): better than random (below the lowest random seed by more than the random spread)
-- 12.5%, frequency: Δ 0.1529 (random 0.1842 to 0.1990): better than random (below the lowest random seed by more than the random spread)
-- 25.0%, reap: Δ 0.2905 (random 0.4224 to 0.4694): better than random (below the lowest random seed by more than the random spread)
-- 25.0%, frequency: Δ 0.5391 (random 0.4224 to 0.4694): worse than random (above the highest random seed by more than the random spread)
-- 50.0%, reap: Δ 1.0929 (random 1.6022 to 1.6959): better than random (below the lowest random seed by more than the random spread)
-- 50.0%, frequency: Δ 2.5212 (random 1.6022 to 1.6959): worse than random (above the highest random seed by more than the random spread)
+- 12.5%, reap: Δ 0.1039 (random 0.1842 to 0.1990): better than random (below the lowest random seed by 5.4x the random spread; clear win, 3x or more)
+- 12.5%, frequency: Δ 0.1529 (random 0.1842 to 0.1990): better than random (below the lowest random seed by 2.1x the random spread; narrow win, under 3x)
+- 25.0%, reap: Δ 0.2905 (random 0.4224 to 0.4694): better than random (below the lowest random seed by 2.8x the random spread; narrow win, under 3x)
+- 25.0%, frequency: Δ 0.5391 (random 0.4224 to 0.4694): worse than random (above the highest random seed by 1.5x the random spread)
+- 50.0%, reap: Δ 1.0929 (random 1.6022 to 1.6959): better than random (below the lowest random seed by 5.4x the random spread; clear win, 3x or more)
+- 50.0%, frequency: Δ 2.5212 (random 1.6022 to 1.6959): worse than random (above the highest random seed by 8.8x the random spread)
 
 ![pruning](../../../figures/public_olmoe_prune.png)
 
