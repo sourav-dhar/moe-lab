@@ -95,3 +95,11 @@ def test_readme_quotes_at_least_forty_phase2_numbers_from_the_derived_file():
     import yaml
     claims = yaml.safe_load((ROOT / 'docs' / 'claims.yaml').read_text())['claims']
     assert sum(c.get('file') == 'docs/phase2.json' for c in claims) >= 40
+
+
+def test_companion_page_keeps_every_old_section_and_adds_part_ii():
+    html = (ROOT / 'docs' / 'index.html').read_text()
+    for sec in ('seam', 'balance', 'grow', 'inside', 'place', 'claims', 'guide', 'part2'):
+        assert f'<section id="{sec}"' in html
+    assert '<script src="phase2.js"></script>' in html and html.index('phase2.js') < html.index('app.js')
+    assert 'href="#guide"' in html.split('id="part2"')[1]

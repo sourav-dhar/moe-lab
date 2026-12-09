@@ -177,12 +177,47 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 .guide-verdict{font-size:.9rem; color:var(--ink)}
 .guide-viz figcaption{font-size:.74rem; color:var(--ink-2); margin-top:4px}
 @media (max-width: 900px){ .guide-item{grid-template-columns:minmax(0,1fr); gap:18px} }
+
+/* Part II: phase-2 studies (added section; own prefix, text in --ink-2 for AA contrast) */
+#part2{--p2-a:#2a78d6; --p2-b:#c2410c; --p2-c0:#2a78d6; --p2-c1:#7b5cd6; --p2-c2:#1a8f64; --p2-c3:#d9730d; --p2-c4:#b5264f; --p2-c5:#6b6780; --p2-c6:#857f9a}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #part2{--p2-a:#5a9cf0; --p2-b:#f08a5a; --p2-c0:#5a9cf0; --p2-c1:#a493f0; --p2-c2:#3fc896; --p2-c3:#f0a04a; --p2-c4:#f07a9b; --p2-c5:#a8a3bd; --p2-c6:#8c87a3} }
+:root[data-theme="dark"] #part2{--p2-a:#5a9cf0; --p2-b:#f08a5a; --p2-c0:#5a9cf0; --p2-c1:#a493f0; --p2-c2:#3fc896; --p2-c3:#f0a04a; --p2-c4:#f07a9b; --p2-c5:#a8a3bd; --p2-c6:#8c87a3}
+#part2 .head{margin-bottom:22px}
+#part2 th, #part2 .panel .sub, #part2 .eyebrow{color:var(--ink-2)}
+.p2-h{font:400 clamp(1.4rem,2.4vw,1.9rem)/1.15 var(--f-display); margin:34px 0 12px}
+.p2-capt{caption-side:top; text-align:left; padding:10px 12px; font-size:.82rem; color:var(--ink-2); background:var(--panel); border-bottom:1px solid var(--rule)}
+.p2-sb table td{font-size:.82rem}
+.p2-chip{display:inline-block; font:500 .72rem var(--f-mono); padding:2px 9px; border-radius:20px; background:var(--rule-2); color:var(--ink-2); border:1px solid var(--rule)}
+.p2-chip.wins{background:color-mix(in srgb, var(--good) 20%, transparent); color:#0a6b46; border-color:transparent}
+.p2-chip.loses{background:color-mix(in srgb, var(--bad) 17%, transparent); color:#a3201a; border-color:transparent}
+:root[data-theme="dark"] .p2-chip.wins{color:#5ee0ad} :root[data-theme="dark"] .p2-chip.loses{color:#ff9a94}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .p2-chip.wins{color:#5ee0ad} :root:not([data-theme="light"]) .p2-chip.loses{color:#ff9a94} }
+.p2-chart text{fill:var(--ink-2); font-size:11px}
+.p2-chart .p2-head{font-weight:600; fill:var(--ink)} .p2-chart .p2-val{fill:var(--ink); font-size:10px}
+.p2-chart .p2-bandtxt{font-size:10px; font-style:italic}
+.p2-chart .p2-band{fill:color-mix(in srgb, var(--accent) 16%, transparent)}
+.p2-chart .p2-zero{stroke:var(--ink-2); stroke-width:1}
+.p2-chart .p2-link{stroke:var(--rule); stroke-width:2}
+.p2-chart .p2-thr{stroke:var(--ink-2); stroke-width:1; stroke-dasharray:4 4}
+.p2-chart .p2-v.loses{fill:#a3201a; font-weight:600} .p2-chart .p2-v.wins{fill:#0a6b46; font-weight:600}
+:root[data-theme="dark"] .p2-chart .p2-v.loses{fill:#ff9a94} :root[data-theme="dark"] .p2-chart .p2-v.wins{fill:#5ee0ad}
+.p2-chart .s0,.p2-chart .c0{--v:var(--p2-a)} .p2-chart .s1{--v:var(--p2-b)} .p2-chart .c1{--v:var(--p2-c1)} .p2-chart .c2{--v:var(--p2-c2)}
+.p2-chart .c3{--v:var(--p2-c3)} .p2-chart .c4{--v:var(--p2-c4)} .p2-chart .c5{--v:var(--p2-c5)} .p2-chart .c6{--v:var(--p2-c6)}
+.p2-chart circle.s0,.p2-chart circle.s1,.p2-chart path.s0:not(.p2-ln),.p2-chart path.s1:not(.p2-ln),.p2-chart circle[class*=" c"],.p2-chart circle[class^="c"],.p2-chart path[class*="c"]:not(.p2-ln){fill:var(--v); stroke:var(--panel); stroke-width:1.2}
+.p2-chart .p2-bar{fill:var(--v); stroke:none}
+.p2-chart path.p2-ln{fill:none; stroke:var(--v); stroke-width:1.8}
+.p2-chart .p2-hollow{fill:var(--panel)!important; stroke:var(--v)!important; stroke-width:2.4}
+.p2-leg{display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.78rem; color:var(--ink-2); margin-bottom:6px}
+.p2-leg:empty{display:none}
+.p2-leg span{display:inline-flex; align-items:center; gap:6px}
+.p2-leg .c0,.p2-leg .s0{fill:var(--p2-a)} .p2-leg .s1{fill:var(--p2-b)} .p2-leg .c1{fill:var(--p2-c1)} .p2-leg .c2{fill:var(--p2-c2)} .p2-leg .c3{fill:var(--p2-c3)} .p2-leg .c4{fill:var(--p2-c4)} .p2-leg .c5{fill:var(--p2-c5)} .p2-leg .c6{fill:var(--p2-c6)}
+.p2-cap{font-size:.8rem; color:var(--ink-2); margin-top:6px; min-height:1.4em}
 </style>
 </head>
 <body>
 <nav class="top"><div class="wrap">
   <span class="brand"><i id="brandmark"></i>One Becomes Many</span>
-  <a href="#seam">The seam</a><a href="#balance">Balance</a><a href="#grow">Growing</a><a href="#inside">Inside</a><a href="#place">Placing</a><a href="#claims">Claims</a><a href="#guide">Guide</a>
+  <a href="#seam">The seam</a><a href="#balance">Balance</a><a href="#grow">Growing</a><a href="#inside">Inside</a><a href="#place">Placing</a><a href="#claims">Claims</a><a href="#guide">Guide</a><a href="#part2">Part II</a>
   <span class="sp"></span>
   <a href="https://github.com/sourav-dhar/moe-lab">GitHub ↗</a>
   <button class="theme" id="theme" aria-label="Toggle colour theme">◐</button>
@@ -365,6 +400,16 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
   <div class="seg" id="guide-tabs" role="group" aria-label="Technique group"></div>
   <div id="guide-list"></div>
 </div></section>
+
+<!-- ================================================================ PART II -->
+<section id="part2"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow">08 · Part II · phase-2 studies</div>
+    <h2>What the <em>phase-2</em> studies found</h2>
+    <p class="lede">After the original study came six training studies, a real expert-parallel benchmark on 8 GPUs, and placement and serving studies on trained checkpoints. Every verdict follows one rule: a loss difference counts if it is above 0.09 and both seeds agree in sign, a mechanism metric counts if it changes at least 2× on both seeds. The numbers on this page are read from <code>phase2.js</code>, exported from the results files by <code>tools/export_phase2.py</code>. For how each technique works, see the <a href="#guide">technique guide</a> above; the written results are in <a href="https://github.com/sourav-dhar/moe-lab#part-ii--phase-2-studies">Part II of the README</a>.</p>
+  </div>
+  <div id="p2-body"></div>
+</div></section>
 </main>
 
 <footer><div class="wrap">
@@ -374,6 +419,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 <script src="data.js"></script>
 <script src="findings.js"></script>
 <script src="learn.js"></script>
+<script src="phase2.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
