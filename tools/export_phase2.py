@@ -248,7 +248,7 @@ def build_studies():
                            orig_mass_delta2=r6(k['grid']['orig_mass']['2'] - g['2']))
     for p in sorted(glob.glob(str(ST / 'quant_*_v2.json'))):
         q = J(p)
-        out['quant'][q['name']] = dict(baseline=r6(q['baseline']), delta={s: r6(v - q['baseline']) for s, v in q['loss'].items()})
+        out['quant'][q['name']] = dict(baseline=r6(q['baseline']), delta={s: round(float(v - q['baseline']), 9) for s, v in q['loss'].items()})  # 9 places: 4-decimal tables must not double-round
     for p in sorted(glob.glob(str(ST / 'flips_*_v2.json'))):
         f = J(p)
         out['flips'][f['name']] = dict(flip={v: r6(f['variants'][v]['flip_mean']) for v in f['variants']},
@@ -328,7 +328,7 @@ def build_scoreboard(t, ep, st):
     add('place-greedy', '#26', 'Greedy (EPLB-style) placement vs in-order, same-domain traffic?', 'wins' if pp['same'] else 'check',
         f"excess imbalance cut {min(v['same_ratio'] for v in r.values()):.1f}x to {max(v['same_ratio'] for v in r.values()):.1f}x", 'placement')
     add('place-cross', '#26', 'Does the greedy placement still hold under a domain shift?', 'inconclusive' if not pp['cross'] else 'wins',
-        f"cut only {min(v['cross_ratio'] for v in r.values()):.1f}x to {max(v['cross_ratio'] for v in r.values()):.1f}x", 'placement')
+        f"cut only {min(v['cross_ratio'] for v in r.values()):.2f}x to {max(v['cross_ratio'] for v in r.values()):.2f}x", 'placement')
     add('place-replicas', '#26', 'Do replicas of the hottest experts cut imbalance a further 2×?', 'inconclusive' if not pp['replicas'] else 'wins',
         f"extra cut {min(v['rep_same_ratio'] for v in r.values()):.2f}x to {max(v['rep_same_ratio'] for v in r.values()):.2f}x (same domain)", 'placement')
     ks = st['k_summary']

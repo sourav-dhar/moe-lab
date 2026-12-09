@@ -2467,56 +2467,56 @@
    "bal-aux-1e-3-s1": {
     "baseline": 4.726508,
     "delta": {
-     "int8/experts": 1.3e-05,
-     "int8/experts+attention": 4e-06,
-     "int4/experts": 0.000792,
-     "int4/experts+attention": 0.003167,
-     "mxfp4/experts": 0.002526,
-     "mxfp4/experts+attention": 0.004978
+     "int8/experts": 1.3102e-05,
+     "int8/experts+attention": 4.467e-06,
+     "int4/experts": 0.000791542,
+     "int4/experts+attention": 0.003167108,
+     "mxfp4/experts": 0.002525736,
+     "mxfp4/experts+attention": 0.004977901
     }
    },
    "bal-aux-1e-3": {
     "baseline": 4.639257,
     "delta": {
-     "int8/experts": -2e-06,
-     "int8/experts+attention": -1.2e-05,
-     "int4/experts": 0.000943,
-     "int4/experts+attention": 0.002973,
-     "mxfp4/experts": 0.003411,
-     "mxfp4/experts+attention": 0.005351
+     "int8/experts": -1.658e-06,
+     "int8/experts+attention": -1.2379e-05,
+     "int4/experts": 0.000943478,
+     "int4/experts+attention": 0.002972681,
+     "mxfp4/experts": 0.003411084,
+     "mxfp4/experts+attention": 0.005350746
     }
    },
    "bal-bias-s1": {
     "baseline": 4.597434,
     "delta": {
-     "int8/experts": -2.2e-05,
-     "int8/experts+attention": 1.2e-05,
-     "int4/experts": 0.001053,
-     "int4/experts+attention": 0.002714,
-     "mxfp4/experts": 0.002785,
-     "mxfp4/experts+attention": 0.003139
+     "int8/experts": -2.1975e-05,
+     "int8/experts+attention": 1.1683e-05,
+     "int4/experts": 0.00105286,
+     "int4/experts+attention": 0.002714049,
+     "mxfp4/experts": 0.002784766,
+     "mxfp4/experts+attention": 0.003139447
     }
    },
    "bal-bias-seq-s1": {
     "baseline": 4.685201,
     "delta": {
-     "int8/experts": -5e-06,
-     "int8/experts+attention": -1.9e-05,
-     "int4/experts": 0.000732,
-     "int4/experts+attention": 0.003192,
-     "mxfp4/experts": 0.002818,
-     "mxfp4/experts+attention": 0.004939
+     "int8/experts": -5.003e-06,
+     "int8/experts+attention": -1.8936e-05,
+     "int4/experts": 0.00073228,
+     "int4/experts+attention": 0.003191903,
+     "mxfp4/experts": 0.002818488,
+     "mxfp4/experts+attention": 0.004939098
     }
    },
    "bal-bias": {
     "baseline": 4.606692,
     "delta": {
-     "int8/experts": 1.1e-05,
-     "int8/experts+attention": 4.7e-05,
-     "int4/experts": 0.001078,
-     "int4/experts+attention": 0.00325,
-     "mxfp4/experts": 0.003233,
-     "mxfp4/experts+attention": 0.00507
+     "int8/experts": 1.0502e-05,
+     "int8/experts+attention": 4.6689e-05,
+     "int4/experts": 0.001078088,
+     "int4/experts+attention": 0.003250163,
+     "mxfp4/experts": 0.00323309,
+     "mxfp4/experts+attention": 0.005070481
     }
    }
   },
@@ -2827,7 +2827,7 @@
    "issue": "#26",
    "question": "Does the greedy placement still hold under a domain shift?",
    "verdict": "inconclusive",
-   "headline": "cut only 1.0x to 2.0x",
+   "headline": "cut only 1.00x to 1.96x",
    "study": "placement"
   },
   {

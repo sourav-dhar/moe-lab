@@ -2,6 +2,9 @@
 [extend]
 useDefault = true
 
-[allowlist]
-description = "claims.yaml holds JSON key paths, not secrets"
+[[allowlists]]
+description = "claims.yaml `key:` lines hold JSON key paths, not secrets"
+condition = "AND"
 paths = ['''docs/claims\.yaml''']
+regexTarget = "line"
+regexes = ['''key:\s*\S+''']

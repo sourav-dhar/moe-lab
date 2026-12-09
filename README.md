@@ -301,6 +301,8 @@ Part I asked what happens when a dense model becomes an MoE. Part II asks which 
 
 > **Pass rule.** A loss difference (Δval against the baseline of the same seed) counts only if |Δval| > 0.09 and both seeds agree in sign. A mechanism metric (MaxVio, dead experts, GPUs per token) counts only if it changes at least 2× on both seeds. Anything else is **inconclusive**: it may be real, but these runs cannot tell it from seed noise (seed noise at 30M tokens is 0.03 to 0.09).
 
+**Expert-parallel and placement verdicts.** Part of the scoreboard does not use the pass rule above. The expert-parallel verdicts use their own thresholds in `tools/export_phase2.py`: "loses" for EP speed means a throughput drop of more than 10%, "wins" for the collapsed-router comparison means at least a 1.5× slowdown, and "loses" for overlap means slower in every paired run. The +4% for the large shape is inside the ±10% run-to-run noise, so it is not a gain.
+
 **Which numbers come from where.** Training results are `results/full/run_*.json` (new runs since Part I), expert-parallel measurements are `results/ep/*.json`, placement and serving studies are `results/studies/*_v2.json`. `tools/export_phase2.py` rebuilds every number below from those files into `docs/phase2.json`, and `tools/check_numbers.py` checks this page against it. **MaxVio** is the same everywhere: the mean of the last 20 logged values of the layer-averaged MaxVio (max load over mean load, minus 1). Earlier issue comments used the mean of the last fifth of the logged steps; the two differ in the second decimal and no verdict changes.
 
 ### Scoreboard
@@ -320,8 +322,8 @@ Part I asked what happens when a dense model becomes an MoE. Part II asks which 
 | Does balanced routing make the EP step faster than a collapsed router? | #25 | **wins** | a collapsed router makes the EP=8 step 1.63× / 1.94× slower than a balanced one; H200 |
 | Does overlapping all-to-all with compute (2 micro-batches) cut step time? | #25 | **loses** | slower in 12 of 12 paired re-measurements; H200 |
 | Greedy (EPLB-style) placement vs in-order, same-domain traffic? | #26 | **wins** | excess imbalance cut 2.5× to 5.7× on all six checkpoints (same-domain traffic, 8 GPUs) |
-| Does the greedy placement still hold under a domain shift? | #26 | inconclusive | cut only 1.0× to 2.0× when traffic comes from a different domain |
-| Do replicas of the hottest experts cut imbalance a further 2×? | #26 | inconclusive | a further 1.20× to 1.94× (16 GPUs), short of 2× |
+| Does the greedy placement still hold under a domain shift? | #26 | inconclusive | cut only 1.00× to 1.96× when traffic comes from a different domain |
+| Do replicas of the hottest experts cut imbalance a further 2×? | #26 | inconclusive | a further 1.18× to 1.94× (16 GPUs), short of 2× |
 | Serve k'=6 of 8 experts without a counted loss? | #27 | inconclusive | k'=6 costs +0.008 to +0.028 (below 0.09) |
 | Serve k'=2 of 8 experts without a counted loss? | #27 | **loses** | k'=2 costs +0.18 to +0.72 on all five checkpoints |
 | Do 4-bit experts cost counted loss? | #27 | inconclusive | int4 and MXFP4 cost +0.0007 to +0.0054; int8 at most 0.0000: no cost detected, far below 0.09 |
@@ -344,7 +346,7 @@ Read the verdicts as the pass rule's, not as opinions. **inconclusive** covers t
 
 **In plain English.** Counting use over a longer window changes nothing you can measure in the final model. Δval stays between -0.045 and +0.027, and the seeds disagree in sign. The W=1 baseline's own two seeds are 0.087 apart, which is as big as any effect here. W=64 does leave a mark during training: with a window that long the router can sit unbalanced for a while before the loss reacts. Between 3M and 27M tokens the layer-averaged MaxVio peaks at 4.7 / 4.6 for W=64 against 1.9 / 2.3 for W=1, with up to 24 / 20 dead experts in one layer (W=1: 4 / 14); all of it recovered by the end.
 
-**Caveats.** The baseline's seed-0 checkpoint is missing, so its token-class MI is n/a and the MI comparison rests on seed 1. The per-sequence reference is a single seed. Entropy and MI are means over the 12 layers.
+**Caveats.** The token-class MI of the baseline `bal-aux-1e-3` seed 0 is n/a: that checkpoint exists and was used in the placement and serving studies, but the MI analysis was not run on it (there is no `results/full/ana_model_bal-aux-1e-3.json`), so the MI comparison rests on seed 1. The per-sequence reference is a single seed. Entropy and MI are means over the 12 layers.
 
 ### Group-limited routing (#9)
 
@@ -361,7 +363,7 @@ Read the verdicts as the pass rule's, not as opinions. **inconclusive** covers t
 
 **In plain English.** The trade is steep. Limiting each token to 2 groups cuts GPUs per token 2.7× and the modelled all-to-all by the same factor, MaxVio falls 2.2× / 2.3×, and the loss gets worse by 0.24 / 0.22: far above the noise. One group is 0.42 / 0.38 worse. Only m=4 is near the noise (+0.096 / +0.057; seed 1 is below 0.09), and it saves only 1.36× in GPUs per token, which does not meet the 2× mechanism bar. At this scale the data does not support "limit routing and lose nothing"; with 8 experts per token out of 64 the router has little freedom to give up.
 
-**Caveats.** `bal-bias` seed 0 has no checkpoint, so its placement row is missing and the seed-1 value (5.40 GPUs per token) stands in for both seeds in the table. One placement only (contiguous, one group per GPU). Dead experts are 0 or 1 for every arm: inconclusive.
+**Caveats.** `bal-bias` seed 0 had no checkpoint when the group-limited analysis ran, and it was not re-run, so its placement row is missing and the seed-1 value (5.40 GPUs per token) stands in for both seeds in the table. One placement only (contiguous, one group per GPU). Dead experts are 0 or 1 for every arm: inconclusive.
 
 ### Hash routing (#10)
 
@@ -374,7 +376,7 @@ Read the verdicts as the pass rule's, not as opinions. **inconclusive** covers t
 | learned (bal-bias) | 4.6067 / 4.5974 | — | 1.22 / 1.71 | 1 / 1 | 62,802 / 75,012 | not computed | — |
 | hash routing | 4.6763 / 4.6422 | +0.070 / +0.045 | 0.77 / 0.77 | 0 / 0 | 176,901 / 176,376 | 0.00096 / 0.00091 | inconclusive |
 
-**In plain English.** Hash routing is worse by +0.070 / +0.045 (both seeds the same sign, both under 0.09: inconclusive), but it is 2.8× / 2.4× faster in tokens per second, because there is no router and every layer sees the same fixed load. The MaxVio of 0.77 / 0.77 is the Zipf skew of token frequencies (the same in every layer), not something training can fix. MaxVio improves only 1.6× / 2.2×, short of 2× on both seeds. Token identity alone predicts the document topic barely at all (topic MI about 0.0010), as expected for a table.
+**In plain English.** Hash routing is worse by +0.070 / +0.045 (both seeds the same sign, both under 0.09: inconclusive), but it is about 2.4-2.8× faster in tokens per second (approximate: the two baseline seeds differ by 19% in speed, 62.8k vs 75.0k), because there is no router and every layer sees the same fixed load. The MaxVio of 0.77 / 0.77 is the Zipf skew of token frequencies (the same in every layer), not something training can fix. MaxVio improves 1.6× / 2.2×, so it does not reach 2× on both seeds. Token identity alone predicts the document topic barely at all (topic MI about 0.0010), as expected for a table.
 
 **Caveats.** The throughput gap is large and the baseline runs may have shared hardware conditions, so read it as a direction, not a measured constant. There is no baseline topic-MI analysis, so no ratio is claimed.
 
@@ -485,7 +487,7 @@ These are evaluation-only studies on trained checkpoints (original checkpoints, 
 | bal-bias-seq | 1.107 | 1.040 | 1.103 | 1.065 / 1.206 (greedy 1.081 / 1.180) | 2.7× / 1.0× |
 | bal-bias-seq-s1 | 1.095 | 1.037 | 1.095 | 1.057 / 1.198 (greedy 1.074 / 1.174) | 2.5× / 1.0× |
 
-Greedy placement removes most of the imbalance when traffic looks like what it was fitted on (every one of the six checkpoints improves by 2.5× or more: it **wins**), but under a domain shift the cut is only 1.0× to 2.0×, so it does not meet the 2× bar on both seeds. Replicating the hottest experts adds only 1.20× to 1.94× on top of greedy (same domain) and nothing under shift. Replicas pay off only for a router that never learned to balance (`bal-none`, a single seed): on 16 GPUs greedy leaves it at 1.811 (same domain) and replicas bring that to 1.068. Excess cut in the last column is (in-order − 1) / (greedy − 1) on 8 GPUs; all numbers are in `results/studies/SUMMARY.md`.
+Greedy placement removes most of the imbalance when traffic looks like what it was fitted on (every one of the six checkpoints improves by 2.5× or more: it **wins**), but under a domain shift the cut is only 1.00× to 1.96×, so it does not meet the 2× bar on both seeds. Replicating the hottest experts adds only 1.18× to 1.94× on top of greedy (same domain) and nothing under shift. Replicas pay off only for a router that never learned to balance (`bal-none`, a single seed): on 16 GPUs greedy leaves it at 1.811 (same domain) and replicas bring that to 1.068. Excess cut in the last column is (in-order − 1) / (greedy − 1) on 8 GPUs; all numbers are in `results/studies/SUMMARY.md`.
 
 <p align="center"><img src="figures/studies_ep_placement_cross_domain_v2.png" width="92%" alt="Max over mean GPU load by placement method when the placement is fitted on a different domain, 8 and 16 GPUs"></p>
 
@@ -507,7 +509,7 @@ Dropping to k'=6 is cheap (+0.008 to +0.028); k'=2 is not (+0.18 to +0.72, a cou
 
 | checkpoint | int8 experts | int4 experts | int4 + attn | MXFP4 experts | MXFP4 + attn |
 |---|---|---|---|---|---|
-| bal-bias | +0.0000 | +0.0011 | +0.0032 | +0.0032 | +0.0051 |
+| bal-bias | +0.0000 | +0.0011 | +0.0033 | +0.0032 | +0.0051 |
 | bal-bias-s1 | -0.0000 | +0.0011 | +0.0027 | +0.0028 | +0.0031 |
 | bal-aux-1e-3 | -0.0000 | +0.0009 | +0.0030 | +0.0034 | +0.0054 |
 | bal-aux-1e-3-s1 | +0.0000 | +0.0008 | +0.0032 | +0.0025 | +0.0050 |
@@ -536,7 +538,7 @@ Flips are real (3.4% to 9.1% of tokens change at least one expert with a bf16 ro
 - **Small scale, two seeds.** 30M tokens, 21M active parameters, seeds 0 and 1. The pass rule is deliberately strict because seed noise is 0.087 on the baseline pair above and up to 0.09 elsewhere; a real effect of a few hundredths in shared experts or dense-first layers could be hiding under it.
 - **Mixed GPUs.** Most phase-2 training ran on an H100 80GB. 5 runs (`gran-128x64` and `gran-256x32` on both seeds, `df-alt-s1`) landed on an H200. Loss is unaffected; tokens per second, peak memory and cost are not comparable across the two cards. The EP benchmark was requested as H100 and ran on H200 nodes except one 2-GPU smoke run, and the placement and serving studies ran on NVIDIA L4.
 - **Recompute arms.** The 128- and 256-expert granularity arms use activation recompute and a chunked LM head, so their throughput includes that cost.
-- **Missing and substitute checkpoints.** `bal-bias` seed 0 has no checkpoint, so its placement row for group-limited routing is borrowed from seed 1 and the global-batch seed-0 token-class MI is n/a. Placement and serving studies cover the checkpoints listed in the tables, not every run. The first (v1) placement and serving results used substitute checkpoints; v2 is the original checkpoints, and v1 is kept only for the record.
+- **Missing and substitute checkpoints.** `bal-bias` seed 0 had no checkpoint when the group-limited analysis ran (not re-run), so its placement row for group-limited routing is borrowed from seed 1. The global-batch seed-0 token-class MI of the baseline `bal-aux-1e-3` is n/a because the MI analysis was not run on that checkpoint, which exists and was used in the placement and serving studies. Placement and serving studies cover the checkpoints listed in the tables, not every run. The first (v1) placement and serving results used substitute checkpoints; v2 is the original checkpoints, and v1 is kept only for the record.
 - **Simulated versus measured.** Section 6 and the group-limited all-to-all MiB are modelled from formulas; only the EP benchmark moved real bytes, and it used freshly initialised layers on random token ids.
 - **One node.** No multi-node measurements, so nothing here speaks to the inter-node network that group-limited routing is designed for.
 - **The overlap result is about this implementation.** The backward all-to-alls are not overlapped and the permute stage syncs with the host once per micro-batch; a fused schedule could behave differently.

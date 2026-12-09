@@ -793,9 +793,16 @@ function phase2() {
   const S0 = 'var(--p2-a)', S1 = 'var(--p2-b)';
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const chip = v => `<span class="p2-chip ${v}">${v}</span>`;
-  const panel = (id, title, sub, cap) => `<div class="panel"><h3>${title}</h3><div class="sub">${sub}</div><div class="p2-leg" id="${id}-lg"></div><div class="chart p2-chart" id="${id}"></div><p class="p2-cap">${cap || ''}</p></div>`;
+  const panel = (id, title, sub, cap) => `<div class="panel"><h4>${title}</h4><div class="sub">${sub}</div><div class="p2-leg" id="${id}-lg"></div><div class="chart p2-chart" id="${id}"></div><p class="p2-cap">${cap || ''}</p></div>`;
   const svgOf = (h, W, H, label) => { h.innerHTML = ''; return el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': label }, h); };
   const txt = (svg, x, y, s, o = {}) => { const t = el('text', Object.assign({ x, y }, o), svg); t.textContent = s; return t; };
+  /* every chart value is also available as text: a collapsed table after the chart */
+  const dataTable = (h, caption, head, rows) => {
+    const old = document.getElementById(h.id + '-dt'); if (old) old.remove();
+    const d = document.createElement('details'); d.className = 'p2-dt'; d.id = h.id + '-dt';
+    d.innerHTML = `<summary>Values as a table</summary><table><caption>${esc(caption)}</caption><thead><tr>${head.map(x => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((x, i) => i ? `<td>${esc(x)}</td>` : `<th scope="row">${esc(x)}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+    h.insertAdjacentElement('afterend', d);
+  };
   const mark = (svg, shape, x, y, cls, r, title) => {   // circle = seed 0, diamond = seed 1 (shape carries the seed as well as colour)
     const m = shape === 1 ? el('path', { d: `M${x} ${y - r - 1}L${x + r + 1} ${y}L${x} ${y + r + 1}L${x - r - 1} ${y}Z`, class: cls }, svg) : el('circle', { cx: x, cy: y, r, class: cls }, svg);
     if (title) { const t = el('title', {}, m); t.textContent = title; } return m;
@@ -822,6 +829,8 @@ function phase2() {
       r.d.forEach((d, s) => mark(svg, s, X(d), y, 's' + s, 5, `${r.label}, seed ${s}: Δval ${sgn(d, 3)}`));
       if (r.d.length > 1) txt(svg, W - m.r + 2, y + 4, r.v === 'inconclusive' ? '' : r.v, { 'text-anchor': 'end', class: 'p2-v ' + r.v });
     });
+    dataTable(h, 'Δ validation loss against the baseline of the same seed', ['arm', 'Δval seed 0', 'Δval seed 1', 'verdict'],
+      rows.filter(r => !r.head).map(r => [r.label, sgn(r.d[0], 3), r.d[1] == null ? 'n/a' : sgn(r.d[1], 3), r.v]));
     const lg = el('g', {}, svg), lx = W - 170; mark(lg, 0, lx, H - 24, 's0', 5); txt(lg, lx + 10, H - 20, 'seed 0'); mark(lg, 1, lx + 70, H - 24, 's1', 5); txt(lg, lx + 80, H - 20, 'seed 1');
   }
 
@@ -859,6 +868,8 @@ function phase2() {
       }
     });
     if (o.kind === 'stack') o.cats.forEach((_, i) => txt(svg, m.l + bw * (i + 0.5), Y(Math.min(tops[i], y1)) - 4, tops[i].toFixed(0) + (tops[i] > y1 ? ' ↑' : ''), { 'text-anchor': 'middle', class: 'p2-val' }));
+    { const vf = o.tabfmt || o.valfmt || (x => (+x).toFixed(3)), cn = c => Array.isArray(c) ? c.join(' ') : c;
+      dataTable(h, o.aria, ['', ...o.series.map(x => x.name)], o.cats.map((c, i) => [cn(c), ...o.series.map(x => x.vals[i] == null ? 'n/a' : (o.kind === 'stack' ? (+x.vals[i]).toFixed(1) + ' ms' : vf(x.vals[i])))])); }
     const lg = $('#' + id + '-lg'); if (lg) lg.innerHTML = o.series.map(s => `<span><svg width="14" height="12" aria-hidden="true">${o.kind === 'line' ? `<circle cx="7" cy="6" r="4" class="${s.cls}"/>` : `<rect width="14" height="12" rx="2" class="p2-bar ${s.cls}"/>`}</svg>${esc(s.name)}</span>`).join('');
   }
 
@@ -868,9 +879,9 @@ function phase2() {
     <div class="tbl p2-sb"><table><caption class="p2-capt">Scoreboard: every phase-2 question under one pass rule. ${esc(P.rule.text)}</caption>
       <thead><tr><th style="text-align:left">question</th><th>issue</th><th>verdict</th><th style="text-align:left">headline</th></tr></thead><tbody>${sbRows}</tbody></table></div>
     <h3 class="p2-h">Training studies: loss against the baseline</h3>
-    <div class="panel"><h3>Δ validation loss, both seeds</h3><div class="sub">Each row is one arm, 30M tokens, 64 experts unless stated. Circle = seed 0, diamond = seed 1. Dots inside the shaded band are not counted. Training GPU: H100 80GB; the 128- and 256-expert arms and <code>df-alt</code> seed 1 ran on an H200 (loss is unaffected).</div><div class="chart p2-chart" id="p2-dval"></div></div>
+    <div class="panel"><h4>Δ validation loss, both seeds</h4><div class="sub">Each row is one arm, 30M tokens, 64 experts unless stated. Circle = seed 0, diamond = seed 1. Dots inside the shaded band are not counted. Training GPU: H100 80GB; the 128- and 256-expert arms and <code>df-alt</code> seed 1 ran on an H200 (loss is unaffected).</div><div class="chart p2-chart" id="p2-dval"></div></div>
     <div class="grid2" style="margin-top:18px">
-      ${panel('p2-gpt', 'Group-limited routing: GPUs per token', 'Mean distinct GPUs a token goes to (8-GPU simulation, contiguous placement). Baseline from seed 1 (seed 0 has no checkpoint).', 'm=2 gives 2.7× fewer GPUs per token at +0.24 loss: a loss that counts.')}
+      ${panel('p2-gpt', 'Group-limited routing: GPUs per token', 'Mean distinct GPUs a token goes to (8-GPU simulation, contiguous placement). Baseline from seed 1 (<code>bal-bias</code> seed 0 had no checkpoint when this analysis ran; not re-run).', 'm=2 gives 2.7× fewer GPUs per token at +0.24 loss: a loss that counts.')}
       ${panel('p2-mib', 'Group-limited routing: modelled all-to-all', 'MiB per 1,024-token sequence from <code>theory.all_to_all_bytes</code> with k replaced by the measured GPUs per token. Modelled, not measured.', '')}
       ${panel('p2-hash', 'Hash routing against the learned router', 'Tokens per second, H100 80GB, both seeds. Hash is 2.4–2.8× faster but 0.045–0.070 worse in loss (not counted).', '')}
       ${panel('p2-gb', 'Global-batch balancing: transient imbalance', 'Peak layer-averaged MaxVio between 3M and 27M tokens, by balancing window W. A longer window leaves the router unbalanced for longer; final loss does not move.', '')}
@@ -880,14 +891,14 @@ function phase2() {
     <h3 class="p2-h" id="p2-ep-h">Real expert parallelism: measured on 8 GPUs</h3>
     <p class="lede" style="margin-bottom:14px">Measured on 8 × ${esc(EPD.device)} (requested as H100; the node reports H200), one node, freshly initialised layers on random token ids, no trained checkpoint. Section 6's earlier numbers are <b>simulated</b> and stay as they were.</p>
     <div class="grid2">
-      ${panel('p2-ep-s', 'Step time, small shape (12 × 384 tokens per GPU)', 'Milliseconds per step, EP = 1, 2, 4, 8, balanced and collapsed routing. Orange and red = all-to-all. Bars above 200 ms are clipped (↑).', 'Collapsed routing makes the all-to-all about half of the step at EP = 8.')}
+      ${panel('p2-ep-s', 'Step time, small shape (12 × 384 tokens per GPU)', 'Milliseconds per step, EP = 1, 2, 4, 8, balanced and collapsed routing. The all-to-all segments (orange and red in the legend, drawn with a dark outline) are the communication. Bars above 200 ms are clipped (↑).', 'Collapsed routing makes the all-to-all about half of the step at EP = 8.')}
       ${panel('p2-ep-l', 'Step time, large shape (8 × 1,024 tokens per GPU)', 'Same layout. The model fits on one GPU, so EP = 1 is already as fast as EP = 8 when balanced. Bars above 200 ms are clipped (↑) and labelled with the true value.', '')}
       ${panel('p2-ov', 'Overlap off vs on (v2 re-measurement, balanced)', 'Mean of 3 interleaved repeats, ms per step. Overlap is slower in every pair; the backward all-to-alls are not overlapped.', '')}
       ${panel('p2-ovr', 'Overlap on / off step-time ratio, v1 and v2', 'Above 1 = overlap made the step slower. v1 is the single run before the review fix, v2 the re-measurement.', '')}
     </div>
     <h3 class="p2-h">Placement and serving (evaluation on ${esc(ST.gpu)}; nothing here is a speed measurement)</h3>
     <div class="grid2">
-      ${panel('p2-pl', 'Expert placement, 8 GPUs: max / mean GPU load', 'Bars start at 1.00 (perfect). Fitted on the same domain or on another.', 'Greedy cuts the same-domain excess 2.5–5.7×; under a domain shift only 1.0–2.0×.')}
+      ${panel('p2-pl', 'Expert placement, 8 GPUs: max / mean GPU load', 'Bars start at 1.00 (perfect). Fitted on the same domain or on another.', 'Greedy cuts the same-domain excess 2.5–5.7×; under a domain shift only 1.00–1.96×.')}
       ${panel('p2-k', "Serving with fewer experts (k')", "Δ val loss against k' = 8, renormalised weights, 2M held-out tokens, five checkpoints. Dashed line = 0.09.", '')}
       ${panel('p2-q', 'Fake-quantised weights', 'Δ val loss against the unquantised model (group size 32). Dashed line = 0.09: every point is far below it.', '')}
       ${panel('p2-fl', 'Routing flips', 'Share of tokens whose top-8 set differs from the fp32-router, batch-16 reference. The other dispatch backend flips 0%.', 'Flips are real but move held-out loss by at most 0.0002.')}
@@ -922,7 +933,7 @@ function phase2() {
 
   /* placement and serving */
   const PL = ST.placement, pn = ['bal-bias', 'bal-bias-s1', 'bal-aux-1e-3', 'bal-aux-1e-3-s1', 'bal-bias-seq', 'bal-bias-seq-s1'];
-  catChart('p2-pl', { kind: 'bars', cats: pn.map(n => n.replace('bal-', '').replace('-s1', ' s1').replace('1e-3', 'aux')), series: [
+  catChart('p2-pl', { kind: 'bars', cats: pn.map(n => n.replace('bal-', '').replace('-s1', ' s1').replace('-1e-3', '')), series: [
     { name: 'in order', cls: 'c5', vals: pn.map(n => PL[n]['8'].inorder.same_mean) }, { name: 'greedy, same domain', cls: 'c0', vals: pn.map(n => PL[n]['8'].greedy.same_mean) },
     { name: 'greedy, other domain', cls: 'c3', vals: pn.map(n => PL[n]['8'].greedy.cross_mean) }, { name: 'replicas, other domain', cls: 'c2', vals: pn.map(n => PL[n]['8'].rep_m_G.cross_mean) }],
     ymin: 1, ymax: 1.3, base: 1, h: 300, yfmt: v => v.toFixed(2), valfmt: v => v.toFixed(3), aria: 'Max over mean GPU load by placement, 8 GPUs', m: { l: 44, r: 8 } });
@@ -931,7 +942,7 @@ function phase2() {
   const QS = ST.quant, qn = Object.keys(QS), schemes = ['int8/experts', 'int4/experts', 'int4/experts+attention', 'mxfp4/experts', 'mxfp4/experts+attention'];
   catChart('p2-q', { kind: 'line', cats: ['int8', 'int4', 'int4 + attn', 'MXFP4', 'MXFP4 + attn'], series: qn.map((n, i) => ({ name: n, cls: kc[i % 5], shape: i % 2, vals: schemes.map(s => QS[n].delta[s]) })), ymin: -0.01, ymax: 0.1, hlines: [{ y: TH, label: '0.09' }], h: 300, yfmt: v => v.toFixed(2), valfmt: v => sgn(v, 4), aria: 'Validation loss change after fake quantisation', m: { l: 44 } });
   const FL = ST.flips, fn = Object.keys(FL);
-  catChart('p2-fl', { kind: 'bars', cats: fn.map(n => n.replace('bal-', '').replace('-s1', ' s1').replace('1e-3', 'aux')), series: [{ name: 'bf16 router', cls: 'c3', vals: fn.map(n => 100 * FL[n].flip.bf16_router) }, { name: 'batch 1', cls: 'c0', vals: fn.map(n => 100 * FL[n].flip.batch1) }, { name: 'batch 4', cls: 'c2', vals: fn.map(n => 100 * FL[n].flip.batch4) }], ymin: 0, h: 280, yfmt: v => v + '%', valfmt: v => v.toFixed(2) + '%', labels: v => v.toFixed(1), aria: 'Share of tokens whose chosen experts flip', m: { l: 40 } });
+  catChart('p2-fl', { kind: 'bars', cats: fn.map(n => n.replace('bal-', '').replace('-s1', ' s1').replace('-1e-3', '')), series: [{ name: 'bf16 router', cls: 'c3', vals: fn.map(n => 100 * FL[n].flip.bf16_router) }, { name: 'batch 1', cls: 'c0', vals: fn.map(n => 100 * FL[n].flip.batch1) }, { name: 'batch 4', cls: 'c2', vals: fn.map(n => 100 * FL[n].flip.batch4) }], ymin: 0, h: 280, yfmt: v => v + '%', valfmt: v => v.toFixed(2) + '%', labels: v => v.toFixed(1), aria: 'Share of tokens whose chosen experts flip', m: { l: 40 } });
 }
 
 function redrawAll() { CHARTS.forEach(c => c.draw()); }
