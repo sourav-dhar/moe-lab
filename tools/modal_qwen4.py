@@ -2,7 +2,7 @@
 
     MODAL_PROFILE=<profile> modal run tools/modal_qwen4.py::fetch                      # CPU only: weights -> volume
     MODAL_PROFILE=<profile> modal run tools/modal_qwen4.py --smoke                     # load, 2 sequences, hooks, top-k check
-    MODAL_PROFILE=<profile> modal run --detach tools/modal_qwen4.py --n-calib 8 --n-eval 64 --prune-eval 16
+    MODAL_PROFILE=<profile> modal run --detach tools/modal_qwen4.py --n-calib 64 --n-eval 512 --prune-eval 128
 
 The bf16 checkpoint (56.8 B parameters in safetensors: 35 B routed + 20 B n-gram embedding + 2 B MTP) does not fit one 80 GB
 card, so the FP8 variant `Qwen/Qwen4-35B-A3B-FP8` (68 GB, block-wise FP8 experts) is used.  EVERY number comes from that
@@ -65,8 +65,8 @@ def build_sample(tok, n_seq_total, seq):
                  'sample_fingerprint_sha256': hashlib.sha256(arr.tobytes()).hexdigest()}
 
 
-@app.function(gpu=GPU, timeout=3600, volumes={'/cache': cache}, env=ENV)
-def study(smoke: bool = False, n_calib: int = 8, n_eval: int = 64, prune_eval: int = 16, do_prune: bool = True,
+@app.function(gpu=GPU, timeout=2400, volumes={'/cache': cache}, env=ENV)
+def study(smoke: bool = False, n_calib: int = 64, n_eval: int = 512, prune_eval: int = 128, do_prune: bool = True,
           batch: int = 2):
     import numpy as np
     import torch
@@ -163,6 +163,22 @@ def study(smoke: bool = False, n_calib: int = 8, n_eval: int = 64, prune_eval: i
         save('smoke_done')
         return json.loads(json.dumps(out))
 
+    # the REAP score recomputes experts from dequantised bf16 weights; compare with the model's own FP8 linear on one expert
+    xs = {}
+    hh = hf_moe.experts(model)[0].register_forward_pre_hook(lambda m, a: xs.update(x=a[0].detach(), idx=a[1].detach()))
+    with torch.no_grad():
+        model(calib[:1].cuda(), use_cache=False)
+    hh.remove()
+    e_hit = int(torch.bincount(xs['idx'].reshape(-1), minlength=E).argmax())
+    tok_hit = torch.where(xs['idx'] == e_hit)[0]
+    with torch.no_grad():
+        ref = hf_moe.fused_expert_out(ex0, xs['x'][tok_hit], e_hit).float()
+        alt = hf_moe.fused_expert_out(ex0, xs['x'][tok_hit], e_hit, hf_moe.fused_prepare(ex0)).float()
+    out['reap_path_check'] = {'layer': 0, 'expert': e_hit, 'tokens': int(len(tok_hit)),
+                              'relative_l2_diff_dequantised_vs_fp8_linear': float((ref - alt).norm() / ref.norm()),
+                              'norm_ratio': float(alt.norm() / ref.norm())}
+    save('reap_path_check')
+
     # calibration: routing counts + REAP-style scores (routed experts only)
     t = time.time()
     with hf_moe.Recorder(model) as rec, hf_moe.ReapScorer(model) as sc:
@@ -172,7 +188,7 @@ def study(smoke: bool = False, n_calib: int = 8, n_eval: int = 64, prune_eval: i
     out['timing_s']['calibration'] = time.time() - t
     out['reap_calibration'] = {'score': reap.tolist(), 'assignments': reap_n.astype(int).tolist(), 'definition':
                                'mean over calibration tokens routed to the expert of gate weight x L2 norm of the routed expert output'
-                               ' (FP8 expert computed through its own quantised linear; shared expert excluded)'}
+                               ' (routed experts only, shared expert excluded; experts recomputed from the FP8 weights dequantised to bf16, bf16 activations)'}
     out['calibration_counts'] = calib_counts.tolist()
     save('calibration')
 
@@ -227,7 +243,7 @@ def study(smoke: bool = False, n_calib: int = 8, n_eval: int = 64, prune_eval: i
 
 
 @app.local_entrypoint()
-def main(smoke: bool = False, n_calib: int = 8, n_eval: int = 64, prune_eval: int = 16, do_prune: bool = True, batch: int = 2):
+def main(smoke: bool = False, n_calib: int = 64, n_eval: int = 512, prune_eval: int = 128, do_prune: bool = True, batch: int = 2):
     t = time.time()
     r = study.remote(smoke, n_calib, n_eval, prune_eval, do_prune, batch)
     d = ROOT / 'results' / 'public' / ('qwen4_smoke' if smoke else 'qwen4')
