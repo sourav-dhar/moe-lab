@@ -99,7 +99,11 @@ def main():
     files = load()
     md = ['# Measured expert parallelism (results/ep)', '',
           'Every number below comes from the JSON files in this directory (`tools/ep_bench.py`, run by `tools/modal_ep.py`). '
-          'Stage times are CUDA events; a2a times include waiting for slower ranks; with overlap on, a2a is not separable and is shown as "-".', '']
+          'Stage times are CUDA events; a2a times include waiting for slower ranks; with overlap on, a2a is not separable and is shown as "-".', '',
+          '**Hardware: Modal was asked for H100 cards; all runs below except `smoke_bmm_h100x2.json` (NVIDIA H100 80GB HBM3) report NVIDIA H200 (file names say h100). '
+          'Absolute numbers are H200 numbers.** No trained checkpoint is used anywhere in this benchmark and none was substituted: layers are freshly initialised (seed 0) and tokens are random ids; '
+          '"natural" routing is the router as initialised, "even" and "collapsed" force the routing.',
+          'Costs use the 3.95 USD/h H100 rate of the price table for every card; the H200 rate currently published by Modal is 4.99 USD/h, so H200 costs are about 26% higher than printed.', '']
     for name, res in files:
         m = res['meta']
         md += [f"## {name}: {m['world']} x {m['device']}, torch {m['torch']}", '',
