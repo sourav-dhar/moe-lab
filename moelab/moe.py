@@ -55,7 +55,8 @@ class MoECfg:
     router_init: float = 0.002
     backend: str = 'loop'
     n_group: int = 0                # group/node-limited routing (DeepSeek-V2/V3): experts split into n_group groups; 0 = off
-    topk_group: int = 0             # each token may use experts from at most this many groups
+    # groups are ranked by the sum of their top-2 selection scores (the V3 rule; V2 ranks by the max per device)
+    topk_group: int = 0             # each token may use experts from at most this many groups; needs n_group > 0
     recompute: bool = False         # rebuild the gathered tokens and expert activations in backward (Megatron recipe)
 
     def asdict(self):
@@ -109,6 +110,7 @@ class MoE(nn.Module):
         super().__init__()
         s.c, s.C = c, C
         E, h = c.n_experts, c.d_expert
+        assert c.n_group > 0 or c.topk_group == 0, 'topk_group needs n_group > 0'
         if c.n_group:
             assert E % c.n_group == 0, 'n_experts must be divisible by n_group'
             assert 1 <= c.topk_group <= c.n_group, 'need 1 <= topk_group <= n_group'
@@ -165,6 +167,7 @@ class MoE(nn.Module):
             gi = g2.topk(c.topk_group, dim=-1).indices
             gm = torch.zeros_like(g2, dtype=torch.bool).scatter_(1, gi, True)
             sel = sel.masked_fill(~gm.repeat_interleave(per, dim=1), float('-inf'))
+            assert bool((torch.isfinite(sel).sum(-1) >= k).all()), 'chosen groups hold fewer than top_k allowed experts'
         idx = sel.topk(k, dim=-1).indices                                   # [N, k]
         w = scores.gather(1, idx)
         if c.norm_topk:

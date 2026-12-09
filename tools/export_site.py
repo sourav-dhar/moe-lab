@@ -37,7 +37,7 @@ def run_view(r):
     c = r['cfg']
     keep = ('name', 'ffn', 'n_experts', 'top_k', 'd_expert', 'd_shared', 'score', 'route_scale', 'norm_topk', 'balance',
             'aux_alpha', 'aux_scope', 'aux_window', 'seq_aux', 'bias_gamma', 'z_loss', 'capacity_factor', 'router_fp32', 'router_init',
-            'init', 'prob_select', 'prob_tokens', 't0', 'tokens', 'seed', 'd_ff')
+            'init', 'prob_select', 'prob_tokens', 't0', 'tokens', 'seed', 'd_ff', 'n_group', 'topk_group')
     cur = r['curve']
     idx = thin(cur['tokens'])
     fam = [None if f is None else [r4(v) for v in f] for f in r['evals'].get('family_sim', [])]
