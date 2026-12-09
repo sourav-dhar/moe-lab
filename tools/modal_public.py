@@ -7,7 +7,10 @@ Uses `modal run` only (nothing is deployed).  No Hugging Face token is needed or
 public.  Analyses: A router statistics, C expert-parallel simulation at 8 virtual GPUs, D expert pruning (REAP-style score vs
 frequency vs random).  The text is a fixed prefix of the FineWeb-Edu `sample-10BT` stream, tokenised with the model's own
 tokenizer (documents joined by the EOS id and cut into sequences of SEQ tokens); the first CALIB_SEQ sequences fit the
-placements and the pruning scores, the next EVAL_SEQ sequences are the held-out sample every number is measured on.
+placements and the pruning scores, the next EVAL_SEQ sequences are the held-out sample every number is measured on.  An
+optional `--gap-seq N` skips N sequences between the two slices (default 0: the slices are adjacent, as in the committed
+OLMoE results).  Each stage is written to the volume as soon as it finishes (`/cache/results/<tag>.json`, fetch with
+`modal volume get`), so a timeout loses only the stage that was running.
 """
 import hashlib
 import json
@@ -55,7 +58,7 @@ def build_sample(tok, n_seq_total, seq):
 
 @app.function(gpu=GPU, timeout=3600, volumes={'/cache': cache},
               env={'HF_HOME': '/cache/hf', 'PYTHONPATH': '/root/repo', 'HF_HUB_DISABLE_TELEMETRY': '1'})
-def study(smoke: bool = False):
+def study(smoke: bool = False, gap_seq: int = 0):
     import numpy as np
     import torch
     import transformers
@@ -65,14 +68,26 @@ def study(smoke: bool = False):
 
     t0 = time.time()
     n_calib, n_eval = (4, 16) if smoke else (CALIB_SEQ, EVAL_SEQ)
+    tag = 'smoke' if smoke else 'full'
+    stages = []
+
+    def save(stage):
+        """Write what exists so far; a later timeout then loses nothing already measured."""
+        stages.append(stage)
+        out['stages_done'] = list(stages)
+        Path('/cache/results').mkdir(exist_ok=True)
+        Path(f'/cache/results/{tag}.json').write_text(json.dumps(json.loads(json.dumps(out))))
+        cache.commit()
+
     tok = AutoTokenizer.from_pretrained(MODEL)
     model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.bfloat16, experts_implementation='eager').cuda().eval()
     cache.commit()
     gpu = torch.cuda.get_device_name(0)
-    seqs_np, sample = build_sample(tok, n_calib + n_eval, SEQ)
+    seqs_np, sample = build_sample(tok, n_calib + gap_seq + n_eval, SEQ)
     seqs = torch.from_numpy(seqs_np).long()
-    calib, ev = seqs[:n_calib], seqs[n_calib:]
-    sample.update({'calibration_sequences': n_calib, 'evaluation_sequences': n_eval, 'calibration_tokens': int(calib.numel()),
+    calib, ev = seqs[:n_calib], seqs[n_calib + gap_seq:]
+    sample.update({'gap_sequences': gap_seq, 'calibration_sequences': n_calib, 'evaluation_sequences': n_eval,
+                   'calibration_tokens': int(calib.numel()),
                    'evaluation_tokens': int(ev.numel())})
     E, k = hf_moe.n_experts_topk(model)
     L = len(hf_moe.gates(model))
@@ -80,6 +95,7 @@ def study(smoke: bool = False):
            'gpu': gpu, 'dtype': 'bfloat16', 'torch': str(torch.__version__), 'transformers': transformers.__version__,
            'layers': L, 'experts': E, 'top_k': k, 'smoke': smoke, 'sample': sample, 'timing_s': {}}
     out['timing_s']['setup'] = time.time() - t0
+    save('setup')
 
     # calibration: routing counts + REAP-style scores
     t = time.time()
@@ -88,6 +104,10 @@ def study(smoke: bool = False):
     calib_counts = np.array(rec.stats()['counts'])
     reap, reap_n = sc.result()
     out['timing_s']['calibration'] = time.time() - t
+    out['reap_calibration'] = {'score': reap.tolist(), 'assignments': reap_n.astype(int).tolist(), 'definition':
+                               'mean over calibration tokens routed to the expert of gate weight x L2 norm of the expert output'}
+    out['calibration_counts'] = calib_counts.tolist()
+    save('calibration')
 
     # A: router statistics on the held-out sample (also gives the baseline NLL in the same pass)
     t = time.time()
@@ -104,9 +124,11 @@ def study(smoke: bool = False):
     out['A_router'] = {**st, **hf_moe.load_summary(ev_counts), 'definitions': hf_moe.__doc__.split('Definitions used')[1].strip()}
     out['A_router']['tokens_per_s_eval_pass'] = n_tok / out['timing_s']['eval_pass']
     out['base'] = {'nll': base_nll / n_tok, 'ppl': float(np.exp(base_nll / n_tok)), 'predicted_tokens': n_tok}
+    save('A_router')
 
     # C: expert-parallel simulation at 8 virtual GPUs (fit on calibration counts, measured on evaluation counts)
     out['C_ep'] = {'G': 8, **hf_moe.ep_summary(calib_counts, ev_counts, G=8)}
+    save('C_ep')
 
     # D: expert pruning, perplexity on the held-out sample
     t = time.time()
@@ -123,23 +145,20 @@ def study(smoke: bool = False):
                          'experts_kept_per_layer': int(keep[0].sum())}
         D['results'][str(f)] = row
         print('prune', f, {c: round(v['delta_nll'], 4) for c, v in row.items()}, flush=True)
+        out['D_prune'] = D
+        out['timing_s']['pruning'] = time.time() - t
+        save(f'D_prune_{f}')
     out['D_prune'] = D
     out['timing_s']['pruning'] = time.time() - t
     out['timing_s']['total'] = time.time() - t0
-    out['reap_calibration'] = {'score': reap.tolist(), 'assignments': reap_n.astype(int).tolist(), 'definition':
-                               'mean over calibration tokens routed to the expert of gate weight x L2 norm of the expert output'}
-    out['calibration_counts'] = calib_counts.tolist()
-    out = json.loads(json.dumps(out))                  # plain JSON types only
-    Path('/cache/results').mkdir(exist_ok=True)
-    Path(f'/cache/results/{"smoke" if smoke else "full"}.json').write_text(json.dumps(out))
-    cache.commit()
-    return out
+    save('done')
+    return json.loads(json.dumps(out))                 # plain JSON types only
 
 
 @app.local_entrypoint()
-def main(smoke: bool = False):
+def main(smoke: bool = False, gap_seq: int = 0):
     t = time.time()
-    r = study.remote(smoke)
+    r = study.remote(smoke, gap_seq)
     d = ROOT / 'results' / 'public' / ('olmoe_smoke' if smoke else 'olmoe')
     d.mkdir(parents=True, exist_ok=True)
     (d / ('smoke.json' if smoke else 'olmoe_study.json')).write_text(json.dumps(r))

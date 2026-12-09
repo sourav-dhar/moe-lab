@@ -12,16 +12,24 @@ from moelab import hf_moe  # noqa: E402
 E, K, L, V = 8, 2, 3, 64
 
 
-@pytest.fixture(scope='module')
-def model():
-    torch.manual_seed(0)
+def _olmoe(norm, n_experts=E):
     cfg = OlmoeConfig(vocab_size=V, hidden_size=32, intermediate_size=16, num_hidden_layers=L, num_attention_heads=4,
-                      num_key_value_heads=4, num_experts=E, num_experts_per_tok=K, max_position_embeddings=64,
-                      experts_implementation='eager')
-    m = OlmoeForCausalLM(cfg).float().eval()
+                      num_key_value_heads=4, num_experts=n_experts, num_experts_per_tok=K, max_position_embeddings=64,
+                      experts_implementation='eager', norm_topk_prob=norm)
+    return OlmoeForCausalLM(cfg).float().eval()
+
+
+def _make(norm):
+    torch.manual_seed(0)
+    m = _olmoe(norm)
     for g in hf_moe.gates(m):                       # the zero-initialised router would make every routing a tie
         torch.nn.init.normal_(g.weight, std=0.5)
     return m
+
+
+@pytest.fixture(scope='module')
+def model():
+    return _make(False)
 
 
 @pytest.fixture
@@ -99,10 +107,72 @@ def test_pruner_never_selects_pruned_and_renormalises(model, ids):
     for l in range(L):
         used = set(rec.idx[l][0].reshape(-1).tolist())
         assert not used & {1, 4, 6}
-    # equals physically deleting the router rows: softmax over the kept experts only
     with hf_moe.Pruner(model, keep), torch.no_grad():
         pruned = model(ids).logits
     assert not torch.equal(pruned, model(ids).logits)
+
+
+def _physically_pruned(m, keep):
+    """A copy of ``m`` whose router rows and expert tensors of the dropped experts are physically removed."""
+    kept = torch.as_tensor(keep)
+    small = _olmoe(m.config.norm_topk_prob, n_experts=int(kept[0].sum()))
+    sd, new = m.state_dict(), {}
+    for name, t in sd.items():
+        if '.mlp.gate.' in name or '.mlp.experts.' in name:
+            l = int(name.split('.layers.')[1].split('.')[0])
+            t = t[kept[l]]
+        new[name] = t
+    small.load_state_dict(new)
+    return small
+
+
+@pytest.mark.parametrize('norm', [False, True])
+def test_pruner_equals_physically_deleted_router_rows(norm):
+    m = _make(norm)
+    keep = np.ones((L, E), dtype=bool)
+    keep[:, [1, 4, 6]] = False
+    keep[1] = True                                                      # layers may drop different experts, same count
+    keep[1, [0, 3, 7]] = False
+    assert keep.sum(1).tolist() == [E - 3] * L
+    small = _physically_pruned(m, keep)
+    x = torch.randint(0, V, (3, 10), generator=torch.Generator().manual_seed(7))
+    with hf_moe.Pruner(m, keep), torch.no_grad():
+        pruned = m(x).logits
+    with torch.no_grad():
+        ref = small(x).logits
+    assert torch.allclose(pruned, ref, atol=1e-5)
+    assert not torch.allclose(pruned, m(x).logits, atol=1e-3)
+
+
+def test_recorder_must_attach_after_pruner(model):
+    keep = np.ones((L, E), dtype=bool)
+    with hf_moe.Recorder(model):
+        with pytest.raises(RuntimeError, match='before Recorder'):
+            hf_moe.Pruner(model, keep).attach()
+    with hf_moe.Pruner(model, keep), hf_moe.Recorder(model):               # the documented order works
+        pass
+    with hf_moe.Pruner(model, keep):                                       # and a recorder's exit re-allows pruners
+        pass
+
+
+def test_no_moe_blocks_is_a_clear_error():
+    class Dense(torch.nn.Module):
+        class config:  # noqa: N801
+            model_type = 'olmoe'
+    with pytest.raises(RuntimeError, match='no MoE block found'):
+        hf_moe.blocks(Dense())
+
+
+def test_set_shape_mismatch_asserts(model, ids):
+    with hf_moe.Recorder(model) as rec, torch.no_grad():
+        rec.set_shape(4, 10)                                               # the batch is 3 x 10
+        with pytest.raises(AssertionError, match='set_shape'):
+            model(ids)
+
+
+def test_use_cache_false_does_not_change_logits(model, ids):
+    with torch.no_grad():
+        assert torch.equal(model(ids).logits, model(ids, use_cache=False).logits)
 
 
 def test_reap_score_matches_loop_reference(model, ids):
