@@ -18,7 +18,7 @@ Handbook 3.4: DeepSeekMoE reported gains; Pangu Ultra MoE and Sun et al. found �
 
 ## What moe-lab tests
 
-Six arms × 2 seeds, about $5, config only. A test checks the shared weight share against the prediction on synthetic scores. New metric: shared/routed output norm ratio. Study [#18](https://github.com/sourav-dhar/moe-lab/issues/18).
+Six arms × 2 seeds, about USD 5, config only. A test checks the shared weight share against the prediction on synthetic scores. New metric: shared/routed output norm ratio. Study [#18](https://github.com/sourav-dhar/moe-lab/issues/18).
 
 ## How to read the result
 
@@ -28,7 +28,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46)** (open, not merged). Inconclusive: lower val on both seeds but below the 0.09 threshold on at least one. Details are in the PR's results comment.
 
 ## Read further
 

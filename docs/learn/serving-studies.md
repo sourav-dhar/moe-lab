@@ -20,7 +20,7 @@ Compute drops when $k$ drops but memory does not; quality depends on router flat
 
 ## What moe-lab tests
 
-Eval-only analyses on saved checkpoints, about $1 total: $k'\in\{8,6,4,2\}$ × denominator choices; experts-only int4 / MXFP4 fake quantisation; routing flips across dispatch backends with and without replay. Tests: $k'=k$ reproduces the baseline exactly; quantiser error bound. Study [#27](https://github.com/sourav-dhar/moe-lab/issues/27).
+Eval-only analyses on saved checkpoints, about USD 1 total: $k'\in\{8,6,4,2\}$ × denominator choices; experts-only int4 / MXFP4 fake quantisation; routing flips across dispatch backends with and without replay. Tests: $k'=k$ reproduces the baseline exactly; quantiser error bound. Study [#27](https://github.com/sourav-dhar/moe-lab/issues/27).
 
 ## How to read the result
 
@@ -30,7 +30,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Results in [PR #43](https://github.com/sourav-dhar/moe-lab/pull/43)** (open, not merged). k'=2 and k'=4 lose more than 0.09 on the same-sign checkpoints; experts-only int8/int4/MXFP4 show no detectable loss; replay removes flips. Details are in the PR's results comment.
 
 ## Read further
 

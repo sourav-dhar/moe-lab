@@ -18,7 +18,7 @@ Small-scale findings may not transfer: the README already flags several as scale
 
 ## What moe-lab tests
 
-4 models × analyses A to F, about $6 to 8, weights cached on a Modal volume. Test: the hook equals the model's top-k. Study [#30](https://github.com/sourav-dhar/moe-lab/issues/30), related: deletion tuning [#13](https://github.com/sourav-dhar/moe-lab/issues/13).
+4 models × analyses A to F, about USD 6 to 8, weights cached on a Modal volume. Test: the hook equals the model's top-k. Study [#30](https://github.com/sourav-dhar/moe-lab/issues/30), related: deletion tuning [#13](https://github.com/sourav-dhar/moe-lab/issues/13).
 
 ## How to read the result
 

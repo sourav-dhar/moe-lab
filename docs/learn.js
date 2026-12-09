@@ -46,7 +46,7 @@ window.MOELAB_LEARN = {
    "pr": "",
    "one": "Penalise uneven load in the loss, or nudge a per-expert bias after each step.",
    "idea": "A router trained alone drifts toward a few favourite experts: they get more tokens, so they learn faster, so the router likes them more. The rest starve (\"dead experts\") and the model wastes the capacity it paid for. There are two standard cures. An **auxiliary loss** adds a penalty to the training loss whenever load is uneven. The **bias method** (also called *auxiliary-loss-free*) leaves the loss alone and, after every step, nudges a per-expert bias up for under-used experts and down for over-used ones.",
-   "formula": "L_aux = α·E·Σᵢ fᵢPᵢ;   bᵢ ← bᵢ + γ·sign(mean T − Tᵢ)",
+   "formula": "L_aux = α·E·Σᵢ fᵢPᵢ;   bᵢ ← bᵢ + u·sign(mean T − Tᵢ)",
    "viz": "bias"
   },
   {
@@ -68,8 +68,9 @@ window.MOELAB_LEARN = {
    "issues": [
     8
    ],
-   "status": "review",
-   "pr": "PR #33",
+   "status": "results",
+   "pr": "PR #44",
+   "verdict": "Inconclusive on loss and on both mechanism metrics (no loss gap above 0.09, seeds disagree in sign, neither metric moves 2x).",
    "one": "Count expert load over many micro-batches instead of one, so balance is enforced on the average and experts may specialise.",
    "idea": "The Switch balance loss counts how many tokens each expert gets in the current micro-batch. If one micro-batch is all code, the loss forces code tokens to spread over every expert, which blocks an expert from specialising in code. Global-batch balancing counts the load over a longer window (many micro-batches) while still taking the router probabilities from the current batch, so the loss asks for balance on average instead of in every small slice. The hope (Qwen) is the same balance with more specialised experts.",
    "formula": "L = α·E·Σᵢ fᵢ·Pᵢ, with fᵢ counted over the last W steps",
@@ -82,10 +83,11 @@ window.MOELAB_LEARN = {
    "issues": [
     9
    ],
-   "status": "review",
-   "pr": "PR #34",
-   "one": "Restrict each token to experts in at most M groups (nodes) so all-to-all traffic stops growing with k.",
-   "idea": "Fine-grained MoEs send every token to many experts, and with experts spread over many GPUs one token's copies can land on most of them. Group-limited routing divides the experts into groups (one per device or node) and lets a token pick experts from only the best few groups. Communication is capped by construction; the price is that the token cannot always use its overall best experts.",
+   "status": "results",
+   "pr": "PR #37",
+   "verdict": "m=1 and m=2 cost clearly more loss (+0.42/+0.38 and +0.24/+0.22) for 5.4x and 2.7x fewer GPUs per token; m=4 is inconclusive.",
+   "one": "Restrict each token to experts in at most M groups (nodes), capping how many devices it reaches (bytes fall only with a per-node dispatcher).",
+   "idea": "Fine-grained MoEs send every token to many experts, and with experts spread over many GPUs one token's copies can land on most of them. Group-limited routing divides the experts into groups (one per device or node) and lets a token pick experts from only the best few groups. The number of devices a token reaches is capped by construction (bytes fall only with a per-node dispatcher); the price is that the token cannot always use its overall best experts.",
    "formula": "group score = Σ top-2 (s+b) in the group; keep best M groups; top-k inside",
    "viz": "group"
   },
@@ -96,8 +98,9 @@ window.MOELAB_LEARN = {
    "issues": [
     10
    ],
-   "status": "review",
-   "pr": "PR #35",
+   "status": "results",
+   "pr": "PR #38",
+   "verdict": "Inconclusive on loss (+0.070, +0.045 vs bal-bias) and on MaxVio; 2.8x and 2.4x faster, a mechanism change.",
    "one": "Pick each token's experts from a fixed table indexed by token id; nothing is learned.",
    "idea": "A router that learns nothing: the expert for a token is decided by a fixed hash of its token id, the same every time. It is a surprisingly strong baseline and it answers how much of an MoE's benefit comes from having *different parameters for different tokens* rather than from *learning which tokens go where*.",
    "formula": "experts(t) = table[token_id(t)];  weights = route_scale / k",
@@ -169,7 +172,7 @@ window.MOELAB_LEARN = {
    "status": "queued",
    "pr": "",
    "one": "Freeze the router after a while so routing stops churning; add a head that predicts a further token.",
-   "idea": "Two cheap additions bundled in one study. StableMoE observes that a token's expert keeps changing early in training, which is wasteful; it freezes the router after some number of tokens so the experts can settle. Multi-token prediction (MTP) adds a small extra head that predicts the token after next, giving the model a denser training signal at about 10% more compute.",
+   "idea": "Two cheap additions bundled in one study. StableMoE observes that a token's expert keeps changing early in training, which is wasteful; it freezes the router after some number of tokens so the experts can settle. Multi-token prediction (MTP) adds a small extra head that predicts the token after next, giving the model a denser training signal at an extra training cost (the handbook quotes about 37% longer early steps on large runs and 7% on a 14B MoE).",
    "formula": "total loss = L_next + λ · L_next-next, with λ = 0.3 then 0.1 (DeepSeek-V3)",
    "viz": "freeze"
   },
@@ -194,8 +197,9 @@ window.MOELAB_LEARN = {
    "issues": [
     17
    ],
-   "status": "queued",
-   "pr": "",
+   "status": "results",
+   "pr": "PR #46",
+   "verdict": "Only top-1 8x1024 is clearly worse (+0.39/+0.30); every other granularity is inconclusive.",
    "one": "Hold total and active FFN width fixed and vary how many experts it is cut into: 8×1024 down to 256×32.",
    "idea": "Given a budget of total FFN width and active width, you choose between a few big experts or many small ones. Halving the width, doubling the count and doubling top-k keeps parameters and per-token compute identical, but changes how finely the model can combine specialists. Finer experts give the router far more combinations to choose from; they also make matrix multiplies smaller and dispatch heavier.",
    "formula": "(E, k, h) → (mE, mk, h/m): same total E·h and active k·h",
@@ -208,8 +212,9 @@ window.MOELAB_LEARN = {
    "issues": [
     18
    ],
-   "status": "queued",
-   "pr": "",
+   "status": "results",
+   "pr": "PR #46",
+   "verdict": "Inconclusive: lower val on both seeds but below the 0.09 threshold on at least one.",
    "one": "One expert that always runs: how much of the layer's output should it carry?",
    "idea": "DeepSeekMoE gives every token one shared expert in addition to the routed ones, so common knowledge lives in the shared expert and the routed experts are free to specialise. The open question is the balance: the shared expert is added at weight 1, while the routed experts' weights sum to the routed scaling factor $f$, so $f$ decides how much of the output the shared expert carries.",
    "formula": "shared weight share = 1 / (1 + f), f = routed scale",
@@ -222,8 +227,9 @@ window.MOELAB_LEARN = {
    "issues": [
     19
    ],
-   "status": "queued",
-   "pr": "",
+   "status": "results",
+   "pr": "PR #46",
+   "verdict": "Inconclusive: lower val on both seeds but below the 0.09 threshold on at least one.",
    "one": "Should the first layers be ordinary dense FFNs, and where should MoE layers go?",
    "idea": "Models like DeepSeek-V3 (first 3 layers dense) and Kimi (first 1) keep the earliest layers dense and make the rest MoE. The reasons offered are fewer all-to-alls and easier early balance, but the evidence is thin. This study tests it by choosing which layers are MoE.",
    "formula": "moe_layers = (1,2,…) ; dense where a layer index is absent",
@@ -294,8 +300,9 @@ window.MOELAB_LEARN = {
     25,
     26
    ],
-   "status": "queued",
-   "pr": "",
+   "status": "results",
+   "pr": "PR #43, PR #47",
+   "verdict": "Greedy placement beats in-order on every checkpoint (single seed); replicas inconclusive. Measured on 8 GPUs, EP gave no speed-up on a balanced model and collapsed routing was the dominant cost; overlap did not help.",
    "one": "Shard the experts over GPUs and move tokens with an all-to-all; then balance, place, overlap and cap.",
    "idea": "With many experts the weights do not fit on one GPU, so each GPU keeps a slice of the experts (**expert parallelism**, EP). Every token still needs its chosen experts, wherever they live, so each layer does an **all-to-all**: every GPU sends each of its tokens to the GPUs holding that token's experts (dispatch), the experts compute, and a second all-to-all returns the results (combine). The slowest GPU decides the speed, which is why balance, placement, overlap and communication volume all matter.",
    "formula": "all-to-all bytes = 2·(k·d·b)·N·(G−1)/G·L·2",
@@ -308,8 +315,9 @@ window.MOELAB_LEARN = {
    "issues": [
     27
    ],
-   "status": "queued",
-   "pr": "",
+   "status": "results",
+   "pr": "PR #43",
+   "verdict": "k'=2 and k'=4 lose more than 0.09 on the same-sign checkpoints; experts-only int8/int4/MXFP4 show no detectable loss; replay removes flips.",
    "one": "Evaluate trained checkpoints with fewer experts per token, 4-bit experts, and routing replay.",
    "idea": "Three questions about *using* a trained MoE. (1) Train with $k=8$ but serve with fewer experts per token to save compute: what happens to quality? (2) Quantise only the experts (they hold most parameters) to 4 bits. (3) In reinforcement learning, the rollout engine and the trainer can pick different experts for the same token: does recording and replaying the routing help?",
    "formula": "serve k' < k: w_i = g_i / Σ_{j∈top-k2} g_j for i in top-k'",

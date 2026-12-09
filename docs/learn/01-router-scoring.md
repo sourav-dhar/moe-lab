@@ -23,13 +23,13 @@ Worked example (verified): logits $[2,1,0,-1]$, $k=2$.
 
 The same logits give a sharper split under softmax (0.73 / 0.27) than under sigmoid (0.55 / 0.45). The README's `0.55 / 0.45` and `0.507 / 0.493` figures come from the repo's test with different logits.
 
-**Bias for selection only.** DeepSeek-V3 adds a per-expert bias $b_i$ when *choosing* experts (top-k of $s_i+b_i$) but computes the weights from $s_i$ alone. Example: add $b=0.5$ to expert 2; its adjusted score $1.0$ beats expert 1 ($0.731$), so the chosen pair becomes experts 2 and 0, with weights $0.362$ and $0.638$ (renormalised $s$). The language-modelling gradient never sees the bias.
+**Bias for selection only.** DeepSeek-V3 adds a per-expert bias $b_i$ when *choosing* experts (top-k of $s_i+b_i$) but computes the weights from $s_i$ alone. Example (sigmoid scores of logits $[2,1,0,-1]$, so $s_1=0.731$): add $b=0.5$ to expert 2; its adjusted score $1.0$ beats expert 1 ($0.731$), so the chosen pair becomes experts 2 and 0, with weights $0.362$ and $0.638$ (renormalised $s$). The language-modelling gradient never sees the bias.
 
 **Why a scaling factor.** If $k$ experts of similar output size are averaged with weights $1/k$, the layer output is smaller than a single expert's, roughly by $1/\sqrt{k}$ for uncorrelated outputs. $\gamma$ restores the size; practice varies from 1.0 to 3.0 and there is no settled value (digest 02, rules of thumb). Upcycling uses $\gamma=k$ to keep a sliced dense FFN exact ([upcycling](03-upcycling-and-growth.md)).
 
 ## Why it might help and when it fails
 
-Softmax is the classic choice and pairs with auxiliary losses and z-loss. Sigmoid with a bias gives a balancer that does not touch the loss. They interact badly in one measured case: in this repo ST-MoE's z-loss, designed for softmax, collapsed a sigmoid-plus-bias router (loss +0.29, README section 3). Renormalising top-k matters too: a handbook-quoted ablation (Krajewski et al.) reports validation loss 2.183 with renormalisation against 2.219 without; and renormalised top-1 gives the router exactly zero language gradient, which this repo's tests check (the weight is always 1).
+Softmax is the classic choice and pairs with auxiliary losses and z-loss (ST-MoE's penalty on the squared log of the softmax normaliser, which keeps router logits from growing). Sigmoid with a bias gives a balancer that does not touch the loss. They interact badly in one measured case: in this repo ST-MoE's z-loss, designed for softmax, collapsed a sigmoid-plus-bias router (loss +0.29, README section 3). Renormalising top-k matters too: a handbook-quoted ablation (Krajewski et al.) reports validation loss 2.183 with renormalisation against 2.219 without; and renormalised top-1 gives the router exactly zero language gradient, which this repo's tests check (the weight is always 1).
 
 ## What moe-lab tests
 

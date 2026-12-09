@@ -4,11 +4,11 @@
 
 ## The idea in one paragraph
 
-Two cheap additions bundled in one study. StableMoE observes that a token's expert keeps changing early in training, which is wasteful; it freezes the router after some number of tokens so the experts can settle. Multi-token prediction (MTP) adds a small extra head that predicts the token after next, giving the model a denser training signal at about 10% more compute.
+Two cheap additions bundled in one study. StableMoE observes that a token's expert keeps changing early in training, which is wasteful; it freezes the router after some number of tokens so the experts can settle. Multi-token prediction (MTP) adds a small extra head that predicts the token after next, giving the model a denser training signal at an extra training cost (the handbook quotes about 37% longer early steps on large runs and 7% on a 14B MoE, see below).
 
 ## How it works
 
-StableMoE (`router_freeze_tokens`): after $N$ tokens the router weights stop updating (a test checks they are unchanged). MTP (DeepSeek-V3): one extra transformer layer takes the hidden state and the next token's embedding and predicts one token further; total loss $=L_{main}+\lambda L_{mtp}$ with $\lambda=0.3$ for the first 10T tokens then 0.1 in DeepSeek-V3, and 0.1 in Mellum2 (handbook 3.6).
+StableMoE (Dai et al.) has two stages: stage 1 learns routing with a balance loss and distils it into a lightweight router; stage 2 freezes that router. moe-lab tests the freeze only, not the distillation stage (`router_freeze_tokens`): after $N$ tokens the router weights stop updating (a test checks they are unchanged). MTP (DeepSeek-V3): one extra transformer layer takes the hidden state and the next token's embedding and predicts one token further; total loss $=L_{main}+\lambda L_{mtp}$ with $\lambda=0.3$ for the first 10T tokens then 0.1 in DeepSeek-V3, and 0.1 in Mellum2 (handbook 3.6).
 
 Worked example: with $L_{main}=4.00$ and $L_{mtp}=4.60$, $\lambda=0.3$ gives a total of $4.00+0.3\cdot4.60=5.38$ and $\lambda=0.1$ gives $4.46$. The MTP term is a training aid; only $L_{main}$ is compared.
 

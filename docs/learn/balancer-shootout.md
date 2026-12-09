@@ -20,7 +20,7 @@ Jin et al. (19B, 768 experts) report quantile balancing balances sooner than sig
 
 ## What moe-lab tests
 
-About 10 arms × 2 seeds (about $8): `balance='quantile'` with optional EMA, `bias_update='linear'`, a forced-even control (random logits), sigmoid+aux and softmax+z-loss (the repo's z-loss result is only on sigmoid+bias). Metrics: MaxVio, dead experts, tokens/s against the forced-even ceiling, val. Study [#20](https://github.com/sourav-dhar/moe-lab/issues/20).
+About 10 arms × 2 seeds (about USD 8): `balance='quantile'` with optional EMA, `bias_update='linear'`, a forced-even control (random logits), sigmoid+aux and softmax+z-loss (the repo's z-loss result is only on sigmoid+bias). Metrics: MaxVio, dead experts, tokens/s against the forced-even ceiling, val. Study [#20](https://github.com/sourav-dhar/moe-lab/issues/20).
 
 ## How to read the result
 

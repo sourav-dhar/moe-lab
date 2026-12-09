@@ -4,7 +4,7 @@
 
 ## The idea in one paragraph
 
-Fine-grained MoEs send every token to many experts, and with experts spread over many GPUs one token's copies can land on most of them. Group-limited routing divides the experts into groups (one per device or node) and lets a token pick experts from only the best few groups. Communication is capped by construction; the price is that the token cannot always use its overall best experts.
+Fine-grained MoEs send every token to many experts, and with experts spread over many GPUs one token's copies can land on most of them. Group-limited routing divides the experts into groups (one per device or node) and lets a token pick experts from only the best few groups. The number of devices a token reaches is capped by construction (bytes fall only with a per-node dispatcher, see the caveat below); the price is that the token cannot always use its overall best experts.
 
 ## How it works
 
@@ -14,11 +14,11 @@ Worked example (verified), 8 experts, 2 groups of 4, keep 1 group, $k=3$. Scores
 
 ## Why it might help and when it fails
 
-It caps the devices a token reaches. The handbook (3.7.G) adds a crucial caveat: with a dispatcher that sends one copy per expert, the cap only relocates copies and saves no bytes; a per-node dispatcher (DeepEP) sends one copy per node, and then capping nodes caps bytes. DeepSeek V4 dropped the limit, while GLM, Kimi and others allow any expert. One 13B study found only a slightly higher loss with the limit (no number given).
+It caps the devices a token reaches. The handbook (3.7.G) adds a crucial caveat: with a dispatcher that sends one copy per expert, the cap only relocates copies and saves no bytes; a per-node dispatcher (DeepEP, DeepSeek's expert-parallel communication library) sends one copy per node, and then capping nodes caps bytes. DeepSeek V4 dropped the limit, while GLM, Kimi and others allow any expert. One 13B study found only a slightly higher loss with the limit (no number given).
 
 ## What moe-lab tests
 
-Arms `rt-group-g8-m1`, `-m2`, `-m4` (8 groups, keep 1, 2, 4) × seeds 0 and 1, sigmoid + bias, 6 runs, about $2.5. Fields `n_group`, `topk_group`. Mechanism metric: GPUs per token and modelled all-to-all bytes from `ep_sim`. Study [#9](https://github.com/sourav-dhar/moe-lab/issues/9); reused by the real-EP benchmark [#25](https://github.com/sourav-dhar/moe-lab/issues/25).
+Arms `rt-group-g8-m1`, `-m2`, `-m4` (8 groups, keep 1, 2, 4) × seeds 0 and 1, sigmoid + bias, 6 runs, about USD 2.5. Fields `n_group`, `topk_group`. Mechanism metric: GPUs per token and modelled all-to-all bytes from `ep_sim`. Study [#9](https://github.com/sourav-dhar/moe-lab/issues/9); reused by the real-EP benchmark [#25](https://github.com/sourav-dhar/moe-lab/issues/25).
 
 ## How to read the result
 
@@ -28,7 +28,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Implementation in review** ([PR #34](https://github.com/sourav-dhar/moe-lab/pull/34)). No results yet. To be updated with the results PR.
+**Results in [PR #37](https://github.com/sourav-dhar/moe-lab/pull/37)** (open, not merged). m=1 and m=2 cost clearly more loss (+0.42/+0.38 and +0.24/+0.22) for 5.4x and 2.7x fewer GPUs per token; m=4 is inconclusive. Details are in the PR's results comment.
 
 ## Read further
 

@@ -28,8 +28,8 @@ const LABEL = {
   'up-copy': 'copy · top-1', 'up-copy-switch': 'copy · Switch gate', 'up-slice': 'slice · exact', 'up-slice-noscale': 'slice, no scale factor',
   'up-partition': 'random partition', 'up-drop': 'drop-upcycling', 'up-shared': 'shared + routed', 'moe-scratch': 'MoE from scratch',
   'bal-none': 'none (softmax)', 'bal-none-sigmoid': 'none (sigmoid)', 'bal-aux': 'aux α=0.01', 'bal-aux-1e-3': 'aux α=0.001',
-  'bal-aux-1e-1': 'aux α=0.1', 'bal-aux-seq': 'aux, per sequence', 'bal-aux-g4': 'aux, per 4 seqs', 'bal-bias': 'bias γ=1e-3',
-  'bal-bias-seq': 'bias + seq loss', 'bal-bias-fast': 'bias γ=1e-2', 'bal-bias-softmax': 'bias, softmax', 'bal-cf1': 'capacity 1.0',
+  'bal-aux-1e-1': 'aux α=0.1', 'bal-aux-seq': 'aux, per sequence', 'bal-aux-g4': 'aux, per 4 seqs', 'bal-bias': 'bias u=1e-3',
+  'bal-bias-seq': 'bias + seq loss', 'bal-bias-fast': 'bias u=1e-2', 'bal-bias-softmax': 'bias, softmax', 'bal-cf1': 'capacity 1.0',
   'bal-cf125': 'capacity 1.25', 'bal-zloss': 'z-loss', 'bal-bf16-router': 'bf16 router', 'bal-init-big': 'router init ×10',
 };
 const col = n => COLOR[n] || '#8b86a0';
@@ -669,8 +669,8 @@ function guide() {
     hash() {
       const rows = [[5, '5, 6'], [6, '6, 7'], [7, '7, 0']]; let s = rc(10, 36, 120, 88, { f: C.pan, s: C.ink }) + tx(70, 28, 'table[token id]') ;
       rows.forEach((r, i) => { const y = 44 + i * 26; s += rc(14, y, 112, 22, { f: 'color-mix(in srgb,var(--accent) 22%,transparent)', s: 'none', op: reduce && i ? 0 : 1, a: an('opacity', i === 0 ? '1;0;0;1' : i === 1 ? '0;1;0;0' : '0;0;1;0', 6) }) + tx(30, y + 15, 'id ' + r[0], 'start') + tx(110, y + 15, '→ ' + r[1], 'end'); });
-      for (let e = 0; e < 8; e++) { s += rc(150 + e * 20, 108, 16, 16, { f: C.pan, s: C.ink }) + tx(158 + e * 20, 135, 'E' + e, 'middle', 'style="font-size:7px"'); }
-      [[5, 6], [6, 7], [7, 0]].forEach((p, i) => p.forEach(e => s += ln(`M126 ${55 + i * 26}C 170 ${55 + i * 26} ${158 + e * 20} 80 ${158 + e * 20} 108`, { s: C.acc, op: .5, a: an('opacity', i === 0 ? '.8;0;0;.8' : i === 1 ? '0;.8;0;0' : '0;0;.8;0', 6) })));
+      for (let e = 0; e < 8; e++) { s += rc(150 + e * 20, 108, 16, 16, { f: C.pan, s: C.ink }) + tx(158 + e * 20, 135, 'E' + e, 'middle', 'style="font-size:9px"'); }
+      [[5, 6], [6, 7], [7, 0]].forEach((p, i) => p.forEach(e => s += ln(`M126 ${55 + i * 26}C 170 ${55 + i * 26} ${158 + e * 20} 80 ${158 + e * 20} 108`, { s: C.acc, op: reduce && i ? 0 : .5, a: an('opacity', i === 0 ? '.8;0;0;.8' : i === 1 ? '0;.8;0;0' : '0;0;.8;0', 6) })));
       return svg('A fixed lookup table maps each token id to its experts', s + tx(240, 60, 'same id,', 'middle') + tx(240, 74, 'same experts', 'middle'));
     },
     ec() {
@@ -717,8 +717,8 @@ function guide() {
     },
     layers() {
       const rows = [['all MoE', [1,1,1,1,1,1,1,1,1,1,1,1]], ['dense first 1', [0,1,1,1,1,1,1,1,1,1,1,1]], ['dense first 3', [0,0,0,1,1,1,1,1,1,1,1,1]], ['alternate', [0,1,0,1,0,1,0,1,0,1,0,1]]]; let s = '';
-      rows.forEach(([n, r], i) => { const y = 24 + i * 28; s += tx(100, y + 14, n, 'end'); r.forEach((m, j) => s += rc(108 + j * 16, y, 13, 20, { f: m ? C.acc : C.mut, s: 'none', r: 2, op: m ? .8 : .45 })); });
-      return svg('Four layer layouts: grey layers are dense feed-forward, pink layers are mixture-of-experts', s + dot('M108 134H300', 4, 0, C.ink, 2.6) + tx(160, 154, 'layers 0 … 11 (grey = dense, pink = MoE)', 'middle'));
+      rows.forEach(([n, r], i) => { const y = 24 + i * 28; s += tx(100, y + 14, n, 'end'); r.forEach((m, j) => s += (m ? rc(108 + j * 16, y, 13, 20, { f: C.acc, s: 'none', r: 2, op: .8 }) : rc(108 + j * 16, y + 5, 13, 10, { f: 'none', s: C.ink, sw: 1, d: '2 2', r: 2 }))); });
+      return svg('Four layer layouts: short dashed-outline layers are dense feed-forward, tall filled layers are mixture-of-experts', s + dot('M108 134H300', 4, 0, C.ink, 2.6) + tx(160, 154, 'layers 0 … 11 (short outline = dense, tall filled = MoE)', 'middle'));
     },
     softcap() {
       const c = 30, pts = []; for (let x = 0; x <= 100; x += 4) pts.push([30 + x * 2.4, 130 - c * Math.tanh(x / c) * 3.1]);
@@ -726,7 +726,7 @@ function guide() {
       return svg('A soft cap squashes large logits toward 30 while leaving small ones almost unchanged', ln('M30 130H280', { s: C.ink }) + ln('M30 130L252 24', { d: '3 3', s: C.mut }) + ln(d, { s: C.acc, sw: 2 }) + ln('M30 37H280', { d: '2 3', s: C.vio }) + tx(282, 40, 'cap 30', 'start', 'style="fill:var(--violet)"') + tx(160, 150, 'logit in → logit out', 'middle') + (reduce ? '' : `<circle r="3.5" fill="${C.acc}"><animateMotion path="${d}" dur="5s" repeatCount="indefinite"/></circle>`));
     },
     muon() {
-      return svg('An elongated update shape becomes a circle: all directions get the same step size', `<ellipse cx="160" cy="78" rx="${reduce ? 52 : 100}" ry="${reduce ? 52 : 10}" fill="color-mix(in srgb,var(--accent) 20%,transparent)" stroke="${C.acc}" stroke-width="1.5">${an('rx', '100;52;52;100', 6)}${an('ry', '10;52;52;10', 6)}</ellipse>` + ln('M60 78H260', { s: C.rule }) + ln('M160 20V136', { s: C.rule }) + tx(160, 154, 'singular values 3.2 and 0.03 → 1 and 1', 'middle'));
+      return svg('An elongated update shape becomes a circle: all directions get the same step size', `<ellipse cx="160" cy="78" rx="${reduce ? 52 : 100}" ry="${reduce ? 52 : 10}" fill="color-mix(in srgb,var(--accent) 20%,transparent)" stroke="${C.acc}" stroke-width="1.5">${an('rx', '100;52;52;100', 6)}${an('ry', '10;52;52;10', 6)}</ellipse>` + ln('M60 78H260', { s: C.rule }) + ln('M160 20V136', { s: C.rule }) + tx(160, 154, 'singular values 3.2 and 0.03 → about 1 and 1', 'middle'));
     },
     metrics() {
       return svg('Expert loads 40, 30, 20, 10 have a mean of 25 and a MaxVio of 0.6', bars([40, 30, 20, 10], { max: 50, H: 92, lab: ['E0','E1','E2','E3'], dur: 6 }) + ln('M50 82H270', { d: '4 3', s: C.ink }) + tx(272, 85, 'mean 25', 'start') + tx(160, 157, 'MaxVio = (max − mean) / mean = 0.6', 'middle'));
@@ -768,13 +768,14 @@ function guide() {
       <div class="guide-meta">${chip(t)}${t.issues.map(i => `<a class="mono" href="https://github.com/sourav-dhar/moe-lab/issues/${i}">#${i}</a>`).join(' ')}</div>
       <h3>${t.title}</h3>
       <p>${md(t.idea)}</p>
-      <div class="guide-formula mono" aria-label="formula">${md(t.formula)}</div>
+      ${t.verdict ? `<p class="guide-verdict"><b>Result:</b> ${md(t.verdict)}</p>` : ''}
+      <div class="guide-formula mono">${md(t.formula)}</div>
       <a class="guide-more" href="${REPO}${t.id}.md">Read the full page: worked example, failure modes, how we test it ↗</a>
     </div>
     <figure class="guide-viz">${(V[t.viz] || V.moe)()}<figcaption>${reduce ? 'Static diagram (reduced motion).' : 'Animated schematic.'}</figcaption></figure>
   </article>`;
   host.innerHTML = L.items.map(item).join('');
-  const tabs = $('#guide-tabs'); let cur = L.groups[1];
+  const tabs = $('#guide-tabs'); let cur = L.groups[0];
   tabs.innerHTML = L.groups.map(g => `<button data-g="${g}" aria-pressed="${g === cur}">${g}</button>`).join('');
   const show = () => { host.querySelectorAll('.guide-item').forEach(a => a.hidden = a.dataset.g !== cur); tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === cur)); };
   tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cur = b.dataset.g; show(); } });

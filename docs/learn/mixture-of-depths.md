@@ -20,7 +20,7 @@ Equal quality at lower FLOPs is the claim; the loss is measured at equal FLOPs. 
 
 ## What moe-lab tests
 
-Arms `mod-c125` and `mod-moe-c125` (capacity 12.5%, dense-FFN and MoE variants) × 2 seeds, about $1.6. Fields `ModelCfg.mod_capacity`, `mod_every`. Study [#14](https://github.com/sourav-dhar/moe-lab/issues/14).
+Arms `mod-c125` and `mod-moe-c125` (capacity 12.5%, dense-FFN and MoE variants) × 2 seeds, about USD 1.6. Fields `ModelCfg.mod_capacity`, `mod_every`. Study [#14](https://github.com/sourav-dhar/moe-lab/issues/14).
 
 ## How to read the result
 

@@ -8,7 +8,7 @@ Experts hold most of an MoE's weights and do most of its multiplies, so lower pr
 
 ## How it works
 
-Without a scale, FP8 E4M3 cannot represent small values: in torch, 1e-4 becomes 0 and 1e-3 becomes 0.00195 (verified), so tiny gradients would vanish. Blockwise scaling divides each block by its own scale first. Scaling fixes range, not precision: with the scale set so the largest value maps to 448 (the E4M3 maximum), 127 normal values plus one outlier of 100 come back with 2.6% relative error per tensor and 2.3% with blocks of 32 (verified); that remaining error is the 3-bit mantissa, and block scales mainly stop one outlier from setting the scale for everything.
+Without a scale, FP8 E4M3 cannot represent small values: in torch, 1e-4 becomes 0 and 1e-3 becomes 0.00195 (verified), so tiny gradients would vanish. Blockwise scaling divides each block by its own scale first. Scaling fixes range, not precision: with the scale set so the largest value maps to 448 (the E4M3 maximum), 127 normal values plus one outlier of 100 come back with a mean per-element relative error of about 2.3% with one scale per tensor and about 2.1% with blocks of 32 (recomputed: 128 values from a standard normal, the first replaced by 100, E4M3 round trip in torch, seeds 0 to 4 give 2.2 to 2.5% and 2.0 to 2.2%; relative error of the whole vector is 0.24 to 0.34%); that remaining error is the 3-bit mantissa, and block scales mainly stop one outlier from setting the scale for everything.
 
 DeepSeek-V3 style: tiles of 1×128 for activations and 128×128 blocks for weights; MXFP8 uses one scale per 32 on Blackwell.
 
@@ -18,7 +18,7 @@ Handbook 3.7.Q: FP8 gives about 10 to 25% end-to-end for large MoE, with under 0
 
 ## What moe-lab tests
 
-bf16 against fp8 at 100M tokens, about $2: blockwise-scaled FP8 expert GEMMs, router and norms and attention in bf16. Test: the FP8 GEMM is within tolerance of bf16. Metrics: tokens/s, loss gap. Study [#29](https://github.com/sourav-dhar/moe-lab/issues/29).
+bf16 against fp8 at 100M tokens, about USD 2: blockwise-scaled FP8 expert GEMMs, router and norms and attention in bf16. Test: the FP8 GEMM is within tolerance of bf16. Metrics: tokens/s, loss gap. Study [#29](https://github.com/sourav-dhar/moe-lab/issues/29).
 
 ## How to read the result
 

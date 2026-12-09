@@ -18,7 +18,7 @@ Handbook 3.5: Ling's 60-layer models saw 1 to 3 dense-first layers barely change
 
 ## What moe-lab tests
 
-4 arms × 2 seeds, about $3.2. Fields `moe_layers`. Metrics: val, per-layer MaxVio. Study [#19](https://github.com/sourav-dhar/moe-lab/issues/19).
+4 arms × 2 seeds, about USD 3.2. Fields `moe_layers`. Metrics: val, per-layer MaxVio. Study [#19](https://github.com/sourav-dhar/moe-lab/issues/19).
 
 ## How to read the result
 
@@ -28,7 +28,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46)** (open, not merged). Inconclusive: lower val on both seeds but below the 0.09 threshold on at least one. Details are in the PR's results comment.
 
 ## Read further
 
