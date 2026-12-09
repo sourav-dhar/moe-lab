@@ -1,12 +1,14 @@
 # Dispatch backends, capacity factor and recompute: single-GPU benchmark
 
-**Verdict.** (1) loop -> bmm: balanced bmm is 1.4x / 3.5x / 10.2x faster than the per-expert loop at E = 16 / 64 / 256 (ranges do not overlap), and the loop's cost grows with E while bmm and gmm barely move. (2) bmm -> gmm: gmm is 1.28-1.57x faster than bmm wherever it ran (ranges do not overlap), but it hung on the collapsed regime at E = 64 and 256 (empty experts), where bmm itself falls back to the loop (layout `loop`, no padding), so a collapsed router leaves bmm at loop speed and gmm unusable here. (3) Recompute costs +14% to +37% step time and changes peak memory by -21% to +25% (a single layer: only this layer's gathered tokens and activations are rebuilt; the peak also depends on allocator state, so small peak differences and the cells where recompute raised the peak are not a reliable memory effect). (4) Capacity factor: a lower cf is only cheaper when it drops work; 6 of 100 dropless-vs-cf comparisons are within noise (3 repeats each) and the rest differ: slightly slower (about 1-4%) where no token is dropped (the extra cap bookkeeping), faster only where tokens are dropped. Balanced routing at cf 1.0 already drops a share of assignments (see section 4); at cf >= 2.0 no balanced cell drops. Collapsed E = 64 bmm at cf 1.0 drops 73% and pads 3.75x. Caveat: repeats run back to back inside one container on one card, so the spread is run-to-run on one GPU and understates cross-card variation. 'Balanced' is an untrained, near-uniform router, not a trained one. A layer in isolation: end-to-end step share depends on how much of a model's step the MoE layer is.
+**Verdict.** (1) loop -> bmm: balanced bmm is 1.4x / 3.5x / 10.2x faster than the per-expert loop at E = 16 / 64 / 256 (ranges do not overlap), and the loop's cost grows with E while bmm and gmm barely move. (2) bmm -> gmm: gmm is 1.28-1.57x faster than bmm wherever it ran (ranges do not overlap), but it hit the 40 s watchdog on the collapsed regime at E = 64 and 256 (empty experts), where bmm itself falls back to the loop (layout `loop`, no padding), so a collapsed router leaves bmm at loop speed and gmm unusable here. (3) Recompute costs +14% to +37% step time and changes peak memory by -21% to +25% (a single layer: only this layer's gathered tokens and activations are rebuilt; the peak also depends on allocator state, so small peak differences and the cells where recompute raised the peak are not a reliable memory effect). (4) Capacity factor: a lower cf is only cheaper when it drops work; 6 of 100 dropless-vs-cf comparisons are within noise (3 repeats each) and the rest differ. Where no token is dropped (63 cells) the change versus dropless ranges from -0.9% to +7.3% (median +2.9%; mostly slower, the extra cap bookkeeping; a few are faster, e.g. a balanced E = 256 loop cell with 0% dropped). Where tokens are dropped (37 cells) 31 are faster: capacity factor is mostly faster only where tokens are dropped. Balanced routing at cf 1.0 already drops a share of assignments (see section 4); at cf >= 2.0 no balanced cell drops. Collapsed E = 64 bmm at cf 1.0 drops 73% and pads 3.75x. Caveat: repeats run back to back inside one container on one card, so the spread is run-to-run on one GPU and understates cross-card variation. 'Balanced' is an untrained, near-uniform router, not a trained one. A layer in isolation: end-to-end step share depends on how much of a model's step the MoE layer is.
+
+Repeat spread, (max - min) / median of the 3 step-time repeats over 150 configurations: median 0.34%, max 4.9%. This is run-to-run variation on one card inside one container, a **lower bound** on real variation (other cards, other days, other containers). For a throughput result the right test is effect size against this repeat spread (here: non-overlapping repeat ranges), not the training pass rule (seeds and a fixed pass fraction), which is for stochastic training outcomes.
 
 GPU: **NVIDIA H100 80GB HBM3**, torch 2.8.0+cu128. One MoE layer, 32 x 1,024 = 32,768 tokens, width 384, top-8, d_expert 128 (matched active width 1,024) for every E, bf16 autocast, forward + backward, 10 timed steps per repeat (median), 3 repeats per configuration. Cells show median [min-max] over the repeats. Two configurations are called *within noise* when the [min, max] ranges of their repeats overlap.
 
 Routing: **balanced** = the router as initialised (near-uniform random, MaxVio is sampling noise, not a trained router); **collapsed** = a fixed selection bias that sends every token to the same 8 low-index experts (complete collapse, MaxVio = E/8 - 1); **even** = forced round-robin (MaxVio = 0).
 
-gmm = `torch._grouped_mm`. It hung under the 40 s watchdog on the collapsed regime for E = 64 and 256 (experts with zero rows), so those cells are **unavailable** (a hang is recorded, not a number).
+gmm = `torch._grouped_mm`. In run1 the collapsed regime for E = 64 and 256 (experts with zero rows) hit the 40 s watchdog once per cell (the first, profiled repeat of the dropless configuration); the other gmm configurations of those two cells were then skipped (`unavailable_hang`, no timing), so those cells have 1-3 records instead of 3 and no numbers. The watchdog in run1 also covered model build, warmup and profiling, so a slow profiled repeat cannot be told apart from a true hang; the harness now times only the measured steps and does not skip the rest of a cell (see the verification section). Collapsed skew is **not comparable across E**: the selection bias gap is fixed (-0.02 * log(1 + index)) while the router-score spread depends on E; the MaxVio values below (E/8 - 1 means all tokens on 8 experts) are the comparable measure.
 
 ## 1. Backends, dropless, no recompute (step ms)
 
@@ -26,7 +28,7 @@ MaxVio: balanced E=16: 0.01; balanced E=64: 0.16; balanced E=256: 0.49; collapse
 
 ## 2. Tokens/s and peak memory (dropless, median)
 
-| routing | E | backend | tok/s | TFLOP/s (kept rows) | peak GiB |
+| routing | E | backend | tok/s | model TFLOP/s (kept rows; recompute forward not counted) | peak GiB |
 |---|---|---|---|---|---|
 | balanced | 16 | loop | 2.72M | 19.2 | 1.60 |
 | balanced | 16 | bmm | 3.80M | 26.9 | 1.61 |
@@ -54,28 +56,28 @@ MaxVio: balanced E=16: 0.01; balanced E=64: 0.16; balanced E=256: 0.49; collapse
 | even | 256 | bmm | 3.48M | 24.7 | 1.97 |
 | even | 256 | gmm | 4.47M | 31.6 | 2.25 |
 
-## 3. Share of CUDA time (first repeat, balanced and collapsed, dropless)
+## 3. Share of GPU kernel time (first repeat, balanced and collapsed, dropless)
 
-permute = index / gather / scatter / sort / scan / cat kernels; gemm = matmul kernels; other = everything else (elementwise, reductions, router, casts). Kernel-name classification, see `classify_kernel`.
+permute = index / gather / scatter / sort / scan / cat kernels; gemm = matmul kernels; other = everything else (elementwise, reductions, router, casts). Shares are fractions of summed GPU kernel time of 2 profiled steps (not of wall time: launch gaps and CPU time are excluded), classified by kernel name, see `classify_kernel`; the step time of the same configuration is given beside them because shares of a faster step are of a smaller total.
 
-| routing | E | backend | permute | gemm | other |
-|---|---|---|---|---|---|
-| balanced | 16 | loop | 18% | 11% | 70% |
-| balanced | 16 | bmm | 50% | 10% | 40% |
-| balanced | 16 | gmm | 31% | 16% | 53% |
-| balanced | 64 | loop | 8% | 9% | 83% |
-| balanced | 64 | bmm | 47% | 11% | 41% |
-| balanced | 64 | gmm | 31% | 16% | 53% |
-| balanced | 256 | loop | 3% | 7% | 90% |
-| balanced | 256 | bmm | 42% | 15% | 43% |
-| balanced | 256 | gmm | 29% | 19% | 52% |
-| collapsed | 16 | loop | 18% | 11% | 71% |
-| collapsed | 16 | bmm | 40% | 15% | 44% |
-| collapsed | 16 | gmm | 30% | 18% | 52% |
-| collapsed | 64 | loop | 9% | 8% | 83% |
-| collapsed | 64 | bmm | 9% | 8% | 83% |
-| collapsed | 256 | loop | 10% | 8% | 81% |
-| collapsed | 256 | bmm | 10% | 8% | 81% |
+| routing | E | backend | step ms | permute | gemm | other |
+|---|---|---|---|---|---|---|
+| balanced | 16 | loop | 12.1 | 18% | 11% | 70% |
+| balanced | 16 | bmm | 8.6 | 50% | 10% | 40% |
+| balanced | 16 | gmm | 6.5 | 31% | 16% | 53% |
+| balanced | 64 | loop | 31.3 | 8% | 9% | 83% |
+| balanced | 64 | bmm | 9.0 | 47% | 11% | 41% |
+| balanced | 64 | gmm | 6.6 | 31% | 16% | 53% |
+| balanced | 256 | loop | 106.1 | 3% | 7% | 90% |
+| balanced | 256 | bmm | 10.4 | 42% | 15% | 43% |
+| balanced | 256 | gmm | 7.5 | 29% | 19% | 52% |
+| collapsed | 16 | loop | 12.2 | 18% | 11% | 71% |
+| collapsed | 16 | bmm | 10.4 | 40% | 15% | 44% |
+| collapsed | 16 | gmm | 6.6 | 30% | 18% | 52% |
+| collapsed | 64 | loop | 29.0 | 9% | 8% | 83% |
+| collapsed | 64 | bmm | 29.0 | 9% | 8% | 83% |
+| collapsed | 256 | loop | 31.1 | 10% | 8% | 81% |
+| collapsed | 256 | bmm | 31.4 | 10% | 8% | 81% |
 
 ## 4. Capacity factor (step ms; dropped share; padded-bmm padding factor)
 
@@ -139,4 +141,8 @@ permute = index / gather / scatter / sort / scan / cat kernels; gemm = matmul ke
 | even | 256 | bmm | 9.4 [9.4-9.4] | 12.3 [12.3-12.3] | +30% | 1.97 | 2.47 | +25% | on slower |
 | even | 256 | gmm | 7.3 [7.3-7.3] | 9.2 [9.0-9.3] | +25% | 2.25 | 2.61 | +16% | on slower |
 
-Unavailable cells (gmm hang): E=64 collapsed, E=256 collapsed.
+## 6. Did the gmm rows run grouped-mm?
+ run1 predates the `effective` field: its gmm rows carry no record of the path taken ({'unrecorded': 42} over 42 gmm cells). The harness now records the path that ran in every row and writes a row that fell back to the loop as `gmm_fallback`, never as gmm.  Verification run (`results/dispatch/verify_gmm.json`, NVIDIA H100 80GB HBM3, torch 2.8.0+cu128): E = 64 balanced gmm, 3 repeats, effective path ['gmm'], step ms 6.53 [6.53-6.56] against run1 6.60 [6.58-6.60]; gmm-vs-loop output max relative error 8.57e-09 (grouped-mm ran: True).  Verdict: the E = 64 balanced gmm numbers of run1 are real grouped-mm (same path, matching output, step time within 5% of run1).  Collapsed E = 64 gmm, dropless, one repeat in a subprocess under a 60 s limit (no profiler, so a timeout here is not a profiling artifact): timeout_60s.
+
+
+Cells with no gmm timing (hang or skipped after hang, see top): E=64 collapsed, E=256 collapsed.
