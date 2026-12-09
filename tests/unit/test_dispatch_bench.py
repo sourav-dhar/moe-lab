@@ -104,3 +104,14 @@ def test_spread_and_noise_rule():
     assert s['rel_spread'] == pytest.approx(0.06)
     assert db.within_noise([100, 104, 98], [101, 103, 99])
     assert not db.within_noise([100, 101, 99], [150, 151, 149])
+
+
+def test_pending_resumes_and_skips_hung_gmm_regime():
+    cfgs = db.configs()
+    lines = [{'E': 64, 'backend': 'gmm', 'routing': 'collapsed', 'cf': 0.0, 'recompute': False, 'status': 'hang'},
+             {'E': 16, 'backend': 'loop', 'routing': 'balanced', 'cf': 0.0, 'recompute': False, 'status': 'ok', 'rep': 2}] * 3
+    todo, skipped = db.pending(cfgs, lines, repeats=3)
+    assert (16, 'loop', 'balanced', 0.0, False) not in todo
+    assert not [c for c in todo if c[:3] == (64, 'gmm', 'collapsed')]
+    assert all(c[:3] == (64, 'gmm', 'collapsed') for c in skipped) and len(skipped) == 6
+    assert (16, 'loop', 'balanced', 2.0, False) in todo
