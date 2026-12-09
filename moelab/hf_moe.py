@@ -231,3 +231,17 @@ def nll(model, seqs, batch=8, dev=None):
         tot += float(F.cross_entropy(lg.reshape(-1, lg.shape[-1]), x[:, 1:].reshape(-1), reduction='sum'))
         n += x[:, 1:].numel()
     return tot, n
+
+
+def ep_summary(fit_counts, eval_counts, G=8):
+    """Expert-parallel balance at G virtual GPUs from per-layer counts [L, E] (max/mean GPU load, 1.0 = perfect), using the
+    placements of ``ep_study``.  Placements are fitted on ``fit_counts`` and measured on ``eval_counts``; ``greedy_oracle``
+    fits on the evaluation counts themselves (the best the greedy packing can do)."""
+    from . import ep_study
+    out = {}
+    for kind in ep_study.PLACEMENTS:
+        v = ep_study.evaluate_layers(fit_counts, eval_counts, G, kind)
+        out[kind] = {'layers': v, 'mean': float(np.mean(v)), 'worst': float(np.max(v))}
+    v = ep_study.evaluate_layers(eval_counts, eval_counts, G, 'greedy')
+    out['greedy_oracle'] = {'layers': v, 'mean': float(np.mean(v)), 'worst': float(np.max(v))}
+    return out
