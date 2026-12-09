@@ -51,7 +51,7 @@ def test_family_detected_for_text_model_and_wrapper(model):
     assert len(hf_moe.gates(model)) == L and hf_moe.n_experts_topk(model) == (E, K)
     vis = dict(depth=1, hidden_size=16, intermediate_size=16, num_heads=2, out_hidden_size=32, patch_size=4,
                num_position_embeddings=16, deepstack_visual_indexes=[])
-    wrapper = Qwen4MoeForConditionalGeneration(Qwen4MoeConfig(text_config=_text_cfg(), vision_config=vis)).eval()
+    wrapper = Qwen4MoeForConditionalGeneration(Qwen4MoeConfig(text_config=_text_cfg(), vision_config=vis)).float().eval()
     assert wrapper.config.model_type == 'qwen4_moe' and hf_moe.family_of(wrapper).name == 'qwen4_moe'
     assert len(hf_moe.gates(wrapper)) == L and hf_moe.n_experts_topk(wrapper) == (E, K)
     with hf_moe.Recorder(wrapper) as rec, torch.no_grad():                # the hooks fire in the wrapper too
@@ -163,10 +163,10 @@ def test_fp8_expert_path_is_selected_by_scale_tensors():
 def test_block_fp8_dequantisation_matches_manual_and_prepared_path_agrees():
     torch.manual_seed(0)
     E_, N, K, b = 3, 256, 128, 128
-    w = (torch.randn(E_, N, K) * 4).to(torch.float8_e4m3fn)
-    sc = torch.rand(E_, N // b, K // b) + 0.5
+    w = (torch.randn(E_, N, K, dtype=torch.float32) * 4).to(torch.float8_e4m3fn)
+    sc = torch.rand(E_, N // b, K // b, dtype=torch.float32) + 0.5
     got = hf_moe.dequantize_block_fp8(w, sc, (b, b)).float()
-    ref = torch.empty(E_, N, K)
+    ref = torch.empty(E_, N, K, dtype=torch.float32)
     for e in range(E_):
         for i in range(N // b):
             for j in range(K // b):
@@ -177,10 +177,10 @@ def test_block_fp8_dequantisation_matches_manual_and_prepared_path_agrees():
         block_size = (b, b)
         act_fn = staticmethod(F.silu)
         gate_up_proj, gate_up_proj_scale_inv = w, sc
-        down_proj = (torch.randn(E_, 128, 128) * 4).to(torch.float8_e4m3fn)
-        down_proj_scale_inv = torch.ones(E_, 1, 1)
+        down_proj = (torch.randn(E_, 128, 128, dtype=torch.float32) * 4).to(torch.float8_e4m3fn)
+        down_proj_scale_inv = torch.ones(E_, 1, 1, dtype=torch.float32)
     ex = Fp8()
     ctx = hf_moe.fused_prepare(ex)
-    x = torch.randn(4, K).bfloat16()
+    x = torch.randn(4, K, dtype=torch.float32).bfloat16()
     out = hf_moe.fused_expert_out(ex, x, 1, ctx)
     assert out.shape == (4, 128) and torch.isfinite(out.float()).all()
