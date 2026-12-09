@@ -280,7 +280,7 @@ class MoE(nn.Module):
         B, T, C = x.shape
         N, E, k = B * T, c.n_experts, c.top_k
         xf = x.reshape(N, C)
-        logits, scores, idx, w = s.route(xf, tokens)
+        logits, scores, idx, w = s.route(xf, tokens) if c.router == 'hash' else s.route(xf)
 
         with torch.no_grad():
             counts = torch.bincount(idx.reshape(-1), minlength=E).to(s.step_counts.dtype)
