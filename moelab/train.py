@@ -56,7 +56,7 @@ DEFAULTS = dict(
     # the token clock and the schedule
     t0=0, tokens=50_000_000, horizon=100_000_000,
     lr=2e-3, warmup=2_000_000, rewarm=1_000_000, decay_frac=0.15, min_lr_frac=0.1,
-    wd=0.0, beta1=0.9, beta2=0.95, clip=1.0, seed=0,
+    wd=0.0, beta1=0.9, beta2=0.95, clip=1.0, seed=0, optimizer='adamw',
     # evaluation and output
     eval_every=2_500_000, eval_tokens=524_288, final_eval_tokens=2_097_152, eval_batch=16, seam=False,
     save='', trace=False, samples=True, warmup_steps_timing=5, log_every=10,
@@ -138,6 +138,11 @@ def build(c, dev):
 
 
 def make_opt(model, c, dev):
+    if c['optimizer'] == 'muon':
+        from .muon import HybridMuon
+        return HybridMuon(model, c['lr'], c['wd'], (c['beta1'], c['beta2']), fused=dev.type == 'cuda')
+    if c['optimizer'] != 'adamw':
+        raise ValueError(f"optimizer must be 'adamw' or 'muon', got {c['optimizer']!r}")
     decay = [p for p in model.parameters() if p.dim() >= 2]
     other = [p for p in model.parameters() if p.dim() < 2]
     groups = [{'params': decay, 'weight_decay': c['wd']}, {'params': other, 'weight_decay': 0.0}]
