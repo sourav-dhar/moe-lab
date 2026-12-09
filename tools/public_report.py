@@ -35,9 +35,12 @@ def verdicts(r):
         for crit in ('reap', 'frequency'):
             d = row[crit]['delta_nll']
             if d < min(rnd) - spread:
-                w = 'better than random (below the lowest random seed by more than the random spread)'
+                m = (min(rnd) - d) / max(spread, 1e-12)
+                w = (f'better than random (below the lowest random seed by {m:.1f}x the random spread; ' +
+                     ('narrow win, under 3x' if m < 3 else 'clear win, 3x or more') + ')')
             elif d > max(rnd) + spread:
-                w = 'worse than random (above the highest random seed by more than the random spread)'
+                m = (d - max(rnd)) / max(spread, 1e-12)
+                w = f'worse than random (above the highest random seed by {m:.1f}x the random spread)'
             else:
                 w = 'inconclusive (within the random spread)'
             lines.append((f, crit, d, min(rnd), max(rnd), w))
@@ -85,8 +88,8 @@ def summary(r, name):
     a, s = r['A_router'], r['sample']
     ep, D, v = r['C_ep'], r['D_prune'], verdicts(r)
     m = lambda k: float(np.mean(a[k]))  # noqa: E731
-    o = [f"# {r['model']}: inference-only study\n",
-         f"Measured on one {r['gpu']} ({r['dtype']}, transformers {r['transformers']}, torch {r['torch']}), model revision `{r['revision']}`. "
+    o = [f"# {r['model']}: inference-only study\n"] + [f"> {n}\n" for n in r.get('notes', [])] + [
+         f"Measured on one {r['gpu']} ({r['dtype']}, transformers {r['transformers']}, torch {r['torch']}), model revision `{r['revision']}` (read from the snapshot folder name of the Hugging Face cache the weights were loaded from, not from the Hub API). "
          f"{r['layers']} MoE layers, {r['experts']} experts, top-{r['top_k']}.\n",
          '## Sample\n',
          f"{s['dataset']} / `{s['config']}`, split `{s['split']}`, {s['order']}; {s['documents_read']} documents read, tokenised with the model's "
@@ -106,7 +109,8 @@ def summary(r, name):
           f"![router statistics](../../../figures/public_{name}_router_stats.png)\n",
           f"## C. Expert-parallel simulation, {ep['G']} virtual GPUs\n",
           'Max/mean GPU load per layer (1.0 = perfect), placements fitted on the calibration counts and measured on the held-out counts; '
-          '`greedy_oracle` fits on the held-out counts themselves.\n',
+          '`greedy_oracle` fits on the held-out counts themselves. Placements (`inorder`, `greedy`, `rep_m_G`, `rep_m_2G`) are defined in '
+          '`moelab/ep_study.py` (`make_placement`, `inorder_placement`, `greedy_placement`).\n',
           '| placement | mean over layers | worst layer |', '|---|---|---|']
     o += [f"| {k} | {ep[k]['mean']:.3f} | {ep[k]['worst']:.3f} |" for k in ep if k != 'G']
     o += [f"\nVerdict C: {v['C']}\n", f"![EP simulation](../../../figures/public_{name}_ep8.png)\n",
@@ -127,7 +131,7 @@ def summary(r, name):
     o += [f"- {f:.1%}, {c}: Δ {d:.4f} (random {lo:.4f} to {hi:.4f}): {w}" for f, c, d, lo, hi, w in v['D']]
     o += [f"\n![pruning](../../../figures/public_{name}_prune.png)\n",
           '## Timing\n', '```', json.dumps(r['timing_s'], indent=1), '```\n',
-          'Not run: B (specialisation), E, F, and the other three models of issue #30; issue #30 stays open.\n']
+          r.get('not_run', 'Not run: B (specialisation), E, F, and the other three models of issue #30; issue #30 stays open.') + '\n']
     return '\n'.join(o)
 
 
