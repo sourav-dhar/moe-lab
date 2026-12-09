@@ -1,0 +1,7 @@
+# docs/claims.yaml maps README numbers to dotted JSON key paths (`key: train.group.arms.m2.dval.0`); the scanner reads those as api keys.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "claims.yaml holds JSON key paths, not secrets"
+paths = ['''docs/claims\.yaml''']
