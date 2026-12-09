@@ -79,9 +79,10 @@ class Block(nn.Module):
         y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
         return s.proj(y.transpose(1, 2).reshape(B, T, C))
 
-    def forward(s, x):
+    def forward(s, x, tokens=None):
         x = x + s.attn(s.ln1(x))
-        return x + s.ffn(s.ln2(x))
+        h = s.ln2(x)
+        return x + (s.ffn(h, tokens) if tokens is not None and isinstance(s.ffn, MoE) else s.ffn(h))
 
 
 def _ce_sum(h, W, t):
@@ -92,6 +93,8 @@ class GPT(nn.Module):
     def __init__(s, c: ModelCfg):
         super().__init__()
         s.cfg = c
+        if c.moe.router == 'hash' and c.ffn == 'moe' and c.vocab > c.moe.hash_vocab:
+            raise ValueError(f'vocab {c.vocab} exceeds moe.hash_vocab {c.moe.hash_vocab}')
         s.wte = nn.Embedding(c.vocab, c.width)
         s.rotary = Rotary(c.width // c.n_head, c.rope_base)
         s.blocks = nn.ModuleList(Block(c, s.rotary, i) for i in range(c.n_layer))
@@ -152,8 +155,9 @@ class GPT(nn.Module):
     # ------------------------------------------------------------------ forward
     def hidden(s, idx):
         x = s.wte(idx)
+        tok = idx if s.cfg.moe.router == 'hash' else None
         for b in s.blocks:
-            x = b(x)
+            x = b(x, tok) if tok is not None else b(x)
         return s.ln_f(x)
 
     def forward(s, idx, targets=None):
