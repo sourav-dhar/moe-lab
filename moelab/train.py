@@ -36,7 +36,7 @@ from .moe import MoECfg
 
 PRICE_PER_HOUR = {'A100-SXM4-40GB': 2.10, 'NVIDIA A100-SXM4-40GB': 2.10, 'A100-SXM4-80GB': 2.50,
                   'NVIDIA A100-SXM4-80GB': 2.50, 'NVIDIA A100 80GB PCIe': 2.50, 'NVIDIA H100 80GB HBM3': 3.95,
-                  'NVIDIA H100': 3.95, 'Tesla T4': 0.59, 'NVIDIA L4': 0.80, 'cpu': 0.0}
+                  'NVIDIA H100': 3.95, 'NVIDIA H200': 4.99, 'Tesla T4': 0.59, 'NVIDIA L4': 0.80, 'cpu': 0.0}
 
 MOE_KEYS = tuple(MoECfg.__dataclass_fields__)
 SEAM = (0, 1, 2, 5, 10, 20, 50, 100, 200, 400)
