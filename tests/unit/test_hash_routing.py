@@ -136,3 +136,8 @@ def test_hash_stats_have_no_entropy_or_z():
     m(torch.randn(1, 6, 16), torch.arange(6).view(1, -1))
     st = m.read_stats()
     assert st['entropy'] is None and st['z'] is None
+
+
+def test_hash_rejects_group_limited_routing():
+    with pytest.raises(ValueError, match='group'):
+        layer(n_group=4, topk_group=2)

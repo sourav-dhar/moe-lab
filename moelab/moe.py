@@ -114,6 +114,8 @@ class MoE(nn.Module):
         s.c, s.C = c, C
         E, h = c.n_experts, c.d_expert
         assert c.n_group > 0 or c.topk_group == 0, 'topk_group needs n_group > 0'
+        if c.router == 'hash' and c.n_group:
+            raise ValueError("router='hash' does not support group-limited routing (n_group > 0)")
         if c.n_group:
             assert E % c.n_group == 0, 'n_experts must be divisible by n_group'
             assert 1 <= c.topk_group <= c.n_group, 'need 1 <= topk_group <= n_group'
