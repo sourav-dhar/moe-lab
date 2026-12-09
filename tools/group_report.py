@@ -1,4 +1,4 @@
-"""Table for issue #9 from results/full/run_*.json and ana_ep_*.json.  python tools/group_report.py"""
+"""MaxVio = mean of the last 20 logged values.  Table for issue #9 from results/full/run_*.json and ana_ep_*.json.  python tools/group_report.py"""
 import json
 import sys
 from pathlib import Path
@@ -15,13 +15,13 @@ def row(n):
     r = json.loads((R / f'run_{n}.json').read_text())
     c = r['curve']
     if not (R / f'ana_ep_{n}.json').exists():                      # bal-bias seed 0 has no checkpoint on the volume
-        return dict(val=r['final_val'], maxvio=c['maxvio'][-1], dead=c['dead'][-1], span=float('nan'), mb=float('nan'))
+        return dict(val=r['final_val'], maxvio=sum(c['maxvio'][-20:]) / 20, dead=c['dead'][-1], span=float('nan'), mb=float('nan'))
     e = json.loads((R / f'ana_ep_{n}.json').read_text())
     hist = e['contiguous']['gpus_per_token']                       # per layer: histogram of distinct GPUs per token
     tot = sum(sum(h) for h in hist)
     span = sum(i * v for h in hist for i, v in enumerate(h)) / tot
     by = all_to_all_bytes(1024, span, 384, e['gpus'], 12)          # one copy per distinct destination GPU
-    return dict(val=r['final_val'], maxvio=c['maxvio'][-1], dead=c['dead'][-1], span=span, mb=by / 2**20)
+    return dict(val=r['final_val'], maxvio=sum(c['maxvio'][-20:]) / 20, dead=c['dead'][-1], span=span, mb=by / 2**20)
 
 
 if __name__ == '__main__':
