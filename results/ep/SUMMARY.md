@@ -2,6 +2,9 @@
 
 Every number below comes from the JSON files in this directory (`tools/ep_bench.py`, run by `tools/modal_ep.py`). Stage times are CUDA events; a2a times include waiting for slower ranks; with overlap on, a2a is not separable and is shown as "-".
 
+**Hardware: Modal was asked for H100 cards; all runs below except `smoke_bmm_h100x2.json` (NVIDIA H100 80GB HBM3) report NVIDIA H200 (file names say h100). Absolute numbers are H200 numbers.** No trained checkpoint is used anywhere in this benchmark and none was substituted: layers are freshly initialised (seed 0) and tokens are random ids; "natural" routing is the router as initialised, "even" and "collapsed" force the routing.
+Costs use the 3.95 USD/h H100 rate of the price table for every card; the H200 rate currently published by Modal is 4.99 USD/h, so H200 costs are about 26% higher than printed.
+
 ## bench_h100x4.json: 4 x NVIDIA H200, torch 2.8.0+cu128
 
 GPU correctness (EP == single-GPU reference): PASS; GPU-time cost $1.36 (container time x 4 GPUs x $3.95/h; queueing excluded); wall 292 s; budget stop: False
@@ -372,7 +375,9 @@ Step-time components (v2, mean over the repeats, ms). forward + backward + grad 
 | large | 8 | off | 30.6 | 27.2 | 2.9 | 1.7 | 62.4 | 62.4 | 5.1 | 6.7 |
 | large | 8 | on | 36.7 | 31.0 | 2.9 | 1.7 | 72.3 | 72.3 | 9.8 | 8.6 |
 
-## Verdict (measured; replaces the simulated numbers for these two shapes only)
+## Verdict (measured on NVIDIA H200; replaces the simulated numbers for these two shapes only)
+
+**Hardware: Modal was asked for H100 cards and the nodes report NVIDIA H200 for every run here except `smoke_bmm_h100x2.json` (H100 80GB HBM3). Absolute numbers are H200 numbers; file names containing `h100` are the requested type.** No trained checkpoint is used and none is substituted: the layers are freshly initialised (seed 0), tokens are random ids, and the routing modes are `natural` (router as initialised), `even` and `collapsed` (forced).
 
 Setup: one node, 8 GPUs (`bench_h100x8.json`; Modal was asked for `H100:8` and the cards report themselves as NVIDIA H200),
 bf16 autocast, 8 sequences x 1024 tokens per GPU (tier0) or 4 x 1024 (large), weak scaling: every GPU always processes the
@@ -395,7 +400,7 @@ about 10% are noise. The 4-GPU run is `bench_h100x4.json`.
    step 1.63x (tier0) and 1.94x (large) slower than forced-even routing at EP=8; the handbook reports 1.67x (40% faster).
 5. **The all-to-all volume matches theory:** measured off-rank bytes / `theory.all_to_all_bytes` = 1.00 for every balanced
    configuration at EP=2/4/8 (it is the same formula, now confirmed on real routing). Effective all-to-all throughput
-   194-234 GB/s per GPU at balanced load (EP=2 and 8) (bytes / measured all-to-all time).
+   194-234 GB/s per GPU at balanced load (EP=2 and 8) (bytes / measured all-to-all time; tier0 EP=4 balanced is the outlier at 101 GB/s, the same run flagged below).
 6. **Overlap did not help, before or after the review fix.**
    - v1 (before the review fix of PR #41; side-stream waits through a global event queue, one measurement per
      configuration): the 2-micro-batch overlap was slower in all 24 paired comparisons (+7% to +97% step time), with `bmm` and
@@ -411,7 +416,7 @@ about 10% are noise. The 4-GPU run is `bench_h100x4.json`.
      (tier0 EP=8: 72 ms vs 88 ms in the single v1 run; v1 had one run per configuration and tier0 EP=4 was a noted outlier).
    - Where the time goes (v2): with overlap on, forward grows by 6 to 15 ms because the permute stage (which holds the count
      exchange and its host syncs) runs once per micro-batch (tier0: 8 -> 15-16 ms) and the expert kernels run on half-size
-     inputs (7 -> 9.5 ms), while the all-to-all that could be hidden is only about 7 ms of forward. The backward all-to-alls are
+     inputs (7 -> 9.5 ms), while the all-to-all that could be hidden is only 3.6 to 4.9 ms of forward (the `a2a_fwd` stage, off-mode runs). The backward all-to-alls are
      issued by autograd on the compute stream and are not overlapped at all, and backward gets slower too (+4 ms). So the
      implementation has little to hide and pays a per-micro-batch cost; this says nothing about a fused schedule on two nodes
      (the handbook's +35%), and a version that removes the host syncs and overlaps the backward is not built.
@@ -421,4 +426,4 @@ Notes on the table and figure: EP=1 uses the plain MoE layer, which has no stage
 inside "other". "other" is attention, norms, embedding, LM head, expert backward and everything not timed separately.
 tier0 EP=4 balanced (111.6 ms here, 99.9 ms in the first 8-GPU run) is the largest run-to-run outlier (grad-sync wait for a slow rank).
 
-Measurement notes: the step components forward + backward + grad sync + optimizer are consecutive CUDA events, so their sum equals the step time by construction (checked: max relative difference 5e-9 over all runs in `overlap_v2_h100x8.json`); the stage timers (permute, expert, ...) are separate event pairs and include GPU idle gaps while the host launches work. Each configuration is preceded by a discarded warm-up configuration and 5 warm-up steps, the clock is CUDA events with a device synchronize and a barrier before and after the measured steps. `smoke_*_h100x2.json` were written before the breakdown unit fix (their component fields are in microseconds, not milliseconds); their step times are valid. Billed GPU time of the v2 8-GPU run: container 194 s x 8 GPUs x $3.95/h = $1.70 (the file's `est_cost_usd` counts 970 s of queueing and is not a bill); the v2 smoke run $0.20.
+Measurement notes: the step components forward + backward + grad sync + optimizer are consecutive CUDA events, so their sum equals the step time by construction (checked: max relative difference 5e-9 over all runs in `overlap_v2_h100x8.json`); the stage timers (permute, expert, ...) are separate event pairs and include GPU idle gaps while the host launches work. Each configuration is preceded by a discarded warm-up configuration and 5 warm-up steps, the clock is CUDA events with a device synchronize and a barrier before and after the measured steps. `smoke_*_h100x2.json` were written before the breakdown unit fix (their component fields are in microseconds, not milliseconds); their step times are valid. Billed GPU time of the v2 8-GPU run: container 194 s x 8 GPUs x $3.95/h = $1.71 at the 3.95 USD/h table rate (about $2.15 at the 4.99 USD/h H200 rate currently published by Modal; the file's `est_cost_usd` counts 970 s of queueing and is not a bill); the v2 smoke run $0.20.
