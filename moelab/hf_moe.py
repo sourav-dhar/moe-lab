@@ -5,8 +5,14 @@ the model's outputs are bit-identical with and without them (tested on a tiny ra
 intervention: it deletes experts the way a pruned checkpoint would, by removing their router rows (their logits become -inf
 before the softmax), so the remaining experts share the probability mass and the top-k is taken among them.
 
-A model family is one entry in ``FAMILIES``: how to find its MoE blocks, and how to read / rebuild its gate's output.
-Adding a family means adding one ``Family``; nothing else in this file or in the Modal driver changes.
+A model family is one entry in ``FAMILIES``: how to find its MoE blocks, how to read / rebuild its gate's output, how to read
+the experts' call arguments and how to compute one routed expert's output (for the REAP score).  Adding a family means adding
+one ``Family``; nothing else in this file or in the Modal driver changes.  Layouts that differ (a shared expert, which is not
+a routed expert and so is never scored; quantised fused expert tensors; another call signature) are handled inside the
+family's own functions.
+
+Hook order: ``Pruner`` must be attached before ``Recorder`` (the recorder then sees the pruned routing).  Attaching a Pruner
+while a Recorder is already attached raises ``RuntimeError``.
 
 Definitions used by the summaries (counts[l, e] = (token, expert) assignments received by expert e in layer l)
     MaxVio   (max_e count - mean_e count) / mean_e count, over the whole sample (0 = perfectly even)
@@ -32,6 +38,10 @@ class Family:
     block_classes: tuple          # class names of the sparse MoE blocks
     parse: Callable               # (gate_output) -> (logits [N,E], weights [N,k], idx [N,k])
     reroute: Callable             # (gate, logits [N,E], keep [E] bool) -> same triple, with experts where ~keep removed
+    expert_out: Callable = None   # (experts_module, x [n,d], e) -> [n,d]: routed expert e's output, before the gate weight
+    expert_args: Callable = None  # (positional args of experts.forward) -> (x [N,d], idx [N,k], w [N,k]); default: first three
+    gate_of: Callable = None      # (moe block) -> its router module; default block.gate
+    experts_of: Callable = None   # (moe block) -> its routed-experts module; default block.experts
 
 
 def _olmoe_parse(out):
@@ -48,7 +58,27 @@ def _olmoe_reroute(gate, logits, keep):
     return logits, w.to(logits.dtype), idx
 
 
-FAMILIES = {'olmoe': Family('olmoe', ('OlmoeSparseMoeBlock',), _olmoe_parse, _olmoe_reroute)}
+def fused_expert_out(ex, x, e):
+    """Routed expert ``e`` of a fused-tensor experts module (gate_up_proj [E, 2I, d], down_proj [E, d, I], act_fn).  A block-FP8
+    module (as in released FP8 checkpoints: ``*_scale_inv`` tensors, ``linear`` and ``_apply_gate`` methods) is computed through
+    its own quantised linear, so the score is that of the checkpoint as served."""
+    if hasattr(ex, 'gate_up_proj_scale_inv'):
+        h = ex._apply_gate(ex.linear(x, ex.gate_up_proj[e], ex.gate_up_proj_scale_inv[e]))
+        return ex.linear(h, ex.down_proj[e], ex.down_proj_scale_inv[e])
+    g, u = F.linear(x, ex.gate_up_proj[e]).chunk(2, dim=-1)
+    return F.linear(ex.act_fn(g) * u, ex.down_proj[e])
+
+
+FAMILIES = {'olmoe': Family('olmoe', ('OlmoeSparseMoeBlock',), _olmoe_parse, _olmoe_reroute, expert_out=fused_expert_out)}
+# Qwen4 MoE: same router contract as OLMoE (softmax over all experts, top-k, optional renormalisation); the block adds a
+# shared expert (+ sigmoid gate) outside ``experts``, so scoring the routed experts never touches it.
+_QWEN4 = Family('qwen4_moe', ('Qwen4MoeTextSparseMoeBlock',), _olmoe_parse, _olmoe_reroute, expert_out=fused_expert_out)
+FAMILIES['qwen4_moe'] = _QWEN4
+FAMILIES['qwen4_moe_text'] = _QWEN4
+
+
+def _first3(args):
+    return args[0], args[1], args[2]
 
 
 def family_of(model):
@@ -57,11 +87,21 @@ def family_of(model):
 
 def blocks(model):
     fam = family_of(model)
-    return [m for m in model.modules() if type(m).__name__ in fam.block_classes]
+    found = [m for m in model.modules() if type(m).__name__ in fam.block_classes]
+    if not found:
+        raise RuntimeError(f"no MoE block found in {type(model).__name__}: looked for classes {fam.block_classes} "
+                           f"(family '{fam.name}'); check Family.block_classes against the installed transformers version")
+    return found
 
 
 def gates(model):
-    return [b.gate for b in blocks(model)]
+    of = family_of(model).gate_of or (lambda b: b.gate)
+    return [of(b) for b in blocks(model)]
+
+
+def experts(model):
+    of = family_of(model).experts_of or (lambda b: b.experts)
+    return [of(b) for b in blocks(model)]
 
 
 def n_experts_topk(model):
@@ -112,6 +152,13 @@ class Recorder(_Hooked):
     def attach(self):
         for l, g in enumerate(gates(self.model)):
             self.handles.append(g.register_forward_hook(lambda m, a, out, l=l: self._see(l, out)))
+            g._moelab_recorders = getattr(g, '_moelab_recorders', 0) + 1
+
+    def __exit__(self, *exc):
+        for g in gates(self.model):
+            if getattr(g, '_moelab_recorders', 0):
+                g._moelab_recorders -= 1
+        super().__exit__(*exc)
 
     @torch.no_grad()
     def _see(self, l, out):
@@ -122,7 +169,11 @@ class Recorder(_Hooked):
         p = F.softmax(logits.float(), dim=-1)
         self.ent[l] += float(-(p * torch.log(p.clamp_min(1e-30))).sum())
         self.tokens[l] += N
-        B, T = self.shape if self.shape and self.shape[0] * self.shape[1] == N else (1, N)
+        if self.shape is None:                      # no set_shape: the batch is taken as one sequence
+            B, T = 1, N
+        else:
+            B, T = self.shape
+            assert B * T == N, f'set_shape{self.shape} does not match the {N} tokens routed in layer {l}'
         t1 = idx[:, 0].reshape(B, T)
         self.rep[l] += int((t1[:, 1:] == t1[:, :-1]).sum())
         self.pairs[l] += B * (T - 1)
@@ -153,16 +204,15 @@ class ReapScorer(_Hooked):
         self.n = torch.zeros(L, self.E, dtype=torch.float64)
 
     def attach(self):
-        for l, b in enumerate(blocks(self.model)):
-            self.handles.append(b.experts.register_forward_pre_hook(lambda m, a, l=l: self._see(l, m, a)))
+        for l, ex in enumerate(experts(self.model)):
+            self.handles.append(ex.register_forward_pre_hook(lambda m, a, l=l: self._see(l, m, a)))
 
     @torch.no_grad()
     def _see(self, l, ex, args):
-        x, idx, w = args
+        x, idx, w = (self.fam.expert_args or _first3)(args)
         for e in torch.unique(idx).tolist():
             tok, pos = torch.where(idx == e)
-            g, u = F.linear(x[tok], ex.gate_up_proj[e]).chunk(2, dim=-1)
-            out = F.linear(ex.act_fn(g) * u, ex.down_proj[e])
+            out = self.fam.expert_out(ex, x[tok], e)
             self.sum[l, e] += float((w[tok, pos].float() * out.float().norm(dim=-1)).sum())
             self.n[l, e] += len(tok)
 
@@ -180,6 +230,9 @@ class Pruner(_Hooked):
         assert self.keep.shape[0] == len(gates(model))
 
     def attach(self):
+        for g in gates(self.model):
+            if getattr(g, '_moelab_recorders', 0):
+                raise RuntimeError('attach Pruner before Recorder: a Recorder already attached would record the unpruned routing')
         for l, g in enumerate(gates(self.model)):
             self.handles.append(g.register_forward_hook(lambda m, a, out, l=l: self._route(l, m, out)))
 
@@ -217,7 +270,7 @@ def run_batches(model, seqs, batch=8, rec=None, dev=None):
         x = seqs[i:i + batch].to(dev)
         if rec is not None:
             rec.set_shape(*x.shape)
-        model(x)
+        model(x, use_cache=False)
 
 
 @torch.no_grad()
@@ -227,7 +280,7 @@ def nll(model, seqs, batch=8, dev=None):
     tot, n = 0.0, 0
     for i in range(0, len(seqs), batch):
         x = seqs[i:i + batch].to(dev)
-        lg = model(x).logits[:, :-1].float()
+        lg = model(x, use_cache=False).logits[:, :-1].float()
         tot += float(F.cross_entropy(lg.reshape(-1, lg.shape[-1]), x[:, 1:].reshape(-1), reduction='sum'))
         n += x[:, 1:].numel()
     return tot, n
