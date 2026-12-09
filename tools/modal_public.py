@@ -66,7 +66,7 @@ def study(smoke: bool = False):
     t0 = time.time()
     n_calib, n_eval = (4, 16) if smoke else (CALIB_SEQ, EVAL_SEQ)
     tok = AutoTokenizer.from_pretrained(MODEL)
-    model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.bfloat16).cuda().eval()
+    model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.bfloat16, experts_implementation='eager').cuda().eval()
     cache.commit()
     gpu = torch.cuda.get_device_name(0)
     seqs_np, sample = build_sample(tok, n_calib + n_eval, SEQ)
@@ -77,7 +77,7 @@ def study(smoke: bool = False):
     E, k = hf_moe.n_experts_topk(model)
     L = len(hf_moe.gates(model))
     out = {'model': MODEL, 'revision': getattr(model.config, '_commit_hash', None), 'family': hf_moe.family_of(model).name,
-           'gpu': gpu, 'dtype': 'bfloat16', 'torch': torch.__version__, 'transformers': transformers.__version__,
+           'gpu': gpu, 'dtype': 'bfloat16', 'torch': str(torch.__version__), 'transformers': transformers.__version__,
            'layers': L, 'experts': E, 'top_k': k, 'smoke': smoke, 'sample': sample, 'timing_s': {}}
     out['timing_s']['setup'] = time.time() - t0
 
@@ -129,6 +129,10 @@ def study(smoke: bool = False):
     out['reap_calibration'] = {'score': reap.tolist(), 'assignments': reap_n.astype(int).tolist(), 'definition':
                                'mean over calibration tokens routed to the expert of gate weight x L2 norm of the expert output'}
     out['calibration_counts'] = calib_counts.tolist()
+    out = json.loads(json.dumps(out))                  # plain JSON types only
+    Path('/cache/results').mkdir(exist_ok=True)
+    Path(f'/cache/results/{"smoke" if smoke else "full"}.json').write_text(json.dumps(out))
+    cache.commit()
     return out
 
 
