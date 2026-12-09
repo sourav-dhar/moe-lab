@@ -195,7 +195,7 @@ def verdict_v2():
     flip = [(n, d(n, 'orig_mass', '2') - d(n, 'renorm', '2')) for n in two]
     w("- **#27a denominators:** orig_mass minus renorm at k'=2: " + ', '.join(f'{n} {v:+.3f}' for n, v in flip) +
       ". No consistent winner (sign differs across arms and across the aux-1e-3 seeds; magnitudes beyond 0.09 only on bal-bias-s1): inconclusive. "
-      f"`none` is far worse (+{min(d(n, 'none', '8') for n in two):.2f} already at k'=8 because the models were trained with normalised, scaled weights).")
+      f"`none` is far worse (+{min(d(n, 'none', '8') for n in two):.2f} to +{max(d(n, 'none', '8') for n in two):.2f} already at k'=8 because the models were trained with normalised, scaled weights).")
     # quant
     ql = [(v - qs2[n]['baseline']) for n in qs2 for k, v in qs2[n]['loss'].items() if k.startswith('int8')]
     q4 = [(v - qs2[n]['baseline']) for n in qs2 for k, v in qs2[n]['loss'].items() if not k.startswith('int8')]
