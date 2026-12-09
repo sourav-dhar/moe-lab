@@ -9,7 +9,10 @@ Every design choice is a field of ``MoECfg``:
                    norm_topk=False keeps the raw scores, as Switch Transformer does for top-1: with renormalisation a
                    top-1 weight is always exactly 1, so the router gets no gradient from the language loss at all
     d_shared       width of an always-on shared expert, 0 = none (DeepSeekMoE)
-    balance        'none' | 'aux' (Switch loss) | 'bias' (auxiliary-loss-free, DeepSeek-V3)
+    balance        'none' | 'aux' (Switch loss) | 'bias' (auxiliary-loss-free, DeepSeek-V3) | 'quantile' (per-batch solve)
+    bias_update    'sign' (DeepSeek-V3, default) | 'linear' (step proportional to the relative load error), balance='bias'
+    quantile_ema   balance='quantile': EMA factor on the thresholds across steps, 0 = use each batch's own solve
+    force_even     control: random router logits, so loads are even by construction (throughput ceiling, not a model)
     aux_scope      0 = count load over the whole batch, g = over groups of g sequences (Qwen global-batch balancing)
     seq_aux        DeepSeek-V3's small sequence-level loss, used next to the bias
     z_loss         ST-MoE router z-loss
@@ -49,6 +52,10 @@ class MoECfg:
     aux_window: int = 1             # >1: load fractions f_i counted over the last W forward passes (global-batch balancing)
     seq_aux: float = 1e-4
     bias_gamma: float = 1e-3
+    bias_update: str = 'sign'
+    quantile_ema: float = 0.0
+    quantile_iters: int = 20
+    force_even: bool = False
     z_loss: float = 0.0
     capacity_factor: float = 0.0
     router_fp32: bool = True
@@ -94,6 +101,22 @@ def _switch_loss(Pn, idx, E, k):
     return E * (f * Pn.mean(1)).sum(-1).mean()
 
 
+def quantile_bias(scores, k, iters=20):
+    """Per-batch quantile balancing (Exact Quantile Balancing, 2609.28053): thresholds beta [E] such that top-k of
+    (scores - beta) gives every expert about N*k/E assignments.  Alternates
+        alpha_t = (k+1)-th largest of (s_t - beta) over experts      (token's selection threshold)
+        beta_i  = (N*k/E + 1)-th largest of (s_ti - alpha_t) over tokens
+    The fixed point is the even-load solution; ``iters`` alternations leave a small residual (measured, not assumed).
+    Returns beta centred to mean 0.  N*k/E is rounded down when not integral."""
+    N, E = scores.shape
+    ct = min(N - 1, (N * k) // E)
+    beta = torch.zeros(E, device=scores.device, dtype=scores.dtype)
+    for _ in range(iters):
+        alpha = (scores - beta).topk(k + 1, dim=-1).values[:, -1:]
+        beta = (scores - alpha).sort(0, descending=True).values[ct]
+    return beta - beta.mean()
+
+
 def grouped_mm_ok(device) -> bool:
     if device.type != 'cuda' or not hasattr(torch, '_grouped_mm'):
         return False
@@ -114,6 +137,8 @@ class MoE(nn.Module):
         s.c, s.C = c, C
         E, h = c.n_experts, c.d_expert
         assert c.n_group > 0 or c.topk_group == 0, 'topk_group needs n_group > 0'
+        if c.bias_update not in ('sign', 'linear'):
+            raise ValueError(f"bias_update must be 'sign' or 'linear', got {c.bias_update!r}")
         if c.router == 'hash' and c.n_group:
             raise ValueError("router='hash' does not support group-limited routing (n_group > 0)")
         if c.n_group:
@@ -166,7 +191,10 @@ class MoE(nn.Module):
             z = xf.new_zeros(xf.shape[0], E)
             return z, z, idx, xf.new_full(idx.shape, c.route_scale / k)
         dt = xf.device.type
-        if c.router_fp32:
+        if c.force_even:
+            logits = torch.randn(xf.shape[0], E, device=xf.device, dtype=torch.float32)
+            scores = logits.softmax(-1) if c.score == 'softmax' else torch.sigmoid(logits)
+        elif c.router_fp32:
             with torch.autocast(dt, enabled=False):
                 logits = F.linear(xf.float() if xf.dtype != torch.float64 else xf, s.router.to(
                     torch.float64 if xf.dtype == torch.float64 else torch.float32))
@@ -177,6 +205,12 @@ class MoE(nn.Module):
                 sb = lb.softmax(-1) if c.score == 'softmax' else torch.sigmoid(lb)
             logits, scores = lb.float(), sb.float()
         # the bias only moves under balance='bias'; otherwise it holds the upcycling tie-break (or zeros)
+        if c.balance == 'quantile' and s.training and not c.force_even:
+            with torch.no_grad():                    # the thresholds live in s.bias (= -beta), so eval reuses the last ones
+                new = -quantile_bias(scores.detach(), k, c.quantile_iters)
+                if c.quantile_ema > 0:
+                    new = c.quantile_ema * s.bias.to(new.dtype) + (1 - c.quantile_ema) * new
+                s.bias.copy_(new - new.mean())
         sel = scores.detach() + s.bias.to(scores.dtype)
         if s.training and s.prob_tau > 0:
             u = torch.rand_like(logits).clamp_(1e-9, 1 - 1e-9)
@@ -344,7 +378,8 @@ class MoE(nn.Module):
         c = s.c
         if c.balance == 'bias' and c.router != 'hash' and c.bias_gamma > 0 and s.step_counts.sum() > 0:
             cnt = s.step_counts
-            s.bias += c.bias_gamma * torch.sign(cnt.mean() - cnt)
+            err = cnt.mean() - cnt
+            s.bias += c.bias_gamma * (torch.sign(err) if c.bias_update == 'sign' else err / cnt.mean())
         s.step_counts.zero_()
 
     @torch.no_grad()
