@@ -786,6 +786,154 @@ function guide() {
   }
 }
 
+/* ------------------------------------------------------------------ 08 Part II: phase-2 studies (docs/phase2.js, built by tools/export_phase2.py) */
+function phase2() {
+  const P = window.MOELAB_P2, host = $('#p2-body'); if (!P || !host) return;
+  const TR = P.train, EPD = P.ep, ST = P.studies, TH = P.rule.threshold;
+  const S0 = 'var(--p2-a)', S1 = 'var(--p2-b)';
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const chip = v => `<span class="p2-chip ${v}">${v}</span>`;
+  const panel = (id, title, sub, cap) => `<div class="panel"><h3>${title}</h3><div class="sub">${sub}</div><div class="p2-leg" id="${id}-lg"></div><div class="chart p2-chart" id="${id}"></div><p class="p2-cap">${cap || ''}</p></div>`;
+  const svgOf = (h, W, H, label) => { h.innerHTML = ''; return el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': label }, h); };
+  const txt = (svg, x, y, s, o = {}) => { const t = el('text', Object.assign({ x, y }, o), svg); t.textContent = s; return t; };
+  const mark = (svg, shape, x, y, cls, r, title) => {   // circle = seed 0, diamond = seed 1 (shape carries the seed as well as colour)
+    const m = shape === 1 ? el('path', { d: `M${x} ${y - r - 1}L${x + r + 1} ${y}L${x} ${y + r + 1}L${x - r - 1} ${y}Z`, class: cls }, svg) : el('circle', { cx: x, cy: y, r, class: cls }, svg);
+    if (title) { const t = el('title', {}, m); t.textContent = title; } return m;
+  };
+
+  /* --- Δ val per arm, both seeds, with the ±0.09 band */
+  function dvalChart(h) {
+    const groups = [['gb', 'Global-batch (#8), vs W=1', ['w8', 'w64']], ['group', 'Group-limited (#9), vs unlimited', ['m4', 'm2', 'm1']], ['hash', 'Hash routing (#10), vs learned', ['hash']],
+      ['gran', 'Granularity (#17), vs 64 × 128', ['e8', 'e16', 'e32', 'e128', 'e256']], ['shared', 'Shared expert (#18)', ['rs1', 'rs2p5']], ['densefirst', 'Dense-first (#19)', ['df1', 'df3', 'dfalt']]];
+    const rows = []; groups.forEach(([k, t, arms]) => { rows.push({ head: t }); arms.forEach(a => rows.push({ k, a, label: TR[k].arms[a].label, d: TR[k].arms[a].dval, v: TR[k].arms[a].loss_verdict })); });
+    const W = 700, rh = 24, m = { l: 190, r: 20, t: 8, b: 48 }, H = m.t + m.b + rh * rows.length, lo = -0.2, hi = 0.5;
+    const X = v => m.l + (W - m.l - m.r) * (v - lo) / (hi - lo);
+    const svg = svgOf(h, W, H, 'Change in validation loss against the baseline for every phase-2 arm, two seeds each, with the plus and minus 0.09 band');
+    el('rect', { x: X(-TH), y: m.t, width: X(TH) - X(-TH), height: H - m.t - m.b, class: 'p2-band' }, svg);
+    txt(svg, X(0), H - m.b - 5, '|Δval| ≤ 0.09: not counted', { 'text-anchor': 'middle', class: 'p2-bandtxt' });
+    [-0.2, -0.1, 0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach(v => { el('line', { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, class: 'gl' }, svg); txt(svg, X(v), H - m.b + 15, (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1), { 'text-anchor': 'middle' }); });
+    txt(svg, m.l, H - 20, 'Δ validation loss vs the baseline of the same seed (right = worse)', { 'text-anchor': 'start' });
+    el('line', { x1: X(0), x2: X(0), y1: m.t, y2: H - m.b, class: 'p2-zero' }, svg);
+    rows.forEach((r, i) => {
+      const y = m.t + i * rh + rh / 2;
+      if (r.head) { txt(svg, 4, y + 4, r.head, { class: 'p2-head' }); return; }
+      txt(svg, m.l - 8, y + 4, r.label, { 'text-anchor': 'end' });
+      if (r.d.length > 1) el('line', { x1: X(r.d[0]), x2: X(r.d[1]), y1: y, y2: y, class: 'p2-link' }, svg);
+      r.d.forEach((d, s) => mark(svg, s, X(d), y, 's' + s, 5, `${r.label}, seed ${s}: Δval ${sgn(d, 3)}`));
+      if (r.d.length > 1) txt(svg, W - m.r + 2, y + 4, r.v === 'inconclusive' ? '' : r.v, { 'text-anchor': 'end', class: 'p2-v ' + r.v });
+    });
+    const lg = el('g', {}, svg), lx = W - 170; mark(lg, 0, lx, H - 24, 's0', 5); txt(lg, lx + 10, H - 20, 'seed 0'); mark(lg, 1, lx + 70, H - 24, 's1', 5); txt(lg, lx + 80, H - 20, 'seed 1');
+  }
+
+  /* --- categorical chart: kind 'bars' (grouped), 'stack', 'line' */
+  function catChart(id, o) {
+    const h = $('#' + id); if (!h) return;
+    const W = o.w || 640, H = o.h || 280, m = Object.assign({ l: 52, r: 12, t: 12, b: o.twoLine ? 52 : 38 }, o.m || {});
+    const svg = svgOf(h, W, H, o.aria);
+    const n = o.cats.length;
+    const tops = o.kind === 'stack' ? o.cats.map((_, i) => o.series.reduce((s, x) => s + (x.vals[i] || 0), 0)) : o.series.flatMap(s => s.vals).filter(v => v != null);
+    let y0 = o.ymin != null ? o.ymin : Math.min(0, ...tops), y1 = o.ymax != null ? o.ymax : Math.max(...tops) * 1.08;
+    const Y = v => H - m.b - (H - m.t - m.b) * (v - y0) / (y1 - y0 || 1), bw = (W - m.l - m.r) / n;
+    nice(y0, y1, o.yn || 5).forEach(v => { el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: 'gl' }, svg); txt(svg, m.l - 6, Y(v) + 3.5, (o.yfmt || (x => +x.toPrecision(4)))(v), { 'text-anchor': 'end' }); });
+    (o.hlines || []).forEach(l => { el('line', { x1: m.l, x2: W - m.r, y1: Y(l.y), y2: Y(l.y), class: 'p2-thr' }, svg); txt(svg, W - m.r - 2, Y(l.y) - 4, l.label, { 'text-anchor': 'end', class: 'p2-bandtxt' }); });
+    o.cats.forEach((c, i) => { const lines = Array.isArray(c) ? c : [c]; lines.forEach((s, j) => txt(svg, m.l + bw * (i + 0.5), H - m.b + 15 + 13 * j, s, { 'text-anchor': 'middle' })); });
+    if (o.ylabel) txt(svg, 12, (H - m.b + m.t) / 2, o.ylabel, { 'text-anchor': 'middle', transform: `rotate(-90 12 ${(H - m.b + m.t) / 2})` });
+    const ns = o.series.length;
+    o.series.forEach((s, si) => {
+      if (o.kind === 'line') {
+        const pts = s.vals.map((v, i) => v == null ? null : [m.l + bw * (i + 0.5), Y(v), v]);
+        const d = pts.filter(Boolean).map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join('');
+        el('path', { d, class: 'p2-ln ' + s.cls, fill: 'none' }, svg);
+        pts.forEach((p, i) => { if (p) mark(svg, s.shape || 0, p[0], p[1], (s.hollow && s.hollow[i] ? 'p2-hollow ' : '') + s.cls, 5, `${s.name}, ${o.cats[i]}: ${(o.valfmt || (x => x))(p[2])}`); });
+      } else if (o.kind === 'bars') {
+        const gw = bw * 0.78 / ns;
+        s.vals.forEach((v, i) => { if (v == null) return; const x = m.l + bw * i + bw * 0.11 + gw * si, base = o.base != null ? o.base : 0;
+          const r = el('rect', { x, y: Math.min(Y(v), Y(base)), width: gw - 1.5, height: Math.max(1, Math.abs(Y(v) - Y(base))), class: 'p2-bar ' + s.cls }, svg);
+          const t = el('title', {}, r); t.textContent = `${s.name}, ${Array.isArray(o.cats[i]) ? o.cats[i].join(' ') : o.cats[i]}: ${(o.valfmt || (x => x))(v)}`;
+          if (o.labels) txt(svg, x + gw / 2 - 0.75, Y(v) - 4, o.labels(v), { 'text-anchor': 'middle', class: 'p2-val' }); });
+      } else {
+        o.cats.forEach((_, i) => { const x = m.l + bw * i + bw * 0.16, w = bw * 0.68; let acc = 0; for (let k = 0; k < si; k++) acc += o.series[k].vals[i] || 0;
+          const v = s.vals[i] || 0; if (v <= 0 || acc >= y1) return;
+          const r = el('rect', { x, y: Y(Math.min(acc + v, y1)), width: w, height: Math.max(0, Y(acc) - Y(Math.min(acc + v, y1))), class: 'p2-bar ' + s.cls }, svg);
+          const t = el('title', {}, r); t.textContent = `${s.name}, ${Array.isArray(o.cats[i]) ? o.cats[i].join(' ') : o.cats[i]}: ${v.toFixed(1)} ms`; });
+      }
+    });
+    if (o.kind === 'stack') o.cats.forEach((_, i) => txt(svg, m.l + bw * (i + 0.5), Y(Math.min(tops[i], y1)) - 4, tops[i].toFixed(0) + (tops[i] > y1 ? ' ↑' : ''), { 'text-anchor': 'middle', class: 'p2-val' }));
+    const lg = $('#' + id + '-lg'); if (lg) lg.innerHTML = o.series.map(s => `<span><svg width="14" height="12" aria-hidden="true">${o.kind === 'line' ? `<circle cx="7" cy="6" r="4" class="${s.cls}"/>` : `<rect width="14" height="12" rx="2" class="p2-bar ${s.cls}"/>`}</svg>${esc(s.name)}</span>`).join('');
+  }
+
+  /* --- markup */
+  const sbRows = P.scoreboard.map(r => `<tr><td style="text-align:left;white-space:normal">${esc(r.question)}</td><td class="mono">${esc(r.issue)}</td><td>${chip(r.verdict)}</td><td style="text-align:left;white-space:normal">${esc(r.headline)}</td></tr>`).join('');
+  host.innerHTML = `
+    <div class="tbl p2-sb"><table><caption class="p2-capt">Scoreboard: every phase-2 question under one pass rule. ${esc(P.rule.text)}</caption>
+      <thead><tr><th style="text-align:left">question</th><th>issue</th><th>verdict</th><th style="text-align:left">headline</th></tr></thead><tbody>${sbRows}</tbody></table></div>
+    <h3 class="p2-h">Training studies: loss against the baseline</h3>
+    <div class="panel"><h3>Δ validation loss, both seeds</h3><div class="sub">Each row is one arm, 30M tokens, 64 experts unless stated. Circle = seed 0, diamond = seed 1. Dots inside the shaded band are not counted. Training GPU: H100 80GB; the 128- and 256-expert arms and <code>df-alt</code> seed 1 ran on an H200 (loss is unaffected).</div><div class="chart p2-chart" id="p2-dval"></div></div>
+    <div class="grid2" style="margin-top:18px">
+      ${panel('p2-gpt', 'Group-limited routing: GPUs per token', 'Mean distinct GPUs a token goes to (8-GPU simulation, contiguous placement). Baseline from seed 1 (seed 0 has no checkpoint).', 'm=2 gives 2.7× fewer GPUs per token at +0.24 loss: a loss that counts.')}
+      ${panel('p2-mib', 'Group-limited routing: modelled all-to-all', 'MiB per 1,024-token sequence from <code>theory.all_to_all_bytes</code> with k replaced by the measured GPUs per token. Modelled, not measured.', '')}
+      ${panel('p2-hash', 'Hash routing against the learned router', 'Tokens per second, H100 80GB, both seeds. Hash is 2.4–2.8× faster but 0.045–0.070 worse in loss (not counted).', '')}
+      ${panel('p2-gb', 'Global-batch balancing: transient imbalance', 'Peak layer-averaged MaxVio between 3M and 27M tokens, by balancing window W. A longer window leaves the router unbalanced for longer; final loss does not move.', '')}
+      ${panel('p2-gbe', 'Global-batch balancing: in-sequence entropy', 'Mean over layers of how evenly one sequence uses its experts (1 = uniform), by window W. Seed 0 and seed 1.', '')}
+      ${panel('p2-gran', 'Granularity: throughput against expert count', 'Tokens per second, seeds 0 and 1. Hollow points ran on an H200 with activation recompute and a chunked LM head: not comparable with the H100 points.', '')}
+    </div>
+    <h3 class="p2-h" id="p2-ep-h">Real expert parallelism: measured on 8 GPUs</h3>
+    <p class="lede" style="margin-bottom:14px">Measured on 8 × ${esc(EPD.device)} (requested as H100; the node reports H200), one node, freshly initialised layers on random token ids, no trained checkpoint. Section 6's earlier numbers are <b>simulated</b> and stay as they were.</p>
+    <div class="grid2">
+      ${panel('p2-ep-s', 'Step time, small shape (12 × 384 tokens per GPU)', 'Milliseconds per step, EP = 1, 2, 4, 8, balanced and collapsed routing. Orange and red = all-to-all. Bars above 200 ms are clipped (↑).', 'Collapsed routing makes the all-to-all about half of the step at EP = 8.')}
+      ${panel('p2-ep-l', 'Step time, large shape (8 × 1,024 tokens per GPU)', 'Same layout. The model fits on one GPU, so EP = 1 is already as fast as EP = 8 when balanced. Bars above 200 ms are clipped (↑) and labelled with the true value.', '')}
+      ${panel('p2-ov', 'Overlap off vs on (v2 re-measurement, balanced)', 'Mean of 3 interleaved repeats, ms per step. Overlap is slower in every pair; the backward all-to-alls are not overlapped.', '')}
+      ${panel('p2-ovr', 'Overlap on / off step-time ratio, v1 and v2', 'Above 1 = overlap made the step slower. v1 is the single run before the review fix, v2 the re-measurement.', '')}
+    </div>
+    <h3 class="p2-h">Placement and serving (evaluation on ${esc(ST.gpu)}; nothing here is a speed measurement)</h3>
+    <div class="grid2">
+      ${panel('p2-pl', 'Expert placement, 8 GPUs: max / mean GPU load', 'Bars start at 1.00 (perfect). Fitted on the same domain or on another.', 'Greedy cuts the same-domain excess 2.5–5.7×; under a domain shift only 1.0–2.0×.')}
+      ${panel('p2-k', "Serving with fewer experts (k')", "Δ val loss against k' = 8, renormalised weights, 2M held-out tokens, five checkpoints. Dashed line = 0.09.", '')}
+      ${panel('p2-q', 'Fake-quantised weights', 'Δ val loss against the unquantised model (group size 32). Dashed line = 0.09: every point is far below it.', '')}
+      ${panel('p2-fl', 'Routing flips', 'Share of tokens whose top-8 set differs from the fp32-router, batch-16 reference. The other dispatch backend flips 0%.', 'Flips are real but move held-out loss by at most 0.0002.')}
+    </div>`;
+
+  /* --- draw */
+  dvalChart($('#p2-dval'));
+  const G = TR.group, order = ['m4', 'm2', 'm1'];
+  catChart('p2-gpt', { kind: 'bars', cats: ['unlimited', 'm = 4', 'm = 2', 'm = 1'], series: [{ name: 'GPUs per token', cls: 'c0', vals: [G.baseline.gpus_per_token[0], ...order.map(a => G.arms[a].gpus_per_token[0])] }], ymin: 0, ymax: 6.2, h: 240, yfmt: v => v.toFixed(0), labels: v => v.toFixed(2), aria: 'GPUs per token by group limit' });
+  catChart('p2-mib', { kind: 'bars', cats: ['unlimited', 'm = 4', 'm = 2', 'm = 1'], series: [{ name: 'MiB per sequence', cls: 'c1', vals: [G.baseline.a2a_mib[0], ...order.map(a => G.arms[a].a2a_mib[0])] }], ymin: 0, ymax: 200, h: 240, yfmt: v => v.toFixed(0), labels: v => v.toFixed(0), aria: 'Modelled all-to-all MiB by group limit' });
+  const H = TR.hash;
+  catChart('p2-hash', { kind: 'bars', cats: ['learned (bal-bias)', 'hash'], series: [0, 1].map(s => ({ name: 'seed ' + s, cls: 's' + s, vals: [H.baseline.seeds[s].tok_s, H.arms.hash.seeds[s].tok_s] })), ymin: 0, h: 240, yfmt: v => Math.round(v / 1000) + 'k', labels: v => Math.round(v / 1000) + 'k', valfmt: v => Math.round(v).toLocaleString() + ' tok/s', aria: 'Tokens per second, hash vs learned routing' });
+  const GB = TR.gb, wk = ['bal-aux-1e-3', 'bal-gb-w8', 'bal-gb-w64'];
+  catChart('p2-gb', { kind: 'bars', cats: ['W = 1', 'W = 8', 'W = 64'], series: [0, 1].map(s => ({ name: 'seed ' + s, cls: 's' + s, vals: wk.map(n => GB.transient[n + (s ? '-s1' : '')].maxvio_peak) })), ymin: 0, h: 240, yfmt: v => v.toFixed(0), labels: v => v.toFixed(1), aria: 'Peak MaxVio during training by balancing window' });
+  catChart('p2-gbe', { kind: 'line', cats: ['W = 1', 'W = 8', 'W = 64'], series: [0, 1].map(s => ({ name: 'seed ' + s, cls: 's' + s, shape: s, vals: [GB.baseline.scope[s], GB.arms.w8.scope[s], GB.arms.w64.scope[s]] })), ymin: 0.95, ymax: 0.975, h: 240, yfmt: v => v.toFixed(3), valfmt: v => v.toFixed(4), aria: 'In-sequence expert entropy by balancing window', m: { l: 58 } });
+  const GR = TR.gran, ge = ['e8', 'e16', 'e32', 'e64', 'e128', 'e256'], gv = (s) => ge.map(a => a === 'e64' ? GR.baseline.seeds[s].tok_s : GR.arms[a].seeds[s].tok_s);
+  catChart('p2-gran', { kind: 'line', cats: ['8 × 1024', '16 × 512', '32 × 256', '64 × 128', '128 × 64', '256 × 32'], series: [0, 1].map(s => ({ name: 'seed ' + s, cls: 's' + s, shape: s, vals: gv(s), hollow: ge.map(a => a === 'e128' || a === 'e256') })), ymin: 0, h: 260, yfmt: v => Math.round(v / 1000) + 'k', valfmt: v => Math.round(v).toLocaleString() + ' tok/s', aria: 'Throughput against expert count', m: { l: 48 } });
+
+  /* EP step breakdown */
+  const rowsEP = (sh) => { const cats = [], pick = []; [1, 2, 4, 8].forEach(e => ['even', 'collapsed'].forEach(rt => { cats.push([`EP ${e}`, rt === 'even' ? 'balanced' : 'collapsed']); pick.push(EPD.rows[`${sh}_ep${e}_${rt}`]); })); return { cats, pick }; };
+  const stackSeries = pick => [
+    { name: 'forward (compute)', cls: 'c0', vals: pick.map(r => r.forward - r.a2a_fwd) }, { name: 'all-to-all forward', cls: 'c3', vals: pick.map(r => r.a2a_fwd) },
+    { name: 'backward (compute)', cls: 'c2', vals: pick.map(r => r.backward - r.a2a_bwd) }, { name: 'all-to-all backward', cls: 'c4', vals: pick.map(r => r.a2a_bwd) },
+    { name: 'gradient sync', cls: 'c5', vals: pick.map(r => r.grad_sync) }, { name: 'optimizer', cls: 'c6', vals: pick.map(r => r.optimizer) }];
+  [['p2-ep-s', 'tier0'], ['p2-ep-l', 'large']].forEach(([id, sh]) => { const { cats, pick } = rowsEP(sh); catChart(id, { kind: 'stack', cats, twoLine: true, series: stackSeries(pick), ymin: 0, ymax: 200, h: 300, yfmt: v => v, aria: `Step-time breakdown, ${sh} shape, EP 1 to 8, balanced and collapsed routing`, m: { l: 40 } }); });
+  const ovk = ['tier0_ep4', 'tier0_ep8', 'large_ep4', 'large_ep8'], ovl = ['small', 'small', 'large', 'large'];
+  const ovCats = [], ovPick = []; ovk.forEach((k, i) => ['comp_off', 'comp_on'].forEach(c => { ovCats.push([`${ovl[i]} EP ${k.slice(-1)}`, c === 'comp_off' ? 'off' : 'on']); ovPick.push(EPD.overlap_v2[k][c]); }));
+  catChart('p2-ov', { kind: 'stack', cats: ovCats, twoLine: true, series: [
+    { name: 'forward', cls: 'c0', vals: ovPick.map(r => r.forward) }, { name: 'backward', cls: 'c2', vals: ovPick.map(r => r.backward) }, { name: 'gradient sync + optimizer', cls: 'c5', vals: ovPick.map(r => r.grad_sync + r.optimizer) }],
+    ymin: 0, h: 300, yfmt: v => v, aria: 'Step time with overlap off and on', m: { l: 40 } });
+  catChart('p2-ovr', { kind: 'bars', cats: ['small EP 4', 'small EP 8', 'large EP 4', 'large EP 8'], series: [{ name: 'v1 (1 run)', cls: 's0', vals: ovk.map(k => EPD.overlap_v2[k].v1_ratio) }, { name: 'v2 (median of 3)', cls: 's1', vals: ovk.map(k => EPD.overlap_v2[k].ratio) }], ymin: 0.8, ymax: 1.7, base: 1, h: 280, yfmt: v => v.toFixed(1), labels: v => v.toFixed(2), hlines: [{ y: 1, label: 'no change' }], valfmt: v => v.toFixed(2) + '×', aria: 'Overlap on over off step-time ratio' });
+
+  /* placement and serving */
+  const PL = ST.placement, pn = ['bal-bias', 'bal-bias-s1', 'bal-aux-1e-3', 'bal-aux-1e-3-s1', 'bal-bias-seq', 'bal-bias-seq-s1'];
+  catChart('p2-pl', { kind: 'bars', cats: pn.map(n => n.replace('bal-', '').replace('-s1', ' s1').replace('1e-3', 'aux')), series: [
+    { name: 'in order', cls: 'c5', vals: pn.map(n => PL[n]['8'].inorder.same_mean) }, { name: 'greedy, same domain', cls: 'c0', vals: pn.map(n => PL[n]['8'].greedy.same_mean) },
+    { name: 'greedy, other domain', cls: 'c3', vals: pn.map(n => PL[n]['8'].greedy.cross_mean) }, { name: 'replicas, other domain', cls: 'c2', vals: pn.map(n => PL[n]['8'].rep_m_G.cross_mean) }],
+    ymin: 1, ymax: 1.3, base: 1, h: 300, yfmt: v => v.toFixed(2), valfmt: v => v.toFixed(3), aria: 'Max over mean GPU load by placement, 8 GPUs', m: { l: 44, r: 8 } });
+  const KS = ST.k, kn = Object.keys(KS), kc = ['c0', 'c3', 'c2', 'c4', 'c5'];
+  catChart('p2-k', { kind: 'line', cats: ["k' = 8", "k' = 6", "k' = 4", "k' = 2"], series: kn.map((n, i) => ({ name: n, cls: kc[i % 5], shape: i % 2, vals: [0, KS[n].delta['6'], KS[n].delta['4'], KS[n].delta['2']] })), ymin: -0.02, ymax: 0.8, hlines: [{ y: TH, label: '0.09' }], h: 300, yfmt: v => v.toFixed(1), valfmt: v => sgn(v, 3), aria: "Validation loss change against serving k'", m: { l: 40 } });
+  const QS = ST.quant, qn = Object.keys(QS), schemes = ['int8/experts', 'int4/experts', 'int4/experts+attention', 'mxfp4/experts', 'mxfp4/experts+attention'];
+  catChart('p2-q', { kind: 'line', cats: ['int8', 'int4', 'int4 + attn', 'MXFP4', 'MXFP4 + attn'], series: qn.map((n, i) => ({ name: n, cls: kc[i % 5], shape: i % 2, vals: schemes.map(s => QS[n].delta[s]) })), ymin: -0.01, ymax: 0.1, hlines: [{ y: TH, label: '0.09' }], h: 300, yfmt: v => v.toFixed(2), valfmt: v => sgn(v, 4), aria: 'Validation loss change after fake quantisation', m: { l: 44 } });
+  const FL = ST.flips, fn = Object.keys(FL);
+  catChart('p2-fl', { kind: 'bars', cats: fn.map(n => n.replace('bal-', '').replace('-s1', ' s1').replace('1e-3', 'aux')), series: [{ name: 'bf16 router', cls: 'c3', vals: fn.map(n => 100 * FL[n].flip.bf16_router) }, { name: 'batch 1', cls: 'c0', vals: fn.map(n => 100 * FL[n].flip.batch1) }, { name: 'batch 4', cls: 'c2', vals: fn.map(n => 100 * FL[n].flip.batch4) }], ymin: 0, h: 280, yfmt: v => v + '%', valfmt: v => v.toFixed(2) + '%', labels: v => v.toFixed(1), aria: 'Share of tokens whose chosen experts flip', m: { l: 40 } });
+}
+
 function redrawAll() { CHARTS.forEach(c => c.draw()); }
-kpis(); hero(); seam(); balance(); grow(); inside(); place(); claims(); guide();
+kpis(); hero(); seam(); balance(); grow(); inside(); place(); claims(); guide(); phase2();
 })();
