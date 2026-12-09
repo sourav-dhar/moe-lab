@@ -9,10 +9,11 @@ Every design choice is a field of ``MoECfg``:
                    norm_topk=False keeps the raw scores, as Switch Transformer does for top-1: with renormalisation a
                    top-1 weight is always exactly 1, so the router gets no gradient from the language loss at all
     d_shared       width of an always-on shared expert, 0 = none (DeepSeekMoE)
-    balance        'none' | 'aux' (Switch loss) | 'bias' (auxiliary-loss-free, DeepSeek-V3) | 'quantile' (per-batch solve)
+    balance        'none' | 'aux' (Switch loss) | 'bias' (auxiliary-loss-free, DeepSeek-V3) | 'quantile' (lagged, causal) | 'quantile_oracle' (same-batch solve, NON-causal)
     bias_update    'sign' (DeepSeek-V3, default) | 'linear' (step proportional to the relative load error), balance='bias'
-    quantile_ema   balance='quantile': EMA factor on the thresholds across steps, 0 = use each batch's own solve
-    force_even     control: random router logits, so loads are even by construction (throughput ceiling, not a model)
+    quantile_ema   balance='quantile'/'quantile_oracle': EMA factor on the thresholds across steps (seeded with the first
+                   solve), 0 = use each solve as is
+    force_even     control: random router logits, so loads are even in expectation (throughput ceiling, not a model)
     aux_scope      0 = count load over the whole batch, g = over groups of g sequences (Qwen global-batch balancing)
     seq_aux        DeepSeek-V3's small sequence-level loss, used next to the bias
     z_loss         ST-MoE router z-loss
@@ -101,16 +102,16 @@ def _switch_loss(Pn, idx, E, k):
     return E * (f * Pn.mean(1)).sum(-1).mean()
 
 
-def quantile_bias(scores, k, iters=20):
-    """Per-batch quantile balancing (Exact Quantile Balancing, 2609.28053): thresholds beta [E] such that top-k of
-    (scores - beta) gives every expert about N*k/E assignments.  Alternates
+def quantile_bias(scores, k, iters=20, init=None):
+    """Quantile balancing update (Exact Quantile Balancing, 2609.28053, Eq. 2): thresholds beta [E] such that top-k of
+    (scores - beta) gives every expert about N*k/E assignments.  One iteration, starting from ``init`` (default 0):
         alpha_t = (k+1)-th largest of (s_t - beta) over experts      (token's selection threshold)
         beta_i  = (N*k/E + 1)-th largest of (s_ti - alpha_t) over tokens
     The fixed point is the even-load solution; ``iters`` alternations leave a small residual (measured, not assumed).
     Returns beta centred to mean 0.  N*k/E is rounded down when not integral."""
     N, E = scores.shape
     ct = min(N - 1, (N * k) // E)
-    beta = torch.zeros(E, device=scores.device, dtype=scores.dtype)
+    beta = torch.zeros(E, device=scores.device, dtype=scores.dtype) if init is None else init.to(scores.dtype)
     for _ in range(iters):
         alpha = (scores - beta).topk(k + 1, dim=-1).values[:, -1:]
         beta = (scores - alpha).sort(0, descending=True).values[ct]
@@ -137,6 +138,14 @@ class MoE(nn.Module):
         s.c, s.C = c, C
         E, h = c.n_experts, c.d_expert
         assert c.n_group > 0 or c.topk_group == 0, 'topk_group needs n_group > 0'
+        if c.balance not in ('none', 'aux', 'bias', 'quantile', 'quantile_oracle'):
+            raise ValueError(f'unknown balance {c.balance!r}')
+        if c.balance.startswith('quantile') and c.router == 'hash':
+            raise ValueError("balance='quantile' needs a learned router; router='hash' has no scores")
+        if c.balance.startswith('quantile') and c.n_group:
+            raise ValueError("balance='quantile' does not support group-limited routing (n_group > 0)")
+        if c.force_even and c.router == 'hash':
+            raise ValueError("force_even replaces the router's scores; it cannot combine with router='hash'")
         if c.bias_update not in ('sign', 'linear'):
             raise ValueError(f"bias_update must be 'sign' or 'linear', got {c.bias_update!r}")
         if c.router == 'hash' and c.n_group:
@@ -166,6 +175,7 @@ class MoE(nn.Module):
         for name in ('log_dropped', 'log_entropy', 'log_z', 'log_n', 'log_assign'):
             s.register_buffer(name, torch.zeros(()), persistent=False)
         s.aux = torch.zeros(())
+        s._q_seeded = False       # quantile EMA is seeded with the first solve (not persisted: a resumed run reseeds)
         if c.aux_window > 1:      # per-forward expert counts of the previous W-1 passes, newest last; never saved
             s.register_buffer('hist', torch.zeros(c.aux_window - 1, E), persistent=False)
         s.prob_tau = 0.0          # > 0: probabilistic selection (Gumbel top-k over softmax(logits / tau))
@@ -205,13 +215,17 @@ class MoE(nn.Module):
                 sb = lb.softmax(-1) if c.score == 'softmax' else torch.sigmoid(lb)
             logits, scores = lb.float(), sb.float()
         # the bias only moves under balance='bias'; otherwise it holds the upcycling tie-break (or zeros)
-        if c.balance == 'quantile' and s.training and not c.force_even:
-            with torch.no_grad():                    # the thresholds live in s.bias (= -beta), so eval reuses the last ones
-                new = -quantile_bias(scores.detach(), k, c.quantile_iters)
-                if c.quantile_ema > 0:
-                    new = c.quantile_ema * s.bias.to(new.dtype) + (1 - c.quantile_ema) * new
-                s.bias.copy_(new - new.mean())
+        # Thresholds live in s.bias (= -beta).  'quantile' (lagged, causal) selects with the bias left by the PREVIOUS
+        # step, then does ONE Eq. 2 update from this step's scores, starting from that bias, to be used at the next step.
+        # 'quantile_oracle' solves on the batch it routes (20 alternations from zero): a token's route then depends on
+        # later tokens, so it is non-causal and train/eval route differently.  Eval never updates: thresholds frozen.
+        lagged = c.balance == 'quantile'
+        oracle = c.balance == 'quantile_oracle' and s.training and not c.force_even
+        if oracle:
+            s._quantile_update(scores, k, c.quantile_iters, None)
         sel = scores.detach() + s.bias.to(scores.dtype)
+        if lagged and s.training and not c.force_even:
+            s._quantile_update(scores, k, 1, -s.bias)         # `sel` is already built: the new thresholds apply from the next step
         if s.training and s.prob_tau > 0:
             u = torch.rand_like(logits).clamp_(1e-9, 1 - 1e-9)
             sel = logits.detach() / s.prob_tau - torch.log(-torch.log(u))
@@ -230,6 +244,14 @@ class MoE(nn.Module):
             w = w / w.sum(-1, keepdim=True).clamp_min(1e-20)
         w = w * c.route_scale
         return logits, scores, idx, w
+
+    @torch.no_grad()
+    def _quantile_update(s, scores, k, iters, init):
+        new = -quantile_bias(scores.detach(), k, iters, init)
+        if s.c.quantile_ema > 0 and s._q_seeded:
+            new = s.c.quantile_ema * s.bias.to(new.dtype) + (1 - s.c.quantile_ema) * new
+        s._q_seeded = True
+        s.bias.copy_(new - new.mean())
 
     def _windowed_loss(s, Pn, idx):
         """E * sum_i f_i P_i with f_i the share of assignments to expert i over the last W passes (this one plus
@@ -374,7 +396,10 @@ class MoE(nn.Module):
     # ------------------------------------------------------------------ balancing + logging
     @torch.no_grad()
     def update_bias(s):
-        """Auxiliary-loss-free balancing (DeepSeek-V3): b_i += gamma * sign(mean load - load_i), after every step."""
+        """Auxiliary-loss-free balancing (DeepSeek-V3): b_i += gamma * sign(mean load - load_i), after every step.
+        bias_update='linear' uses gamma * (mean - load_i) / mean instead: unclamped, so one hot expert gives a relative
+        error down to -(E-1); it equals the sign step at |relative error| = 1, e.g. gamma 3e-3 matches the sign
+        baseline's 1e-3 at a 1/3 relative error."""
         c = s.c
         if c.balance == 'bias' and c.router != 'hash' and c.bias_gamma > 0 and s.step_counts.sum() > 0:
             cnt = s.step_counts
