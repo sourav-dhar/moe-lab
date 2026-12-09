@@ -62,12 +62,13 @@ def bench2(job: dict):
 
 @app.local_entrypoint()
 def main(task: str = 'smoke', shape: str = 'tier0', name: str = '', steps: int = 20, budget_min: float = 40.0,
-         eps: str = '1,2,4,8', routings: str = 'natural,even,collapsed', overlap: bool = True):
+         eps: str = '1,2,4,8', routings: str = 'natural,even,collapsed', overlap: bool = True,
+         repeats: int = 1, loop_arms: bool = True):
     gpus = {'smoke': 2, 'bench': 8, 'bench8': 8, 'bench4': 4, 'bench2': 2}[task]
     fn = {'smoke': smoke, 'bench': bench8, 'bench8': bench8, 'bench4': bench4, 'bench2': bench2}[task]
     job = dict(device='cuda', shapes=shape.split(','), eps=[int(e) for e in eps.split(',') if int(e) <= gpus],
                routings=routings.split(','), steps=steps, warm=5, budget_s=budget_min * 60, overlap=overlap,
-               check=True, loop_arms=True, port=29533, nccl_timeout=300, backend=os.environ.get('MOELAB_EP_BACKEND', 'bmm'))
+               check=True, loop_arms=loop_arms, repeats=repeats, port=29533, nccl_timeout=300, backend=os.environ.get('MOELAB_EP_BACKEND', 'bmm'))
     if task == 'smoke':
         job.update(shapes=['tier0'], eps=[1, 2], steps=6, budget_s=200, nccl_timeout=90, debug_s=70)
     t0 = time.time()
