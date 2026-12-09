@@ -7,7 +7,14 @@ Routing regimes (all set without touching ``moe.py``):
     even        forced round-robin assignment: expert (t*k + j) mod E for slot j of token t, load exactly N*k/E
 
 Reported per configuration: tokens/s, step ms (forward + backward), peak GiB, dropped share, MaxVio, padding factor of
-the padded-bmm layout, TFLOP/s on kept assignments, and (profiled subset) the share of CUDA time in permute/gather/scatter.
+the padded-bmm layout, model TFLOP/s on kept assignments (6 * kept * 3 * C * d_expert / step time: the recompute
+forward is NOT counted, so recompute rows show lower TFLOP/s for the same work), the path that actually ran
+(`effective`: loop / bmm / gmm) and, on a profiled subset, the share of GPU kernel time in permute/gather/scatter.
+
+The collapsed regime is a fixed selection bias (-0.02 * log(1 + expert index)) added to the router scores.  Whether a
+given bias gap collapses routing depends on the spread of the scores, which changes with E, so the *degree* of collapse
+is not comparable across E by construction.  The measured MaxVio (E/8 - 1 = complete collapse onto 8 experts) is the
+quantity to compare, not the bias.
 """
 from __future__ import annotations
 
@@ -136,7 +143,32 @@ def profile_shares(step, n=2):
 
 
 # ---------------------------------------------------------------- one configuration
-def run_config(E, backend, routing, cf, recompute, steps=10, warm=3, N=N_TOKENS, profile=False, device='cuda'):
+def effective_backend(m, backend, kept):
+    """The path that actually ran: gmm only if torch._grouped_mm passed its probe in this layer (m._gmm), bmm only
+    if it did not fall back to the loop, else loop."""
+    if backend == 'gmm':
+        return 'gmm' if m._gmm else 'loop'
+    if backend == 'bmm':
+        return bmm_effective(kept)
+    return 'loop'
+
+
+class _NoGuard:
+    def __call__(self, label):
+        return self
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def run_config(E, backend, routing, cf, recompute, steps=10, warm=3, N=N_TOKENS, profile=False, device='cuda',
+               guard=None):
+    """`guard(label)` is a context manager (the sweep's watchdog) entered around the warmup and around the timed steps
+    only: model build, balance measurement and profiling are outside it."""
+    guard = guard or _NoGuard()
     dev = torch.device(device)
     torch.manual_seed(0)
     m = make_layer(E, backend=backend, cf=cf, recompute=recompute).to(dev)
@@ -152,29 +184,32 @@ def run_config(E, backend, routing, cf, recompute, steps=10, warm=3, N=N_TOKENS,
         y.float().square().mean().backward()
         x.grad = None
         m.zero_grad(set_to_none=True)
-    for _ in range(warm):
-        step()
-    torch.cuda.synchronize()
+    with guard('warmup'):
+        for _ in range(warm):
+            step()
+        torch.cuda.synchronize()
     torch.cuda.reset_peak_memory_stats()
     base = torch.cuda.memory_allocated()
     ts = []
-    for _ in range(steps):
-        a, b = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
-        a.record()
-        step()
-        b.record()
-        torch.cuda.synchronize()
-        ts.append(a.elapsed_time(b) / 1000)
+    with guard('timed'):
+        for _ in range(steps):
+            a, b = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+            a.record()
+            step()
+            b.record()
+            torch.cuda.synchronize()
+            ts.append(a.elapsed_time(b) / 1000)
     dt = sorted(ts)[len(ts) // 2]
-    out = {'E': E, 'backend': backend, 'routing': routing, 'cf': cf, 'recompute': recompute,
+    eff = effective_backend(m, backend, bal['kept'])
+    out = {'E': E, 'backend': backend, 'effective': eff, 'routing': routing, 'cf': cf, 'recompute': recompute,
            'step_ms': dt * 1e3, 'tok_per_s': N / dt, 'peak_gib': torch.cuda.max_memory_allocated() / 2**30,
            'peak_over_resident_gib': (torch.cuda.max_memory_allocated() - base) / 2**30,
            'dropped_share': bal['dropped_share'], 'maxvio': bal['maxvio'],
            'padding_factor': padding_factor(bal['kept'], backend), 'bmm_layout': bmm_effective(bal['kept'])
            if backend == 'bmm' else None,
-           'tflops': 6 * kept * 3 * C * h / dt / 1e12}
+           'tflops': 6 * kept * 3 * C * h / dt / 1e12}      # model FLOPs: excludes the recompute forward
     if profile:
-        out['shares'] = profile_shares(step)
+        out['shares'] = profile_shares(step)               # fractions of GPU kernel time, profiled outside the guard
     del m, x
     torch.cuda.empty_cache()
     return out
@@ -192,49 +227,59 @@ def configs():
     return out
 
 
-def gmm_probe(device='cuda'):
-    """Run in a subprocess with a timeout by the caller: the EP benchmark saw torch._grouped_mm hang once."""
-    ok = grouped_mm_ok(torch.device(device))
-    if ok:
-        m = make_layer(64, backend='gmm').to(device)
-        x = torch.randn(1, N_TOKENS, WIDTH, device=device)
-        with torch.autocast('cuda', dtype=torch.bfloat16):
-            m(x).float().sum().backward()
+def gmm_compare(device='cuda', E=64, N=N_TOKENS):
+    """On GPU: run the same layer with backend 'loop' and 'gmm' (bf16 autocast) and compare the outputs.  Returns
+    {'gmm_ran': bool (the grouped-mm path was used, not the loop fallback), 'rel_err': max|gmm - loop| / max|loop|,
+    'ok': gmm_ran and rel_err < 2e-2}.  Run in a subprocess with a timeout by the caller (torch._grouped_mm hung
+    once in the EP benchmark)."""
+    ys, ran = {}, False
+    x = torch.randn(1, N, WIDTH, device=device, generator=torch.Generator(device).manual_seed(0))
+    for b in ('loop', 'gmm'):
+        torch.manual_seed(0)
+        m = make_layer(E, backend=b).to(device)
+        with torch.no_grad(), torch.autocast('cuda', dtype=torch.bfloat16):
+            ys[b] = m(x).float()
         torch.cuda.synchronize()
-    return ok
+        if b == 'gmm':
+            ran = bool(m._gmm)
+    rel = float((ys['gmm'] - ys['loop']).abs().max() / ys['loop'].abs().max().clamp_min(1e-20))
+    return {'gmm_ran': ran, 'rel_err': rel, 'ok': ran and rel < 2e-2}
+
+
+def gmm_probe(device='cuda'):
+    """True only if grouped-mm actually ran and matches the per-expert loop output."""
+    return gmm_compare(device)['ok']
 
 
 def _key(r):
     return (r['E'], r['backend'], r['routing'], r['cf'], r['recompute'])
 
 
+TERMINAL = ('ok', 'oom', 'hang', 'unavailable', 'unavailable_hang', 'gmm_fallback')
+
+
 def pending(cfgs, lines, repeats):
-    """Configurations still to run, given the JSON lines already written.  A 'hang' line marks every gmm
-    configuration of that (E, routing) as skipped: they would hang the same way.  Returns (todo, skipped)."""
+    """Configurations still to run, given the JSON lines already written.  Per configuration: 'ok' repeats are
+    counted; a 'hang', 'oom', 'unavailable', 'unavailable_hang' or 'gmm_fallback' line is terminal for that exact
+    configuration (never retried on resume, whatever the backend); 'skipped_budget' is retried.  A hang no longer
+    marks the other configurations of the (E, routing) cell.  Returns (todo, skipped=[]), kept for the old signature."""
     done = {}
-    hung = set()
     for r in lines:
-        if r.get('status') == 'header' or 'E' not in r:
+        if 'E' not in r:
             continue
-        if r['status'] == 'hang' and r['backend'] == 'gmm':
-            hung.add((r['E'], r['routing']))
-        elif r['status'] == 'oom':
-            done[_key(r)] = repeats
-        elif r['status'] == 'ok':
-            done[_key(r)] = done.get(_key(r), 0) + 1
-    todo, skipped = [], []
-    for c in cfgs:
-        if c[1] == 'gmm' and (c[0], c[2]) in hung:
-            skipped.append(c)
-        elif done.get(c, 0) < repeats:
-            todo.append(c)
-    return todo, skipped
+        k = _key(r)
+        if r['status'] == 'ok':
+            done[k] = done.get(k, 0) + 1
+        elif r['status'] in TERMINAL:
+            done[k] = repeats
+    return [c for c in cfgs if done.get(c, 0) < repeats], []
 
 
 def sweep(path, repeats=3, budget_s=900, gmm=True, steps=10, warm=3, profile_balanced=True, hang_s=40):
-    """Run every configuration `repeats` times, appending one JSON line per measurement.  Resumable: configurations
-    already in `path` are skipped.  A watchdog writes a 'hang' line and exits the process (code 3) when one
-    measurement exceeds `hang_s` seconds (torch._grouped_mm hung once in the EP benchmark); call again to resume."""
+    """Run every configuration `repeats` times, appending one JSON line per measurement (flushed immediately).
+    Resumable: finished configurations are skipped.  A watchdog around the warmup and the timed steps only (not the
+    build or the profiler) writes a 'hang' line for that configuration and exits the process (code 3) when it exceeds
+    `hang_s` seconds; the hang is terminal for that configuration, so a resume moves on to the next one."""
     import os
     import threading
     t0 = time.time()
@@ -242,38 +287,50 @@ def sweep(path, repeats=3, budget_s=900, gmm=True, steps=10, warm=3, profile_bal
         lines = [json.loads(x) for x in open(path)]
     except FileNotFoundError:
         lines = []
-    todo, skipped = pending(configs(), lines, repeats)
-    with open(path, 'a') as f:
-        for E, b, r, cf, rc in skipped:
-            f.write(json.dumps({'E': E, 'backend': b, 'routing': r, 'cf': cf, 'recompute': rc,
-                                'status': 'unavailable_hang'}) + '\n')
-        for cfg in todo:
-            E, b, r, cf, rc = cfg
-            row = {'E': E, 'backend': b, 'routing': r, 'cf': cf, 'recompute': rc}
-            if b == 'gmm' and not gmm:
-                f.write(json.dumps(dict(row, status='unavailable')) + '\n')
-                continue
-            if time.time() - t0 > budget_s:
-                f.write(json.dumps(dict(row, status='skipped_budget')) + '\n')
-                continue
-            have = sum(1 for x in lines if x.get('status') == 'ok' and _key(x) == cfg)
-            for rep in range(have, repeats):
-                prof = profile_balanced and rep == 0 and cf == 0.0 and not rc and r != 'even'
+    todo, _ = pending(configs(), lines, repeats)
+    f = open(path, 'a')
 
-                def die(row=row, rep=rep):
-                    with open(path, 'a') as g:
-                        g.write(json.dumps(dict(row, status='hang', rep=rep, hang_s=hang_s)) + '\n')
-                    os._exit(3)
-                timer = threading.Timer(hang_s, die)
-                timer.start()
-                try:
-                    res = run_config(E, b, r, cf, rc, steps=steps, warm=warm, profile=prof)
-                    res.update(status='ok', rep=rep)
-                except torch.OutOfMemoryError:
-                    res = dict(row, rep=rep, status='oom')
-                    torch.cuda.empty_cache()
-                finally:
-                    timer.cancel()
-                f.write(json.dumps(res) + '\n')
-                f.flush()
+    def write(d):
+        f.write(json.dumps(d) + '\n')
+        f.flush()
+        os.fsync(f.fileno())
+    for cfg in todo:
+        E, b, r, cf, rc = cfg
+        row = {'E': E, 'backend': b, 'routing': r, 'cf': cf, 'recompute': rc}
+        if b == 'gmm' and not gmm:
+            write(dict(row, status='unavailable'))
+            continue
+        if time.time() - t0 > budget_s:
+            write(dict(row, status='skipped_budget'))
+            continue
+        have = sum(1 for x in lines if x.get('status') == 'ok' and _key(x) == cfg)
+        for rep in range(have, repeats):
+            prof = profile_balanced and rep == 0 and cf == 0.0 and not rc and r != 'even'
+
+            class Guard:
+                def __init__(self, label):
+                    self.label = label
+
+                def __enter__(self):
+                    def die():
+                        write(dict(row, status='hang', rep=rep, phase=self.label, hang_s=hang_s))
+                        os._exit(3)
+                    self.t = threading.Timer(hang_s, die)
+                    self.t.start()
+
+                def __exit__(self, *a):
+                    self.t.cancel()
+                    return False
+            try:
+                res = run_config(E, b, r, cf, rc, steps=steps, warm=warm, profile=prof, guard=Guard)
+                res.update(status='ok', rep=rep)
+                if b == 'gmm' and res['effective'] != 'gmm':
+                    res = dict(res, status='gmm_fallback')        # never labelled gmm: the loop ran
+            except torch.OutOfMemoryError:
+                res = dict(row, rep=rep, status='oom')
+                torch.cuda.empty_cache()
+            write(res)
+            if res['status'] != 'ok':
+                break
+    f.close()
     return len(todo)
