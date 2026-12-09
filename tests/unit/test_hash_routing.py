@@ -1,3 +1,4 @@
+import pytest
 import torch
 
 from moelab.model import GPT, ModelCfg
@@ -73,3 +74,65 @@ def test_arms_registered_and_configurable():
     assert set(arms.waves()['hash']) <= set(r)
     c = dict(DEFAULTS, **r['rt-hash'])
     assert model_cfg(c).moe.router == 'hash' and c['balance'] == 'none'
+
+
+def _old_table(seed, vocab, E, k):
+    g = torch.Generator().manual_seed(seed)
+    return torch.rand(vocab, E, generator=g).argsort(-1)[:, :k]
+
+
+def test_table_independent_of_default_dtype_and_global_seed():
+    prev = torch.get_default_dtype()
+    try:
+        torch.set_default_dtype(torch.float64)
+        a = layer(seed=3).hash_table
+        torch.set_default_dtype(torch.float32)
+        torch.manual_seed(123)
+        b = layer(seed=3).hash_table
+        # the table the float32 training runs always had (so earlier results stay valid)
+        assert torch.equal(a, b) and torch.equal(b, _old_table(3, 50, 16, 4))
+    finally:
+        torch.set_default_dtype(prev)
+
+
+def test_missing_and_out_of_range_ids():
+    m = layer()
+    with pytest.raises(ValueError, match='token ids'):
+        m(torch.randn(1, 4, 16))
+    with pytest.raises(ValueError, match='outside'):
+        m(torch.randn(1, 4, 16), torch.tensor([[1, 2, 3, 50]]))
+    with pytest.raises(ValueError, match='outside'):
+        m(torch.randn(1, 4, 16), torch.tensor([[1, 2, 3, -1]]))
+
+
+def test_unsupported_options_rejected():
+    m = layer()
+    m.prob_tau = 1.0
+    with pytest.raises(ValueError):
+        m(torch.randn(1, 4, 16), torch.zeros(1, 4, dtype=torch.long))
+    m.prob_tau, m.keep = 0.0, torch.ones(16, dtype=torch.bool)
+    with pytest.raises(ValueError):
+        m(torch.randn(1, 4, 16), torch.zeros(1, 4, dtype=torch.long))
+
+
+def test_mixed_moe_and_dense_layers_and_generate():
+    mc = MoECfg(n_experts=8, top_k=2, d_expert=8, router='hash', hash_vocab=97)
+    for kw in (dict(ffn='moe', moe_layers=(1,)), dict(ffn='dense')):
+        m = GPT(ModelCfg(vocab=97, n_layer=3, width=32, n_head=4, d_ff=64, moe=mc, **kw))
+        idx = torch.randint(0, 97, (2, 8))
+        assert m(idx).shape == (2, 8, 97)
+        assert m(idx, idx).dim() == 0
+        assert m.generate(idx, 3).shape == (2, 11)
+
+
+def test_vocab_larger_than_hash_vocab_rejected():
+    mc = MoECfg(n_experts=8, top_k=2, d_expert=8, router='hash', hash_vocab=50)
+    with pytest.raises(ValueError):
+        GPT(ModelCfg(vocab=97, n_layer=1, width=32, n_head=4, ffn='moe', moe=mc))
+
+
+def test_hash_stats_have_no_entropy_or_z():
+    m = layer()
+    m(torch.randn(1, 6, 16), torch.arange(6).view(1, -1))
+    st = m.read_stats()
+    assert st['entropy'] is None and st['z'] is None

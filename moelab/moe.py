@@ -128,9 +128,10 @@ class MoE(nn.Module):
             nn.init.normal_(s.shared.gate_up.weight, std=0.02)
             nn.init.normal_(s.shared.down.weight, std=0.02 / math.sqrt(2 * n_layer))
         if c.router == 'hash':
+            # float32 on a local generator: the table depends only on hash_seed, not on the global default dtype/seed
             g = torch.Generator().manual_seed(c.hash_seed)
-            s.register_buffer('hash_table', torch.rand(c.hash_vocab, E, generator=g).argsort(-1)[:, :c.top_k],
-                              persistent=False)                         # [vocab, k] distinct experts per token id
+            s.register_buffer('hash_table', torch.rand(c.hash_vocab, E, generator=g, dtype=torch.float32)
+                              .argsort(-1)[:, :c.top_k], persistent=False)                         # [vocab, k] distinct experts per token id
         s.register_buffer('bias', torch.zeros(E))                       # selection-only bias (DeepSeek-V3)
         s.register_buffer('family', torch.full((E,), -1, dtype=torch.long))  # which dense slice / parent expert
         for name in ('step_counts', 'log_counts'):
@@ -151,6 +152,14 @@ class MoE(nn.Module):
         c = s.c
         E, k = c.n_experts, c.top_k
         if c.router == 'hash':
+            if s.prob_tau > 0 or s.keep is not None:
+                raise ValueError("router='hash' does not support prob_tau or keep")
+            if tokens is None:
+                raise ValueError("router='hash' needs the token ids: call layer(x, tokens)")
+            if tokens.numel() != xf.shape[0]:
+                raise ValueError('tokens must have one id per position of x')
+            if tokens.device.type == 'cpu' and tokens.numel() and not (0 <= int(tokens.min()) and int(tokens.max()) < c.hash_vocab):
+                raise ValueError(f'token id outside [0, hash_vocab={c.hash_vocab})')
             idx = s.hash_table[tokens.reshape(-1)]
             z = xf.new_zeros(xf.shape[0], E)
             return z, z, idx, xf.new_full(idx.shape, c.route_scale / k)
@@ -275,9 +284,10 @@ class MoE(nn.Module):
             counts = torch.bincount(idx.reshape(-1), minlength=E).to(s.step_counts.dtype)
             s.step_counts += counts
             s.log_counts += counts
-            Pn = scores if c.score == 'softmax' else scores / scores.sum(-1, keepdim=True).clamp_min(1e-20)
-            s.log_entropy += -(Pn * Pn.clamp_min(1e-20).log()).sum(-1).mean().to(s.log_entropy.dtype)
-            s.log_z += torch.logsumexp(logits.float(), -1).pow(2).mean().to(s.log_z.dtype)
+            if c.router != 'hash':
+                Pn = scores if c.score == 'softmax' else scores / scores.sum(-1, keepdim=True).clamp_min(1e-20)
+                s.log_entropy += -(Pn * Pn.clamp_min(1e-20).log()).sum(-1).mean().to(s.log_entropy.dtype)
+                s.log_z += torch.logsumexp(logits.float(), -1).pow(2).mean().to(s.log_z.dtype)
             s.log_n += 1
             s.log_assign += N * k
         if s.capture is not None:
@@ -344,8 +354,8 @@ class MoE(nn.Module):
             'counts': cnt.long().tolist(),
             'maxvio': float((cnt.max() - mean) / mean),
             'dead': int((cnt == 0).sum()),
-            'entropy': float(s.log_entropy) / n,
-            'z': float(s.log_z) / n,
+            'entropy': None if s.c.router == 'hash' else float(s.log_entropy) / n,   # no router distribution to measure
+            'z': None if s.c.router == 'hash' else float(s.log_z) / n,
             'dropped': float(s.log_dropped) / max(1.0, float(s.log_assign)),
             'bias_absmax': float(s.bias.abs().max()),
         }

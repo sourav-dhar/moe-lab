@@ -335,10 +335,11 @@ def run(cfg: dict, verbose: bool = True) -> dict:
                 v.zero_()
             if moes:
                 st = [m.read_stats() for m in moes]
+                _m = lambda k: float(np.mean([x[k] for x in st])) if all(x[k] is not None for x in st) else None
                 row['layers'] = st
                 summ = {'maxvio': float(np.mean([s['maxvio'] for s in st])), 'maxvio_max': max(s['maxvio'] for s in st),
-                        'dead': sum(s['dead'] for s in st), 'entropy': float(np.mean([s['entropy'] for s in st])),
-                        'z': float(np.mean([s['z'] for s in st])), 'dropped': float(np.mean([s['dropped'] for s in st]))}
+                        'dead': sum(s['dead'] for s in st), 'entropy': _m('entropy'),
+                        'z': _m('z'), 'dropped': float(np.mean([s['dropped'] for s in st]))}
             else:
                 summ = {'maxvio': None, 'maxvio_max': None, 'dead': None, 'entropy': None, 'z': None, 'dropped': None}
             log.row(row)

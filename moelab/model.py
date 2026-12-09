@@ -82,7 +82,7 @@ class Block(nn.Module):
     def forward(s, x, tokens=None):
         x = x + s.attn(s.ln1(x))
         h = s.ln2(x)
-        return x + (s.ffn(h, tokens) if tokens is not None else s.ffn(h))
+        return x + (s.ffn(h, tokens) if tokens is not None and isinstance(s.ffn, MoE) else s.ffn(h))
 
 
 def _ce_sum(h, W, t):
@@ -93,6 +93,8 @@ class GPT(nn.Module):
     def __init__(s, c: ModelCfg):
         super().__init__()
         s.cfg = c
+        if c.moe.router == 'hash' and c.ffn == 'moe' and c.vocab > c.moe.hash_vocab:
+            raise ValueError(f'vocab {c.vocab} exceeds moe.hash_vocab {c.moe.hash_vocab}')
         s.wte = nn.Embedding(c.vocab, c.width)
         s.rotary = Rotary(c.width // c.n_head, c.rope_base)
         s.blocks = nn.ModuleList(Block(c, s.rotary, i) for i in range(c.n_layer))
