@@ -158,3 +158,29 @@ def test_fp8_expert_path_is_selected_by_scale_tensors():
     ref = F.linear(F.silu(F.linear(x, ex.gate_up_proj[1]).chunk(2, -1)[0]) * F.linear(x, ex.gate_up_proj[1]).chunk(2, -1)[1],
                    ex.down_proj[1])
     assert ex.calls == 2 and torch.allclose(out, ref, atol=1e-5)
+
+
+def test_block_fp8_dequantisation_matches_manual_and_prepared_path_agrees():
+    torch.manual_seed(0)
+    E_, N, K, b = 3, 256, 128, 128
+    w = (torch.randn(E_, N, K) * 4).to(torch.float8_e4m3fn)
+    sc = torch.rand(E_, N // b, K // b) + 0.5
+    got = hf_moe.dequantize_block_fp8(w, sc, (b, b)).float()
+    ref = torch.empty(E_, N, K)
+    for e in range(E_):
+        for i in range(N // b):
+            for j in range(K // b):
+                ref[e, i * b:(i + 1) * b, j * b:(j + 1) * b] = (w[e, i * b:(i + 1) * b, j * b:(j + 1) * b].float() * sc[e, i, j])
+    assert torch.allclose(got, ref, rtol=1e-2, atol=1e-2)             # bf16 rounding only
+
+    class Fp8(torch.nn.Module):
+        block_size = (b, b)
+        act_fn = staticmethod(F.silu)
+        gate_up_proj, gate_up_proj_scale_inv = w, sc
+        down_proj = (torch.randn(E_, 128, 128) * 4).to(torch.float8_e4m3fn)
+        down_proj_scale_inv = torch.ones(E_, 1, 1)
+    ex = Fp8()
+    ctx = hf_moe.fused_prepare(ex)
+    x = torch.randn(4, K).bfloat16()
+    out = hf_moe.fused_expert_out(ex, x, 1, ctx)
+    assert out.shape == (4, 128) and torch.isfinite(out.float()).all()

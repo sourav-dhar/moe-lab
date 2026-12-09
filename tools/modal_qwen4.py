@@ -27,8 +27,8 @@ RANDOM_SEEDS = (0, 1, 2)
 DATASET, DATASET_CONFIG = 'HuggingFaceFW/fineweb-edu', 'sample-10BT'
 
 image = (modal.Image.debian_slim(python_version='3.11')
-         .pip_install('torch==2.8.0', 'transformers==5.27.0', 'datasets', 'numpy', 'accelerate', 'kernels',
-                      'flash-linear-attention', 'huggingface_hub')
+         .pip_install('torch==2.9.0', 'transformers==5.27.0', 'datasets', 'numpy', 'accelerate', 'kernels',
+                      'flash-linear-attention', 'huggingface_hub', 'tiktoken', 'sentencepiece', 'protobuf')
          .add_local_dir(ROOT, '/root/repo', ignore=['.venv', '.git', 'data', 'checkpoints', 'results', 'logs', 'traces', 'docs',
                                                      'figures', 'papers', 'notebooks', 'references', '**/__pycache__']))
 app = modal.App('moe-lab-public-qwen4', image=image)
@@ -72,6 +72,7 @@ def study(smoke: bool = False, n_calib: int = 8, n_eval: int = 64, prune_eval: i
     import torch
     import torch.nn.functional as F
     import transformers
+    from huggingface_hub import snapshot_download
     from transformers import AutoTokenizer, Qwen4MoeForConditionalGeneration
 
     from moelab import hf_moe
@@ -90,8 +91,10 @@ def study(smoke: bool = False, n_calib: int = 8, n_eval: int = 64, prune_eval: i
         Path(f'/cache/results/qwen4_{tag}.json').write_text(json.dumps(json.loads(json.dumps(out))))
         cache.commit()
 
-    tok = AutoTokenizer.from_pretrained(MODEL)
-    model = Qwen4MoeForConditionalGeneration.from_pretrained(MODEL, dtype=torch.bfloat16, device_map={'': 0}).eval()
+    tok = AutoTokenizer.from_pretrained(MODEL, subfolder='tokenizer-compat')   # tokenizers-format copy of the tiktoken vocabulary (same ids)
+    model = Qwen4MoeForConditionalGeneration.from_pretrained(MODEL, dtype=torch.bfloat16, device_map={'': 0},
+                                                             use_kernels=False,
+                                                             experts_implementation='grouped_mm').eval()
     cache.commit()
     gpu = torch.cuda.get_device_name(0)
     seqs_np, sample = build_sample(tok, n_calib + n_eval, SEQ)
@@ -103,7 +106,7 @@ def study(smoke: bool = False, n_calib: int = 8, n_eval: int = 64, prune_eval: i
     L = len(hf_moe.gates(model))
     ex0 = hf_moe.experts(model)[0]
     txt = model.config.get_text_config()
-    out.update({'model': MODEL, 'revision': getattr(model.config, '_commit_hash', None), 'family': hf_moe.family_of(model).name,
+    out.update({'model': MODEL, 'revision': Path(snapshot_download(MODEL, local_files_only=True)).name, 'family': hf_moe.family_of(model).name,
                 'gpu': gpu, 'dtype': 'fp8 (block-wise e4m3 experts; router, shared expert, attention kept in bf16)',
                 'torch': str(torch.__version__), 'transformers': transformers.__version__, 'layers': L, 'experts': E, 'top_k': k,
                 'smoke': smoke, 'sample': sample, 'timing_s': {},
@@ -126,7 +129,7 @@ def study(smoke: bool = False, n_calib: int = 8, n_eval: int = 64, prune_eval: i
         t = time.time()
         with hf_moe.Recorder(model, store=True) as rec, torch.no_grad():
             rec.set_shape(1, SEQ)
-            model(seqs[:1], use_cache=False)
+            model(seqs[:1].cuda(), use_cache=False)
         torch.cuda.synchronize()
         out['smoke_forward_s_per_2048_tokens'] = time.time() - t
         for h in hs:
