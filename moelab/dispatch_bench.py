@@ -204,31 +204,76 @@ def gmm_probe(device='cuda'):
     return ok
 
 
-def sweep(path, repeats=3, budget_s=900, gmm=True, steps=10, warm=3, profile_balanced=True):
-    """Run every configuration `repeats` times, appending one JSON line per measurement (a watchdog-killed job
-    keeps what it measured)."""
+def _key(r):
+    return (r['E'], r['backend'], r['routing'], r['cf'], r['recompute'])
+
+
+def pending(cfgs, lines, repeats):
+    """Configurations still to run, given the JSON lines already written.  A 'hang' line marks every gmm
+    configuration of that (E, routing) as skipped: they would hang the same way.  Returns (todo, skipped)."""
+    done = {}
+    hung = set()
+    for r in lines:
+        if r.get('status') == 'header' or 'E' not in r:
+            continue
+        if r['status'] == 'hang' and r['backend'] == 'gmm':
+            hung.add((r['E'], r['routing']))
+        elif r['status'] == 'oom':
+            done[_key(r)] = repeats
+        elif r['status'] == 'ok':
+            done[_key(r)] = done.get(_key(r), 0) + 1
+    todo, skipped = [], []
+    for c in cfgs:
+        if c[1] == 'gmm' and (c[0], c[2]) in hung:
+            skipped.append(c)
+        elif done.get(c, 0) < repeats:
+            todo.append(c)
+    return todo, skipped
+
+
+def sweep(path, repeats=3, budget_s=900, gmm=True, steps=10, warm=3, profile_balanced=True, hang_s=40):
+    """Run every configuration `repeats` times, appending one JSON line per measurement.  Resumable: configurations
+    already in `path` are skipped.  A watchdog writes a 'hang' line and exits the process (code 3) when one
+    measurement exceeds `hang_s` seconds (torch._grouped_mm hung once in the EP benchmark); call again to resume."""
+    import os
+    import threading
     t0 = time.time()
-    n = 0
+    try:
+        lines = [json.loads(x) for x in open(path)]
+    except FileNotFoundError:
+        lines = []
+    todo, skipped = pending(configs(), lines, repeats)
     with open(path, 'a') as f:
-        for cfg in configs():
+        for E, b, r, cf, rc in skipped:
+            f.write(json.dumps({'E': E, 'backend': b, 'routing': r, 'cf': cf, 'recompute': rc,
+                                'status': 'unavailable_hang'}) + '\n')
+        for cfg in todo:
             E, b, r, cf, rc = cfg
+            row = {'E': E, 'backend': b, 'routing': r, 'cf': cf, 'recompute': rc}
             if b == 'gmm' and not gmm:
-                f.write(json.dumps({'E': E, 'backend': b, 'routing': r, 'cf': cf, 'recompute': rc,
-                                    'status': 'unavailable'}) + '\n')
+                f.write(json.dumps(dict(row, status='unavailable')) + '\n')
                 continue
             if time.time() - t0 > budget_s:
-                f.write(json.dumps({'E': E, 'backend': b, 'routing': r, 'cf': cf, 'recompute': rc,
-                                    'status': 'skipped_budget'}) + '\n')
+                f.write(json.dumps(dict(row, status='skipped_budget')) + '\n')
                 continue
-            for rep in range(repeats):
+            have = sum(1 for x in lines if x.get('status') == 'ok' and _key(x) == cfg)
+            for rep in range(have, repeats):
                 prof = profile_balanced and rep == 0 and cf == 0.0 and not rc and r != 'even'
+
+                def die(row=row, rep=rep):
+                    with open(path, 'a') as g:
+                        g.write(json.dumps(dict(row, status='hang', rep=rep, hang_s=hang_s)) + '\n')
+                    os._exit(3)
+                timer = threading.Timer(hang_s, die)
+                timer.start()
                 try:
                     res = run_config(E, b, r, cf, rc, steps=steps, warm=warm, profile=prof)
                     res.update(status='ok', rep=rep)
                 except torch.OutOfMemoryError:
-                    res = dict(E=E, backend=b, routing=r, cf=cf, recompute=rc, rep=rep, status='oom')
+                    res = dict(row, rep=rep, status='oom')
                     torch.cuda.empty_cache()
+                finally:
+                    timer.cancel()
                 f.write(json.dumps(res) + '\n')
                 f.flush()
-                n += 1
-    return n
+    return len(todo)

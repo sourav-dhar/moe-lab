@@ -31,8 +31,8 @@ CHILD = ('import json,sys;from moelab import dispatch_bench as d;'
          'print(d.sweep(a["path"],repeats=a["repeats"],budget_s=a["budget_s"],gmm=a["gmm"],steps=a["steps"]))')
 
 
-@app.function(gpu=GPU, timeout=1400, volumes={'/vol': vol})
-def run(tag: str, repeats: int = 3, budget_s: int = 780, steps: int = 10):
+@app.function(gpu=GPU, timeout=900, volumes={'/vol': vol})
+def run(tag: str, repeats: int = 3, budget_s: int = 600, steps: int = 10):
     import json
     import torch
     os.makedirs('/vol/dispatch', exist_ok=True)
@@ -47,12 +47,21 @@ def run(tag: str, repeats: int = 3, budget_s: int = 780, steps: int = 10):
     except subprocess.TimeoutExpired:
         gmm, head['gmm_probe'] = False, 'timeout (hang) after 90 s'
     args = json.dumps(dict(path=path, repeats=repeats, budget_s=budget_s, gmm=gmm, steps=steps))
-    try:
-        r = subprocess.run([sys.executable, '-c', CHILD, args], capture_output=True, text=True, timeout=budget_s + 300,
-                           cwd='/root/repo')
-        head['sweep'] = 'ok' if r.returncode == 0 else 'error: ' + r.stderr[-500:]
-    except subprocess.TimeoutExpired:
-        head['sweep'] = 'timeout: partial file kept'
+    head['sweep'] = []
+    for attempt in range(6):                      # exit code 3 = watchdog caught a hang: resume with the rest
+        left = budget_s + 120 - (time.time() - t0)
+        if left < 30:
+            head['sweep'].append('out of time')
+            break
+        try:
+            r = subprocess.run([sys.executable, '-c', CHILD, args], capture_output=True, text=True, timeout=left,
+                               cwd='/root/repo')
+        except subprocess.TimeoutExpired:
+            head['sweep'].append('timeout: partial file kept')
+            break
+        head['sweep'].append(f'exit {r.returncode}' + ('' if r.returncode in (0, 3) else ': ' + r.stderr[-400:]))
+        if r.returncode != 3:
+            break
     head['wall_s'] = time.time() - t0
     with open(path, 'a') as f:
         f.write(json.dumps({'status': 'header', **head}) + '\n')
@@ -61,7 +70,7 @@ def run(tag: str, repeats: int = 3, budget_s: int = 780, steps: int = 10):
 
 
 @app.local_entrypoint()
-def main(tag: str, repeats: int = 3, budget_s: int = 780, steps: int = 10):
+def main(tag: str, repeats: int = 3, budget_s: int = 600, steps: int = 10):
     t0 = time.time()
     head = run.remote(tag, repeats, budget_s, steps)
     wall = time.time() - t0
