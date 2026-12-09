@@ -127,7 +127,7 @@ def summary(r, name):
     o += [f"- {f:.1%}, {c}: Δ {d:.4f} (random {lo:.4f} to {hi:.4f}): {w}" for f, c, d, lo, hi, w in v['D']]
     o += [f"\n![pruning](../../../figures/public_{name}_prune.png)\n",
           '## Timing\n', '```', json.dumps(r['timing_s'], indent=1), '```\n',
-          'Not run here: B (specialisation), E, F; see the PR for what remains of issue #30.\n']
+          'Not run: B (specialisation), E, F, and the other three models of issue #30; issue #30 stays open.\n']
     return '\n'.join(o)
 
 
