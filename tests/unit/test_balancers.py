@@ -62,7 +62,7 @@ def test_oracle_is_not_causal():
     x = _x(512).reshape(-1, 16)
     x2 = x.clone(); x2[1:] = _x(512, seed=9).reshape(-1, 16)[1:]
     q2 = _m(balance='quantile_oracle', seq_aux=0.0)
-    r1, r2 = q.route(x)[2], q2.route(x2)[2]
+    q.route(x), q2.route(x2)
     assert q.bias.abs().max() > 0 and not torch.allclose(q.bias, q2.bias)   # the solve depends on the whole batch
 
 
