@@ -344,6 +344,34 @@ GPU correctness (EP == single-GPU reference): FAIL; GPU-time cost $4.05 (contain
 - large EP=4 even (loop): 100.2 ms -> 153.5 ms with overlap (-35% throughput)
 - large EP=8 even (loop): 76.3 ms -> 120.6 ms with overlap (-37% throughput)
 
+## Overlap re-measurement (v2), GPU model reported by the node: NVIDIA H200
+
+Same harness (`tools/ep_bench.py`), balanced (forced-even) routing, `bmm` backend, bf16, 20 measured steps per run, 5 warm-up steps (plus one discarded warm-up config), 3 repeats with off/on interleaved. v1 = the earlier single-repeat numbers in `bench_h100x8.json` (side-stream waits through a global event queue, 4 host syncs per micro-batch); v2 = after the review fixes (rank-uniform split, one event per all-to-all, 2 host syncs per micro-batch).
+
+| shape | EP | version | off ms (each repeat) | on ms (each repeat) | median on / median off |
+|---|---|---|---|---|---|
+| tier0 | 4 | v1 (event queue, 1 repeat) | 111.6 | 119.1 | 1.07 |
+| tier0 | 4 | v2 (this fix, 3 repeats) | 73.0, 73.5, 72.3 | 90.7, 97.1, 90.1 | 1.24 |
+| tier0 | 8 | v1 (event queue, 1 repeat) | 87.8 | 134.8 | 1.54 |
+| tier0 | 8 | v2 (this fix, 3 repeats) | 72.1, 72.2, 72.5 | 92.7, 90.5, 90.7 | 1.26 |
+| large | 4 | v1 (event queue, 1 repeat) | 72.6 | 89.8 | 1.24 |
+| large | 4 | v2 (this fix, 3 repeats) | 67.2, 66.5, 66.8 | 77.1, 77.2, 78.1 | 1.16 |
+| large | 8 | v1 (event queue, 1 repeat) | 71.8 | 100.3 | 1.40 |
+| large | 8 | v2 (this fix, 3 repeats) | 62.5, 62.2, 62.6 | 72.1, 72.5, 72.1 | 1.15 |
+
+Step-time components (v2, mean over the repeats, ms). forward + backward + grad sync + optimizer are consecutive CUDA events, so they must sum to the measured step: the largest relative difference over all runs in the file is 4.9e-09.
+
+| shape | EP | overlap | forward | backward | grad sync | optimizer | sum | measured step | permute | expert |
+|---|---|---|---|---|---|---|---|---|---|---|
+| tier0 | 4 | off | 39.9 | 30.3 | 2.2 | 0.5 | 72.9 | 72.9 | 8.4 | 7.0 |
+| tier0 | 4 | on | 55.1 | 34.7 | 2.4 | 0.5 | 92.6 | 92.6 | 15.1 | 9.5 |
+| tier0 | 8 | off | 40.0 | 30.7 | 1.2 | 0.4 | 72.3 | 72.3 | 8.3 | 6.9 |
+| tier0 | 8 | on | 54.6 | 35.1 | 1.2 | 0.4 | 91.3 | 91.3 | 16.1 | 9.5 |
+| large | 4 | off | 30.5 | 27.2 | 6.5 | 2.6 | 66.8 | 66.8 | 5.1 | 6.9 |
+| large | 4 | on | 36.8 | 31.5 | 6.6 | 2.6 | 77.4 | 77.4 | 9.6 | 8.9 |
+| large | 8 | off | 30.6 | 27.2 | 2.9 | 1.7 | 62.4 | 62.4 | 5.1 | 6.7 |
+| large | 8 | on | 36.7 | 31.0 | 2.9 | 1.7 | 72.3 | 72.3 | 9.8 | 8.6 |
+
 ## Verdict (measured; replaces the simulated numbers for these two shapes only)
 
 Setup: one node, 8 GPUs (`bench_h100x8.json`; Modal was asked for `H100:8` and the cards report themselves as NVIDIA H200),
@@ -368,14 +396,29 @@ about 10% are noise. The 4-GPU run is `bench_h100x4.json`.
 5. **The all-to-all volume matches theory:** measured off-rank bytes / `theory.all_to_all_bytes` = 1.00 for every balanced
    configuration at EP=2/4/8 (it is the same formula, now confirmed on real routing). Effective all-to-all throughput
    194-234 GB/s per GPU at balanced load (EP=2 and 8) (bytes / measured all-to-all time).
-6. **Overlap did NOT help.** The 2-micro-batch overlap was slower in all 24 paired comparisons (+7% to +97% step time), with
-   `bmm` and with the unpadded `loop` backend, balanced or collapsed. Reasons visible in the stage table: the
-   permute stage (which contains the count exchange and the host syncs for split sizes) doubles because it runs once per
-   micro-batch (tier0 EP=8: 19 -> 39-43 ms), expert kernels run on half-size inputs, and with balanced routing the all-to-all
-   is only 7-16% of the step so there is little to hide. This is a statement about this implementation (host-synchronised
-   split sizes, one side stream), not about overlap in general; the handbook's +35% is for a fused schedule on two nodes.
+6. **Overlap did not help, before or after the review fix.**
+   - v1 (before the review fix of PR #41; side-stream waits through a global event queue, one measurement per
+     configuration): the 2-micro-batch overlap was slower in all 24 paired comparisons (+7% to +97% step time), with `bmm` and
+     with the unpadded `loop` backend, balanced or collapsed. These numbers are kept as measured.
+   - Review of PR #41 found the overlap path was not rank-uniform and (in the code as first reviewed) the compute of one
+     micro-batch waited for ALL side-stream work, so v1 could be an artefact. The code now (a) chooses the path from the
+     group, not from the local token count, (b) waits on one event per all-to-all, (c) needs 2 host syncs per micro-batch
+     instead of 4 and builds the expert ids on the device.
+   - v2 (re-measured on 8 x NVIDIA H200 as reported by the node, EP=4 and 8, both shapes, balanced routing, 3 repeats
+     with off/on interleaved; `overlap_v2_h100x8.json`, table in `OVERLAP_V2.md`, `figures/ep_overlap_v2.png`): overlap is
+     still slower in all 12 paired comparisons: median on/off step time 1.24 / 1.26 (tier0 EP=4 / 8) and 1.16 / 1.15
+     (large EP=4 / 8), repeat-to-repeat spread under 8%. The no-overlap step itself got faster than in v1
+     (tier0 EP=8: 72 ms vs 88 ms in the single v1 run; v1 had one run per configuration and tier0 EP=4 was a noted outlier).
+   - Where the time goes (v2): with overlap on, forward grows by 6 to 15 ms because the permute stage (which holds the count
+     exchange and its host syncs) runs once per micro-batch (tier0: 8 -> 15-16 ms) and the expert kernels run on half-size
+     inputs (7 -> 9.5 ms), while the all-to-all that could be hidden is only about 7 ms of forward. The backward all-to-alls are
+     issued by autograd on the compute stream and are not overlapped at all, and backward gets slower too (+4 ms). So the
+     implementation has little to hide and pays a per-micro-batch cost; this says nothing about a fused schedule on two nodes
+     (the handbook's +35%), and a version that removes the host syncs and overlaps the backward is not built.
 7. **Not measured:** more than one node, group-limited routing, grouped-mm backend, an end-to-end loss curve.
 
 Notes on the table and figure: EP=1 uses the plain MoE layer, which has no stage timers, so its router/permute/expert time is
 inside "other". "other" is attention, norms, embedding, LM head, expert backward and everything not timed separately.
 tier0 EP=4 balanced (111.6 ms here, 99.9 ms in the first 8-GPU run) is the largest run-to-run outlier (grad-sync wait for a slow rank).
+
+Measurement notes: the step components forward + backward + grad sync + optimizer are consecutive CUDA events, so their sum equals the step time by construction (checked: max relative difference 5e-9 over all runs in `overlap_v2_h100x8.json`); the stage timers (permute, expert, ...) are separate event pairs and include GPU idle gaps while the host launches work. Each configuration is preceded by a discarded warm-up configuration and 5 warm-up steps, the clock is CUDA events with a device synchronize and a barrier before and after the measured steps. `smoke_*_h100x2.json` were written before the breakdown unit fix (their component fields are in microseconds, not milliseconds); their step times are valid. Billed GPU time of the v2 8-GPU run: container 194 s x 8 GPUs x $3.95/h = $1.70 (the file's `est_cost_usd` counts 970 s of queueing and is not a bill); the v2 smoke run $0.20.
