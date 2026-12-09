@@ -82,3 +82,22 @@ def test_cost_guard_refuses_a_reused_name_and_a_big_run(capsys):
 def test_notebooks_are_valid_and_match_their_cell_sources():
     import check_notebooks
     assert check_notebooks.problems() == []
+
+
+def test_check_numbers_pinned_list_ignores_new_runs(tmp_path):
+    """A claim about the original study must not change when later runs add result files."""
+    import json
+    import sys
+    sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[2] / 'tools'))
+    import check_numbers
+    for i, cost in enumerate([1.0, 2.0, 4.0]):
+        (tmp_path / f'run_{i}.json').write_text(json.dumps({'cost_usd': cost}))
+    (tmp_path / 'LIST.txt').write_text('\n'.join(f'run_{i}.json' for i in range(2)))
+    old_root = check_numbers.ROOT
+    check_numbers.ROOT = tmp_path
+    try:
+        c = {'list_file': 'LIST.txt', 'key': 'cost_usd', 'agg': 'sum', 'fmt': '.2f'}
+        assert check_numbers.value(c) == 3.0                    # the third file is not in the pinned list
+        assert check_numbers.value({**c, 'agg': 'count'}) == 2
+    finally:
+        check_numbers.ROOT = old_root

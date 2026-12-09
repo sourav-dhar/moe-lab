@@ -22,6 +22,11 @@ def dig(obj, key):
 
 
 def value(c):
+    if 'list_file' in c:       # pinned set of files: later runs must not change a claim about the original study
+        files = [str(ROOT / f) for f in (ROOT / c['list_file']).read_text().split() if f]
+        if c['agg'] == 'count':
+            return len(files)
+        return sum(dig(json.loads(Path(f).read_text()), c['key']) for f in files)
     if 'glob' in c:
         files = sorted(glob.glob(str(ROOT / c['glob'])))
         if c['agg'] == 'count':
