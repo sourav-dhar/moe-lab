@@ -11,7 +11,7 @@ A router trained alone drifts toward a few favourite experts: they get more toke
 Let $T_i$ be the tokens sent to expert $i$, $f_i=T_i/(kN)$ the fraction of assignments it gets, and $P_i$ the mean router probability for it.
 
 - Switch auxiliary loss: $L_{aux}=\alpha\,E\sum_i f_iP_i$. It equals $\alpha$ when everything is uniform and grows when high load meets high probability.
-- Bias update after each step: $b_i \leftarrow b_i+\gamma\cdot\text{sign}(\bar T-T_i)$, with $\bar T$ the mean load and $\gamma$ the step.
+- Bias update after each step: $b_i \leftarrow b_i+u\cdot\text{sign}(\bar T-T_i)$, with $\bar T$ the mean load and $u$ the step.
 - Imbalance metric, used everywhere in this repo: $\text{MaxVio}=(\max_iT_i-\bar T)/\bar T$.
 
 Worked example (verified), $E=4$: loads $T=[40,30,20,10]$ give $\bar T=25$ and $\text{MaxVio}=0.6$. With $f=P=[0.4,0.3,0.2,0.1]$, $E\sum f_iP_i=1.2$; uniform gives 1.0; total collapse with $f=[1,0,0,0]$, $P=[0.7,0.1,0.1,0.1]$ gives 2.8 (collapse makes the penalty large, which is the gradient that pushes back). One bias step with $\gamma=0.001$ moves the four biases by $[-0.001,-0.001,+0.001,+0.001]$.

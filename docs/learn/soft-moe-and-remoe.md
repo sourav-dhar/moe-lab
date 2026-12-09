@@ -10,7 +10,7 @@ Top-k selection is a hard, non-differentiable choice. Two ways around it. Soft M
 
 Soft MoE: slot inputs are softmax-over-*tokens* mixtures of the input; each token's output mixes slot outputs. ReMoE: $g_i=\text{ReLU}(\ell_i)$, with an adaptive L1 penalty that raises or lowers the number of active experts toward a target.
 
-Worked example (verified). ReMoE: logits $[1.2,-0.4,0.3,-2.0,0.8]$ give gates $[1.2,0,0.3,0,0.8]$, 3 active of 5. Soft MoE leak: three tokens $[1,0],[0,1],[1,1]$ and two slots. Changing only token 3 from $[1,1]$ to $[5,-3]$ changes slot 0's input from $[0.845,0.578]$ to $[4.896,-2.920]$ and slot 1's from $[0.578,0.845]$ to $[0.332,0.682]$: every slot depends on every token, later ones included, so earlier positions' outputs depend on the future. The test in this study demonstrates this leakage.
+Worked example (verified). ReMoE: logits $[1.2,-0.4,0.3,-2.0,0.8]$ give gates $[1.2,0,0.3,0,0.8]$, 3 active of 5. Soft MoE leak (two slots whose parameters are the identity, slot 0 scoring tokens by their first coordinate and slot 1 by their second): three tokens $[1,0],[0,1],[1,1]$ and two slots. Changing only token 3 from $[1,1]$ to $[5,-3]$ changes slot 0's input from $[0.845,0.578]$ to $[4.896,-2.920]$ and slot 1's from $[0.578,0.845]$ to $[0.331,0.682]$: every slot depends on every token, later ones included, so earlier positions' outputs depend on the future. The test in this study demonstrates this leakage.
 
 ## Why it might help and when it fails
 
@@ -18,7 +18,7 @@ ReMoE is reported (paper) to be fully differentiable and to scale better than to
 
 ## What moe-lab tests
 
-Soft MoE: a test that shows future-token leakage plus a write-up (no training arm). ReMoE: `rt-relu`, `rt-relu-s1` with `router='relu'` and an adaptive-L1 controller, about $0.8. Metrics: val, achieved sparsity, MaxVio. Study [#15](https://github.com/sourav-dhar/moe-lab/issues/15).
+Soft MoE: a test that shows future-token leakage plus a write-up (no training arm). ReMoE: `rt-relu`, `rt-relu-s1` with `router='relu'` and an adaptive-L1 controller, about USD 0.8. Metrics: val, achieved sparsity, MaxVio. Study [#15](https://github.com/sourav-dhar/moe-lab/issues/15).
 
 ## How to read the result
 

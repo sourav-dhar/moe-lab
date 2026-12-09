@@ -18,7 +18,7 @@ Hash Layers matched Switch and BASE up to 4.5B parameters (Roller et al.); Clark
 
 ## What moe-lab tests
 
-Arms `rt-hash`, `rt-hash-s1` (seed 1), 30M tokens, about $0.8. Fields `router='hash'`, `hash_seed`; `GPT.hidden` passes token ids. Compared with `bal-bias`. Study [#10](https://github.com/sourav-dhar/moe-lab/issues/10).
+Arms `rt-hash`, `rt-hash-s1` (seed 1), 30M tokens, about USD 0.8. Fields `router='hash'`, `hash_seed`; `GPT.hidden` passes token ids. Compared with `bal-bias`. Study [#10](https://github.com/sourav-dhar/moe-lab/issues/10).
 
 ## How to read the result
 
@@ -28,7 +28,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Implementation in review** ([PR #35](https://github.com/sourav-dhar/moe-lab/pull/35)). No results yet. To be updated with the results PR.
+**Results in [PR #38](https://github.com/sourav-dhar/moe-lab/pull/38)** (open, not merged). Inconclusive on loss (+0.070, +0.045 vs bal-bias) and on MaxVio; 2.8x and 2.4x faster, a mechanism change. Details are in the PR's results comment.
 
 ## Read further
 

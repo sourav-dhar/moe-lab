@@ -8,7 +8,7 @@ AdamW rescales each parameter by its own gradient history. Muon treats a whole w
 
 ## How it works
 
-If the momentum matrix is $G=USV^\top$, the Muon direction is $UV^\top$, computed in practice with a few Newton-Schulz iterations instead of an SVD. Matrices use Muon; the router, norms and scalars stay on AdamW.
+If the momentum matrix is $G=USV^\top$, the Muon direction is $UV^\top$, computed in practice with a few Newton-Schulz iterations instead of an SVD; these make the singular values approximately 1 (not exactly), which is enough. Matrices use Muon; the router, norms and scalars stay on AdamW.
 
 Worked example (verified with numpy): $G=[[3,1],[0.5,0.2]]$ has singular values $3.208$ and $0.031$ (one dominant direction). $UV^\top=[[0.988,0.154],[-0.154,0.988]]$ has singular values $1$ and $1$: the tiny direction now moves as far as the big one.
 
@@ -20,7 +20,7 @@ Moonlight (3B active / 16B total) found Muon significantly better than AdamW at 
 
 ## What moe-lab tests
 
-`opt-adamw` against `opt-muon` × 2 seeds, about $3: Muon for 2-D matrices, AdamW for router and scalars; per-expert versus stacked orthogonalisation; skip experts that got no tokens. Tests: Muon orthogonalises a known matrix; idle experts are untouched. Metrics: val, dead experts, MaxVio. Study [#22](https://github.com/sourav-dhar/moe-lab/issues/22).
+`opt-adamw` against `opt-muon` × 2 seeds, about USD 3: Muon for 2-D matrices, AdamW for router and scalars; per-expert versus stacked orthogonalisation; skip experts that got no tokens. Tests: Muon orthogonalises a known matrix; idle experts are untouched. Metrics: val, dead experts, MaxVio. Study [#22](https://github.com/sourav-dhar/moe-lab/issues/22).
 
 ## How to read the result
 

@@ -8,7 +8,7 @@ Pruning shrinks a trained model by deleting parts of it. In an MoE there are two
 
 ## How it works
 
-Wanda scores each weight by its magnitude times the norm of the input it multiplies, $|W_{ij}|\cdot\|x_j\|_2$, then zeroes the lowest scores in each row. For MoE, the activations $x$ come only from the tokens the router actually sent to that expert (a test checks this). Expert deletion ranks experts by REAP, frequency or at random and removes the lowest; merging averages expert weights.
+Wanda scores each weight by its magnitude times the norm of the input it multiplies, $|W_{ij}|\cdot\|x_j\|_2$, then zeroes the lowest scores in each row. For MoE, the activations $x$ come only from the tokens the router actually sent to that expert (a test checks this). Expert deletion ranks experts by REAP (router-weighted expert activation pruning: the average, over tokens sent to the expert, of router weight times output norm), frequency or at random and removes the lowest; merging averages expert weights.
 
 Worked example (verified): a 2×4 matrix $W=[[0.2,-1.0,0.5,0.1],[0.9,0.3,-0.2,0.6]]$ with input norms $x=[4,0.4,1,3]$. Wanda scores are $[[0.8,0.4,0.5,0.3],[3.6,0.12,0.2,1.8]]$. Keeping half of each row, row 0 keeps entries 0 and 2 whereas pure magnitude would keep entries 1 and 2: the large input on column 0 rescues the small weight 0.2. Row 1 keeps entries 0 and 3 under both rules. The rules differ exactly where a small weight meets a large input.
 

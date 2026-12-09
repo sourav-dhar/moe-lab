@@ -14,7 +14,7 @@ One page per technique or study, written for a reader who has not met it before.
 
 A loss difference counts only if |Δval| > 0.09 and both seeds agree in sign (seed noise at 30M tokens is 0.03 to 0.09); a mechanism metric (MaxVio, dead experts, GPUs per token, …) counts if it changes at least 2× on both seeds; anything else is reported as *inconclusive*.
 
-The rule is stated once here and repeated on every page. Status lines say *queued* (nothing run), *implementation in review* (a PR with code and tests exists) or *results in PR #n* once the study has run.
+The rule is stated once here and repeated on every page. Status lines say *queued* (nothing run), *in review PR #n* (a PR with code and tests exists) or *results in PR #n* once the study has run, with the one-line verdict from that PR's own results comment.
 
 ## Pages
 
@@ -32,7 +32,7 @@ The rule is stated once here and repeated on every page. Status lines say *queue
 | Page | In one line | Issue |
 |---|---|---|
 | [Global-batch load balancing](global-batch-balancing.md) | Count expert load over many micro-batches instead of one, so balance is enforced on the average and experts may specialise. | [#8](https://github.com/sourav-dhar/moe-lab/issues/8) |
-| [Group / node-limited routing](group-limited-routing.md) | Restrict each token to experts in at most M groups (nodes) so all-to-all traffic stops growing with k. | [#9](https://github.com/sourav-dhar/moe-lab/issues/9) |
+| [Group / node-limited routing](group-limited-routing.md) | Restrict each token to experts in at most M groups (nodes), capping how many devices it reaches (bytes fall only with a per-node dispatcher). | [#9](https://github.com/sourav-dhar/moe-lab/issues/9) |
 | [Hash routing](hash-routing.md) | Pick each token's experts from a fixed table indexed by token id; nothing is learned. | [#10](https://github.com/sourav-dhar/moe-lab/issues/10) |
 | [Expert-choice routing](expert-choice.md) | Invert the choice: each expert picks its top-c tokens, so load is perfectly even by construction. | [#11](https://github.com/sourav-dhar/moe-lab/issues/11) |
 | [Sinkhorn / BASE balanced assignment](sinkhorn-base.md) | Solve routing as a balanced assignment so every expert gets an equal share, then use plain top-k at inference. | [#12](https://github.com/sourav-dhar/moe-lab/issues/12) |

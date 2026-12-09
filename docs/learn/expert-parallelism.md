@@ -10,7 +10,7 @@ With many experts the weights do not fit on one GPU, so each GPU keeps a slice o
 
 Bytes moved (`moelab.theory.all_to_all_bytes`): $2\,(k\,d\,b)\,N\,\frac{G-1}{G}\,L\cdot2$ for dispatch and combine, forward and backward. For this repo's model, $k=8$, $d=384$, $b=2$ bytes, $N=1024$, $G=8$ GPUs, $L=12$ layers: 264,241,152 bytes ≈ 264 MB per 1,024-token sequence, i.e. 0.59 ms at 450 GB/s and 5.3 ms at 50 GB/s (the README's NVLink and network-card figures; computed here as a check).
 
-Placement (verified example): 8 experts with loads $[90,80,70,60,30,20,10,5]$ on 4 GPUs, 2 each. In order, GPUs get $[170,130,50,15]$, busiest/mean $=1.86$. Pairing heavy with light (90+5, 80+10, 70+20, 60+30) gives $[95,90,90,90]$, busiest/mean $=1.04$. That is the greedy, EPLB-style idea. README measured on the real routing: GPU-level MaxVio 0.042 in order, 0.004 placed by measured load.
+Placement (verified example): 8 experts with loads $[90,80,70,60,30,20,10,5]$ on 4 GPUs, 2 each. In order, GPUs get $[170,130,50,15]$, busiest/mean $=1.86$. Pairing heavy with light (90+5, 80+10, 70+20, 60+30) gives $[95,90,90,90]$, busiest/mean $=1.04$. That is the greedy, EPLB-style idea (EPLB is DeepSeek's expert-parallel load balancer, which places heavy experts next to light ones). README measured on the real routing: GPU-level MaxVio 0.042 in order, 0.004 placed by measured load.
 
 Capacity (per expert): $\lfloor Nk/E\cdot CF\rfloor$; for $N=1024$, $k=8$, $E=64$, $CF=1.25$ it is 160 (CF 1.0: 128); tokens beyond it are dropped.
 
@@ -30,7 +30,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Results in [PR #43](https://github.com/sourav-dhar/moe-lab/pull/43) and [PR #47](https://github.com/sourav-dhar/moe-lab/pull/47)** (open, not merged). Greedy placement beats in-order on every checkpoint (single seed); replicas inconclusive. Measured on 8 GPUs, EP gave no speed-up on a balanced model and collapsed routing was the dominant cost; overlap did not help. Details are in the PR's results comment.
 
 ## Read further
 

@@ -27,7 +27,7 @@ Liew et al. (handbook 3.4, 18 layers, total and active fixed): loss fell with ea
 
 ## What moe-lab tests
 
-Arms above × 2 seeds (3 for the headline), about $5, all config-only: `n_experts`, `top_k`, `d_expert`. A regression test checks equal parameter counts. Metrics: val, MaxVio, dead experts, tokens/s, peak GiB. Study [#17](https://github.com/sourav-dhar/moe-lab/issues/17).
+Arms above × 2 seeds (3 for the headline), about USD 5, all config-only: `n_experts`, `top_k`, `d_expert`. A regression test checks equal parameter counts. Metrics: val, MaxVio, dead experts, tokens/s, peak GiB. Study [#17](https://github.com/sourav-dhar/moe-lab/issues/17).
 
 ## How to read the result
 
@@ -37,7 +37,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46)** (open, not merged). Only top-1 8x1024 is clearly worse (+0.39/+0.30); every other granularity is inconclusive. Details are in the PR's results comment.
 
 ## Read further
 

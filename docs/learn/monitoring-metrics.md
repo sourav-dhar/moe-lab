@@ -8,7 +8,7 @@ Loss alone hides MoE failures: routing can collapse or an expert can die while t
 
 ## How it works
 
-Examples from the issue: per-layer MaxVio at micro-batch and per-sequence scope; statistics of the selected weights (max, entropy, Max1/Max2, top-k mass, mixture RMS); parameter norm; fraction of zero gradients; shared/routed norm ratio; fp32-versus-bf16 router flip rate; a non-finite-gradient guard. Each metric gets a test on a synthetic example with a known value.
+Examples from the issue: per-layer MaxVio at micro-batch and per-sequence scope; statistics of the selected weights (max, entropy, Max1/Max2 (largest over second-largest selected weight), top-k mass, mixture RMS); parameter norm; fraction of zero gradients; shared/routed norm ratio; fp32-versus-bf16 router flip rate; a non-finite-gradient guard. Each metric gets a test on a synthetic example with a known value.
 
 Example (verified): loads $[40,30,20,10]$ have mean 25 and MaxVio 0.6.
 

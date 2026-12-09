@@ -20,7 +20,7 @@ The handbook quotes validation loss 2.183 with renormalised top-k against 2.219 
 
 ## What moe-lab tests
 
-6 to 8 arms × 2 seeds (about $6): `norm_topk` on/off, `route_scale` sweep, logit soft-cap, input/logit normalisation; log the fp32-versus-bf16 flip rate. A test checks the soft-cap bounds the logits. Study [#21](https://github.com/sourav-dhar/moe-lab/issues/21).
+6 to 8 arms × 2 seeds (about USD 6): `norm_topk` on/off, `route_scale` sweep, logit soft-cap, input/logit normalisation; log the fp32-versus-bf16 flip rate. A test checks the soft-cap bounds the logits. Study [#21](https://github.com/sourav-dhar/moe-lab/issues/21).
 
 ## How to read the result
 

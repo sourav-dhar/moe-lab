@@ -16,6 +16,8 @@ This is the formula in the docstring of [`moelab/moe.py`](../../moelab/moe.py). 
 
 Worked example (verified with Python): four experts, $k=2$, router logits $[2, 1, 0, -1]$. Softmax scores are $[0.644, 0.237, 0.087, 0.032]$; the top two are experts 0 and 1; renormalised to sum to one they get weights $0.731$ and $0.269$. The token's output is $0.731\,E_0(x)+0.269\,E_1(x)$; experts 2 and 3 never run for this token.
 
+Here SiLU is the smooth activation $x\,\sigma(x)$, and a **SwiGLU** FFN multiplies a SiLU-activated gate projection elementwise by an up projection before projecting back down.
+
 Counting the arithmetic at this repo's scale (README section 1): the dense model has a SwiGLU FFN of width 1,024. The MoE has 64 experts of width 128 with top-8, so a token still uses $8\times128=1{,}024$ hidden units (the same FFN work per token), while the layer stores $64\times128=8{,}192$ (8x the FFN weights). Total parameters go from 40.6M to 139.9M and the active ones stay near 40.9M.
 
 Two things make this harder than it sounds. First, the router must learn *which* expert suits which token while being trained by the same loss as everything else. Second, tokens must be physically moved to wherever their experts live, which on many GPUs is the expensive part ([expert parallelism](expert-parallelism.md)).
