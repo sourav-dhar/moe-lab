@@ -211,13 +211,13 @@ claims:
   - id: cost-total
     text: "$20.73"
     key: cost_usd
-    glob: results/full/run_*.json
+    list_file: results/ORIGINAL_STUDY.txt
     agg: sum
     fmt: ".2f"
     prefix: "$"
   - id: runs-count
     text: "51 training runs"
-    glob: results/full/run_*.json
+    list_file: results/ORIGINAL_STUDY.txt
     agg: count
     fmt: "d"
     suffix: " training runs"
