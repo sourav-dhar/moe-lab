@@ -463,19 +463,19 @@ claims:
     key: studies.placement_ratios.bal-aux-1e-3-s1.same_ratio
     fmt: ".1f"
   - id: p2-049-studies-placement-ratios-bal-bias-seq-s1-cross-r
-    text: "1.0"
+    text: "1.00"
     file: docs/phase2.json
     key: studies.placement_ratios.bal-bias-seq-s1.cross_ratio
-    fmt: ".1f"
+    fmt: ".2f"
   - id: p2-050-studies-placement-ratios-bal-aux-1e-3-s1-cross-r
-    text: "2.0"
+    text: "1.96"
     file: docs/phase2.json
     key: studies.placement_ratios.bal-aux-1e-3-s1.cross_ratio
-    fmt: ".1f"
+    fmt: ".2f"
   - id: p2-051-studies-placement-ratios-bal-bias-rep-same-ratio
-    text: "1.20"
+    text: "1.18"
     file: docs/phase2.json
-    key: studies.placement_ratios.bal-bias.rep_same_ratio
+    key: studies.placement_ratios.bal-aux-1e-3-s1.rep_same_ratio
     fmt: ".2f"
   - id: p2-052-studies-placement-ratios-bal-bias-s1-rep-same-ra
     text: "1.94"
@@ -2143,7 +2143,7 @@ claims:
     key: studies.quant.bal-bias.delta.int4/experts
     fmt: "+.4f"
   - id: p2-382-studies-quant-bal-bias-delta-int4-experts-attent
-    text: "+0.0032"
+    text: "+0.0033"
     file: docs/phase2.json
     key: studies.quant.bal-bias.delta.int4/experts+attention
     fmt: "+.4f"

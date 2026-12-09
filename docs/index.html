@@ -92,7 +92,8 @@ input[type=range]{accent-color:var(--accent); width:100%}
 .grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px}
 .grid3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px}
 .panel{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:18px; min-width:0}
-.panel h3{margin-bottom:3px}
+.panel h3,.panel h4{margin-bottom:3px}
+.panel h4{font:600 1.05rem/1.3 var(--f-body); margin-top:0}
 .panel .sub{font-size:.83rem; color:var(--muted); margin-bottom:10px}
 .span2{grid-column:span 2}
 .chart{position:relative; width:100%}
@@ -211,6 +212,8 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 .p2-leg:empty{display:none}
 .p2-leg span{display:inline-flex; align-items:center; gap:6px}
 .p2-leg .c0,.p2-leg .s0{fill:var(--p2-a)} .p2-leg .s1{fill:var(--p2-b)} .p2-leg .c1{fill:var(--p2-c1)} .p2-leg .c2{fill:var(--p2-c2)} .p2-leg .c3{fill:var(--p2-c3)} .p2-leg .c4{fill:var(--p2-c4)} .p2-leg .c5{fill:var(--p2-c5)} .p2-leg .c6{fill:var(--p2-c6)}
+.p2-chart .c3.p2-bar,.p2-chart .c4.p2-bar{stroke:var(--ink); stroke-width:1.2}
+.p2-dt{margin:6px 0 2px; font-size:.78rem; color:var(--ink-2)} .p2-dt summary{cursor:pointer} .p2-dt table{width:100%; border-collapse:collapse; margin-top:6px} .p2-dt th,.p2-dt td{padding:2px 6px; text-align:right; border-bottom:1px solid var(--rule)} .p2-dt th[scope=row],.p2-dt caption{text-align:left}
 .p2-cap{font-size:.8rem; color:var(--ink-2); margin-top:6px; min-height:1.4em}
 </style>
 </head>
@@ -395,7 +398,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
   <div class="guide-head">
     <div class="eyebrow">07 · technique guide</div>
     <h2>How each technique <em>works</em></h2>
-    <p class="lede">One short explanation and one moving diagram per technique and study. The status chip says whether it is queued, in review or has results; the full page for each lives in <a href="https://github.com/sourav-dhar/moe-lab/tree/main/docs/learn">docs/learn</a>. A difference in loss counts only above 0.09 with both seeds agreeing; anything smaller is reported as inconclusive.</p>
+    <p class="lede">One short explanation and one moving diagram per technique and study. The status chip says whether it is queued, in review or has results; the full page for each lives in <a href="https://github.com/sourav-dhar/moe-lab/tree/main/docs/learn">docs/learn</a>. A difference in loss counts only when |Δval| > 0.09 with both seeds agreeing; anything smaller is reported as inconclusive.</p>
   </div>
   <div class="seg" id="guide-tabs" role="group" aria-label="Technique group"></div>
   <div id="guide-list"></div>
@@ -406,7 +409,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
   <div class="head">
     <div class="eyebrow">08 · Part II · phase-2 studies</div>
     <h2>What the <em>phase-2</em> studies found</h2>
-    <p class="lede">After the original study came six training studies, a real expert-parallel benchmark on 8 GPUs, and placement and serving studies on trained checkpoints. Every verdict follows one rule: a loss difference counts if it is above 0.09 and both seeds agree in sign, a mechanism metric counts if it changes at least 2× on both seeds. The numbers on this page are read from <code>phase2.js</code>, exported from the results files by <code>tools/export_phase2.py</code>. For how each technique works, see the <a href="#guide">technique guide</a> above; the written results are in <a href="https://github.com/sourav-dhar/moe-lab#part-ii--phase-2-studies">Part II of the README</a>.</p>
+    <p class="lede">After the original study came six training studies, a real expert-parallel benchmark on 8 GPUs, and placement and serving studies on trained checkpoints. Every verdict follows one rule: a loss difference counts if |Δval| > 0.09 and both seeds agree in sign, a mechanism metric counts if it changes at least 2× on both seeds. The numbers on this page are read from <code>phase2.js</code>, exported from the results files by <code>tools/export_phase2.py</code>. For how each technique works, see the <a href="#guide">technique guide</a> above; the written results are in <a href="https://github.com/sourav-dhar/moe-lab#part-ii--phase-2-studies">Part II of the README</a>.</p>
   </div>
   <div id="p2-body"></div>
 </div></section>

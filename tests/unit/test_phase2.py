@@ -103,3 +103,53 @@ def test_companion_page_keeps_every_old_section_and_adds_part_ii():
         assert f'<section id="{sec}"' in html
     assert '<script src="phase2.js"></script>' in html and html.index('phase2.js') < html.index('app.js')
     assert 'href="#guide"' in html.split('id="part2"')[1]
+
+
+def _readme():
+    return (ROOT / 'README.md').read_text(encoding='utf-8')
+
+
+def _sections(text):
+    """README split on '## ' and '### ' headings: {heading: body}."""
+    import re
+    parts = re.split(r'^(#{2,3} .*)$', text, flags=re.M)
+    return {parts[i].lstrip('# ').strip(): parts[i + 1] for i in range(1, len(parts) - 1, 2)}
+
+
+def _nums(s):
+    import re
+    return re.findall(r'(?<![A-Za-z])[-+]?\d+(?:\.\d+)?', s.replace('−', '-'))
+
+
+def test_readme_scoreboard_rows_match_the_derived_scoreboard(P):
+    sec = _sections(_readme())['Scoreboard']
+    rows = [[c.strip() for c in ln.strip().strip('|').split('|')] for ln in sec.splitlines()
+            if ln.startswith('|') and not ln.startswith('|---') and not ln.startswith('| Question')]
+    assert len(rows) == len(P['scoreboard'])
+    for got, want in zip(rows, P['scoreboard']):
+        assert got[0] == want['question']
+        assert got[1] == want['issue']
+        assert got[2].replace('*', '') == want['verdict'], want['question']
+        # every exported headline number appears in the README row (wording and order may differ, e.g. '+4%' is spelled out)
+        from collections import Counter
+        missing = Counter(_nums(want['headline'])) - Counter(_nums(got[3]))
+        assert not missing, (want['question'], got[3], want['headline'])
+
+
+def test_each_phase2_claim_text_sits_in_its_own_section():
+    import yaml
+    own = [('train.gb', ['Global-batch balancing (#8)']), ('train.group', ['Group-limited routing (#9)']), ('train.hash', ['Hash routing (#10)']),
+           ('train.gran', ['Expert granularity (#17)']), ('train.shared', ['Shared experts (#18)']), ('train.densefirst', ['Dense-first layers (#19)']),
+           ('ep.', ['Real expert parallelism: measured vs simulated', 'What it cost']), ('studies.', ['Placement and serving studies (#26, #27)']),
+           ('cost.', ['What it cost'])]
+    secs = _sections(_readme())
+    claims = yaml.safe_load((ROOT / 'docs' / 'claims.yaml').read_text())['claims']
+    bad = []
+    for c in claims:
+        if c.get('file') != 'docs/phase2.json':
+            continue
+        names = next(n for k, n in own if c['key'].startswith(k))
+        names = names + ['Scoreboard', 'Honest limitations']
+        if not any(c['text'] in secs[n] for n in names):
+            bad.append((c['id'], c['text'], names[0]))
+    assert not bad, bad[:10]
