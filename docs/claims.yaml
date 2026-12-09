@@ -221,3 +221,2285 @@ claims:
     agg: count
     fmt: "d"
     suffix: " training runs"
+  # ---- phase 2: docs/phase2.json is rebuilt from results/ by tools/export_phase2.py (tests assert it equals the source JSON)
+  - id: p2-001-train-gb-arms-w8-dval-0
+    text: "+0.027"
+    file: docs/phase2.json
+    key: train.gb.arms.w8.dval.0
+    fmt: "+.3f"
+  - id: p2-002-train-gb-arms-w8-dval-1
+    text: "-0.045"
+    file: docs/phase2.json
+    key: train.gb.arms.w8.dval.1
+    fmt: "+.3f"
+  - id: p2-003-train-gb-arms-w64-dval-0
+    text: "+0.007"
+    file: docs/phase2.json
+    key: train.gb.arms.w64.dval.0
+    fmt: "+.3f"
+  - id: p2-004-train-gb-arms-w64-dval-1
+    text: "-0.039"
+    file: docs/phase2.json
+    key: train.gb.arms.w64.dval.1
+    fmt: "+.3f"
+  - id: p2-005-train-group-arms-m4-dval-0
+    text: "+0.096"
+    file: docs/phase2.json
+    key: train.group.arms.m4.dval.0
+    fmt: "+.3f"
+  - id: p2-006-train-group-arms-m4-dval-1
+    text: "+0.057"
+    file: docs/phase2.json
+    key: train.group.arms.m4.dval.1
+    fmt: "+.3f"
+  - id: p2-007-train-group-arms-m4-gpus-per-token-0
+    text: "3.97"
+    file: docs/phase2.json
+    key: train.group.arms.m4.gpus_per_token.0
+    fmt: ".2f"
+  - id: p2-008-train-group-baseline-gpus-per-token-0
+    text: "5.40"
+    file: docs/phase2.json
+    key: train.group.baseline.gpus_per_token.0
+    fmt: ".2f"
+  - id: p2-009-train-group-arms-m2-dval-0
+    text: "+0.236"
+    file: docs/phase2.json
+    key: train.group.arms.m2.dval.0
+    fmt: "+.3f"
+  - id: p2-010-train-group-arms-m2-dval-1
+    text: "+0.219"
+    file: docs/phase2.json
+    key: train.group.arms.m2.dval.1
+    fmt: "+.3f"
+  - id: p2-011-train-group-arms-m2-gpus-per-token-0
+    text: "2.00"
+    file: docs/phase2.json
+    key: train.group.arms.m2.gpus_per_token.0
+    fmt: ".2f"
+  - id: p2-012-train-group-arms-m1-dval-0
+    text: "+0.415"
+    file: docs/phase2.json
+    key: train.group.arms.m1.dval.0
+    fmt: "+.3f"
+  - id: p2-013-train-group-arms-m1-dval-1
+    text: "+0.384"
+    file: docs/phase2.json
+    key: train.group.arms.m1.dval.1
+    fmt: "+.3f"
+  - id: p2-014-train-group-arms-m1-gpus-per-token-0
+    text: "1.00"
+    file: docs/phase2.json
+    key: train.group.arms.m1.gpus_per_token.0
+    fmt: ".2f"
+  - id: p2-015-train-hash-arms-hash-dval-0
+    text: "+0.070"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.dval.0
+    fmt: "+.3f"
+  - id: p2-016-train-hash-arms-hash-dval-1
+    text: "+0.045"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.dval.1
+    fmt: "+.3f"
+  - id: p2-017-train-hash-arms-hash-tok-s-ratio-0
+    text: "2.8"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.tok_s_ratio.0
+    fmt: ".1f"
+  - id: p2-018-train-hash-arms-hash-tok-s-ratio-1
+    text: "2.4"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.tok_s_ratio.1
+    fmt: ".1f"
+  - id: p2-019-train-gran-arms-e8-dval-0
+    text: "+0.387"
+    file: docs/phase2.json
+    key: train.gran.arms.e8.dval.0
+    fmt: "+.3f"
+  - id: p2-020-train-gran-arms-e8-dval-1
+    text: "+0.304"
+    file: docs/phase2.json
+    key: train.gran.arms.e8.dval.1
+    fmt: "+.3f"
+  - id: p2-021-train-gran-arms-e8-maxvio-mech-ratio-0
+    text: "3.4"
+    file: docs/phase2.json
+    key: train.gran.arms.e8.maxvio_mech.ratio.0
+    fmt: ".1f"
+  - id: p2-022-train-gran-arms-e8-maxvio-mech-ratio-1
+    text: "2.6"
+    file: docs/phase2.json
+    key: train.gran.arms.e8.maxvio_mech.ratio.1
+    fmt: ".1f"
+  - id: p2-023-train-gran-arms-e16-dval-0
+    text: "+0.052"
+    file: docs/phase2.json
+    key: train.gran.arms.e16.dval.0
+    fmt: "+.3f"
+  - id: p2-024-train-gran-arms-e16-dval-1
+    text: "-0.000"
+    file: docs/phase2.json
+    key: train.gran.arms.e16.dval.1
+    fmt: "+.3f"
+  - id: p2-025-train-gran-arms-e32-dval-0
+    text: "-0.021"
+    file: docs/phase2.json
+    key: train.gran.arms.e32.dval.0
+    fmt: "+.3f"
+  - id: p2-026-train-gran-arms-e32-dval-1
+    text: "-0.015"
+    file: docs/phase2.json
+    key: train.gran.arms.e32.dval.1
+    fmt: "+.3f"
+  - id: p2-027-train-gran-arms-e128-dval-0
+    text: "+0.028"
+    file: docs/phase2.json
+    key: train.gran.arms.e128.dval.0
+    fmt: "+.3f"
+  - id: p2-028-train-gran-arms-e128-dval-1
+    text: "+0.067"
+    file: docs/phase2.json
+    key: train.gran.arms.e128.dval.1
+    fmt: "+.3f"
+  - id: p2-029-train-gran-arms-e256-dval-0
+    text: "+0.091"
+    file: docs/phase2.json
+    key: train.gran.arms.e256.dval.0
+    fmt: "+.3f"
+  - id: p2-030-train-gran-arms-e256-dval-1
+    text: "+0.022"
+    file: docs/phase2.json
+    key: train.gran.arms.e256.dval.1
+    fmt: "+.3f"
+  - id: p2-031-train-shared-arms-rs1-dval-0
+    text: "-0.024"
+    file: docs/phase2.json
+    key: train.shared.arms.rs1.dval.0
+    fmt: "+.3f"
+  - id: p2-032-train-shared-arms-rs1-dval-1
+    text: "-0.089"
+    file: docs/phase2.json
+    key: train.shared.arms.rs1.dval.1
+    fmt: "+.3f"
+  - id: p2-033-train-shared-arms-rs2p5-dval-0
+    text: "-0.055"
+    file: docs/phase2.json
+    key: train.shared.arms.rs2p5.dval.0
+    fmt: "+.3f"
+  - id: p2-034-train-shared-arms-rs2p5-dval-1
+    text: "-0.105"
+    file: docs/phase2.json
+    key: train.shared.arms.rs2p5.dval.1
+    fmt: "+.3f"
+  - id: p2-035-train-densefirst-arms-df1-dval-0
+    text: "-0.078"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df1.dval.0
+    fmt: "+.3f"
+  - id: p2-036-train-densefirst-arms-df1-dval-1
+    text: "-0.129"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df1.dval.1
+    fmt: "+.3f"
+  - id: p2-037-train-densefirst-arms-df3-dval-0
+    text: "-0.065"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df3.dval.0
+    fmt: "+.3f"
+  - id: p2-038-train-densefirst-arms-df3-dval-1
+    text: "-0.088"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df3.dval.1
+    fmt: "+.3f"
+  - id: p2-039-train-densefirst-arms-dfalt-dval-0
+    text: "-0.051"
+    file: docs/phase2.json
+    key: train.densefirst.arms.dfalt.dval.0
+    fmt: "+.3f"
+  - id: p2-040-train-densefirst-arms-dfalt-dval-1
+    text: "-0.075"
+    file: docs/phase2.json
+    key: train.densefirst.arms.dfalt.dval.1
+    fmt: "+.3f"
+  - id: p2-041-ep-dp-vs-ep8-even-tier0-pct
+    text: "-33"
+    file: docs/phase2.json
+    key: ep.dp_vs_ep8_even.tier0.pct
+    fmt: "+.0f"
+  - id: p2-042-ep-dp-vs-ep8-even-large-pct
+    text: "+4"
+    file: docs/phase2.json
+    key: ep.dp_vs_ep8_even.large.pct
+    fmt: "+.0f"
+  - id: p2-043-ep-collapse-slowdown-ep8-tier0
+    text: "1.63"
+    file: docs/phase2.json
+    key: ep.collapse_slowdown_ep8.tier0
+    fmt: ".2f"
+  - id: p2-044-ep-collapse-slowdown-ep8-large
+    text: "1.94"
+    file: docs/phase2.json
+    key: ep.collapse_slowdown_ep8.large
+    fmt: ".2f"
+  - id: p2-045-ep-overlap-v2-slower-slower
+    text: "12"
+    file: docs/phase2.json
+    key: ep.overlap_v2_slower.slower
+    fmt: "d"
+  - id: p2-046-ep-overlap-v2-slower-pairs
+    text: "12"
+    file: docs/phase2.json
+    key: ep.overlap_v2_slower.pairs
+    fmt: "d"
+  - id: p2-047-studies-placement-ratios-bal-bias-seq-s1-same-ra
+    text: "2.5"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-bias-seq-s1.same_ratio
+    fmt: ".1f"
+  - id: p2-048-studies-placement-ratios-bal-aux-1e-3-s1-same-ra
+    text: "5.7"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-aux-1e-3-s1.same_ratio
+    fmt: ".1f"
+  - id: p2-049-studies-placement-ratios-bal-bias-seq-s1-cross-r
+    text: "1.0"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-bias-seq-s1.cross_ratio
+    fmt: ".1f"
+  - id: p2-050-studies-placement-ratios-bal-aux-1e-3-s1-cross-r
+    text: "2.0"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-aux-1e-3-s1.cross_ratio
+    fmt: ".1f"
+  - id: p2-051-studies-placement-ratios-bal-bias-rep-same-ratio
+    text: "1.20"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-bias.rep_same_ratio
+    fmt: ".2f"
+  - id: p2-052-studies-placement-ratios-bal-bias-s1-rep-same-ra
+    text: "1.94"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-bias-s1.rep_same_ratio
+    fmt: ".2f"
+  - id: p2-053-studies-k-summary-6-min
+    text: "+0.008"
+    file: docs/phase2.json
+    key: studies.k_summary.6.min
+    fmt: "+.3f"
+  - id: p2-054-studies-k-summary-6-max
+    text: "+0.028"
+    file: docs/phase2.json
+    key: studies.k_summary.6.max
+    fmt: "+.3f"
+  - id: p2-055-studies-k-summary-2-min
+    text: "+0.18"
+    file: docs/phase2.json
+    key: studies.k_summary.2.min
+    fmt: "+.2f"
+  - id: p2-056-studies-k-summary-2-max
+    text: "+0.72"
+    file: docs/phase2.json
+    key: studies.k_summary.2.max
+    fmt: "+.2f"
+  - id: p2-057-studies-quant-summary-lowbit-min
+    text: "+0.0007"
+    file: docs/phase2.json
+    key: studies.quant_summary.lowbit_min
+    fmt: "+.4f"
+  - id: p2-058-studies-quant-summary-lowbit-max
+    text: "+0.0054"
+    file: docs/phase2.json
+    key: studies.quant_summary.lowbit_max
+    fmt: "+.4f"
+  - id: p2-059-studies-quant-summary-int8-max-abs
+    text: "0.0000"
+    file: docs/phase2.json
+    key: studies.quant_summary.int8_max_abs
+    fmt: ".4f"
+  - id: p2-060-studies-flips-summary-bf16-min
+    text: "3.4"
+    file: docs/phase2.json
+    key: studies.flips_summary.bf16_min
+    fmt: ".1f"
+    scale: 100
+  - id: p2-061-studies-flips-summary-bf16-max
+    text: "9.1"
+    file: docs/phase2.json
+    key: studies.flips_summary.bf16_max
+    fmt: ".1f"
+    scale: 100
+  - id: p2-062-studies-flips-summary-loss-max-abs
+    text: "0.00019"
+    file: docs/phase2.json
+    key: studies.flips_summary.loss_max_abs
+    fmt: ".5f"
+  - id: p2-063-train-gb-baseline-seeds-0-val
+    text: "4.6393"
+    file: docs/phase2.json
+    key: train.gb.baseline.seeds.0.val
+    fmt: ".4f"
+  - id: p2-064-train-gb-baseline-seeds-1-val
+    text: "4.7265"
+    file: docs/phase2.json
+    key: train.gb.baseline.seeds.1.val
+    fmt: ".4f"
+  - id: p2-065-train-gb-baseline-seeds-0-maxvio
+    text: "0.95"
+    file: docs/phase2.json
+    key: train.gb.baseline.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-066-train-gb-baseline-seeds-1-maxvio
+    text: "0.79"
+    file: docs/phase2.json
+    key: train.gb.baseline.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-067-train-gb-baseline-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gb.baseline.seeds.0.dead
+    fmt: "d"
+  - id: p2-068-train-gb-baseline-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gb.baseline.seeds.1.dead
+    fmt: "d"
+  - id: p2-069-train-gb-baseline-scope-0
+    text: "0.9648"
+    file: docs/phase2.json
+    key: train.gb.baseline.scope.0
+    fmt: ".4f"
+  - id: p2-070-train-gb-baseline-scope-1
+    text: "0.9685"
+    file: docs/phase2.json
+    key: train.gb.baseline.scope.1
+    fmt: ".4f"
+  - id: p2-071-train-gb-baseline-mi-1
+    text: "0.2270"
+    file: docs/phase2.json
+    key: train.gb.baseline.mi.1
+    fmt: ".4f"
+  - id: p2-072-train-gb-arms-w8-seeds-0-val
+    text: "4.6658"
+    file: docs/phase2.json
+    key: train.gb.arms.w8.seeds.0.val
+    fmt: ".4f"
+  - id: p2-073-train-gb-arms-w8-seeds-1-val
+    text: "4.6819"
+    file: docs/phase2.json
+    key: train.gb.arms.w8.seeds.1.val
+    fmt: ".4f"
+  - id: p2-074-train-gb-arms-w8-seeds-0-maxvio
+    text: "0.91"
+    file: docs/phase2.json
+    key: train.gb.arms.w8.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-075-train-gb-arms-w8-seeds-1-maxvio
+    text: "0.83"
+    file: docs/phase2.json
+    key: train.gb.arms.w8.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-076-train-gb-arms-w8-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gb.arms.w8.seeds.0.dead
+    fmt: "d"
+  - id: p2-077-train-gb-arms-w8-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gb.arms.w8.seeds.1.dead
+    fmt: "d"
+  - id: p2-078-train-gb-arms-w8-scope-0
+    text: "0.9678"
+    file: docs/phase2.json
+    key: train.gb.arms.w8.scope.0
+    fmt: ".4f"
+  - id: p2-079-train-gb-arms-w8-scope-1
+    text: "0.9651"
+    file: docs/phase2.json
+    key: train.gb.arms.w8.scope.1
+    fmt: ".4f"
+  - id: p2-080-train-gb-arms-w8-mi-0
+    text: "0.2136"
+    file: docs/phase2.json
+    key: train.gb.arms.w8.mi.0
+    fmt: ".4f"
+  - id: p2-081-train-gb-arms-w8-mi-1
+    text: "0.2120"
+    file: docs/phase2.json
+    key: train.gb.arms.w8.mi.1
+    fmt: ".4f"
+  - id: p2-082-train-gb-arms-w64-seeds-0-val
+    text: "4.6459"
+    file: docs/phase2.json
+    key: train.gb.arms.w64.seeds.0.val
+    fmt: ".4f"
+  - id: p2-083-train-gb-arms-w64-seeds-1-val
+    text: "4.6878"
+    file: docs/phase2.json
+    key: train.gb.arms.w64.seeds.1.val
+    fmt: ".4f"
+  - id: p2-084-train-gb-arms-w64-seeds-0-maxvio
+    text: "1.33"
+    file: docs/phase2.json
+    key: train.gb.arms.w64.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-085-train-gb-arms-w64-seeds-1-maxvio
+    text: "1.27"
+    file: docs/phase2.json
+    key: train.gb.arms.w64.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-086-train-gb-arms-w64-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gb.arms.w64.seeds.0.dead
+    fmt: "d"
+  - id: p2-087-train-gb-arms-w64-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gb.arms.w64.seeds.1.dead
+    fmt: "d"
+  - id: p2-088-train-gb-arms-w64-scope-0
+    text: "0.9589"
+    file: docs/phase2.json
+    key: train.gb.arms.w64.scope.0
+    fmt: ".4f"
+  - id: p2-089-train-gb-arms-w64-scope-1
+    text: "0.9586"
+    file: docs/phase2.json
+    key: train.gb.arms.w64.scope.1
+    fmt: ".4f"
+  - id: p2-090-train-gb-arms-w64-mi-0
+    text: "0.2226"
+    file: docs/phase2.json
+    key: train.gb.arms.w64.mi.0
+    fmt: ".4f"
+  - id: p2-091-train-gb-arms-w64-mi-1
+    text: "0.2335"
+    file: docs/phase2.json
+    key: train.gb.arms.w64.mi.1
+    fmt: ".4f"
+  - id: p2-092-train-gb-arms-seq-seeds-0-val
+    text: "4.7959"
+    file: docs/phase2.json
+    key: train.gb.arms.seq.seeds.0.val
+    fmt: ".4f"
+  - id: p2-093-train-gb-arms-seq-dval-0
+    text: "+0.157"
+    file: docs/phase2.json
+    key: train.gb.arms.seq.dval.0
+    fmt: "+.3f"
+  - id: p2-094-train-gb-arms-seq-seeds-0-maxvio
+    text: "0.27"
+    file: docs/phase2.json
+    key: train.gb.arms.seq.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-095-train-gb-arms-seq-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gb.arms.seq.seeds.0.dead
+    fmt: "d"
+  - id: p2-096-train-gb-arms-seq-scope-0
+    text: "0.9926"
+    file: docs/phase2.json
+    key: train.gb.arms.seq.scope.0
+    fmt: ".4f"
+  - id: p2-097-train-gb-baseline-seed-gap
+    text: "0.087"
+    file: docs/phase2.json
+    key: train.gb.baseline.seed_gap
+    fmt: ".3f"
+  - id: p2-098-train-gb-transient-bal-gb-w64-maxvio-peak
+    text: "4.7"
+    file: docs/phase2.json
+    key: train.gb.transient.bal-gb-w64.maxvio_peak
+    fmt: ".1f"
+  - id: p2-099-train-gb-transient-bal-gb-w64-s1-maxvio-peak
+    text: "4.6"
+    file: docs/phase2.json
+    key: train.gb.transient.bal-gb-w64-s1.maxvio_peak
+    fmt: ".1f"
+  - id: p2-100-train-gb-transient-bal-aux-1e-3-maxvio-peak
+    text: "1.9"
+    file: docs/phase2.json
+    key: train.gb.transient.bal-aux-1e-3.maxvio_peak
+    fmt: ".1f"
+  - id: p2-101-train-gb-transient-bal-aux-1e-3-s1-maxvio-peak
+    text: "2.3"
+    file: docs/phase2.json
+    key: train.gb.transient.bal-aux-1e-3-s1.maxvio_peak
+    fmt: ".1f"
+  - id: p2-102-train-gb-transient-bal-gb-w64-dead-peak
+    text: "24"
+    file: docs/phase2.json
+    key: train.gb.transient.bal-gb-w64.dead_peak
+    fmt: "d"
+  - id: p2-103-train-gb-transient-bal-gb-w64-s1-dead-peak
+    text: "20"
+    file: docs/phase2.json
+    key: train.gb.transient.bal-gb-w64-s1.dead_peak
+    fmt: "d"
+  - id: p2-104-train-gb-transient-bal-aux-1e-3-dead-peak
+    text: "4"
+    file: docs/phase2.json
+    key: train.gb.transient.bal-aux-1e-3.dead_peak
+    fmt: "d"
+  - id: p2-105-train-gb-transient-bal-aux-1e-3-s1-dead-peak
+    text: "14"
+    file: docs/phase2.json
+    key: train.gb.transient.bal-aux-1e-3-s1.dead_peak
+    fmt: "d"
+  - id: p2-106-train-group-baseline-seeds-0-val
+    text: "4.6067"
+    file: docs/phase2.json
+    key: train.group.baseline.seeds.0.val
+    fmt: ".4f"
+  - id: p2-107-train-group-baseline-seeds-1-val
+    text: "4.5974"
+    file: docs/phase2.json
+    key: train.group.baseline.seeds.1.val
+    fmt: ".4f"
+  - id: p2-108-train-group-baseline-seeds-0-maxvio
+    text: "1.22"
+    file: docs/phase2.json
+    key: train.group.baseline.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-109-train-group-baseline-seeds-1-maxvio
+    text: "1.71"
+    file: docs/phase2.json
+    key: train.group.baseline.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-110-train-group-baseline-seeds-0-dead
+    text: "1"
+    file: docs/phase2.json
+    key: train.group.baseline.seeds.0.dead
+    fmt: "d"
+  - id: p2-111-train-group-baseline-seeds-1-dead
+    text: "1"
+    file: docs/phase2.json
+    key: train.group.baseline.seeds.1.dead
+    fmt: "d"
+  - id: p2-112-train-group-baseline-a2a-mib-0
+    text: "170"
+    file: docs/phase2.json
+    key: train.group.baseline.a2a_mib.0
+    fmt: ".0f"
+  - id: p2-113-train-group-arms-m4-seeds-0-val
+    text: "4.7032"
+    file: docs/phase2.json
+    key: train.group.arms.m4.seeds.0.val
+    fmt: ".4f"
+  - id: p2-114-train-group-arms-m4-seeds-1-val
+    text: "4.6549"
+    file: docs/phase2.json
+    key: train.group.arms.m4.seeds.1.val
+    fmt: ".4f"
+  - id: p2-115-train-group-arms-m4-seeds-0-maxvio
+    text: "0.66"
+    file: docs/phase2.json
+    key: train.group.arms.m4.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-116-train-group-arms-m4-seeds-1-maxvio
+    text: "1.08"
+    file: docs/phase2.json
+    key: train.group.arms.m4.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-117-train-group-arms-m4-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.group.arms.m4.seeds.0.dead
+    fmt: "d"
+  - id: p2-118-train-group-arms-m4-seeds-1-dead
+    text: "1"
+    file: docs/phase2.json
+    key: train.group.arms.m4.seeds.1.dead
+    fmt: "d"
+  - id: p2-119-train-group-arms-m4-a2a-mib-0
+    text: "125"
+    file: docs/phase2.json
+    key: train.group.arms.m4.a2a_mib.0
+    fmt: ".0f"
+  - id: p2-120-train-group-arms-m2-seeds-0-val
+    text: "4.8425"
+    file: docs/phase2.json
+    key: train.group.arms.m2.seeds.0.val
+    fmt: ".4f"
+  - id: p2-121-train-group-arms-m2-seeds-1-val
+    text: "4.8161"
+    file: docs/phase2.json
+    key: train.group.arms.m2.seeds.1.val
+    fmt: ".4f"
+  - id: p2-122-train-group-arms-m2-seeds-0-maxvio
+    text: "0.56"
+    file: docs/phase2.json
+    key: train.group.arms.m2.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-123-train-group-arms-m2-seeds-1-maxvio
+    text: "0.74"
+    file: docs/phase2.json
+    key: train.group.arms.m2.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-124-train-group-arms-m2-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.group.arms.m2.seeds.0.dead
+    fmt: "d"
+  - id: p2-125-train-group-arms-m2-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.group.arms.m2.seeds.1.dead
+    fmt: "d"
+  - id: p2-126-train-group-arms-m2-a2a-mib-0
+    text: "63"
+    file: docs/phase2.json
+    key: train.group.arms.m2.a2a_mib.0
+    fmt: ".0f"
+  - id: p2-127-train-group-arms-m1-seeds-0-val
+    text: "5.0222"
+    file: docs/phase2.json
+    key: train.group.arms.m1.seeds.0.val
+    fmt: ".4f"
+  - id: p2-128-train-group-arms-m1-seeds-1-val
+    text: "4.9813"
+    file: docs/phase2.json
+    key: train.group.arms.m1.seeds.1.val
+    fmt: ".4f"
+  - id: p2-129-train-group-arms-m1-seeds-0-maxvio
+    text: "0.07"
+    file: docs/phase2.json
+    key: train.group.arms.m1.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-130-train-group-arms-m1-seeds-1-maxvio
+    text: "0.06"
+    file: docs/phase2.json
+    key: train.group.arms.m1.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-131-train-group-arms-m1-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.group.arms.m1.seeds.0.dead
+    fmt: "d"
+  - id: p2-132-train-group-arms-m1-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.group.arms.m1.seeds.1.dead
+    fmt: "d"
+  - id: p2-133-train-group-arms-m1-a2a-mib-0
+    text: "32"
+    file: docs/phase2.json
+    key: train.group.arms.m1.a2a_mib.0
+    fmt: ".0f"
+  - id: p2-134-train-group-arms-m2-gpus-mech-ratio-0
+    text: "2.7"
+    file: docs/phase2.json
+    key: train.group.arms.m2.gpus_mech.ratio.0
+    fmt: ".1f"
+  - id: p2-135-train-group-arms-m2-maxvio-mech-ratio-0
+    text: "2.2"
+    file: docs/phase2.json
+    key: train.group.arms.m2.maxvio_mech.ratio.0
+    fmt: ".1f"
+  - id: p2-136-train-group-arms-m2-maxvio-mech-ratio-1
+    text: "2.3"
+    file: docs/phase2.json
+    key: train.group.arms.m2.maxvio_mech.ratio.1
+    fmt: ".1f"
+  - id: p2-137-train-group-arms-m2-dval-0
+    text: "0.24"
+    file: docs/phase2.json
+    key: train.group.arms.m2.dval.0
+    fmt: ".2f"
+  - id: p2-138-train-group-arms-m2-dval-1
+    text: "0.22"
+    file: docs/phase2.json
+    key: train.group.arms.m2.dval.1
+    fmt: ".2f"
+  - id: p2-139-train-group-arms-m1-dval-0
+    text: "0.42"
+    file: docs/phase2.json
+    key: train.group.arms.m1.dval.0
+    fmt: ".2f"
+  - id: p2-140-train-group-arms-m1-dval-1
+    text: "0.38"
+    file: docs/phase2.json
+    key: train.group.arms.m1.dval.1
+    fmt: ".2f"
+  - id: p2-141-train-group-arms-m4-gpus-mech-ratio-0
+    text: "1.36"
+    file: docs/phase2.json
+    key: train.group.arms.m4.gpus_mech.ratio.0
+    fmt: ".2f"
+  - id: p2-142-train-hash-baseline-seeds-0-val
+    text: "4.6067"
+    file: docs/phase2.json
+    key: train.hash.baseline.seeds.0.val
+    fmt: ".4f"
+  - id: p2-143-train-hash-baseline-seeds-1-val
+    text: "4.5974"
+    file: docs/phase2.json
+    key: train.hash.baseline.seeds.1.val
+    fmt: ".4f"
+  - id: p2-144-train-hash-baseline-seeds-0-maxvio
+    text: "1.22"
+    file: docs/phase2.json
+    key: train.hash.baseline.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-145-train-hash-baseline-seeds-1-maxvio
+    text: "1.71"
+    file: docs/phase2.json
+    key: train.hash.baseline.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-146-train-hash-baseline-seeds-0-dead
+    text: "1"
+    file: docs/phase2.json
+    key: train.hash.baseline.seeds.0.dead
+    fmt: "d"
+  - id: p2-147-train-hash-baseline-seeds-1-dead
+    text: "1"
+    file: docs/phase2.json
+    key: train.hash.baseline.seeds.1.dead
+    fmt: "d"
+  - id: p2-148-train-hash-baseline-seeds-0-tok-s
+    text: "62,802"
+    file: docs/phase2.json
+    key: train.hash.baseline.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-149-train-hash-baseline-seeds-1-tok-s
+    text: "75,012"
+    file: docs/phase2.json
+    key: train.hash.baseline.seeds.1.tok_s
+    fmt: ",.0f"
+  - id: p2-150-train-hash-arms-hash-seeds-0-val
+    text: "4.6763"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.seeds.0.val
+    fmt: ".4f"
+  - id: p2-151-train-hash-arms-hash-seeds-1-val
+    text: "4.6422"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.seeds.1.val
+    fmt: ".4f"
+  - id: p2-152-train-hash-arms-hash-seeds-0-maxvio
+    text: "0.77"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-153-train-hash-arms-hash-seeds-1-maxvio
+    text: "0.77"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-154-train-hash-arms-hash-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.seeds.0.dead
+    fmt: "d"
+  - id: p2-155-train-hash-arms-hash-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.seeds.1.dead
+    fmt: "d"
+  - id: p2-156-train-hash-arms-hash-seeds-0-tok-s
+    text: "176,901"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-157-train-hash-arms-hash-seeds-1-tok-s
+    text: "176,376"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.seeds.1.tok_s
+    fmt: ",.0f"
+  - id: p2-158-train-hash-arms-hash-topic-mi-0
+    text: "0.00096"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.topic_mi.0
+    fmt: ".5f"
+  - id: p2-159-train-hash-arms-hash-topic-mi-1
+    text: "0.00091"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.topic_mi.1
+    fmt: ".5f"
+  - id: p2-160-train-hash-arms-hash-maxvio-mech-ratio-0
+    text: "1.6"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.maxvio_mech.ratio.0
+    fmt: ".1f"
+  - id: p2-161-train-hash-arms-hash-maxvio-mech-ratio-1
+    text: "2.2"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.maxvio_mech.ratio.1
+    fmt: ".1f"
+  - id: p2-162-train-hash-arms-hash-topic-mi-0
+    text: "0.0010"
+    file: docs/phase2.json
+    key: train.hash.arms.hash.topic_mi.0
+    fmt: ".4f"
+  - id: p2-163-train-gran-baseline-seeds-0-val
+    text: "4.6569"
+    file: docs/phase2.json
+    key: train.gran.baseline.seeds.0.val
+    fmt: ".4f"
+  - id: p2-164-train-gran-baseline-seeds-1-val
+    text: "4.6852"
+    file: docs/phase2.json
+    key: train.gran.baseline.seeds.1.val
+    fmt: ".4f"
+  - id: p2-165-train-gran-baseline-seeds-0-maxvio
+    text: "0.53"
+    file: docs/phase2.json
+    key: train.gran.baseline.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-166-train-gran-baseline-seeds-1-maxvio
+    text: "0.49"
+    file: docs/phase2.json
+    key: train.gran.baseline.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-167-train-gran-baseline-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gran.baseline.seeds.0.dead
+    fmt: "d"
+  - id: p2-168-train-gran-baseline-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gran.baseline.seeds.1.dead
+    fmt: "d"
+  - id: p2-169-train-gran-baseline-seeds-0-tok-s
+    text: "103,028"
+    file: docs/phase2.json
+    key: train.gran.baseline.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-170-train-gran-arms-e8-seeds-0-val
+    text: "5.0438"
+    file: docs/phase2.json
+    key: train.gran.arms.e8.seeds.0.val
+    fmt: ".4f"
+  - id: p2-171-train-gran-arms-e8-seeds-1-val
+    text: "4.9890"
+    file: docs/phase2.json
+    key: train.gran.arms.e8.seeds.1.val
+    fmt: ".4f"
+  - id: p2-172-train-gran-arms-e8-seeds-0-maxvio
+    text: "0.15"
+    file: docs/phase2.json
+    key: train.gran.arms.e8.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-173-train-gran-arms-e8-seeds-1-maxvio
+    text: "0.19"
+    file: docs/phase2.json
+    key: train.gran.arms.e8.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-174-train-gran-arms-e8-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gran.arms.e8.seeds.0.dead
+    fmt: "d"
+  - id: p2-175-train-gran-arms-e8-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gran.arms.e8.seeds.1.dead
+    fmt: "d"
+  - id: p2-176-train-gran-arms-e8-seeds-0-tok-s
+    text: "245,197"
+    file: docs/phase2.json
+    key: train.gran.arms.e8.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-177-train-gran-arms-e16-seeds-0-val
+    text: "4.7092"
+    file: docs/phase2.json
+    key: train.gran.arms.e16.seeds.0.val
+    fmt: ".4f"
+  - id: p2-178-train-gran-arms-e16-seeds-1-val
+    text: "4.6849"
+    file: docs/phase2.json
+    key: train.gran.arms.e16.seeds.1.val
+    fmt: ".4f"
+  - id: p2-179-train-gran-arms-e16-seeds-0-maxvio
+    text: "0.31"
+    file: docs/phase2.json
+    key: train.gran.arms.e16.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-180-train-gran-arms-e16-seeds-1-maxvio
+    text: "0.33"
+    file: docs/phase2.json
+    key: train.gran.arms.e16.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-181-train-gran-arms-e16-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gran.arms.e16.seeds.0.dead
+    fmt: "d"
+  - id: p2-182-train-gran-arms-e16-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gran.arms.e16.seeds.1.dead
+    fmt: "d"
+  - id: p2-183-train-gran-arms-e16-seeds-0-tok-s
+    text: "165,667"
+    file: docs/phase2.json
+    key: train.gran.arms.e16.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-184-train-gran-arms-e32-seeds-0-val
+    text: "4.6360"
+    file: docs/phase2.json
+    key: train.gran.arms.e32.seeds.0.val
+    fmt: ".4f"
+  - id: p2-185-train-gran-arms-e32-seeds-1-val
+    text: "4.6703"
+    file: docs/phase2.json
+    key: train.gran.arms.e32.seeds.1.val
+    fmt: ".4f"
+  - id: p2-186-train-gran-arms-e32-seeds-0-maxvio
+    text: "0.42"
+    file: docs/phase2.json
+    key: train.gran.arms.e32.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-187-train-gran-arms-e32-seeds-1-maxvio
+    text: "0.54"
+    file: docs/phase2.json
+    key: train.gran.arms.e32.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-188-train-gran-arms-e32-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gran.arms.e32.seeds.0.dead
+    fmt: "d"
+  - id: p2-189-train-gran-arms-e32-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gran.arms.e32.seeds.1.dead
+    fmt: "d"
+  - id: p2-190-train-gran-arms-e32-seeds-0-tok-s
+    text: "143,733"
+    file: docs/phase2.json
+    key: train.gran.arms.e32.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-191-train-gran-arms-e128-seeds-0-val
+    text: "4.6847"
+    file: docs/phase2.json
+    key: train.gran.arms.e128.seeds.0.val
+    fmt: ".4f"
+  - id: p2-192-train-gran-arms-e128-seeds-1-val
+    text: "4.7520"
+    file: docs/phase2.json
+    key: train.gran.arms.e128.seeds.1.val
+    fmt: ".4f"
+  - id: p2-193-train-gran-arms-e128-seeds-0-maxvio
+    text: "0.61"
+    file: docs/phase2.json
+    key: train.gran.arms.e128.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-194-train-gran-arms-e128-seeds-1-maxvio
+    text: "0.76"
+    file: docs/phase2.json
+    key: train.gran.arms.e128.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-195-train-gran-arms-e128-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gran.arms.e128.seeds.0.dead
+    fmt: "d"
+  - id: p2-196-train-gran-arms-e128-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gran.arms.e128.seeds.1.dead
+    fmt: "d"
+  - id: p2-197-train-gran-arms-e128-seeds-0-tok-s
+    text: "71,760"
+    file: docs/phase2.json
+    key: train.gran.arms.e128.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-198-train-gran-arms-e256-seeds-0-val
+    text: "4.7475"
+    file: docs/phase2.json
+    key: train.gran.arms.e256.seeds.0.val
+    fmt: ".4f"
+  - id: p2-199-train-gran-arms-e256-seeds-1-val
+    text: "4.7068"
+    file: docs/phase2.json
+    key: train.gran.arms.e256.seeds.1.val
+    fmt: ".4f"
+  - id: p2-200-train-gran-arms-e256-seeds-0-maxvio
+    text: "0.65"
+    file: docs/phase2.json
+    key: train.gran.arms.e256.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-201-train-gran-arms-e256-seeds-1-maxvio
+    text: "0.74"
+    file: docs/phase2.json
+    key: train.gran.arms.e256.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-202-train-gran-arms-e256-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gran.arms.e256.seeds.0.dead
+    fmt: "d"
+  - id: p2-203-train-gran-arms-e256-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.gran.arms.e256.seeds.1.dead
+    fmt: "d"
+  - id: p2-204-train-gran-arms-e256-seeds-0-tok-s
+    text: "43,675"
+    file: docs/phase2.json
+    key: train.gran.arms.e256.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-205-train-shared-baseline-seeds-0-val
+    text: "4.6569"
+    file: docs/phase2.json
+    key: train.shared.baseline.seeds.0.val
+    fmt: ".4f"
+  - id: p2-206-train-shared-baseline-seeds-1-val
+    text: "4.6852"
+    file: docs/phase2.json
+    key: train.shared.baseline.seeds.1.val
+    fmt: ".4f"
+  - id: p2-207-train-shared-baseline-seeds-0-maxvio
+    text: "0.53"
+    file: docs/phase2.json
+    key: train.shared.baseline.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-208-train-shared-baseline-seeds-1-maxvio
+    text: "0.49"
+    file: docs/phase2.json
+    key: train.shared.baseline.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-209-train-shared-baseline-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.shared.baseline.seeds.0.dead
+    fmt: "d"
+  - id: p2-210-train-shared-baseline-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.shared.baseline.seeds.1.dead
+    fmt: "d"
+  - id: p2-211-train-shared-baseline-seeds-0-tok-s
+    text: "103,028"
+    file: docs/phase2.json
+    key: train.shared.baseline.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-212-train-shared-arms-rs1-seeds-0-val
+    text: "4.6334"
+    file: docs/phase2.json
+    key: train.shared.arms.rs1.seeds.0.val
+    fmt: ".4f"
+  - id: p2-213-train-shared-arms-rs1-seeds-1-val
+    text: "4.5964"
+    file: docs/phase2.json
+    key: train.shared.arms.rs1.seeds.1.val
+    fmt: ".4f"
+  - id: p2-214-train-shared-arms-rs1-seeds-0-maxvio
+    text: "0.56"
+    file: docs/phase2.json
+    key: train.shared.arms.rs1.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-215-train-shared-arms-rs1-seeds-1-maxvio
+    text: "0.44"
+    file: docs/phase2.json
+    key: train.shared.arms.rs1.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-216-train-shared-arms-rs1-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.shared.arms.rs1.seeds.0.dead
+    fmt: "d"
+  - id: p2-217-train-shared-arms-rs1-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.shared.arms.rs1.seeds.1.dead
+    fmt: "d"
+  - id: p2-218-train-shared-arms-rs1-seeds-0-tok-s
+    text: "116,507"
+    file: docs/phase2.json
+    key: train.shared.arms.rs1.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-219-train-shared-arms-rs2p5-seeds-0-val
+    text: "4.6021"
+    file: docs/phase2.json
+    key: train.shared.arms.rs2p5.seeds.0.val
+    fmt: ".4f"
+  - id: p2-220-train-shared-arms-rs2p5-seeds-1-val
+    text: "4.5803"
+    file: docs/phase2.json
+    key: train.shared.arms.rs2p5.seeds.1.val
+    fmt: ".4f"
+  - id: p2-221-train-shared-arms-rs2p5-seeds-0-maxvio
+    text: "1.08"
+    file: docs/phase2.json
+    key: train.shared.arms.rs2p5.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-222-train-shared-arms-rs2p5-seeds-1-maxvio
+    text: "0.81"
+    file: docs/phase2.json
+    key: train.shared.arms.rs2p5.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-223-train-shared-arms-rs2p5-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.shared.arms.rs2p5.seeds.0.dead
+    fmt: "d"
+  - id: p2-224-train-shared-arms-rs2p5-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.shared.arms.rs2p5.seeds.1.dead
+    fmt: "d"
+  - id: p2-225-train-shared-arms-rs2p5-seeds-0-tok-s
+    text: "97,313"
+    file: docs/phase2.json
+    key: train.shared.arms.rs2p5.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-226-train-densefirst-baseline-seeds-0-val
+    text: "4.6569"
+    file: docs/phase2.json
+    key: train.densefirst.baseline.seeds.0.val
+    fmt: ".4f"
+  - id: p2-227-train-densefirst-baseline-seeds-1-val
+    text: "4.6852"
+    file: docs/phase2.json
+    key: train.densefirst.baseline.seeds.1.val
+    fmt: ".4f"
+  - id: p2-228-train-densefirst-baseline-seeds-0-maxvio
+    text: "0.53"
+    file: docs/phase2.json
+    key: train.densefirst.baseline.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-229-train-densefirst-baseline-seeds-1-maxvio
+    text: "0.49"
+    file: docs/phase2.json
+    key: train.densefirst.baseline.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-230-train-densefirst-baseline-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.densefirst.baseline.seeds.0.dead
+    fmt: "d"
+  - id: p2-231-train-densefirst-baseline-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.densefirst.baseline.seeds.1.dead
+    fmt: "d"
+  - id: p2-232-train-densefirst-baseline-seeds-0-tok-s
+    text: "103,028"
+    file: docs/phase2.json
+    key: train.densefirst.baseline.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-233-train-densefirst-arms-df1-seeds-0-val
+    text: "4.5791"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df1.seeds.0.val
+    fmt: ".4f"
+  - id: p2-234-train-densefirst-arms-df1-seeds-1-val
+    text: "4.5558"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df1.seeds.1.val
+    fmt: ".4f"
+  - id: p2-235-train-densefirst-arms-df1-seeds-0-maxvio
+    text: "0.40"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df1.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-236-train-densefirst-arms-df1-seeds-1-maxvio
+    text: "0.48"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df1.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-237-train-densefirst-arms-df1-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df1.seeds.0.dead
+    fmt: "d"
+  - id: p2-238-train-densefirst-arms-df1-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df1.seeds.1.dead
+    fmt: "d"
+  - id: p2-239-train-densefirst-arms-df1-seeds-0-tok-s
+    text: "130,450"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df1.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-240-train-densefirst-arms-df3-seeds-0-val
+    text: "4.5915"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df3.seeds.0.val
+    fmt: ".4f"
+  - id: p2-241-train-densefirst-arms-df3-seeds-1-val
+    text: "4.5969"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df3.seeds.1.val
+    fmt: ".4f"
+  - id: p2-242-train-densefirst-arms-df3-seeds-0-maxvio
+    text: "0.53"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df3.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-243-train-densefirst-arms-df3-seeds-1-maxvio
+    text: "0.75"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df3.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-244-train-densefirst-arms-df3-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df3.seeds.0.dead
+    fmt: "d"
+  - id: p2-245-train-densefirst-arms-df3-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df3.seeds.1.dead
+    fmt: "d"
+  - id: p2-246-train-densefirst-arms-df3-seeds-0-tok-s
+    text: "146,217"
+    file: docs/phase2.json
+    key: train.densefirst.arms.df3.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-247-train-densefirst-arms-dfalt-seeds-0-val
+    text: "4.6058"
+    file: docs/phase2.json
+    key: train.densefirst.arms.dfalt.seeds.0.val
+    fmt: ".4f"
+  - id: p2-248-train-densefirst-arms-dfalt-seeds-1-val
+    text: "4.6107"
+    file: docs/phase2.json
+    key: train.densefirst.arms.dfalt.seeds.1.val
+    fmt: ".4f"
+  - id: p2-249-train-densefirst-arms-dfalt-seeds-0-maxvio
+    text: "0.38"
+    file: docs/phase2.json
+    key: train.densefirst.arms.dfalt.seeds.0.maxvio
+    fmt: ".2f"
+  - id: p2-250-train-densefirst-arms-dfalt-seeds-1-maxvio
+    text: "0.33"
+    file: docs/phase2.json
+    key: train.densefirst.arms.dfalt.seeds.1.maxvio
+    fmt: ".2f"
+  - id: p2-251-train-densefirst-arms-dfalt-seeds-0-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.densefirst.arms.dfalt.seeds.0.dead
+    fmt: "d"
+  - id: p2-252-train-densefirst-arms-dfalt-seeds-1-dead
+    text: "0"
+    file: docs/phase2.json
+    key: train.densefirst.arms.dfalt.seeds.1.dead
+    fmt: "d"
+  - id: p2-253-train-densefirst-arms-dfalt-seeds-0-tok-s
+    text: "184,125"
+    file: docs/phase2.json
+    key: train.densefirst.arms.dfalt.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2-254-ep-correct-fp32-max-err
+    text: "3.5e-07"
+    file: docs/phase2.json
+    key: ep.correct.fp32_max_err
+    fmt: ".1e"
+  - id: p2-255-ep-correct-bf16-max-err
+    text: "1.2e-04"
+    file: docs/phase2.json
+    key: ep.correct.bf16_max_err
+    fmt: ".1e"
+  - id: p2-256-ep-overlap-v2-tier0-ep4-off-mean
+    text: "73"
+    file: docs/phase2.json
+    key: ep.overlap_v2.tier0_ep4.off_mean
+    fmt: ".0f"
+  - id: p2-257-ep-rows-tier0-ep1-even-tok-s
+    text: "138,820"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep1_even.tok_s
+    fmt: ",.0f"
+  - id: p2-258-ep-rows-large-ep1-even-tok-s
+    text: "54,679"
+    file: docs/phase2.json
+    key: ep.rows.large_ep1_even.tok_s
+    fmt: ",.0f"
+  - id: p2-259-ep-rows-tier0-ep1-collapsed-tok-s
+    text: "13,662"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep1_collapsed.tok_s
+    fmt: ",.0f"
+  - id: p2-260-ep-rows-large-ep1-collapsed-tok-s
+    text: "7,905"
+    file: docs/phase2.json
+    key: ep.rows.large_ep1_collapsed.tok_s
+    fmt: ",.0f"
+  - id: p2-261-ep-rows-tier0-ep2-even-tok-s
+    text: "103,405"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep2_even.tok_s
+    fmt: ",.0f"
+  - id: p2-262-ep-rows-large-ep2-even-tok-s
+    text: "52,829"
+    file: docs/phase2.json
+    key: ep.rows.large_ep2_even.tok_s
+    fmt: ",.0f"
+  - id: p2-263-ep-rows-tier0-ep2-collapsed-tok-s
+    text: "76,412"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep2_collapsed.tok_s
+    fmt: ",.0f"
+  - id: p2-264-ep-rows-large-ep2-collapsed-tok-s
+    text: "34,298"
+    file: docs/phase2.json
+    key: ep.rows.large_ep2_collapsed.tok_s
+    fmt: ",.0f"
+  - id: p2-265-ep-rows-tier0-ep4-even-tok-s
+    text: "73,431"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep4_even.tok_s
+    fmt: ",.0f"
+  - id: p2-266-ep-rows-large-ep4-even-tok-s
+    text: "56,413"
+    file: docs/phase2.json
+    key: ep.rows.large_ep4_even.tok_s
+    fmt: ",.0f"
+  - id: p2-267-ep-rows-tier0-ep4-collapsed-tok-s
+    text: "61,297"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep4_collapsed.tok_s
+    fmt: ",.0f"
+  - id: p2-268-ep-rows-large-ep4-collapsed-tok-s
+    text: "30,809"
+    file: docs/phase2.json
+    key: ep.rows.large_ep4_collapsed.tok_s
+    fmt: ",.0f"
+  - id: p2-269-ep-rows-tier0-ep8-even-tok-s
+    text: "93,340"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep8_even.tok_s
+    fmt: ",.0f"
+  - id: p2-270-ep-rows-large-ep8-even-tok-s
+    text: "57,019"
+    file: docs/phase2.json
+    key: ep.rows.large_ep8_even.tok_s
+    fmt: ",.0f"
+  - id: p2-271-ep-rows-tier0-ep8-collapsed-tok-s
+    text: "57,237"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep8_collapsed.tok_s
+    fmt: ",.0f"
+  - id: p2-272-ep-rows-large-ep8-collapsed-tok-s
+    text: "29,382"
+    file: docs/phase2.json
+    key: ep.rows.large_ep8_collapsed.tok_s
+    fmt: ",.0f"
+  - id: p2-273-ep-rows-tier0-ep2-even-a2a-share
+    text: "8"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep2_even.a2a_share
+    fmt: ".0f"
+    scale: 100
+  - id: p2-274-ep-rows-tier0-ep2-collapsed-a2a-share
+    text: "29"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep2_collapsed.a2a_share
+    fmt: ".0f"
+    scale: 100
+  - id: p2-275-ep-rows-large-ep2-even-a2a-share
+    text: "7"
+    file: docs/phase2.json
+    key: ep.rows.large_ep2_even.a2a_share
+    fmt: ".0f"
+    scale: 100
+  - id: p2-276-ep-rows-large-ep2-collapsed-a2a-share
+    text: "30"
+    file: docs/phase2.json
+    key: ep.rows.large_ep2_collapsed.a2a_share
+    fmt: ".0f"
+    scale: 100
+  - id: p2-277-ep-rows-tier0-ep4-even-a2a-share
+    text: "16"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep4_even.a2a_share
+    fmt: ".0f"
+    scale: 100
+  - id: p2-278-ep-rows-tier0-ep4-collapsed-a2a-share
+    text: "50"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep4_collapsed.a2a_share
+    fmt: ".0f"
+    scale: 100
+  - id: p2-279-ep-rows-large-ep4-even-a2a-share
+    text: "10"
+    file: docs/phase2.json
+    key: ep.rows.large_ep4_even.a2a_share
+    fmt: ".0f"
+    scale: 100
+  - id: p2-280-ep-rows-large-ep4-collapsed-a2a-share
+    text: "52"
+    file: docs/phase2.json
+    key: ep.rows.large_ep4_collapsed.a2a_share
+    fmt: ".0f"
+    scale: 100
+  - id: p2-281-ep-rows-tier0-ep8-even-a2a-share
+    text: "11"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep8_even.a2a_share
+    fmt: ".0f"
+    scale: 100
+  - id: p2-282-ep-rows-tier0-ep8-collapsed-a2a-share
+    text: "53"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep8_collapsed.a2a_share
+    fmt: ".0f"
+    scale: 100
+  - id: p2-283-ep-rows-large-ep8-even-a2a-share
+    text: "11"
+    file: docs/phase2.json
+    key: ep.rows.large_ep8_even.a2a_share
+    fmt: ".0f"
+    scale: 100
+  - id: p2-284-ep-rows-large-ep8-collapsed-a2a-share
+    text: "54"
+    file: docs/phase2.json
+    key: ep.rows.large_ep8_collapsed.a2a_share
+    fmt: ".0f"
+    scale: 100
+  - id: p2-285-ep-dp-vs-ep8-even-tier0-ep1-tok-s
+    text: "138,820"
+    file: docs/phase2.json
+    key: ep.dp_vs_ep8_even.tier0.ep1_tok_s
+    fmt: ",.0f"
+  - id: p2-286-ep-dp-vs-ep8-even-tier0-ep8-tok-s
+    text: "93,340"
+    file: docs/phase2.json
+    key: ep.dp_vs_ep8_even.tier0.ep8_tok_s
+    fmt: ",.0f"
+  - id: p2-287-ep-dp-vs-ep8-even-large-ep1-tok-s
+    text: "54,679"
+    file: docs/phase2.json
+    key: ep.dp_vs_ep8_even.large.ep1_tok_s
+    fmt: ",.0f"
+  - id: p2-288-ep-dp-vs-ep8-even-large-ep8-tok-s
+    text: "57,019"
+    file: docs/phase2.json
+    key: ep.dp_vs_ep8_even.large.ep8_tok_s
+    fmt: ",.0f"
+  - id: p2-289-ep-rows-large-ep1-even-peak-gib
+    text: "23.4"
+    file: docs/phase2.json
+    key: ep.rows.large_ep1_even.peak_gib
+    fmt: ".1f"
+  - id: p2-290-ep-rows-large-ep8-even-peak-gib
+    text: "14.7"
+    file: docs/phase2.json
+    key: ep.rows.large_ep8_even.peak_gib
+    fmt: ".1f"
+  - id: p2-291-ep-rows-tier0-ep8-collapsed-rank-max-mean
+    text: "4.0"
+    file: docs/phase2.json
+    key: ep.rows.tier0_ep8_collapsed.rank_max_mean
+    fmt: ".1f"
+  - id: p2-292-ep-bytes-ratio-even-min
+    text: "1.00"
+    file: docs/phase2.json
+    key: ep.bytes_ratio_even.min
+    fmt: ".2f"
+  - id: p2-293-ep-a2a-gb-s-even-ep2-ep8-min
+    text: "194"
+    file: docs/phase2.json
+    key: ep.a2a_gb_s_even_ep2_ep8.min
+    fmt: ".0f"
+  - id: p2-294-ep-a2a-gb-s-even-ep2-ep8-max
+    text: "234"
+    file: docs/phase2.json
+    key: ep.a2a_gb_s_even_ep2_ep8.max
+    fmt: ".0f"
+  - id: p2-295-ep-overlap-v2-tier0-ep4-v1-ratio
+    text: "1.07"
+    file: docs/phase2.json
+    key: ep.overlap_v2.tier0_ep4.v1_ratio
+    fmt: ".2f"
+  - id: p2-296-ep-overlap-v2-tier0-ep4-ratio
+    text: "1.24"
+    file: docs/phase2.json
+    key: ep.overlap_v2.tier0_ep4.ratio
+    fmt: ".2f"
+  - id: p2-297-ep-overlap-v2-tier0-ep8-v1-ratio
+    text: "1.54"
+    file: docs/phase2.json
+    key: ep.overlap_v2.tier0_ep8.v1_ratio
+    fmt: ".2f"
+  - id: p2-298-ep-overlap-v2-tier0-ep8-ratio
+    text: "1.26"
+    file: docs/phase2.json
+    key: ep.overlap_v2.tier0_ep8.ratio
+    fmt: ".2f"
+  - id: p2-299-ep-overlap-v2-large-ep4-v1-ratio
+    text: "1.24"
+    file: docs/phase2.json
+    key: ep.overlap_v2.large_ep4.v1_ratio
+    fmt: ".2f"
+  - id: p2-300-ep-overlap-v2-large-ep4-ratio
+    text: "1.16"
+    file: docs/phase2.json
+    key: ep.overlap_v2.large_ep4.ratio
+    fmt: ".2f"
+  - id: p2-301-ep-overlap-v2-large-ep8-v1-ratio
+    text: "1.40"
+    file: docs/phase2.json
+    key: ep.overlap_v2.large_ep8.v1_ratio
+    fmt: ".2f"
+  - id: p2-302-ep-overlap-v2-large-ep8-ratio
+    text: "1.15"
+    file: docs/phase2.json
+    key: ep.overlap_v2.large_ep8.ratio
+    fmt: ".2f"
+  - id: p2-303-ep-overlap-v1-slower
+    text: "24"
+    file: docs/phase2.json
+    key: ep.overlap_v1.slower
+    fmt: "d"
+  - id: p2-304-ep-overlap-v1-pairs
+    text: "24"
+    file: docs/phase2.json
+    key: ep.overlap_v1.pairs
+    fmt: "d"
+  - id: p2-305-ep-overlap-v1-min-ratio
+    text: "1.07"
+    file: docs/phase2.json
+    key: ep.overlap_v1.min_ratio
+    fmt: ".2f"
+  - id: p2-306-ep-overlap-v1-max-ratio
+    text: "1.97"
+    file: docs/phase2.json
+    key: ep.overlap_v1.max_ratio
+    fmt: ".2f"
+  - id: p2-307-ep-overlap-v2-tier0-ep8-comp-off-permute
+    text: "8.3"
+    file: docs/phase2.json
+    key: ep.overlap_v2.tier0_ep8.comp_off.permute
+    fmt: ".1f"
+  - id: p2-308-ep-overlap-v2-tier0-ep8-comp-on-permute
+    text: "16.1"
+    file: docs/phase2.json
+    key: ep.overlap_v2.tier0_ep8.comp_on.permute
+    fmt: ".1f"
+  - id: p2-309-ep-overlap-v2-tier0-ep8-comp-off-expert
+    text: "6.9"
+    file: docs/phase2.json
+    key: ep.overlap_v2.tier0_ep8.comp_off.expert
+    fmt: ".1f"
+  - id: p2-310-ep-overlap-v2-tier0-ep8-comp-on-expert
+    text: "9.5"
+    file: docs/phase2.json
+    key: ep.overlap_v2.tier0_ep8.comp_on.expert
+    fmt: ".1f"
+  - id: p2-311-ep-overlap-v2-tier0-ep8-comp-off-a2a-fwd
+    text: "4.9"
+    file: docs/phase2.json
+    key: ep.overlap_v2.tier0_ep8.comp_off.a2a_fwd
+    fmt: ".1f"
+  - id: p2-312-studies-labelled-share
+    text: "40"
+    file: docs/phase2.json
+    key: studies.labelled_share
+    fmt: ".0f"
+    scale: 100
+  - id: p2-313-studies-placement-bal-bias-8-inorder-same-mean
+    text: "1.180"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias.8.inorder.same_mean
+    fmt: ".3f"
+  - id: p2-314-studies-placement-bal-bias-8-greedy-same-mean
+    text: "1.059"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias.8.greedy.same_mean
+    fmt: ".3f"
+  - id: p2-315-studies-placement-bal-bias-8-greedy-cross-mean
+    text: "1.141"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias.8.greedy.cross_mean
+    fmt: ".3f"
+  - id: p2-316-studies-placement-bal-bias-16-rep-m-g-same-mean
+    text: "1.087"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias.16.rep_m_G.same_mean
+    fmt: ".3f"
+  - id: p2-317-studies-placement-bal-bias-16-rep-m-g-cross-mean
+    text: "1.262"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias.16.rep_m_G.cross_mean
+    fmt: ".3f"
+  - id: p2-318-studies-placement-bal-bias-16-greedy-same-mean
+    text: "1.104"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias.16.greedy.same_mean
+    fmt: ".3f"
+  - id: p2-319-studies-placement-bal-bias-16-greedy-cross-mean
+    text: "1.258"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias.16.greedy.cross_mean
+    fmt: ".3f"
+  - id: p2-320-studies-placement-ratios-bal-bias-same-ratio
+    text: "3.0"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-bias.same_ratio
+    fmt: ".1f"
+  - id: p2-321-studies-placement-ratios-bal-bias-cross-ratio
+    text: "1.3"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-bias.cross_ratio
+    fmt: ".1f"
+  - id: p2-322-studies-placement-bal-bias-s1-8-inorder-same-mea
+    text: "1.253"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-s1.8.inorder.same_mean
+    fmt: ".3f"
+  - id: p2-323-studies-placement-bal-bias-s1-8-greedy-same-mean
+    text: "1.062"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-s1.8.greedy.same_mean
+    fmt: ".3f"
+  - id: p2-324-studies-placement-bal-bias-s1-8-greedy-cross-mea
+    text: "1.139"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-s1.8.greedy.cross_mean
+    fmt: ".3f"
+  - id: p2-325-studies-placement-bal-bias-s1-16-rep-m-g-same-me
+    text: "1.091"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-s1.16.rep_m_G.same_mean
+    fmt: ".3f"
+  - id: p2-326-studies-placement-bal-bias-s1-16-rep-m-g-cross-m
+    text: "1.262"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-s1.16.rep_m_G.cross_mean
+    fmt: ".3f"
+  - id: p2-327-studies-placement-bal-bias-s1-16-greedy-same-mea
+    text: "1.176"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-s1.16.greedy.same_mean
+    fmt: ".3f"
+  - id: p2-328-studies-placement-bal-bias-s1-16-greedy-cross-me
+    text: "1.299"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-s1.16.greedy.cross_mean
+    fmt: ".3f"
+  - id: p2-329-studies-placement-ratios-bal-bias-s1-same-ratio
+    text: "4.1"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-bias-s1.same_ratio
+    fmt: ".1f"
+  - id: p2-330-studies-placement-ratios-bal-bias-s1-cross-ratio
+    text: "1.8"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-bias-s1.cross_ratio
+    fmt: ".1f"
+  - id: p2-331-studies-placement-bal-aux-1e-3-8-inorder-same-me
+    text: "1.226"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3.8.inorder.same_mean
+    fmt: ".3f"
+  - id: p2-332-studies-placement-bal-aux-1e-3-8-greedy-same-mea
+    text: "1.046"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3.8.greedy.same_mean
+    fmt: ".3f"
+  - id: p2-333-studies-placement-bal-aux-1e-3-8-greedy-cross-me
+    text: "1.127"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3.8.greedy.cross_mean
+    fmt: ".3f"
+  - id: p2-334-studies-placement-bal-aux-1e-3-16-rep-m-g-same-m
+    text: "1.073"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3.16.rep_m_G.same_mean
+    fmt: ".3f"
+  - id: p2-335-studies-placement-bal-aux-1e-3-16-rep-m-g-cross-
+    text: "1.242"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3.16.rep_m_G.cross_mean
+    fmt: ".3f"
+  - id: p2-336-studies-placement-bal-aux-1e-3-16-greedy-same-me
+    text: "1.100"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3.16.greedy.same_mean
+    fmt: ".3f"
+  - id: p2-337-studies-placement-bal-aux-1e-3-16-greedy-cross-m
+    text: "1.245"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3.16.greedy.cross_mean
+    fmt: ".3f"
+  - id: p2-338-studies-placement-ratios-bal-aux-1e-3-same-ratio
+    text: "4.9"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-aux-1e-3.same_ratio
+    fmt: ".1f"
+  - id: p2-339-studies-placement-ratios-bal-aux-1e-3-cross-rati
+    text: "1.8"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-aux-1e-3.cross_ratio
+    fmt: ".1f"
+  - id: p2-340-studies-placement-bal-aux-1e-3-s1-8-inorder-same
+    text: "1.226"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3-s1.8.inorder.same_mean
+    fmt: ".3f"
+  - id: p2-341-studies-placement-bal-aux-1e-3-s1-8-greedy-same-
+    text: "1.039"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3-s1.8.greedy.same_mean
+    fmt: ".3f"
+  - id: p2-342-studies-placement-bal-aux-1e-3-s1-8-greedy-cross
+    text: "1.115"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3-s1.8.greedy.cross_mean
+    fmt: ".3f"
+  - id: p2-343-studies-placement-bal-aux-1e-3-s1-16-rep-m-g-sam
+    text: "1.062"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3-s1.16.rep_m_G.same_mean
+    fmt: ".3f"
+  - id: p2-344-studies-placement-bal-aux-1e-3-s1-16-rep-m-g-cro
+    text: "1.205"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3-s1.16.rep_m_G.cross_mean
+    fmt: ".3f"
+  - id: p2-345-studies-placement-bal-aux-1e-3-s1-16-greedy-same
+    text: "1.073"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3-s1.16.greedy.same_mean
+    fmt: ".3f"
+  - id: p2-346-studies-placement-bal-aux-1e-3-s1-16-greedy-cros
+    text: "1.216"
+    file: docs/phase2.json
+    key: studies.placement.bal-aux-1e-3-s1.16.greedy.cross_mean
+    fmt: ".3f"
+  - id: p2-347-studies-placement-bal-bias-seq-8-inorder-same-me
+    text: "1.107"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq.8.inorder.same_mean
+    fmt: ".3f"
+  - id: p2-348-studies-placement-bal-bias-seq-8-greedy-same-mea
+    text: "1.040"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq.8.greedy.same_mean
+    fmt: ".3f"
+  - id: p2-349-studies-placement-bal-bias-seq-8-greedy-cross-me
+    text: "1.103"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq.8.greedy.cross_mean
+    fmt: ".3f"
+  - id: p2-350-studies-placement-bal-bias-seq-16-rep-m-g-same-m
+    text: "1.065"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq.16.rep_m_G.same_mean
+    fmt: ".3f"
+  - id: p2-351-studies-placement-bal-bias-seq-16-rep-m-g-cross-
+    text: "1.206"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq.16.rep_m_G.cross_mean
+    fmt: ".3f"
+  - id: p2-352-studies-placement-bal-bias-seq-16-greedy-same-me
+    text: "1.081"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq.16.greedy.same_mean
+    fmt: ".3f"
+  - id: p2-353-studies-placement-bal-bias-seq-16-greedy-cross-m
+    text: "1.180"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq.16.greedy.cross_mean
+    fmt: ".3f"
+  - id: p2-354-studies-placement-ratios-bal-bias-seq-same-ratio
+    text: "2.7"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-bias-seq.same_ratio
+    fmt: ".1f"
+  - id: p2-355-studies-placement-ratios-bal-bias-seq-cross-rati
+    text: "1.0"
+    file: docs/phase2.json
+    key: studies.placement_ratios.bal-bias-seq.cross_ratio
+    fmt: ".1f"
+  - id: p2-356-studies-placement-bal-bias-seq-s1-8-inorder-same
+    text: "1.095"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq-s1.8.inorder.same_mean
+    fmt: ".3f"
+  - id: p2-357-studies-placement-bal-bias-seq-s1-8-greedy-same-
+    text: "1.037"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq-s1.8.greedy.same_mean
+    fmt: ".3f"
+  - id: p2-358-studies-placement-bal-bias-seq-s1-8-greedy-cross
+    text: "1.095"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq-s1.8.greedy.cross_mean
+    fmt: ".3f"
+  - id: p2-359-studies-placement-bal-bias-seq-s1-16-rep-m-g-sam
+    text: "1.057"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq-s1.16.rep_m_G.same_mean
+    fmt: ".3f"
+  - id: p2-360-studies-placement-bal-bias-seq-s1-16-rep-m-g-cro
+    text: "1.198"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq-s1.16.rep_m_G.cross_mean
+    fmt: ".3f"
+  - id: p2-361-studies-placement-bal-bias-seq-s1-16-greedy-same
+    text: "1.074"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq-s1.16.greedy.same_mean
+    fmt: ".3f"
+  - id: p2-362-studies-placement-bal-bias-seq-s1-16-greedy-cros
+    text: "1.174"
+    file: docs/phase2.json
+    key: studies.placement.bal-bias-seq-s1.16.greedy.cross_mean
+    fmt: ".3f"
+  - id: p2-363-studies-placement-bal-none-16-greedy-same-mean
+    text: "1.811"
+    file: docs/phase2.json
+    key: studies.placement.bal-none.16.greedy.same_mean
+    fmt: ".3f"
+  - id: p2-364-studies-placement-bal-none-16-rep-m-g-same-mean
+    text: "1.068"
+    file: docs/phase2.json
+    key: studies.placement.bal-none.16.rep_m_G.same_mean
+    fmt: ".3f"
+  - id: p2-365-studies-k-bal-bias-delta-6
+    text: "+0.028"
+    file: docs/phase2.json
+    key: studies.k.bal-bias.delta.6
+    fmt: "+.3f"
+  - id: p2-366-studies-k-bal-bias-delta-4
+    text: "+0.206"
+    file: docs/phase2.json
+    key: studies.k.bal-bias.delta.4
+    fmt: "+.3f"
+  - id: p2-367-studies-k-bal-bias-delta-2
+    text: "+0.722"
+    file: docs/phase2.json
+    key: studies.k.bal-bias.delta.2
+    fmt: "+.3f"
+  - id: p2-368-studies-k-bal-bias-s1-delta-6
+    text: "+0.025"
+    file: docs/phase2.json
+    key: studies.k.bal-bias-s1.delta.6
+    fmt: "+.3f"
+  - id: p2-369-studies-k-bal-bias-s1-delta-4
+    text: "+0.141"
+    file: docs/phase2.json
+    key: studies.k.bal-bias-s1.delta.4
+    fmt: "+.3f"
+  - id: p2-370-studies-k-bal-bias-s1-delta-2
+    text: "+0.723"
+    file: docs/phase2.json
+    key: studies.k.bal-bias-s1.delta.2
+    fmt: "+.3f"
+  - id: p2-371-studies-k-bal-aux-1e-3-delta-6
+    text: "+0.009"
+    file: docs/phase2.json
+    key: studies.k.bal-aux-1e-3.delta.6
+    fmt: "+.3f"
+  - id: p2-372-studies-k-bal-aux-1e-3-delta-4
+    text: "+0.046"
+    file: docs/phase2.json
+    key: studies.k.bal-aux-1e-3.delta.4
+    fmt: "+.3f"
+  - id: p2-373-studies-k-bal-aux-1e-3-delta-2
+    text: "+0.200"
+    file: docs/phase2.json
+    key: studies.k.bal-aux-1e-3.delta.2
+    fmt: "+.3f"
+  - id: p2-374-studies-k-bal-aux-1e-3-s1-delta-6
+    text: "+0.008"
+    file: docs/phase2.json
+    key: studies.k.bal-aux-1e-3-s1.delta.6
+    fmt: "+.3f"
+  - id: p2-375-studies-k-bal-aux-1e-3-s1-delta-4
+    text: "+0.038"
+    file: docs/phase2.json
+    key: studies.k.bal-aux-1e-3-s1.delta.4
+    fmt: "+.3f"
+  - id: p2-376-studies-k-bal-aux-1e-3-s1-delta-2
+    text: "+0.175"
+    file: docs/phase2.json
+    key: studies.k.bal-aux-1e-3-s1.delta.2
+    fmt: "+.3f"
+  - id: p2-377-studies-k-bal-bias-seq-s1-delta-6
+    text: "+0.020"
+    file: docs/phase2.json
+    key: studies.k.bal-bias-seq-s1.delta.6
+    fmt: "+.3f"
+  - id: p2-378-studies-k-bal-bias-seq-s1-delta-4
+    text: "+0.107"
+    file: docs/phase2.json
+    key: studies.k.bal-bias-seq-s1.delta.4
+    fmt: "+.3f"
+  - id: p2-379-studies-k-bal-bias-seq-s1-delta-2
+    text: "+0.485"
+    file: docs/phase2.json
+    key: studies.k.bal-bias-seq-s1.delta.2
+    fmt: "+.3f"
+  - id: p2-380-studies-quant-bal-bias-delta-int8-experts
+    text: "+0.0000"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias.delta.int8/experts
+    fmt: "+.4f"
+  - id: p2-381-studies-quant-bal-bias-delta-int4-experts
+    text: "+0.0011"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias.delta.int4/experts
+    fmt: "+.4f"
+  - id: p2-382-studies-quant-bal-bias-delta-int4-experts-attent
+    text: "+0.0032"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias.delta.int4/experts+attention
+    fmt: "+.4f"
+  - id: p2-383-studies-quant-bal-bias-delta-mxfp4-experts
+    text: "+0.0032"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias.delta.mxfp4/experts
+    fmt: "+.4f"
+  - id: p2-384-studies-quant-bal-bias-delta-mxfp4-experts-atten
+    text: "+0.0051"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias.delta.mxfp4/experts+attention
+    fmt: "+.4f"
+  - id: p2-385-studies-quant-bal-bias-s1-delta-int8-experts
+    text: "-0.0000"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias-s1.delta.int8/experts
+    fmt: "+.4f"
+  - id: p2-386-studies-quant-bal-bias-s1-delta-int4-experts
+    text: "+0.0011"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias-s1.delta.int4/experts
+    fmt: "+.4f"
+  - id: p2-387-studies-quant-bal-bias-s1-delta-int4-experts-att
+    text: "+0.0027"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias-s1.delta.int4/experts+attention
+    fmt: "+.4f"
+  - id: p2-388-studies-quant-bal-bias-s1-delta-mxfp4-experts
+    text: "+0.0028"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias-s1.delta.mxfp4/experts
+    fmt: "+.4f"
+  - id: p2-389-studies-quant-bal-bias-s1-delta-mxfp4-experts-at
+    text: "+0.0031"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias-s1.delta.mxfp4/experts+attention
+    fmt: "+.4f"
+  - id: p2-390-studies-quant-bal-aux-1e-3-delta-int8-experts
+    text: "-0.0000"
+    file: docs/phase2.json
+    key: studies.quant.bal-aux-1e-3.delta.int8/experts
+    fmt: "+.4f"
+  - id: p2-391-studies-quant-bal-aux-1e-3-delta-int4-experts
+    text: "+0.0009"
+    file: docs/phase2.json
+    key: studies.quant.bal-aux-1e-3.delta.int4/experts
+    fmt: "+.4f"
+  - id: p2-392-studies-quant-bal-aux-1e-3-delta-int4-experts-at
+    text: "+0.0030"
+    file: docs/phase2.json
+    key: studies.quant.bal-aux-1e-3.delta.int4/experts+attention
+    fmt: "+.4f"
+  - id: p2-393-studies-quant-bal-aux-1e-3-delta-mxfp4-experts
+    text: "+0.0034"
+    file: docs/phase2.json
+    key: studies.quant.bal-aux-1e-3.delta.mxfp4/experts
+    fmt: "+.4f"
+  - id: p2-394-studies-quant-bal-aux-1e-3-delta-mxfp4-experts-a
+    text: "+0.0054"
+    file: docs/phase2.json
+    key: studies.quant.bal-aux-1e-3.delta.mxfp4/experts+attention
+    fmt: "+.4f"
+  - id: p2-395-studies-quant-bal-aux-1e-3-s1-delta-int8-experts
+    text: "+0.0000"
+    file: docs/phase2.json
+    key: studies.quant.bal-aux-1e-3-s1.delta.int8/experts
+    fmt: "+.4f"
+  - id: p2-396-studies-quant-bal-aux-1e-3-s1-delta-int4-experts
+    text: "+0.0008"
+    file: docs/phase2.json
+    key: studies.quant.bal-aux-1e-3-s1.delta.int4/experts
+    fmt: "+.4f"
+  - id: p2-397-studies-quant-bal-aux-1e-3-s1-delta-int4-experts
+    text: "+0.0032"
+    file: docs/phase2.json
+    key: studies.quant.bal-aux-1e-3-s1.delta.int4/experts+attention
+    fmt: "+.4f"
+  - id: p2-398-studies-quant-bal-aux-1e-3-s1-delta-mxfp4-expert
+    text: "+0.0025"
+    file: docs/phase2.json
+    key: studies.quant.bal-aux-1e-3-s1.delta.mxfp4/experts
+    fmt: "+.4f"
+  - id: p2-399-studies-quant-bal-aux-1e-3-s1-delta-mxfp4-expert
+    text: "+0.0050"
+    file: docs/phase2.json
+    key: studies.quant.bal-aux-1e-3-s1.delta.mxfp4/experts+attention
+    fmt: "+.4f"
+  - id: p2-400-studies-quant-bal-bias-seq-s1-delta-int8-experts
+    text: "-0.0000"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias-seq-s1.delta.int8/experts
+    fmt: "+.4f"
+  - id: p2-401-studies-quant-bal-bias-seq-s1-delta-int4-experts
+    text: "+0.0007"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias-seq-s1.delta.int4/experts
+    fmt: "+.4f"
+  - id: p2-402-studies-quant-bal-bias-seq-s1-delta-int4-experts
+    text: "+0.0032"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias-seq-s1.delta.int4/experts+attention
+    fmt: "+.4f"
+  - id: p2-403-studies-quant-bal-bias-seq-s1-delta-mxfp4-expert
+    text: "+0.0028"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias-seq-s1.delta.mxfp4/experts
+    fmt: "+.4f"
+  - id: p2-404-studies-quant-bal-bias-seq-s1-delta-mxfp4-expert
+    text: "+0.0049"
+    file: docs/phase2.json
+    key: studies.quant.bal-bias-seq-s1.delta.mxfp4/experts+attention
+    fmt: "+.4f"
+  - id: p2-405-studies-flips-bal-bias-flip-bf16-router
+    text: "9.1"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias.flip.bf16_router
+    fmt: ".1f"
+    scale: 100
+  - id: p2-406-studies-flips-bal-bias-flip-batch1
+    text: "0.22"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias.flip.batch1
+    fmt: ".2f"
+    scale: 100
+  - id: p2-407-studies-flips-bal-bias-flip-batch4
+    text: "0.20"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias.flip.batch4
+    fmt: ".2f"
+    scale: 100
+  - id: p2-408-studies-flips-bal-bias-flip-backend-loop
+    text: "0.0"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias.flip.backend_loop
+    fmt: ".1f"
+    scale: 100
+  - id: p2-409-studies-flips-bal-bias-loss-delta-bf16-router
+    text: "-0.00002"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias.loss_delta.bf16_router
+    fmt: "+.5f"
+  - id: p2-410-studies-flips-bal-bias-s1-flip-bf16-router
+    text: "6.8"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias-s1.flip.bf16_router
+    fmt: ".1f"
+    scale: 100
+  - id: p2-411-studies-flips-bal-bias-s1-flip-batch1
+    text: "0.20"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias-s1.flip.batch1
+    fmt: ".2f"
+    scale: 100
+  - id: p2-412-studies-flips-bal-bias-s1-flip-batch4
+    text: "0.17"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias-s1.flip.batch4
+    fmt: ".2f"
+    scale: 100
+  - id: p2-413-studies-flips-bal-bias-s1-flip-backend-loop
+    text: "0.0"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias-s1.flip.backend_loop
+    fmt: ".1f"
+    scale: 100
+  - id: p2-414-studies-flips-bal-bias-s1-loss-delta-bf16-router
+    text: "+0.00019"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias-s1.loss_delta.bf16_router
+    fmt: "+.5f"
+  - id: p2-415-studies-flips-bal-aux-1e-3-flip-bf16-router
+    text: "3.7"
+    file: docs/phase2.json
+    key: studies.flips.bal-aux-1e-3.flip.bf16_router
+    fmt: ".1f"
+    scale: 100
+  - id: p2-416-studies-flips-bal-aux-1e-3-flip-batch1
+    text: "0.38"
+    file: docs/phase2.json
+    key: studies.flips.bal-aux-1e-3.flip.batch1
+    fmt: ".2f"
+    scale: 100
+  - id: p2-417-studies-flips-bal-aux-1e-3-flip-batch4
+    text: "0.37"
+    file: docs/phase2.json
+    key: studies.flips.bal-aux-1e-3.flip.batch4
+    fmt: ".2f"
+    scale: 100
+  - id: p2-418-studies-flips-bal-aux-1e-3-flip-backend-loop
+    text: "0.0"
+    file: docs/phase2.json
+    key: studies.flips.bal-aux-1e-3.flip.backend_loop
+    fmt: ".1f"
+    scale: 100
+  - id: p2-419-studies-flips-bal-aux-1e-3-loss-delta-bf16-route
+    text: "-0.00004"
+    file: docs/phase2.json
+    key: studies.flips.bal-aux-1e-3.loss_delta.bf16_router
+    fmt: "+.5f"
+  - id: p2-420-studies-flips-bal-aux-1e-3-s1-flip-bf16-router
+    text: "3.4"
+    file: docs/phase2.json
+    key: studies.flips.bal-aux-1e-3-s1.flip.bf16_router
+    fmt: ".1f"
+    scale: 100
+  - id: p2-421-studies-flips-bal-aux-1e-3-s1-flip-batch1
+    text: "0.37"
+    file: docs/phase2.json
+    key: studies.flips.bal-aux-1e-3-s1.flip.batch1
+    fmt: ".2f"
+    scale: 100
+  - id: p2-422-studies-flips-bal-aux-1e-3-s1-flip-batch4
+    text: "0.38"
+    file: docs/phase2.json
+    key: studies.flips.bal-aux-1e-3-s1.flip.batch4
+    fmt: ".2f"
+    scale: 100
+  - id: p2-423-studies-flips-bal-aux-1e-3-s1-flip-backend-loop
+    text: "0.0"
+    file: docs/phase2.json
+    key: studies.flips.bal-aux-1e-3-s1.flip.backend_loop
+    fmt: ".1f"
+    scale: 100
+  - id: p2-424-studies-flips-bal-aux-1e-3-s1-loss-delta-bf16-ro
+    text: "-0.00002"
+    file: docs/phase2.json
+    key: studies.flips.bal-aux-1e-3-s1.loss_delta.bf16_router
+    fmt: "+.5f"
+  - id: p2-425-studies-flips-bal-bias-seq-s1-flip-bf16-router
+    text: "4.2"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias-seq-s1.flip.bf16_router
+    fmt: ".1f"
+    scale: 100
+  - id: p2-426-studies-flips-bal-bias-seq-s1-flip-batch1
+    text: "0.12"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias-seq-s1.flip.batch1
+    fmt: ".2f"
+    scale: 100
+  - id: p2-427-studies-flips-bal-bias-seq-s1-flip-batch4
+    text: "0.11"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias-seq-s1.flip.batch4
+    fmt: ".2f"
+    scale: 100
+  - id: p2-428-studies-flips-bal-bias-seq-s1-flip-backend-loop
+    text: "0.0"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias-seq-s1.flip.backend_loop
+    fmt: ".1f"
+    scale: 100
+  - id: p2-429-studies-flips-bal-bias-seq-s1-loss-delta-bf16-ro
+    text: "-0.00011"
+    file: docs/phase2.json
+    key: studies.flips.bal-bias-seq-s1.loss_delta.bf16_router
+    fmt: "+.5f"
+  - id: p2-430-studies-flips-summary-loop-max
+    text: "0"
+    file: docs/phase2.json
+    key: studies.flips_summary.loop_max
+    fmt: ".0f"
+    scale: 100
+  - id: p2-431-cost-h200-runs
+    text: "5"
+    file: docs/phase2.json
+    key: cost.h200_runs
+    fmt: "d"
+  - id: p2-432-cost-runs
+    text: "32"
+    file: docs/phase2.json
+    key: cost.runs
+    fmt: "d"
+  - id: p2-433-cost-cost-usd
+    text: "10.14"
+    file: docs/phase2.json
+    key: cost.cost_usd
+    fmt: ".2f"
+  - id: p2-434-cost-gpu-hours
+    text: "2.9"
+    file: docs/phase2.json
+    key: cost.gpu_hours
+    fmt: ".1f"
+  - id: p2-435-cost-h200-wall-s
+    text: "2777"
+    file: docs/phase2.json
+    key: cost.h200_wall_s
+    fmt: ".0f"
+  - id: p2-436-cost-h200-logged-rate
+    text: "2.10"
+    file: docs/phase2.json
+    key: cost.h200_logged_rate
+    fmt: ".2f"
+  - id: p2-437-cost-h200-cost-logged
+    text: "1.62"
+    file: docs/phase2.json
+    key: cost.h200_cost_logged
+    fmt: ".2f"
+  - id: p2-438-cost-h200-rate
+    text: "4.99"
+    file: docs/phase2.json
+    key: cost.h200_rate
+    fmt: ".2f"
+  - id: p2-439-cost-h200-cost-at-rate
+    text: "3.85"
+    file: docs/phase2.json
+    key: cost.h200_cost_at_rate
+    fmt: ".2f"
+  - id: p2-440-cost-cost-with-h200-at-rate
+    text: "12.37"
+    file: docs/phase2.json
+    key: cost.cost_with_h200_at_rate
+    fmt: ".2f"
+  - id: p2-441-ep-cost-total
+    text: "11.55"
+    file: docs/phase2.json
+    key: ep.cost.total
+    fmt: ".2f"
+  - id: p2-442-ep-cost-rate-usd-h
+    text: "3.95"
+    file: docs/phase2.json
+    key: ep.cost.rate_usd_h
+    fmt: ".2f"
+  - id: p2-443-ep-cost-files-bench-h100x8
+    text: "4.10"
+    file: docs/phase2.json
+    key: ep.cost.files.bench_h100x8
+    fmt: ".2f"
+  - id: p2-444-ep-cost-files-bench-h100x8-run1
+    text: "4.05"
+    file: docs/phase2.json
+    key: ep.cost.files.bench_h100x8_run1
+    fmt: ".2f"
+  - id: p2-445-ep-cost-files-bench-h100x4
+    text: "1.36"
+    file: docs/phase2.json
+    key: ep.cost.files.bench_h100x4
+    fmt: ".2f"
+  - id: p2-446-ep-cost-files-overlap-v2-h100x8
+    text: "1.71"
+    file: docs/phase2.json
+    key: ep.cost.files.overlap_v2_h100x8
+    fmt: ".2f"
+  - id: p2-447-ep-cost-h200-rate-usd-h
+    text: "4.99"
+    file: docs/phase2.json
+    key: ep.cost.h200_rate_usd_h
+    fmt: ".2f"
+  - id: p2-448-ep-cost-total-h200-rate
+    text: "14.60"
+    file: docs/phase2.json
+    key: ep.cost.total_h200_rate
+    fmt: ".2f"
+  - id: p2-449-ep-cost-overlap-v2-billed-note
+    text: "10.23"
+    file: docs/phase2.json
+    key: ep.cost.overlap_v2_billed_note
+    fmt: ".2f"

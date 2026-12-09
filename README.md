@@ -1,3 +1,18 @@
+<p align="center"><b>moe-lab</b> · a mixture-of-experts research suite · <a href="https://sourav-dhar.github.io/moe-lab/">companion site</a> · <a href="#part-ii--phase-2-studies">Part II results</a></p>
+
+moe-lab is a small, reproducible suite for studying mixture-of-experts language models, where every number comes from a training log or a measurement file in this repository. **Part I** (the original study, starting at the title below) turns a dense 21M-active GPT into an MoE eight ways, then balances, grows and dissects it; **Part II** ([phase-2 studies](#part-ii--phase-2-studies)) tests routing, balancing, expert layout and expert parallelism under one fixed pass rule, including a benchmark on 8 GPUs.
+
+**Contents**
+
+| Part I · the original study | Part II · phase 2 | Everything else |
+|---|---|---|
+| [At a glance](#at-a-glance) · [Setup](#setup) | [Scoreboard](#scoreboard) | [Technique guide](#technique-guide) |
+| [1 · The dense model](#1--the-dense-model-and-the-arithmetic) | [Global-batch balancing](#global-batch-balancing-8) · [Group-limited routing](#group-limited-routing-9) · [Hash routing](#hash-routing-10) | [What it cost](#what-it-cost) |
+| [2 · The seam](#2--the-seam-every-conversion-keeps-training) | [Expert granularity](#expert-granularity-17) · [Shared experts](#shared-experts-18) · [Dense-first layers](#dense-first-layers-19) | [What went wrong](#what-went-wrong-on-the-way) |
+| [3 · Balance](#3--balance-collapse-and-what-stops-it) | [Real expert parallelism: measured vs simulated](#real-expert-parallelism-measured-vs-simulated) | [The MoE layer, in brief](#the-moe-layer-in-brief) |
+| [4 · Growing](#4--growing-16-experts-into-64-and-the-clone-families) · [5 · Inside the experts](#5--inside-the-experts) | [Placement and serving studies](#placement-and-serving-studies-26-27) | [Repository](#repository) · [Reproduce](#reproduce) · [References](#references) |
+| [6 · Placing the experts](#6--placing-the-experts-expert-parallelism-with-real-routing) · [Published claims](#published-claims-checked) | [Honest limitations](#honest-limitations) | |
+
 <div align="center">
 
 # One Becomes Many
@@ -280,6 +295,255 @@ Expert-level balance (MaxVio 0.37 in this model) mostly averages out across 8 ex
 
 ---
 
+## Part II · Phase-2 studies
+
+Part I asked what happens when a dense model becomes an MoE. Part II asks which routing, balancing and layout ideas are worth having once you have one, and what expert parallelism really costs. Every study uses the same 30M-token recipe, two seeds, and one pass rule, stated once here and used everywhere below:
+
+> **Pass rule.** A loss difference (Δval against the baseline of the same seed) counts only if |Δval| > 0.09 and both seeds agree in sign. A mechanism metric (MaxVio, dead experts, GPUs per token) counts only if it changes at least 2× on both seeds. Anything else is **inconclusive**: it may be real, but these runs cannot tell it from seed noise (seed noise at 30M tokens is 0.03 to 0.09).
+
+**Which numbers come from where.** Training results are `results/full/run_*.json` (new runs since Part I), expert-parallel measurements are `results/ep/*.json`, placement and serving studies are `results/studies/*_v2.json`. `tools/export_phase2.py` rebuilds every number below from those files into `docs/phase2.json`, and `tools/check_numbers.py` checks this page against it. **MaxVio** is the same everywhere: the mean of the last 20 logged values of the layer-averaged MaxVio (max load over mean load, minus 1). Earlier issue comments used the mean of the last fifth of the logged steps; the two differ in the second decimal and no verdict changes.
+
+### Scoreboard
+
+| Question | Issue | Verdict | Headline |
+|---|---|---|---|
+| Does balancing over the last W batches beat per-batch balancing? | #8 | inconclusive | Δval W=8 +0.027 / -0.045; W=64 +0.007 / -0.039 (seed 0 / seed 1). Seeds disagree in sign, nothing near 0.09 |
+| Limit each token to 4 of 8 expert groups: is the loss cost small? | #9 | inconclusive | Δval +0.096 / +0.057; GPUs per token 3.97 vs 5.40 unlimited |
+| Limit each token to 2 of 8 expert groups: is the loss cost small? | #9 | **loses** | Δval +0.236 / +0.219; GPUs per token 2.00 vs 5.40 unlimited |
+| Limit each token to 1 of 8 expert groups: is the loss cost small? | #9 | **loses** | Δval +0.415 / +0.384; GPUs per token 1.00 vs 5.40 unlimited |
+| Does a fixed hash of the token id match a learned router? | #10 | inconclusive | Δval +0.070 / +0.045; 2.8× / 2.4× the tokens per second |
+| Is top-1 with 8 big experts as good as top-8 of 64 small ones? | #17 | **loses** | Δval +0.387 / +0.304; MaxVio 3.4× / 2.6× lower |
+| Does cutting the same width into 16 to 256 experts change loss? | #17 | inconclusive | all four arms within seed noise of 64 × 128: Δval +0.052 / -0.000, -0.021 / -0.015, +0.028 / +0.067, +0.091 / +0.022 |
+| Does one always-on shared expert help? | #18 | inconclusive | Δval -0.024 / -0.089 (scale 1), -0.055 / -0.105 (scale 2.5): lower on both seeds, but one seed under 0.09 |
+| Should the first layers be dense? | #19 | inconclusive | Δval -0.078 / -0.129 (first layer dense), -0.065 / -0.088 (three), -0.051 / -0.075 (alternating) |
+| Does expert parallelism speed up a model that fits on one GPU? | #24 | **loses** | EP=8 against EP=1 tokens/s/GPU: -33% (small shape), +4% (large shape, inside noise); H200 |
+| Does balanced routing make the EP step faster than a collapsed router? | #25 | **wins** | a collapsed router makes the EP=8 step 1.63× / 1.94× slower than a balanced one; H200 |
+| Does overlapping all-to-all with compute (2 micro-batches) cut step time? | #25 | **loses** | slower in 12 of 12 paired re-measurements; H200 |
+| Greedy (EPLB-style) placement vs in-order, same-domain traffic? | #26 | **wins** | excess imbalance cut 2.5× to 5.7× on all six checkpoints (same-domain traffic, 8 GPUs) |
+| Does the greedy placement still hold under a domain shift? | #26 | inconclusive | cut only 1.0× to 2.0× when traffic comes from a different domain |
+| Do replicas of the hottest experts cut imbalance a further 2×? | #26 | inconclusive | a further 1.20× to 1.94× (16 GPUs), short of 2× |
+| Serve k'=6 of 8 experts without a counted loss? | #27 | inconclusive | k'=6 costs +0.008 to +0.028 (below 0.09) |
+| Serve k'=2 of 8 experts without a counted loss? | #27 | **loses** | k'=2 costs +0.18 to +0.72 on all five checkpoints |
+| Do 4-bit experts cost counted loss? | #27 | inconclusive | int4 and MXFP4 cost +0.0007 to +0.0054; int8 at most 0.0000: no cost detected, far below 0.09 |
+| Do routing flips (bf16 router, batch size) change loss? | #27 | inconclusive | 3.4% to 9.1% of tokens change experts with a bf16 router; loss moves at most 0.00019 |
+
+Read the verdicts as the pass rule's, not as opinions. **inconclusive** covers two different things: effects too small to see at 30M tokens (global-batch balancing, shared experts, dense-first layers) and costs that are measured but tiny (4-bit experts, k'=6). The two that **lose** on loss for sure are limiting routing to one or two expert groups and using top-1 routing; the first buys a large cut in communication, the second a large cut in imbalance. **Wins** are mechanisms confirmed by measurement: greedy expert placement removes most of the in-distribution imbalance, and balanced routing keeps the all-to-all from dominating the step.
+
+### Global-batch balancing (#8)
+
+**Question.** The usual balance loss is computed per batch. Qwen's variant computes the load fractions over a bigger window. Does counting expert use over the last W batches (W=8, W=64) beat the plain per-batch loss (W=1), and does the per-sequence variant show the opposite end?
+
+**What we ran.** Softmax router, aux-loss α = 0.001, 64 experts, top-8, 30M tokens, seeds 0 and 1. W=1 is the existing `bal-aux-1e-3` baseline. A per-sequence loss (`bal-aux-seq`, seed 0 only) is the reference at the other end. Code: `aux_window` in `moelab/moe.py`; table rebuilt by `tools/gb_report.py`.
+
+| Arm | val s0 / s1 | Δval s0 / s1 | MaxVio s0 / s1 | dead s0 / s1 | in-sequence entropy s0 / s1 | token-class MI s0 / s1 | Verdict (loss) |
+|---|---|---|---|---|---|---|---|
+| W=1 (baseline) | 4.6393 / 4.7265 | — | 0.95 / 0.79 | 0 / 0 | 0.9648 / 0.9685 | n/a / 0.2270 | — |
+| W=8 | 4.6658 / 4.6819 | +0.027 / -0.045 | 0.91 / 0.83 | 0 / 0 | 0.9678 / 0.9651 | 0.2136 / 0.2120 | inconclusive |
+| W=64 | 4.6459 / 4.6878 | +0.007 / -0.039 | 1.33 / 1.27 | 0 / 0 | 0.9589 / 0.9586 | 0.2226 / 0.2335 | inconclusive |
+| per sequence | 4.7959 | +0.157 | 0.27 | 0 | 0.9926 | n/a | reference (one seed) |
+
+**In plain English.** Counting use over a longer window changes nothing you can measure in the final model. Δval stays between -0.045 and +0.027, and the seeds disagree in sign. The W=1 baseline's own two seeds are 0.087 apart, which is as big as any effect here. W=64 does leave a mark during training: with a window that long the router can sit unbalanced for a while before the loss reacts. Between 3M and 27M tokens the layer-averaged MaxVio peaks at 4.7 / 4.6 for W=64 against 1.9 / 2.3 for W=1, with up to 24 / 20 dead experts in one layer (W=1: 4 / 14); all of it recovered by the end.
+
+**Caveats.** The baseline's seed-0 checkpoint is missing, so its token-class MI is n/a and the MI comparison rests on seed 1. The per-sequence reference is a single seed. Entropy and MI are means over the 12 layers.
+
+### Group-limited routing (#9)
+
+**Question.** If the 64 experts are split into 8 groups (one group per GPU) and each token may only use experts from m groups, how much communication does that save and what does it cost in loss?
+
+**What we ran.** Sigmoid router with the bias balancer (the `bal-bias` recipe), top-8, groups scored by the sum of their top-2 selection scores, m = 4, 2, 1, seeds 0 and 1, 30M tokens. GPUs per token comes from the 8-GPU simulation with experts in contiguous order (one group = one GPU); the all-to-all MiB per 1,024-token sequence is the `theory.all_to_all_bytes` formula with k replaced by the measured mean number of distinct GPUs, so it is **modelled, not measured**. Table: `tools/group_report.py`.
+
+| Arm | val s0 / s1 | Δval s0 / s1 | MaxVio s0 / s1 | dead s0 / s1 | GPUs / token | modelled all-to-all MiB / seq | Verdict (loss) |
+|---|---|---|---|---|---|---|---|
+| unlimited (bal-bias) | 4.6067 / 4.5974 | — | 1.22 / 1.71 | 1 / 1 | 5.40 | 170 | — |
+| m=4 of 8 groups | 4.7032 / 4.6549 | +0.096 / +0.057 | 0.66 / 1.08 | 0 / 1 | 3.97 | 125 | inconclusive |
+| m=2 of 8 groups | 4.8425 / 4.8161 | +0.236 / +0.219 | 0.56 / 0.74 | 0 / 0 | 2.00 | 63 | **loses** |
+| m=1 of 8 groups | 5.0222 / 4.9813 | +0.415 / +0.384 | 0.07 / 0.06 | 0 / 0 | 1.00 | 32 | **loses** |
+
+**In plain English.** The trade is steep. Limiting each token to 2 groups cuts GPUs per token 2.7× and the modelled all-to-all by the same factor, MaxVio falls 2.2× / 2.3×, and the loss gets worse by 0.24 / 0.22: far above the noise. One group is 0.42 / 0.38 worse. Only m=4 is near the noise (+0.096 / +0.057; seed 1 is below 0.09), and it saves only 1.36× in GPUs per token, which does not meet the 2× mechanism bar. At this scale the data does not support "limit routing and lose nothing"; with 8 experts per token out of 64 the router has little freedom to give up.
+
+**Caveats.** `bal-bias` seed 0 has no checkpoint, so its placement row is missing and the seed-1 value (5.40 GPUs per token) stands in for both seeds in the table. One placement only (contiguous, one group per GPU). Dead experts are 0 or 1 for every arm: inconclusive.
+
+### Hash routing (#10)
+
+**Question.** Is a router needed at all? A fixed random table that maps each token id to 8 experts (Hash Layers) has no router, no balance loss and perfectly stable routing. How much worse is it than the learned `bal-bias` router?
+
+**What we ran.** `rt-hash` and `rt-hash-s1`: same recipe and 30M tokens as `bal-bias`, router replaced by the fixed table. The baseline and the hash runs all ran on an H100 80GB.
+
+| Arm | val s0 / s1 | Δval s0 / s1 | MaxVio s0 / s1 | dead s0 / s1 | tokens / s s0 / s1 | topic MI s0 / s1 | Verdict (loss) |
+|---|---|---|---|---|---|---|---|
+| learned (bal-bias) | 4.6067 / 4.5974 | — | 1.22 / 1.71 | 1 / 1 | 62,802 / 75,012 | not computed | — |
+| hash routing | 4.6763 / 4.6422 | +0.070 / +0.045 | 0.77 / 0.77 | 0 / 0 | 176,901 / 176,376 | 0.00096 / 0.00091 | inconclusive |
+
+**In plain English.** Hash routing is worse by +0.070 / +0.045 (both seeds the same sign, both under 0.09: inconclusive), but it is 2.8× / 2.4× faster in tokens per second, because there is no router and every layer sees the same fixed load. The MaxVio of 0.77 / 0.77 is the Zipf skew of token frequencies (the same in every layer), not something training can fix. MaxVio improves only 1.6× / 2.2×, short of 2× on both seeds. Token identity alone predicts the document topic barely at all (topic MI about 0.0010), as expected for a table.
+
+**Caveats.** The throughput gap is large and the baseline runs may have shared hardware conditions, so read it as a direction, not a measured constant. There is no baseline topic-MI analysis, so no ratio is claimed.
+
+### Expert granularity (#17)
+
+**Question.** Hold total (about 8,192 per layer) and active FFN width fixed and cut it into more, smaller experts: 8 × 1024 (top-1), 16 × 512, 32 × 256, the 64 × 128 baseline, 128 × 64, 256 × 32. Does finer granularity help?
+
+**What we ran.** The `bal-bias-seq` recipe, 30M tokens, seeds 0 and 1; baseline `bal-bias-seq`. Top-k scales so that the active width is the same.
+
+| Arm | val s0 / s1 | Δval s0 / s1 | MaxVio s0 / s1 | dead s0 / s1 | tok/s (s0) | GPU | Verdict (loss) |
+|---|---|---|---|---|---|---|---|
+| 64 × 128 (bal-bias-seq) | 4.6569 / 4.6852 | — | 0.53 / 0.49 | 0 / 0 | 103,028 | H100 | — |
+| 8x1024 (top-1) | 5.0438 / 4.9890 | +0.387 / +0.304 | 0.15 / 0.19 | 0 / 0 | 245,197 | H100 | **loses** |
+| 16x512 | 4.7092 / 4.6849 | +0.052 / -0.000 | 0.31 / 0.33 | 0 / 0 | 165,667 | H100 | inconclusive |
+| 32x256 | 4.6360 / 4.6703 | -0.021 / -0.015 | 0.42 / 0.54 | 0 / 0 | 143,733 | H100 | inconclusive |
+| 128x64 | 4.6847 / 4.7520 | +0.028 / +0.067 | 0.61 / 0.76 | 0 / 0 | 71,760 | H200, recompute | inconclusive |
+| 256x32 | 4.7475 / 4.7068 | +0.091 / +0.022 | 0.65 / 0.74 | 0 / 0 | 43,675 | H200, recompute | inconclusive |
+
+**In plain English.** Only top-1 with 8 big experts is clearly worse (+0.387 / +0.304), and its balance is easy (MaxVio 3.4× / 2.6× lower). From 16 to 256 experts the loss is flat within the seed noise (+0.052 / -0.000, -0.021 / -0.015, +0.028 / +0.067, +0.091 / +0.022); the 256 × 32 arm's seed 0 is +0.091 but its seed 1 is +0.022. MaxVio drifts up with granularity (under 2×). What does change is speed: tokens per second fall from 245,197 at 8 × 1024 to 43,675 at 256 × 32.
+
+**Caveats (hardware).** The 128 × 64 and 256 × 32 arms (both seeds) ran on an **H200**, with activation recompute and a chunked LM head, which were chosen to fit 80 GB; all other rows and the baseline ran on an **H100 80GB**. Loss, val and MaxVio do not depend on the card, but **tokens per second and peak memory are not comparable across cards**, and these two arms' throughput also includes the recompute cost. The throughput column is a systems observation, not a pass-rule metric.
+
+### Shared experts (#18)
+
+**Question.** Replace one routed expert by an always-on shared expert (63 routed top-7 plus a shared expert of width 128). How much of the layer's output should the shared expert carry (a scale of 1 or 2.5)?
+
+**What we ran.** `bal-bias-seq` recipe, 30M tokens, two seeds, baseline `bal-bias-seq`.
+
+| Arm | val s0 / s1 | Δval s0 / s1 | MaxVio s0 / s1 | dead s0 / s1 | tok/s (s0) | Verdict (loss) |
+|---|---|---|---|---|---|---|
+| 64 × 128 (bal-bias-seq) | 4.6569 / 4.6852 | — | 0.53 / 0.49 | 0 / 0 | 103,028 | — |
+| shared, scale 1 | 4.6334 / 4.5964 | -0.024 / -0.089 | 0.56 / 0.44 | 0 / 0 | 116,507 | inconclusive |
+| shared, scale 2.5 | 4.6021 / 4.5803 | -0.055 / -0.105 | 1.08 / 0.81 | 0 / 0 | 97,313 | inconclusive |
+
+**In plain English.** Both shared variants are lower on both seeds, but not by enough: -0.024 / -0.089 (both seeds under 0.09) and -0.055 / -0.105 (seed 0 under 0.09). With scale 2.5 the shared expert dominates and MaxVio rises to 1.08 / 0.81 from 0.53 / 0.49: about twice on seed 0 but not on seed 1. A real effect of a few hundredths is possible; it cannot be separated from seed noise here.
+
+### Dense-first layers (#19)
+
+**Question.** Should the first layer(s) be ordinary dense FFNs, and where should the MoE layers go?
+
+**What we ran.** One dense layer first (`df-1`), three (`df-3`), or alternating dense and MoE (`df-alt`); the dense layer has width 1024 so active FFN parameters match, total parameters shrink as layers go dense. `bal-bias-seq` recipe, 30M tokens, two seeds.
+
+| Arm | val s0 / s1 | Δval s0 / s1 | MaxVio s0 / s1 | dead s0 / s1 | tok/s (s0) | Verdict (loss) |
+|---|---|---|---|---|---|---|
+| all 12 layers MoE | 4.6569 / 4.6852 | — | 0.53 / 0.49 | 0 / 0 | 103,028 | — |
+| first layer dense | 4.5791 / 4.5558 | -0.078 / -0.129 | 0.40 / 0.48 | 0 / 0 | 130,450 | inconclusive |
+| first 3 dense | 4.5915 / 4.5969 | -0.065 / -0.088 | 0.53 / 0.75 | 0 / 0 | 146,217 | inconclusive |
+| alternating dense / MoE | 4.6058 / 4.6107 | -0.051 / -0.075 | 0.38 / 0.33 | 0 / 0 | 184,125 | inconclusive |
+
+**In plain English.** All three layouts are better on both seeds (-0.078 / -0.129, -0.065 / -0.088, -0.051 / -0.075) with fewer total parameters and more throughput, but each has at least one seed under 0.09. A free improvement is plausible and unproven. MaxVio does not move 2× on both seeds in any arm.
+
+**Caveats (hardware).** `df-alt` seed 1 ran on an **H200**; everything else here ran on an H100 80GB. Its val loss (4.6107) is valid, but its tokens per second and peak memory are not comparable with the other dense-first runs. The tokens-per-second column above shows seed 0 only for that reason.
+
+### Real expert parallelism: measured vs simulated
+
+Section 6 above used a **simulation**: real routing from a trained model, experts assigned to 8 virtual GPUs, bytes counted from a formula. Those numbers (12.5% of copies staying home, 0.59 ms on NVLink, 5.3 ms on one network card) stay as they are and are **simulated**. Phase 2 added a real expert-parallel layer (all-to-all dispatch and combine across processes) and ran it on a single node with 8 GPUs. **Hardware: the node was requested as H100 but reports NVIDIA H200 for every run reported here; the numbers are H200 numbers.** No trained checkpoint is used: layers are freshly initialised, tokens are random ids, and routing is `even` (forced balanced), `collapsed` (forced onto 16 experts) or `natural` (the router as initialised). Two shapes: *small* (12 sequences of 384 tokens per GPU) and *large* (8 sequences of 1,024 tokens per GPU; the file calls them tier0 and large). Weak scaling: every GPU always processes the same local batch, data parallel degree = 8 / EP. GPU correctness check passed: EP output and gradients equal the single-GPU layer (largest relative error 3.5e-07 in fp32, 1.2e-04 in bf16).
+
+<p align="center"><img src="figures/ep_step_breakdown.png" width="92%" alt="Step-time breakdown for EP = 1, 2, 4, 8, balanced and collapsed routing, on two shapes, measured on 8 GPUs"></p>
+
+**Throughput (tokens per second per GPU, H200).** 'Balanced' is forced-even routing, 'collapsed' forces every token onto 16 experts; at EP = 1 nothing is sent anywhere, so a collapsed router there only shows the cost of the hottest experts' work. The small-shape EP = 4 balanced row is the noisiest (a slow rank in the gradient sync); the v2 re-measurement of the same configuration, below, is 73 ms per step.
+
+| EP degree | small, balanced | large, balanced | small, collapsed | large, collapsed |
+|---|---|---|---|---|
+| EP = 1 | 138,820 | 54,679 | 13,662 | 7,905 |
+| EP = 2 | 103,405 | 52,829 | 76,412 | 34,298 |
+| EP = 4 | 73,431 | 56,413 | 61,297 | 30,809 |
+| EP = 8 | 93,340 | 57,019 | 57,237 | 29,382 |
+
+**All-to-all share of the step (balanced / collapsed):**
+
+| EP degree | small shape | large shape |
+|---|---|---|
+| EP = 2 | 8% / 29% | 7% / 30% |
+| EP = 4 | 16% / 50% | 10% / 52% |
+| EP = 8 | 11% / 53% | 11% / 54% |
+
+- **EP did not speed this model up.** Both shapes fit on one GPU, so plain data parallelism wins when nothing forces EP: from EP=1 to EP=8 the small shape goes from 138,820 to 93,340 tokens/s/GPU (-33%), the large shape from 54,679 to 57,019 (+4%, inside the ±10% run-to-run noise). What EP buys is memory: peak per GPU for the large shape, balanced, falls from 23.4 GiB at EP=1 to 14.7 GiB at EP=8.
+- **Imbalance is the dominant cost.** With a balanced router the all-to-all takes 11% of the EP=8 step. When the router collapses onto 16 experts (rank load max/mean 4.0), the share becomes 53% and the step is 1.63× (small) / 1.94× (large) slower than the balanced step. This is the practical case for the balancing in section 3: it decides whether the all-to-all is a tenth of the step or half of it. The measured share includes waiting for the busiest rank.
+- **Measured bytes match the formula.** Off-rank bytes measured over the model's `all_to_all_bytes` is 1.00 for every balanced configuration at EP=2, 4, 8. The simulation's byte counts were right. Effective all-to-all bandwidth at balanced load is 194 to 234 GB/s per GPU (EP=2 and EP=8).
+
+**Overlapping the all-to-all with compute (two micro-batches).** The standard trick is to split the batch and run one half's all-to-all while the other half computes. It did **not** help in this implementation, before or after a review fix:
+
+<p align="center"><img src="figures/ep_overlap_v2.png" width="80%" alt="Step time with overlap off and on, version 1 and the re-measurement version 2"></p>
+
+| shape | EP | v1 on / off (1 run) | v2 on / off (median of 3 interleaved repeats) |
+|---|---|---|---|
+| small | 4 | 1.07 | 1.24 |
+| small | 8 | 1.54 | 1.26 |
+| large | 4 | 1.24 | 1.16 |
+| large | 8 | 1.40 | 1.15 |
+
+v1 was slower in 24 of 24 paired comparisons (overlap-on step time was 1.07× to 1.97× the overlap-off time). A review then found that the v1 code was not rank-uniform and made one micro-batch wait for all side-stream work, so v1 could have been an artefact. The fixed code was **re-measured** (v2): 12 of 12 paired runs are still slower, by 1.15× to 1.26× (median), with under 10% spread between repeats. The honest reading: overlap does not pay off here, and the reason is visible in the breakdown. With overlap on, the forward pass grows because the permute stage (with its host syncs) runs once per micro-batch (small shape, EP=8: 8.3 → 16.1 ms) and the expert kernels run on half-size inputs (6.9 → 9.5 ms), while the forward all-to-all that could be hidden is only 4.9 ms. The **backward all-to-alls are issued by autograd on the compute stream and are not overlapped at all.** This says nothing about a fused schedule on two nodes, and a version that removes the host syncs and overlaps the backward is not built.
+
+**Not measured:** more than one node, group-limited routing on real hardware, the grouped-GEMM backend (it stalled in a first attempt, so `bmm` is used), an end-to-end loss curve with EP.
+
+### Placement and serving studies (#26, #27)
+
+These are evaluation-only studies on trained checkpoints (original checkpoints, corrected code; an earlier run on substitute checkpoints is kept in `results/studies/` for the record and labelled v1). **Hardware: NVIDIA L4**, so nothing here is a speed measurement. Domains are keyword-labelled documents of the held-out text (40% of tokens get a label), so "cross-domain" is a coarse test.
+
+**EP placement (#26).** Which GPU should hold which expert? *In-order* is experts 0-7 on GPU 0 and so on; *greedy* is the EPLB idea (heaviest expert first onto the lightest GPU, fitted on a sample of traffic); *replicas* adds copies of the hottest experts. "Same" means fitted and evaluated on the same domain, "cross" fitted on one domain and evaluated on another. Number = max GPU load over mean (1.00 is perfect), 8 GPUs, mean over layers:
+
+| checkpoint | in-order | greedy, same | greedy, cross | replicas (16 GPUs), same / cross | excess cut, same / cross |
+|---|---|---|---|---|---|
+| bal-bias | 1.180 | 1.059 | 1.141 | 1.087 / 1.262 (greedy 1.104 / 1.258) | 3.0× / 1.3× |
+| bal-bias-s1 | 1.253 | 1.062 | 1.139 | 1.091 / 1.262 (greedy 1.176 / 1.299) | 4.1× / 1.8× |
+| bal-aux-1e-3 | 1.226 | 1.046 | 1.127 | 1.073 / 1.242 (greedy 1.100 / 1.245) | 4.9× / 1.8× |
+| bal-aux-1e-3-s1 | 1.226 | 1.039 | 1.115 | 1.062 / 1.205 (greedy 1.073 / 1.216) | 5.7× / 2.0× |
+| bal-bias-seq | 1.107 | 1.040 | 1.103 | 1.065 / 1.206 (greedy 1.081 / 1.180) | 2.7× / 1.0× |
+| bal-bias-seq-s1 | 1.095 | 1.037 | 1.095 | 1.057 / 1.198 (greedy 1.074 / 1.174) | 2.5× / 1.0× |
+
+Greedy placement removes most of the imbalance when traffic looks like what it was fitted on (every one of the six checkpoints improves by 2.5× or more: it **wins**), but under a domain shift the cut is only 1.0× to 2.0×, so it does not meet the 2× bar on both seeds. Replicating the hottest experts adds only 1.20× to 1.94× on top of greedy (same domain) and nothing under shift. Replicas pay off only for a router that never learned to balance (`bal-none`, a single seed): on 16 GPUs greedy leaves it at 1.811 (same domain) and replicas bring that to 1.068. Excess cut in the last column is (in-order − 1) / (greedy − 1) on 8 GPUs; all numbers are in `results/studies/SUMMARY.md`.
+
+<p align="center"><img src="figures/studies_ep_placement_cross_domain_v2.png" width="92%" alt="Max over mean GPU load by placement method when the placement is fitted on a different domain, 8 and 16 GPUs"></p>
+
+**Fewer experts at serving time (#27a).** A model trained with top-8 is run with k' = 6, 4, 2 experts per token (weights renormalised). Δ val loss against k' = 8 on 2M held-out tokens:
+
+| checkpoint | k' = 6 | k' = 4 | k' = 2 |
+|---|---|---|---|
+| bal-bias | +0.028 | +0.206 | +0.722 |
+| bal-bias-s1 | +0.025 | +0.141 | +0.723 |
+| bal-aux-1e-3 | +0.009 | +0.046 | +0.200 |
+| bal-aux-1e-3-s1 | +0.008 | +0.038 | +0.175 |
+| bal-bias-seq-s1 | +0.020 | +0.107 | +0.485 |
+
+Dropping to k'=6 is cheap (+0.008 to +0.028); k'=2 is not (+0.18 to +0.72, a counted loss on every checkpoint). k'=4 depends on how the model was balanced: the bias-balanced models lose more (+0.206 and +0.141) than the aux-loss ones (+0.046 and +0.038). The choice of weight denominator (renormalise, keep the original mass, or none) has no consistent winner; using no denominator at all is far worse.
+
+<p align="center"><img src="figures/studies_k_at_serving_v2.png" width="92%" alt="Validation loss change against serving k for each checkpoint and weight denominator"></p>
+
+**Low-bit experts (#27b).** Fake-quantised weights (group size 32), Δ val loss against the unquantised model; "+ attn" also quantises attention:
+
+| checkpoint | int8 experts | int4 experts | int4 + attn | MXFP4 experts | MXFP4 + attn |
+|---|---|---|---|---|---|
+| bal-bias | +0.0000 | +0.0011 | +0.0032 | +0.0032 | +0.0051 |
+| bal-bias-s1 | -0.0000 | +0.0011 | +0.0027 | +0.0028 | +0.0031 |
+| bal-aux-1e-3 | -0.0000 | +0.0009 | +0.0030 | +0.0034 | +0.0054 |
+| bal-aux-1e-3-s1 | +0.0000 | +0.0008 | +0.0032 | +0.0025 | +0.0050 |
+| bal-bias-seq-s1 | -0.0000 | +0.0007 | +0.0032 | +0.0028 | +0.0049 |
+
+int8 changes the loss by at most 0.0000; int4 and MXFP4 by +0.0007 to +0.0054. Far below 0.09, so no cost is detected at group size 32. That is not a claim of zero cost: it is 2M held-out tokens and loss only, and fake quantisation (rounding the weights, running bf16 kernels) is not a real low-bit kernel.
+
+<p align="center"><img src="figures/studies_expert_quantisation_v2.png" width="92%" alt="Validation loss change after fake quantisation of expert weights, by scheme and checkpoint"></p>
+
+**Routing flips (#27c).** Does the set of chosen experts change if the router runs in bf16 or the batch size differs? Fraction of tokens whose top-8 set differs from the fp32-router, batch-16 reference (mean over the 12 layers, so cascades are included):
+
+| checkpoint | bf16 router | batch 1 | batch 4 | other dispatch backend | loss change, bf16 router |
+|---|---|---|---|---|---|
+| bal-bias | 9.1% | 0.22% | 0.20% | 0.0% | -0.00002 |
+| bal-bias-s1 | 6.8% | 0.20% | 0.17% | 0.0% | +0.00019 |
+| bal-aux-1e-3 | 3.7% | 0.38% | 0.37% | 0.0% | -0.00004 |
+| bal-aux-1e-3-s1 | 3.4% | 0.37% | 0.38% | 0.0% | -0.00002 |
+| bal-bias-seq-s1 | 4.2% | 0.12% | 0.11% | 0.0% | -0.00011 |
+
+Flips are real (3.4% to 9.1% of tokens change at least one expert with a bf16 router) but they cost nothing measurable: held-out loss moves at most 0.00019. The other dispatch backend flips 0% of tokens. Replaying the reference routing is a useful determinism tool; its "zero flips" is true by construction and is not reported as a result.
+
+<p align="center"><img src="figures/studies_routing_flips_v2.png" width="92%" alt="Fraction of tokens whose chosen experts change under router precision, batch size and dispatch backend"></p>
+
+### Honest limitations
+
+- **Small scale, two seeds.** 30M tokens, 21M active parameters, seeds 0 and 1. The pass rule is deliberately strict because seed noise is 0.087 on the baseline pair above and up to 0.09 elsewhere; a real effect of a few hundredths in shared experts or dense-first layers could be hiding under it.
+- **Mixed GPUs.** Most phase-2 training ran on an H100 80GB. 5 runs (`gran-128x64` and `gran-256x32` on both seeds, `df-alt-s1`) landed on an H200. Loss is unaffected; tokens per second, peak memory and cost are not comparable across the two cards. The EP benchmark was requested as H100 and ran on H200 nodes except one 2-GPU smoke run, and the placement and serving studies ran on NVIDIA L4.
+- **Recompute arms.** The 128- and 256-expert granularity arms use activation recompute and a chunked LM head, so their throughput includes that cost.
+- **Missing and substitute checkpoints.** `bal-bias` seed 0 has no checkpoint, so its placement row for group-limited routing is borrowed from seed 1 and the global-batch seed-0 token-class MI is n/a. Placement and serving studies cover the checkpoints listed in the tables, not every run. The first (v1) placement and serving results used substitute checkpoints; v2 is the original checkpoints, and v1 is kept only for the record.
+- **Simulated versus measured.** Section 6 and the group-limited all-to-all MiB are modelled from formulas; only the EP benchmark moved real bytes, and it used freshly initialised layers on random token ids.
+- **One node.** No multi-node measurements, so nothing here speaks to the inter-node network that group-limited routing is designed for.
+- **The overlap result is about this implementation.** The backward all-to-alls are not overlapped and the permute stage syncs with the host once per micro-batch; a fused schedule could behave differently.
+- **Fake quantisation and keyword domains.** Quantisation is simulated by rounding weights; the domains behind "cross" are keyword labels on 40% of the tokens.
+
+---
+
 ## Technique guide
 
 Each technique and study in this repo has a plain-English page in [`docs/learn/`](docs/learn/README.md): the idea, how it works with a small worked example (computed and checked with Python), why it might help and when it fails, what moe-lab tests, and how to read the result. The [companion page](https://sourav-dhar.github.io/moe-lab/#guide) has the same entries with an animated diagram each. Statuses are updated as studies move from queued to results, and nothing above is removed when they do.
@@ -327,6 +591,13 @@ Each technique and study in this repo has a plain-English page in [`docs/learn/`
 ## What it cost
 
 All on Modal H100 80GB at $3.95/GPU-hour, including evaluation: ****$20.73 for 51 training runs, 5.2 GPU-hours**, plus about $1 of analysis, benchmarks and failed attempts**. Per run: [`results/full/run_*.json`](results/full/) (`cost_usd`, `wall_s`). The MoE runs cost 2–5× the dense runs per token for the reasons in section 1.
+
+**Phase-2 cost.** The runs added after the original study, from the same files:
+
+- **Training:** 32 new runs, $10.14 as logged in `cost_usd` (2.9 GPU-hours). 5 of them ran on an H200 (2777 s) and were logged at a $2.10/hour fallback, $1.62 in total, because the price table had no H200 entry at the time; pricing those seconds at the $4.99/hour H200 rate now in the table gives $3.85 and a 32-run total of about $12.37. The $20.73 above is the original 51 runs only.
+- **8-GPU expert-parallel benchmark** (`results/ep`): $11.55 for all seven benchmark and smoke files, computed as container seconds × GPUs × the $3.95/GPU-hour table rate (the main 8-GPU run $4.10, its repeat $4.05, the 4-GPU run $1.36, the overlap re-measurement $1.71). The nodes were H200 cards: at the $4.99/hour H200 rate the same seconds cost about $14.60. The `est_cost_usd` field in the overlap re-measurement file ($10.23) counts queueing time and is not a bill.
+- **Placement and serving studies:** run on a single NVIDIA L4; their cost is not recorded in the results files.
+
 
 ---
 
