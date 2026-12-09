@@ -24,7 +24,7 @@ def table(runs, backend):
             continue
         rows.append(f"| {r['shape']} | {r['ep']} | {r['dp']} | {r['routing']} | {'on' if r['overlap'] else 'off'} | {r['step_ms']:.1f} | "
                     f"{r['tokens_per_s_per_gpu']:.0f} | {pct(r['a2a_share'])} | {r['peak_gib']:.1f} | {r['rows_max_over_mean']:.2f} | "
-                    f"{r['expert_max_over_mean']:.2f} | {'-' if r['bytes_ratio'] is None else f'{r['bytes_ratio']:.2f}'} |")
+                    f"{r['expert_max_over_mean']:.2f} | {'-' if r['bytes_ratio'] is None else format(r['bytes_ratio'], '.2f')} |")
     return '\n'.join(rows)
 
 
