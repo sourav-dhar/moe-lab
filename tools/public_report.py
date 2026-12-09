@@ -93,7 +93,7 @@ def summary(r, name):
          f"tokenizer, joined by EOS id {s['eos_id']} and cut into sequences of {s['seq_len']} tokens (documents can span sequences). "
          f"First {s['calibration_sequences']} sequences ({s['calibration_tokens']:,} tokens) are the calibration set (EP placements, "
          f"pruning scores); the next {s['evaluation_sequences']} ({s['evaluation_tokens']:,} tokens) are the held-out set for every number below. "
-         f"SHA-256 of the int32 token ids: `{s['sha256_token_ids_int32']}`.\n",
+         f"Sample fingerprint (sha256 of the int32 id array): `{s['sample_fingerprint_sha256']}`.\n",
          f"Baseline held-out loss {r['base']['nll']:.4f} nats/token (perplexity {r['base']['ppl']:.3f}) over {r['base']['predicted_tokens']:,} predicted tokens.\n",
          '## A. Router statistics (held-out sample)\n',
          'Definitions:\n```\n' + hf_moe.__doc__.split('Definitions used by the summaries')[1].split('\n', 1)[1].strip('\n') + '\n```\n',

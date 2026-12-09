@@ -50,7 +50,7 @@ def build_sample(tok, n_seq_total, seq):
     arr = np.array(buf[:need], dtype=np.int32).reshape(n_seq_total, seq)
     return arr, {'dataset': DATASET, 'config': DATASET_CONFIG, 'split': 'train', 'order': 'stream order from the first document',
                  'documents_read': docs, 'eos_id': int(eos), 'seq_len': seq, 'sequences': int(n_seq_total),
-                 'sha256_token_ids_int32': hashlib.sha256(arr.tobytes()).hexdigest()}
+                 'sample_fingerprint_sha256': hashlib.sha256(arr.tobytes()).hexdigest()}
 
 
 @app.function(gpu=GPU, timeout=3600, volumes={'/cache': cache},
