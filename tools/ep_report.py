@@ -109,6 +109,9 @@ def main():
                '### Step table (backend loop; overlap comparison without bmm padding, even routing)', '', table(res['runs'], 'loop'), '',
                '### Stage breakdown, ms per step (overlap off, bmm)', '', breakdown_table(res['runs']), '',
                '### Overlap off -> on', '', overlap_lines(res['runs']), '']
+    v2 = os.path.join(ROOT, 'results', 'ep', 'OVERLAP_V2.md')
+    if os.path.exists(v2):
+        md += [open(v2).read()]
     verdict = os.path.join(ROOT, 'results', 'ep', 'VERDICT.md')
     if os.path.exists(verdict):
         md += [open(verdict).read()]
