@@ -44,7 +44,7 @@ def run(tag: str, repeats: int = 3, budget_s: int = 600, steps: int = 10):
     path = f'/vol/dispatch/{tag}.jsonl'
     budget_s = min(budget_s, MAX_BUDGET_S)
     t0 = time.time()
-    head = {'gpu': torch.cuda.get_device_name(0), 'torch': torch.__version__, 'repeats': repeats, 'steps': steps,
+    head = {'gpu': torch.cuda.get_device_name(0), 'torch': str(torch.__version__), 'repeats': repeats, 'steps': steps,
             'budget_s': budget_s}
     with open(path, 'a') as f:                    # header first: a killed job still records the GPU
         f.write(json.dumps({'status': 'header', **head}) + '\n')
@@ -98,7 +98,7 @@ def verify(repeats: int = 3, steps: int = 10):
     import torch
     code = ('import json,sys;from moelab import dispatch_bench as d;a=json.loads(sys.argv[1]);'
             'print(json.dumps(d.run_config(a["E"],a["b"],a["r"],0.0,False,steps=a["steps"],profile=False,guard=None)))')
-    out = {'gpu': torch.cuda.get_device_name(0), 'torch': torch.__version__, 'rows': []}
+    out = {'gpu': torch.cuda.get_device_name(0), 'torch': str(torch.__version__), 'rows': []}
     try:
         r = subprocess.run([sys.executable, '-c', 'import json;from moelab import dispatch_bench as d;'
                             'print(json.dumps(d.gmm_compare()))'], capture_output=True, text=True, timeout=90,
