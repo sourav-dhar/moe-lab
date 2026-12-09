@@ -14,7 +14,10 @@ Both all-to-alls are one autograd function whose backward is the all-to-all with
 gradient of a token travels the same road back.  Because the expert output is weighted on the source rank, the
 router gradient (through the weights) needs no extra communication.
 
-Gradients (loss = mean over the local tokens of each rank, global loss = mean over ranks):
+Gradients (loss = mean over the local tokens of each rank, global loss = mean over ranks).  NOTE: that is a mean
+of per-rank means; it equals the global token mean only when every rank holds the same number of tokens.  Likewise
+``aux_scope=0`` (load counted over the whole batch) becomes per-rank here: each rank balances its own tokens.
+The selection-bias update is global: ``update_bias`` all-reduces the expert counts before the sign step.
     expert parameters   each shard already received the gradient of every rank's tokens through the combine
                         all-to-all: that is ``world`` x the global-mean gradient, so it is divided by the EP size
                         and, with a DP x EP grid, averaged over the DP replicas of the shard.  NOT all-reduced over EP.
@@ -26,7 +29,11 @@ expert queue is computed from the gathered per-(rank, k-slot, expert) counts, i.
 order the single device uses.
 
 Overlap (``overlap=True``): the local tokens are split into two micro-batches and the dispatch / combine of one is
-issued on a side CUDA stream while the other computes.  On CPU the stages run in sequence (same result).
+issued on a side CUDA stream while the other computes.  Each all-to-all records its own event and only the stage
+that needs its result waits on it (compute of A waits for dispatch A only, not for B's).  The split is by
+``N // 2`` and every rank issues the same collectives whatever its N (0 and 1 included).  Sizes still come to the
+host once per micro-batch (the split sizes of an all-to-all must be known on the host).  On CPU the stages run in
+sequence (same result).
 """
 from __future__ import annotations
 
@@ -43,14 +50,18 @@ from .moe import MoE, MoECfg
 
 
 # ---------------------------------------------------------------------------------------------- process groups
-def init_process_group(rank, world, backend=None, port=29511, host='127.0.0.1', device=None):
+def init_process_group(rank, world, backend=None, port=29511, host='127.0.0.1', device=None, timeout_s=600):
     """gloo on CPU, nccl on GPU.  Reads nothing from the environment unless rank/world are None (torchrun)."""
     backend = backend or ('nccl' if torch.cuda.is_available() else 'gloo')
     if rank is None:
         rank, world = int(os.environ['RANK']), int(os.environ['WORLD_SIZE'])
         dist.init_process_group(backend)
     else:
-        dist.init_process_group(backend, init_method=f'tcp://{host}:{port}', rank=rank, world_size=world)
+        import datetime
+        if backend == 'nccl':
+            torch.cuda.set_device(rank if device is None else device)
+        dist.init_process_group(backend, init_method=f'tcp://{host}:{port}', rank=rank, world_size=world,
+                                timeout=datetime.timedelta(seconds=timeout_s))
     if backend == 'nccl':
         torch.cuda.set_device(rank if device is None else device)
     return rank, world
@@ -183,17 +194,40 @@ def _a2a(x, in_splits, out_splits, group, side, name):
             with torch.cuda.stream(side):
                 x.record_stream(side)
                 dist.all_to_all_single(out, x, out_splits, in_splits, group=group)
+                ev = torch.cuda.Event()
+                ev.record(side)
+                _LAST_EV[0] = ev
         else:
             dist.all_to_all_single(out, x, out_splits, in_splits, group=group)
     return out
 
 
-def _wait(side, *tensors):
-    if side is not None and torch.cuda.is_available() and tensors[0].is_cuda:
+_LAST_EV = [None]     # event of the most recent side-stream all-to-all (read right after the call)
+
+
+def _wait(side, ev, *tensors):
+    """Make the current stream wait for ONE all-to-all (its event), not for everything on the side stream."""
+    if side is not None and ev is not None and tensors[0].is_cuda:
         cur = torch.cuda.current_stream()
-        cur.wait_stream(side)
+        cur.wait_event(ev)
         for t in tensors:
             t.record_stream(cur)
+
+
+def _bcast(tensors):
+    """Broadcast tensors from rank 0 of the world (init-time; makes replicated parameters identical on every rank
+    without relying on equal seeds).  Tensors whose device does not match the backend are left alone."""
+    if not (dist.is_initialized() and dist.get_world_size() > 1):
+        return
+    nccl = dist.get_backend() == 'nccl'
+    for t in tensors:
+        if t.is_cuda == nccl:
+            dist.broadcast(t.data if isinstance(t, nn.Parameter) else t, src=0)
+
+
+def broadcast_replicated(module):
+    """Rank 0's value of every replicated parameter and buffer (expert shards are skipped)."""
+    _bcast([p for p in module.parameters() if not getattr(p, '_ep_sharded', False)] + list(module.buffers()))
 
 
 # ---------------------------------------------------------------------------------------------- the layer
@@ -206,13 +240,17 @@ class EPMoE(MoE):
         s.world = dist.get_world_size(group) if dist.is_initialized() else 1
         s.rank = dist.get_rank(group) if dist.is_initialized() else 0
         assert c.n_experts % s.world == 0, 'experts must divide evenly over the EP group'
+        assert not c.recompute, 'EPMoE does not support recompute'
         s.El = c.n_experts // s.world
+        _bcast([s.w_gu, s.w_d])                                  # full experts identical on every rank before slicing
         sl = slice(s.rank * s.El, (s.rank + 1) * s.El)
         s.w_gu = nn.Parameter(s.w_gu.data[sl].clone())
         s.w_d = nn.Parameter(s.w_d.data[sl].clone())
         s.w_gu._ep_sharded = s.w_d._ep_sharded = True
         s.overlap = overlap and c.capacity_factor <= 0
         s.side = None
+        s.count_group = None                                     # group the bias-update counts are summed over (world)
+        broadcast_replicated(s)
 
     @classmethod
     def from_moe(cls, ref: MoE, group=None, overlap=False):
@@ -222,11 +260,14 @@ class EPMoE(MoE):
         e.__dict__.update({k: v for k, v in ref.__dict__.items() if k not in ('_parameters', '_buffers', '_modules')})
         e._parameters, e._buffers, e._modules = ({k: v for k, v in d.items()} for d in
                                                  (ref._parameters, ref._buffers, ref._modules))
+        assert ref.track is None and ref.capture is None and not ref.c.recompute, \
+            'EPMoE ignores track / capture / recompute: unset them before sharding'
         e.group = group
         e.world = dist.get_world_size(group) if dist.is_initialized() else 1
         e.rank = dist.get_rank(group) if dist.is_initialized() else 0
         assert ref.c.n_experts % e.world == 0
         e.El = ref.c.n_experts // e.world
+        _bcast([ref.w_gu, ref.w_d])
         sl = slice(e.rank * e.El, (e.rank + 1) * e.El)
         e.w_gu = nn.Parameter(ref.w_gu.data[sl].clone())
         e.w_d = nn.Parameter(ref.w_d.data[sl].clone())
@@ -240,10 +281,20 @@ class EPMoE(MoE):
         e.overlap = overlap and ref.c.capacity_factor <= 0
         e.side = None
         e.keep = ref.keep
+        e.count_group = None
+        broadcast_replicated(e)
         return e
 
+    @torch.no_grad()
+    def update_bias(s):
+        """Selection-bias step on the GLOBAL expert counts (sum over all ranks), so the replicated bias stays equal
+        on every rank and equal to the single-device bias.  Collective: every rank must call it."""
+        if dist.is_initialized() and dist.get_world_size() > 1:
+            dist.all_reduce(s.step_counts, group=s.count_group)
+        super().update_bias()
+
     # -------------------------------------------------------------- stages
-    def _positions_keep(s, flat_e, order, N, kept_counts_dummy=None):
+    def _positions_keep(s, flat_e, N):
         """Capacity: keep an assignment iff its global queue position < cap (single-device k-major order)."""
         c = s.c
         E, k = c.n_experts, c.top_k
@@ -262,10 +313,10 @@ class EPMoE(MoE):
         local_pos = torch.empty_like(key)
         local_pos[o] = torch.arange(key.numel(), device=key.device) - starts[key[o]]
         gpos = off[key] + local_pos
-        cap = math.ceil(N * s.world * k / E * c.capacity_factor)
+        cap = math.ceil(int(allc.sum()) / E * c.capacity_factor)       # global assignments, N may differ per rank
         return gpos < cap
 
-    def _send_plan(s, flat_e, flat_w, N, keep_mask=None):
+    def _send_plan(s, flat_e, keep_mask=None):
         """Sorted-by-expert rows (and so by destination rank) and the split plan."""
         E = s.c.n_experts
         order = torch.argsort(flat_e, stable=True)
@@ -279,28 +330,37 @@ class EPMoE(MoE):
         dist.all_to_all_single(recv, send_e.contiguous(), group=s.group)              # [world * El]
         return recv.view(s.world, s.El)
 
+    stat_rows = 0          # rows received / sent to other ranks since the last reset (benchmark bookkeeping)
+    stat_off = 0
+
     def _dispatch_prep(s, xc, tok, order, wsel, send_e):
-        send_split = send_e.view(s.world, s.El).sum(1).tolist()
+        send_l = send_e.tolist()                                       # host sync 1: split sizes of the all-to-all
+        send_split = [sum(send_l[r * s.El:(r + 1) * s.El]) for r in range(s.world)]
         recv_cnt = s._exchange_counts(send_e)
-        recv_split = recv_cnt.sum(1).tolist()
-        recv_cnt_l = recv_cnt.cpu().tolist()
-        eid = torch.cat([torch.arange(s.El, device=xc.device).repeat_interleave(torch.tensor(
-            r, device=xc.device)) for r in recv_cnt_l]) if sum(recv_split) else torch.zeros(0, dtype=torch.long,
-                                                                                              device=xc.device)
+        recv_l = recv_cnt.tolist()                                     # host sync 2: what arrives from every rank
+        recv_split = [sum(r) for r in recv_l]
+        s.stat_rows += sum(recv_split)
+        s.stat_off += sum(send_split) - send_split[s.rank]
+        n_in = sum(recv_split)
+        eid = torch.arange(s.El, device=xc.device).repeat(s.world).repeat_interleave(
+            recv_cnt.reshape(-1), output_size=n_in)                    # local expert of each received row
         perm = torch.argsort(eid, stable=True)
+        xrows = xc[tok]
+        if not xrows.requires_grad and torch.is_grad_enabled():        # a rank with no rows must still join the backward
+            xrows = xrows + s.router.sum() * 0.0
         return dict(tok=tok, wsel=wsel, send_split=send_split, recv_split=recv_split, perm=perm,
-                    counts=recv_cnt.sum(0), xrows=xc[tok])
+                    counts=recv_cnt.sum(0), counts_l=[sum(c) for c in zip(*recv_l)], xrows=xrows)
 
     def _mb_dispatch(s, st):
         st['recv'] = _A2A.apply(st['xrows'], st['send_split'], st['recv_split'], s.group, s.side)
+        st['ev'] = _LAST_EV[0] if s.side is not None else None
 
     def _mb_compute(s, st):
         recv = st['recv']
-        _wait(s.side, recv)
+        _wait(s.side, st['ev'], recv)
         xs = recv[st['perm']]
-        counts = st['counts']
+        counts, cl = st['counts'], st['counts_l']
         with _stage('expert'):
-            cl = counts.tolist()
             out = s.experts(xs, cl, counts)
             if not any(cl) and torch.is_grad_enabled():      # keep the autograd graph (and the collective in backward)
                 out = out + (recv.sum() + s.w_gu.sum() + s.w_d.sum()) * 0.0     # alive on a rank that got no rows
@@ -308,10 +368,11 @@ class EPMoE(MoE):
 
     def _mb_combine(s, st):
         st['back'] = _A2A.apply(st['out'], st['recv_split'], st['send_split'], s.group, s.side)
+        st['ev'] = _LAST_EV[0] if s.side is not None else None
 
     def _mb_finish(s, st, y):
         back = st['back']
-        _wait(s.side, back)
+        _wait(s.side, st['ev'], back)
         ys = back * st['wsel'].to(back.dtype).unsqueeze(-1)
         return y.index_add_(0, st['tok'], ys.to(y.dtype))
 
@@ -338,7 +399,7 @@ class EPMoE(MoE):
         acc = torch.float64 if x.dtype == torch.float64 else torch.float32
         y = torch.zeros(N, C, device=x.device, dtype=acc)
 
-        if s.overlap and N >= 2 and s.world > 1:
+        if s.overlap and s.world > 1:                  # same on every rank, whatever its N
             y = s._forward_overlap(xc, idx, w, y)
         else:
             with _stage('permute'):
@@ -346,8 +407,8 @@ class EPMoE(MoE):
                 flat_w = w.t().reshape(-1)
                 keep = None
                 if c.capacity_factor > 0:
-                    keep = s._positions_keep(flat_e, None, N)
-                order, send_e = s._send_plan(flat_e, flat_w, N, keep)
+                    keep = s._positions_keep(flat_e, N)
+                order, send_e = s._send_plan(flat_e, keep)
                 if c.capacity_factor > 0:
                     with torch.no_grad():
                         s.log_dropped += (N * k - order.numel())
@@ -373,7 +434,7 @@ class EPMoE(MoE):
             fe = idx[a:b].t().reshape(-1)
             fw = w[a:b].t().reshape(-1)
             with _stage('permute'):
-                order, send_e = s._send_plan(fe, fw, b - a)
+                order, send_e = s._send_plan(fe)
                 st = s._dispatch_prep(xc[a:b], (order % (b - a)), order, fw[order], send_e)
                 st['tok'] = st['tok'] + a
             sts.append(st)
@@ -395,6 +456,7 @@ def shard_model(model, group=None, overlap=False):
     for b in model.blocks:
         if isinstance(b.ffn, MoE) and not isinstance(b.ffn, EPMoE):
             b.ffn = EPMoE.from_moe(b.ffn, group, overlap)
+    broadcast_replicated(model)                   # attention, norms, embedding: rank 0's values everywhere
     return model
 
 

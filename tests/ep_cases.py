@@ -10,7 +10,7 @@ from moelab import ep
 from moelab.model import GPT, ModelCfg
 from moelab.moe import MoE, MoECfg
 
-TOL = 1e-9
+TOL = 1e-10
 
 
 def _cfg(**kw):
@@ -34,13 +34,20 @@ def _close(a, b, what):
     assert d < TOL, f'{what}: max diff {d}'
 
 
-def _batch(rank, world, n=12, C=16, seed=1):
+def uneven(world):
+    """Token counts per rank that differ, with a rank at 0 and a rank at 1 (every rank knows the whole list)."""
+    return {2: [[0, 9], [1, 9]], 4: [[0, 1, 7, 12], [12, 0, 1, 5]]}[world]
+
+
+def _batch(rank, world, ns=None, C=16, seed=1):
+    ns = ns or [12] * world
     torch.manual_seed(seed)
-    x = torch.randn(world * n, C)
-    return x, x[rank * n:(rank + 1) * n]
+    x = torch.randn(sum(ns), C)
+    a = sum(ns[:rank])
+    return x, x[a:a + ns[rank]]
 
 
-def layer_case(c, group, rank, world, mask=None, bias=None, overlap=False):
+def layer_case(c, group, rank, world, mask=None, bias=None, overlap=False, ns=None):
     """Forward output, input grads, router grad and the expert-gradient slices all equal the single device."""
     C = 16
     ref, e = _ref_and_ep(c, C, group)
@@ -50,17 +57,18 @@ def layer_case(c, group, rank, world, mask=None, bias=None, overlap=False):
         ref.bias.copy_(bias)
         e.bias.copy_(bias)
     e.overlap = overlap
-    xg, xl = _batch(rank, world, C=C)
+    ns = ns or [12] * world
+    xg, xl = _batch(rank, world, ns, C=C)
     xr = xg.clone().requires_grad_(True)
     yr = ref(xr[None]).reshape(-1, C)
     w = torch.randn(xg.shape[0], C, generator=torch.Generator().manual_seed(5))
     (yr * w).sum().backward()                          # global loss = sum over ranks of the local sums
-    n = xl.shape[0]
+    n, a = ns[rank], sum(ns[:rank])
     xe = xl.clone().requires_grad_(True)
     ye = e(xe[None]).reshape(-1, C)
-    _close(ye, yr[rank * n:(rank + 1) * n], 'forward')
-    (ye * w[rank * n:(rank + 1) * n]).sum().backward()
-    _close(xe.grad, xr.grad[rank * n:(rank + 1) * n], 'input grad')
+    _close(ye, yr[a:a + n], 'forward')
+    (ye * w[a:a + n]).sum().backward()
+    _close(xe.grad, xr.grad[a:a + n], 'input grad')
     # no averaging here (sum loss): replicated grads need a plain sum, expert grads are already the full sum
     r = e.router.grad.clone()
     dist.all_reduce(r, group=group)
@@ -93,6 +101,34 @@ def case_uneven_and_empty(group, rank, world):
     layer_case(_cfg(top_k=1), group, rank, world, bias=bias)
 
 
+def case_uneven_tokens(group, rank, world):
+    """Different N per rank, including a rank with 0 tokens and one with 1: dropless, capacity, overlap, both."""
+    bias = torch.zeros(8)
+    bias[2] = 3.0
+    for ns in uneven(world):
+        layer_case(_cfg(), group, rank, world, ns=ns)
+        layer_case(_cfg(), group, rank, world, ns=ns, overlap=True)
+        for cf in (0.5, 1.25):
+            e, ref = layer_case(_cfg(capacity_factor=cf), group, rank, world, bias=bias, ns=ns)
+            d = e.log_dropped.clone()
+            dist.all_reduce(d, group=group)
+            assert float(d) == float(ref.log_dropped), (ns, cf, float(d), float(ref.log_dropped))
+
+
+def case_bias_update(group, rank, world):
+    """update_bias on uneven batches: the replicated bias equals the single-device bias on every rank."""
+    c = _cfg(bias_gamma=0.05)
+    for ns in uneven(world):
+        for overlap in (False, True):
+            e, ref = layer_case(c, group, rank, world, ns=ns, overlap=overlap)
+            assert float(ref.step_counts.sum()) > 0
+            e.update_bias()
+            ref.update_bias()
+            _close(e.bias, ref.bias, 'bias after update')
+            assert float(e.bias.abs().sum()) > 0
+            assert float(e.step_counts.sum()) == 0
+
+
 def case_capacity(group, rank, world):
     for cf in (0.5, 1.0, 1.25):
         bias = torch.zeros(8)
@@ -108,6 +144,17 @@ def case_overlap(group, rank, world):
     layer_case(_cfg(), group, rank, world, overlap=True)
     layer_case(_cfg(), group, rank, world, overlap=True,
                mask=torch.tensor([True, False, True, True, False, True, True, True]))
+
+
+def case_from_moe_guards(group, rank, world):
+    ref = MoE(16, _cfg(), 2)
+    ref.track = {}
+    try:
+        ep.EPMoE.from_moe(ref, group)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('from_moe must refuse a layer with track set')
 
 
 def _tiny_gpt(c):
@@ -156,33 +203,39 @@ def case_gpt_step(group, rank, world):
 
 
 def case_grid(group, rank, world):
-    """DP x EP grid on 4 ranks (EP=2, DP=2): experts are reduced over the DP group only."""
+    """DP x EP grid on 4 ranks (EP=2, DP=2), uneven tokens: grads after sync equal the single-device reference of
+    the global loss (mean over ranks of the per-rank sums), so a wrong DP or world scale fails."""
     if world != 4:
         return
     grid = ep.make_grid(2)
     c = _cfg()
-    ref = MoE(16, c, 2)
-    e = ep.EPMoE.from_moe(ref, grid.ep_group)
-    x = torch.randn(10, 16, generator=torch.Generator().manual_seed(rank))
-    e(x[None]).sum().backward()
-    ep.sync_replicated_grads(e, grid=grid)
-    # ranks sharing an EP position (same shard) now hold the same expert gradient
-    t = e.w_gu.grad.clone()
-    ts = [torch.zeros_like(t) for _ in range(world)]
-    dist.all_gather(ts, t)
-    _close(ts[rank], ts[(rank + 2) % 4], 'dp replicas of an expert shard')
-    r = [torch.zeros_like(e.router.grad) for _ in range(world)]
-    dist.all_gather(r, e.router.grad)
-    _close(r[0], r[3], 'router grad is replicated everywhere')
+    C = 16
+    for ns in ([12, 12, 12, 12], [0, 5, 3, 7]):
+        torch.manual_seed(0)
+        ref = MoE(C, c, 2)
+        ref.router.data.normal_(0, 0.5)
+        e = ep.EPMoE.from_moe(ref, grid.ep_group)
+        xg, xl = _batch(rank, world, ns, C=C)
+        w = torch.randn(sum(ns), C, generator=torch.Generator().manual_seed(5))
+        a = sum(ns[:rank])
+        (ref(xg[None]).reshape(-1, C) * w).sum().div(world).backward()
+        (e(xl[None]).reshape(-1, C) * w[a:a + ns[rank]]).sum().backward()
+        ep.sync_replicated_grads(e, grid=grid)
+        El = 8 // grid.ep
+        sl = slice(grid.ep_rank * El, (grid.ep_rank + 1) * El)
+        _close(e.router.grad, ref.router.grad, f'grid router grad {ns}')
+        _close(e.w_gu.grad, ref.w_gu.grad[sl], f'grid w_gu grad {ns}')
+        _close(e.w_d.grad, ref.w_d.grad[sl], f'grid w_d grad {ns}')
 
 
-CASES = [case_forward_backward, case_uneven_and_empty, case_capacity, case_overlap, case_gpt_step, case_grid]
+CASES = [case_forward_backward, case_uneven_and_empty, case_uneven_tokens, case_bias_update, case_capacity,
+         case_overlap, case_from_moe_guards, case_gpt_step, case_grid]
 
 
 def worker(rank, world, port):
     torch.set_default_dtype(torch.float64)
     torch.set_num_threads(1)
-    ep.init_process_group(rank, world, backend='gloo', port=port)
+    ep.init_process_group(rank, world, backend='gloo', port=port, timeout_s=60)
     group = dist.group.WORLD
     try:
         for fn in CASES:

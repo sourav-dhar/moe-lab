@@ -1,4 +1,4 @@
-"""Real expert parallelism on CPU (gloo, float64): EP == single device to 1e-9.  python -m pytest -m ep tests"""
+"""Real expert parallelism on CPU (gloo, float64): EP == single device to 1e-10.  python -m pytest -m ep tests"""
 import os
 import socket
 import sys
