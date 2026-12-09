@@ -161,3 +161,13 @@ def test_collect_counts_every_token(model):
     s = rec.stats()
     assert s['tokens'] == 60 and all(sum(c) == 60 * K for c in s['counts'])
     assert sc.result()[1].sum() == L * 60 * K
+
+
+def test_ep_summary_greedy_beats_inorder_on_skewed_counts():
+    rng = np.random.default_rng(0)
+    fit = rng.zipf(1.6, (4, 64)).clip(1, 5000) * 10
+    ev = fit + rng.integers(0, 5, fit.shape)
+    s = hf_moe.ep_summary(fit, ev, G=8)
+    assert set(s) >= {'inorder', 'greedy'} and s['greedy']['mean'] < s['inorder']['mean']
+    assert len(s['greedy']['layers']) == 4 and s['greedy']['mean'] >= 1.0
+    assert s['greedy_oracle']['mean'] <= s['greedy']['mean'] + 1e-9
