@@ -3,7 +3,7 @@
 (a) k at serving      serve a model trained with top-k = K using k' < K experts, three weight denominators
 (b) low-bit experts   fake-quantise only expert weights (or experts + attention) to int8 / int4 / MXFP4-style groups
 (c) routing flips     fraction of tokens whose top-k set changes with router precision, batch size, backend;
-                      with routing replay (forced indices) the change is exactly zero
+                      with routing replay (forced indices) the loss change is what remains once routing is pinned
 
 The router is re-implemented here as ``serve_route`` and attached to each MoE *instance* (``patched``), so the
 training code path is untouched.  With k' = K, 'renorm', fp32 router and no replay it is the original ``MoE.route``.
@@ -42,6 +42,7 @@ class Replay:
 
 def serve_route(m, xf, k_serve=None, denom='renorm', router_fp32=None, replay=None, layer=0, record=None):
     """Same as MoE.route plus (k', denominator, router precision, replay).  Returns logits, scores, idx, w."""
+    assert m.keep is None, 'serve_route does not support the pruning mask m.keep'
     c = m.c
     K = c.top_k
     k_serve = K if k_serve is None else k_serve
@@ -126,6 +127,7 @@ def fake_quant(w, scheme, dim=-1, group=32):
         s = torch.exp2(e)
         a = (g.abs() / s).clamp(max=6.0)
         grid = FP4_GRID.to(a.device)
+        # nearest grid point; an exact tie goes to the smaller magnitude (argmin returns the first minimum)
         nearest = (a.unsqueeze(-1) - grid).abs().argmin(-1)
         q = torch.sign(g) * grid[nearest] * s
         q = torch.where(amax > 0, q, torch.zeros_like(q))
@@ -180,7 +182,8 @@ def mean_set_overlap(a, b):
 @torch.no_grad()
 def eval_loss(model, val, dev, n_seq=2048, batch=16, **patch):
     """Held-out loss exactly as train.evaluate computes it (same windows, same batching, same autocast) with an
-    optional routing patch.  n_seq=2048 x 1024 tokens = the 2,097,152 tokens behind the stored ``final_val``."""
+    optional routing patch.  Callers pass n_seq = final_eval_tokens // seq and batch = c['eval_batch'] (see ``_eval_args``)
+    so that k'=K reproduces the stored ``final_val``."""
     from .train import autocast
     model.eval()
     k = patch.pop('k_serve', None)
@@ -207,22 +210,29 @@ def _load(name):
     return model, c, dev
 
 
+def _eval_args(c):
+    """(n_seq, batch) exactly as train.evaluate derives them for the final evaluation."""
+    B = c['eval_batch']
+    return max(B, c['final_eval_tokens'] // c['seq']), B
+
+
 def _val(c):
     from .data import Windows, data_dir
     return Windows(data_dir() / 'val.bin', c['seq'], seed=99)
 
 
-def study_k(name, n_seq=2048):
+def study_k(name):
     """Val loss for k' in {K, 6, 4, 2} (K=8 here) x three denominators, plus the unpatched baseline."""
     model, c, dev = _load(name)
     val = _val(c)
+    n_seq, B = _eval_args(c)
     K = model.moes()[0].c.top_k
-    base = eval_loss(model, val, dev, n_seq)
-    out = {'name': name, 'K': K, 'n_seq': n_seq, 'baseline_unpatched': base,
+    base = eval_loss(model, val, dev, n_seq, B)
+    out = {'name': name, 'K': K, 'n_seq': n_seq, 'eval_batch': B, 'baseline_unpatched': base,
            'stored_final_val': _stored(name), 'grid': {}}
     ks = [K] + [k for k in (6, 4, 2) if k < K]
     for d in DENOMS:
-        out['grid'][d] = {str(k): eval_loss(model, val, dev, n_seq, k_serve=k, denom=d) for k in ks}
+        out['grid'][d] = {str(k): eval_loss(model, val, dev, n_seq, B, k_serve=k, denom=d) for k in ks}
     return out
 
 
@@ -234,8 +244,24 @@ def _stored(name):
     return json.loads(p.read_text())['final_val'] if p.exists() else None
 
 
+def _rank(a):
+    """Ranks 0..n-1 with tied values given their average rank."""
+    a = np.asarray(a, dtype=float)
+    order = np.argsort(a, kind='stable')
+    r = np.empty(len(a))
+    sa = a[order]
+    i = 0
+    while i < len(a):
+        j = i
+        while j + 1 < len(a) and sa[j + 1] == sa[i]:
+            j += 1
+        r[order[i:j + 1]] = (i + j) / 2
+        i = j + 1
+    return r
+
+
 def _spearman(a, b):
-    ra, rb = np.argsort(np.argsort(a)), np.argsort(np.argsort(b))
+    ra, rb = _rank(a), _rank(b)
     return float(np.corrcoef(ra, rb)[0, 1])
 
 
@@ -297,17 +323,18 @@ def expert_quant_error(model, dev, val, c, schemes=('int8', 'int4', 'mxfp4'), n_
     return out
 
 
-def study_quant(name, n_seq=2048):
+def study_quant(name):
     model, c, dev = _load(name)
     val = _val(c)
-    out = {'name': name, 'n_seq': n_seq, 'baseline': eval_loss(model, val, dev, n_seq), 'stored_final_val': _stored(name),
+    n_seq, B = _eval_args(c)
+    out = {'name': name, 'n_seq': n_seq, 'eval_batch': B, 'baseline': eval_loss(model, val, dev, n_seq, B), 'stored_final_val': _stored(name),
            'loss': {}}
     out['per_expert'] = expert_quant_error(model, dev, val, c)
     for scheme in ('int8', 'int4', 'mxfp4'):
         for attn in (False, True):
             model, _, _ = _load(name)
             quantise_model(model, scheme, attention=attn)
-            out['loss'][f'{scheme}/{"experts+attention" if attn else "experts"}'] = eval_loss(model, val, dev, n_seq)
+            out['loss'][f'{scheme}/{"experts+attention" if attn else "experts"}'] = eval_loss(model, val, dev, n_seq, B)
     return out
 
 
@@ -341,14 +368,18 @@ def study_flips(name, n_seq=128, batch=16):
 
     ref_loss, ref_used, _ = run()
     out = {'name': name, 'n_seq': n_seq, 'tokens': n_seq * c['seq'], 'ref_loss': ref_loss, 'variants': {}}
+    other = 'loop' if moes[0].c.backend != 'loop' else 'bmm'            # the dispatch backend that is NOT the trained one
     variants = {'bf16_router': {'router_fp32': False}, 'batch1': {'bs': 1}, 'batch4': {'bs': 4},
-                'backend_loop': {'backend': 'loop' if moes[0].c.backend != 'loop' else 'bmm'}}
+                f'backend_{other}': {'backend': other}}
+    out['trained_backend'] = moes[0].c.backend
     for vn, kw in variants.items():
         loss, used, _ = run(**kw)
         flips = [flip_fraction(ref_used[l], used[l]) for l in range(L)]
         r_loss, r_used, r_own = run(replay=Replay(ref_used), **kw)
         replay_flips = [flip_fraction(ref_used[l], r_used[l]) for l in range(L)]
         own_vs_forced = [flip_fraction(r_own[l], r_used[l]) for l in range(L)]
+        # replay_flip_max compares forced indices with themselves (0 by construction, kept only as a plumbing check);
+        # the result is replay_loss_delta (what is left once routing is pinned) and own_topk_would_differ_mean
         out['variants'][vn] = {'flip_mean': float(np.mean(flips)), 'flip_layers': flips, 'loss': loss,
                                'loss_delta': loss - ref_loss, 'replay_flip_max': float(np.max(replay_flips)),
                                'replay_own_topk_would_differ_mean': float(np.mean(own_vs_forced)),

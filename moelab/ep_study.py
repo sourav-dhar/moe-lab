@@ -4,7 +4,7 @@ Everything here works on per-layer expert token counts ``load[E]`` (how many (to
 received), so it is plain numpy and testable on CPU.  The model-facing entry point is ``run(name)``.
 
 Placements of E experts on G virtual GPUs
-    in-order      expert e lives on GPU floor(e*G/E)  (the layout Megatron/Qwen use by default)
+    in-order      expert e lives on GPU floor(e*G/E)  (the usual default layout: contiguous blocks)
     greedy        EPLB-style: heaviest expert first, onto the lightest GPU that still has a free slot
     greedy+rep(m) the m hottest experts get one extra copy (E+m items), then the same greedy packing, a GPU
                   never holds two copies of one expert, slots per GPU = ceil((E+m)/G)
@@ -27,8 +27,9 @@ def inorder_placement(E, G):
     return [np.nonzero(gpu == g)[0].tolist() for g in range(G)]
 
 
-def greedy_placement(load, G, replicas=0):
-    """EPLB-style packing.  ``replicas`` = number of hottest experts that get a second copy.  Returns list of expert lists."""
+def greedy_placement(load, G, replicas=0, return_loads=False):
+    """EPLB-style packing.  ``replicas`` = number of hottest experts that get a second copy.  Returns list of expert lists
+    (and the running per-GPU loads when ``return_loads``)."""
     load = np.asarray(load, dtype=float)
     E = len(load)
     hot = set(np.argsort(-load, kind='stable')[:replicas].tolist())
@@ -36,12 +37,13 @@ def greedy_placement(load, G, replicas=0):
     items.sort(key=lambda t: -t[1])
     cap = -(-len(items) // G)
     gpus = [[] for _ in range(G)]
-    gl = np.zeros(G)
+    gw = [{} for _ in range(G)]                      # per GPU: expert -> weight of that copy
+    gl = np.zeros(G)                                 # running load per GPU == sum(gw[g].values())
     for e, w in items:
         ok = [g for g in range(G) if len(gpus[g]) < cap and e not in gpus[g]]
         if ok:
             j = min(ok, key=lambda g: gl[g])
-            gpus[j].append(e)
+            gpus[j].append(e); gw[j][e] = w
             gl[j] += w
             continue
         # stuck: only GPUs holding e have room.  Move some item f from a GPU j without e to a roomy GPU i without f.
@@ -54,7 +56,11 @@ def greedy_placement(load, G, replicas=0):
                     continue
                 for f in gpus[j]:
                     if f not in gpus[i]:
-                        gpus[j].remove(f); gpus[i].append(f); gpus[j].append(e)
+                        wf = gw[j].pop(f)
+                        gpus[j].remove(f); gpus[i].append(f); gw[i][f] = wf
+                        gpus[j].append(e); gw[j][e] = w
+                        gl[j] += w - wf
+                        gl[i] += wf
                         done = True
                         break
                 if done:
@@ -63,6 +69,8 @@ def greedy_placement(load, G, replicas=0):
                 break
         if not done:
             raise RuntimeError(f'cannot place expert {e}')
+    if return_loads:
+        return gpus, gl
     return gpus
 
 
@@ -136,14 +144,24 @@ def domain_counts(idx, labels, parity, E, n_dom):
     return cd, ca
 
 
+def doc_parity(xs, eot=50256):
+    """0/1 flag per token so that every document (a run ending in <eot>, counted over the flattened stream) falls
+    wholly into one half."""
+    flat = np.asarray(xs).reshape(-1)
+    is_eot = (flat == eot).astype(np.int64)
+    doc = np.cumsum(is_eot) - is_eot                         # the <eot> token belongs to the document it ends
+    return (doc % 2).astype(int)
+
+
 def study_from_counts(cd, ca, topics, Gs=(8, 16), min_tokens=20000, k=8):
     """Full result dict from domain counts.  Domain with fewer than min_tokens assignments/layer are skipped."""
     n_dom = cd.shape[0]
     L = cd.shape[2]
-    tokens = (cd.sum(axis=(1, 3))[:, 0] / k).round().astype(int)          # tokens per domain, parity-0 half, layer 0
+    tokens = (cd.sum(axis=3)[:, :, 0] / k).round().astype(int)          # tokens per domain, per parity half, layer 0
+    # tokens[d, p] = tokens of domain d in half p
     ok = [d for d in range(n_dom) if cd[d, 0, 0].sum() / k >= min_tokens and cd[d, 1, 0].sum() / k >= min_tokens]
     out = {'topics': [topics[d] for d in ok], 'Gs': list(Gs), 'placements': list(PLACEMENTS), 'layers': L,
-           'tokens_parity0': [int(tokens[d]) for d in ok], 'result': {}}
+           'tokens_parity0': [int(tokens[d, 0]) for d in ok], 'tokens_parity1': [int(tokens[d, 1]) for d in ok], 'result': {}}
     for G in Gs:
         r = {}
         for kind in PLACEMENTS:
@@ -183,10 +201,9 @@ def run(name, n_seq=1024):
     topic, topic_names = analysis.doc_topics(xs)
     T = c['seq']
     labels = topic.reshape(-1).astype(int)
-    parity = (np.arange(len(xs) * T) // T) % 2
+    parity = doc_parity(xs)                                  # split by document, not by window
     cd, ca = domain_counts(idx.astype(np.int64), labels, parity, E, len(topic_names))
     out = study_from_counts(cd, ca, topic_names, k=k)
     out.update({'name': name, 'E': E, 'k': k, 'n_tokens': int(len(xs) * T),
-                'labelled_share': float((labels >= 0).mean()),
-                'whole_load_maxvio_inorder': None})
+                'labelled_share': float((labels >= 0).mean()), 'split': 'by document'})
     return out

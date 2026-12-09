@@ -73,3 +73,41 @@ def test_study_from_counts_shapes():
         for kind in ep.PLACEMENTS:
             assert len(r['result'][G][kind]['same_mean']) == 3
             assert r['result'][G][kind]['summary']['same_mean'] >= 1.0 - 1e-9
+
+
+@pytest.mark.parametrize('E,G,rep', [(16, 4, 0), (16, 4, 4), (60, 8, 8), (60, 8, 16), (64, 8, 16), (7, 4, 4), (5, 4, 3)])
+def test_greedy_running_loads_match_recomputed_loads(E, G, rep):
+    # includes cases that hit the "stuck" fallback; the running loads must equal the loads of the final placement
+    rng = np.random.default_rng(E * 31 + G + rep)
+    load = rng.integers(1, 1000, E).astype(float) ** 1.5
+    gpus, gl = ep.greedy_placement(load, G, replicas=rep, return_loads=True)
+    ep.validate_placement(gpus, E, G, replicated=rep > 0)
+    assert np.allclose(gl, ep.gpu_loads(gpus, load))
+
+
+@pytest.mark.parametrize('load,G,rep', [
+    ([1, 4, 5, 3, 1, 1, 3, 3, 2, 1, 5, 4], 2, 8),                             # these hit the "stuck" fallback
+    ([2, 1, 4, 4, 1, 5, 1, 1, 4, 2, 2, 1, 2, 5, 5, 3, 1, 4], 2, 16)])
+def test_greedy_fallback_keeps_running_loads_exact(load, G, rep):
+    load = np.array(load, dtype=float)
+    gpus, gl = ep.greedy_placement(load, G, replicas=rep, return_loads=True)
+    ep.validate_placement(gpus, len(load), G, replicated=True)
+    assert np.allclose(gl, ep.gpu_loads(gpus, load))
+
+
+def test_doc_parity_keeps_documents_whole():
+    eot = 50256
+    xs = np.array([[1, 2, eot, 3, 4, 5, eot, 6], [7, eot, 8, 9, 10, 11, 12, 13]])
+    p = ep.doc_parity(xs, eot).reshape(xs.shape)
+    flat = xs.reshape(-1)
+    doc = np.cumsum(flat == eot) - (flat == eot)
+    for d in np.unique(doc):
+        assert len(set(p.reshape(-1)[doc == d])) == 1
+    assert set(p.reshape(-1)) == {0, 1}
+
+
+def test_tokens_per_half_reported_separately():
+    cd = np.zeros((1, 2, 1, 4), dtype=np.int64)
+    cd[0, 0, 0] = [10, 10, 10, 10]; cd[0, 1, 0] = [20, 20, 20, 20]
+    r = ep.study_from_counts(cd, cd.sum(0), ['a'], Gs=(2,), min_tokens=1, k=2)
+    assert r['tokens_parity0'] == [20] and r['tokens_parity1'] == [40]
