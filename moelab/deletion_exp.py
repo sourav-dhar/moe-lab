@@ -159,7 +159,8 @@ def run_arms(load_model, data, cfg, save, ac=None, log=print, only=None):
         tuner.set_hard(False)
         ev = lambda t: _eval_both(model, data, cfg, ac)       # noqa: E731
         hist = dl.train_deletion(model, tuner, get, cfg['dt_lr'], cfg['alpha'], cfg['lam'], cfg['steps'], ac,
-                                 eval_fn=ev, eval_every=cfg['eval_every'], log=lambda t, l: log(name, t, round(l, 4)))
+                                 eval_fn=ev, eval_every=cfg['eval_every'], log=lambda t, l: log(name, t, round(l, 4)),
+                                 micro=cfg.get('micro'))
         tuner.set_alpha(cfg['alpha'][1])
         soft_target = dl.evaluate(model, data['val_target'], cfg['eval_batch'], ac, with_load=False)['loss']
         tuner.set_hard(True)
@@ -214,7 +215,7 @@ def run_arms(load_model, data, cfg, save, ac=None, log=print, only=None):
         t0 = time.perf_counter()
         ev = lambda t: _eval_both(model, data, cfg, ac)       # noqa: E731
         hist = dl.full_finetune(model, get, cfg['fft_lr'], cfg['steps'], ac, eval_fn=ev, eval_every=cfg['eval_every'],
-                                log=lambda t, l: log('fft', t, round(l, 4)))
+                                log=lambda t, l: log('fft', t, round(l, 4)), micro=cfg.get('micro'))
         r = _eval_both(model, data, cfg, ac)
         r.update({'hist': hist, 'removed_params': 0, 'trainable_params': sum(p.numel() for p in model.parameters())})
         finish('fft', r, t0)
