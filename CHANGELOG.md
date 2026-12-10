@@ -23,7 +23,7 @@ All notable changes. Published results under `results/full`, `logs/full` and `fi
 - Clarification: "246 of 768 dead" is the mean of the last ten logged values (last log 258, last twenty 236); "105 to 42" are last-twenty means (last logs 176 and 62).
 - Correction: "2.01 distinct families per token in every k = 8 run" excludes `grow-noise` (2.18).
 - Correction: expert-level MaxVio "0.37" is 0.32 on the 131k held-out tokens (mean over 12 layers of max/mean - 1, `ana_ep_up-partition.json`); the 0.37 was the mean of the last ten training-log values of the same run (the last-twenty mean, the repo's convention, is 0.50).
-- Correction: "24 tests" for the whole suite is 356 collected (354 in CI's default job); 24 is `tests/test_moe.py` only.
+- Correction: "24 tests" for the whole suite is 357 collected (355 in CI's default job); 24 is `tests/test_moe.py` only.
 - Correction: `logs/full` does not hold both logs for every run: 93 of the 104 main-study runs have a `.jsonl` (11 shootout runs have none) and 89 have a `.log`; the 18 seed-wave runs have a `.jsonl` and no `.log`.
 - `docs/GLOSSARY.md`: the Welch interval and the seed wave are now implemented (`tools/seedwave_report.py`) and link to the pre-registration; `docs/glossary.js` regenerated.
 

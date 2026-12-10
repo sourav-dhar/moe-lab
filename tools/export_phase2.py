@@ -470,12 +470,12 @@ def build_cost():
 
 # ---------------------------------------------------------------- seed wave (docs/PREREGISTRATION_seedwave.md, results/seedwave)
 def build_seedwave():
-    """The pre-registered seed wave, recomputed from results/full with the code of tools/seedwave_report.py (nothing read back from
-    results/seedwave/summary.json, which a test compares against).  Comparisons: Welch 95% interval of arm minus baseline over 5 seeds;
+    """The pre-registered seed wave: the intervals of results/seedwave/summary.json (tools/seedwave_report.py over results/full; the CI job
+    that rebuilds this file has no scipy, and a test recomputes the summary), the per-seed values read from the run files.  Comparisons: Welch 95% interval of arm minus baseline over 5 seeds;
     'effect' = interval excludes 0.  The old two-seed pass-rule columns are kept unchanged.  Cost is the sum of the logged cost_usd of the
     runs named -s2..-s4; the credit of cancelled batches is not in any result file."""
     import seedwave_report as W
-    res = W.analyse(str(R))
+    res = J(ROOT / 'results' / 'seedwave' / 'summary.json')   # written by tools/seedwave_report.py from results/full (a test recomputes it)
     rows = []
     for c in res['comparisons']:
         row = dict(c)

@@ -398,3 +398,9 @@ def test_readme_seed_wave_section_quotes_the_derived_numbers(P):
             assert f"{c['mean_delta']:+.3f}" in sec and f"{c['ci_lo']:+.3f}" in sec and f"{c['ci_hi']:+.3f}" in sec
     for arm in P['seedwave']['arms_not_run']:
         assert f'`{arm}`' in sec
+
+
+def test_seedwave_summary_file_is_what_the_report_tool_computes_from_the_run_files():
+    pytest.importorskip('scipy')
+    import seedwave_report
+    assert seedwave_report.analyse(str(ROOT / 'results' / 'full')) == J('results/seedwave/summary.json')
