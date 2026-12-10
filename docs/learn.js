@@ -127,8 +127,9 @@ window.MOELAB_LEARN = {
    "issues": [
     12
    ],
-   "status": "queued",
-   "pr": "",
+   "status": "results",
+   "pr": "Part II",
+   "verdict": "Loss is inconclusive against both baselines (+0.076 / -0.062 against softmax + aux, +0.109 / +0.067 against sign bias). The training-time balance does not carry to the deployed top-k router: eval-path MaxVio 2.291 / 2.117 against 0.898 / 0.739, with 4 / 2 dead experts.",
    "one": "Solve routing as a balanced assignment so every expert gets an equal share, then use plain top-k at inference.",
    "idea": "BASE treats routing as an assignment problem: give tokens to experts so that each expert gets the same number and total affinity is as high as possible. Sinkhorn is a cheap approximation: repeatedly rescale the score matrix so every expert's column and every token's row add up to the right totals. Load is even by construction during training, with no auxiliary loss.",
    "formula": "alternate: normalise rows (per token) and columns (per expert) of exp(scores)",
@@ -183,8 +184,9 @@ window.MOELAB_LEARN = {
    "issues": [
     13
    ],
-   "status": "queued",
-   "pr": "",
+   "status": "results",
+   "pr": "Part II",
+   "verdict": "One seed per arm, so every verdict is inconclusive (one seed), though the effects are large: on unseen text deletion tuning lowers the target loss by 0.70 and 0.66 where one-shot deletion does nothing; off-domain loss rises 0.20 and 0.16.",
    "one": "Compare removing whole experts, zeroing weights inside experts, and merging experts at the same parameter budget.",
    "idea": "Pruning shrinks a trained model by deleting parts of it. In an MoE there are two natural places: delete whole experts, or zero out individual weights *inside* experts. A third route merges similar experts. Deletion Tuning goes further and *learns* which weights to zero instead of fine-tuning them. This study asks which kind of deletion hurts least at the same number of removed parameters, and whether the masks follow what the router does.",
    "formula": "Wanda score = |W_ij| · ‖x_j‖ (keep the largest per row)",

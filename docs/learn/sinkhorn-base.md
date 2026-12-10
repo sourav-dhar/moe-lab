@@ -28,7 +28,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Results in Part II of the README.** Loss is inconclusive against both baselines (Δval +0.076 / -0.062 against softmax + aux, signs disagree; +0.109 / +0.067 against sign bias, seed 1 under 0.09, and that comparison also changes the score function). The balance does not carry to inference: the training-time selection is non-causal (it sees the whole batch, future tokens included) and is never used when serving, and the deployed plain top-k router has MaxVio 2.291 / 2.117 with 4 / 2 dead experts, against 0.898 / 0.739 and none for softmax + aux. A same-host A/B measured no slowdown from the 8 iterations (ratio 0.858), on random tokens and an untrained router.
 
 ## Read further
 

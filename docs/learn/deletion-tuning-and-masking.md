@@ -28,7 +28,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Results in Part II of the README (one seed per arm).** The first run (v1) tuned on text the checkpoint had already seen in pretraining; it is superseded and was a flawed design (it plateaued). v2 uses unseen WikiText-103 text: one-shot Wanda and one-shot REAP expert deletion change loss by at most 0.003, while mask-only deletion tuning lowers the target loss by 0.70 (eta 1/32) and 0.66 (eta 1/2048) and raises off-domain loss by 0.20 and 0.16. Every arm is one seed, so by the pass rule each is inconclusive (one seed) although the effect sizes are far above 0.09: large but unreplicated. The arms used different learning rates, so there is no ranking against full fine-tuning.
 
 ## Read further
 

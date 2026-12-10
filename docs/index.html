@@ -479,6 +479,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
   </div>
   <div class="obs">
   <aside class="note"><b>An observation, not a finding</b>On OLMoE the REAP-style score prunes best at every share; on Qwen4, at 25%, frequency pruning is best. The ordering reverses between the two models, and each model is one checkpoint with one calibration set. <span class="credit">Pruning, public models · issue 30</span></aside>
+  <aside class="note"><b>Balance in training is not balance in serving</b>Sinkhorn routing evens out the load during training with a selection that sees the whole batch, future tokens included, and is never used at inference. The deployed top-k router has a MaxVio of 2.291 and 2.117 on two seeds, against 0.898 and 0.739 for the aux-loss baseline. <span class="credit">Sinkhorn routing · issue 12</span></aside>
   <aside class="note"><b>Why balance matters</b>A collapsed router makes the 8-GPU expert-parallel step 1.63× and 1.94× slower than a balanced one. <span class="credit">Why balance matters · issue 25</span></aside>
   </div>
   <div id="p2-body"></div>

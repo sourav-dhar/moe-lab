@@ -11,5 +11,7 @@ All notable changes. Published results under `results/full`, `logs/full` and `fi
 - `vocab` is now a training config key (default 50304, so every existing number is unchanged).
 - `tools/export_site.py` accepts `--out FILE` and reads `MOELAB_RESULTS` / `MOELAB_LOGS`.
 
+- Part II adds Sinkhorn routing (#12), deletion tuning on an MoE (#13) and a note on why many results are inconclusive (`tools/seed_noise.py`, `docs/phase2.json` `noise`).
+
 ## 0.1.0
 - One Becomes Many: eight dense-to-MoE conversions, balancing study, growth study, expert analysis, expert-parallel placement.
