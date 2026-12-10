@@ -8,7 +8,7 @@
 
 **Volume names.** Training uses the Modal volume `moe-lab-data` (data, checkpoints, `results/`, logs, traces under `/vol`). A fresh account starts with an empty volume, so run `modal run tools/modal_app.py --task prep` once to build the data (CPU job) before the first wave. Public Hugging Face weights for the public-model studies sit in `moe-lab-hf-cache`, which must already exist.
 
-**A grouped-matmul (gmm) backend step hangs.** If a job logs nothing for many minutes with a grouped-matmul dispatch backend, stop the app (`modal app stop`), and rerun with the default dispatch backend; see `docs/learn/dispatch-backends.md`. Do not rely on automatic retries to fix a hang.
+**A grouped-matmul (gmm) backend step hangs.** This is recorded in the repo: in the dispatch benchmark, `torch._grouped_mm` hung under collapsed routing at 64 and 256 experts, and the harness's watchdog marked those cells *unavailable* (no number) instead of waiting (`results/dispatch/`, `docs/learn/dispatch-backends.md`). If a job logs nothing for many minutes with the grouped-matmul backend, stop the app (`modal app stop`) and rerun with the `bmm` backend. Do not rely on automatic retries to fix a hang.
 
 **`docs/data.js` freshness.** `docs/data.js` must equal what `tools/export_site.py` builds from `results/full` and `logs/full`; `python tools/check_site.py` fails if it is stale. Replication scripts write to `replication-site/data.js` instead and never touch `docs/`.
 

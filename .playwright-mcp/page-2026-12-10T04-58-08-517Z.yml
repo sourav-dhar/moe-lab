@@ -1,0 +1,2724 @@
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]: One Becomes Many
+      - link "The seam" [ref=e14] [cursor=pointer]:
+        - /url: "#seam"
+      - link "Balance" [ref=e15] [cursor=pointer]:
+        - /url: "#balance"
+      - link "Growing" [ref=e16] [cursor=pointer]:
+        - /url: "#grow"
+      - link "Inside" [ref=e17] [cursor=pointer]:
+        - /url: "#inside"
+      - link "Placing" [ref=e18] [cursor=pointer]:
+        - /url: "#place"
+      - link "Claims" [ref=e19] [cursor=pointer]:
+        - /url: "#claims"
+      - link "Guide" [ref=e20] [cursor=pointer]:
+        - /url: "#guide"
+      - link "Part II" [ref=e21] [cursor=pointer]:
+        - /url: "#part2"
+      - link "GitHub ↗" [ref=e22] [cursor=pointer]:
+        - /url: https://github.com/sourav-dhar/moe-lab
+      - button "Toggle colour theme" [ref=e23] [cursor=pointer]: ◐
+  - main [ref=e24]:
+    - generic [ref=e26]:
+      - generic [ref=e27]:
+        - generic [ref=e28]:
+          - generic [ref=e29]: moe-lab · dense-to-sparse study
+          - heading [level=1] [ref=e30]:
+            - text: One becomes
+            - emphasis [ref=e31]: many
+          - paragraph [ref=e32]: I trained a dense GPT for 50M FineWeb-Edu tokens, cut its feed-forward network open, and rebuilt it as experts eight different ways. Then I made the router collapse and stopped it sixteen ways, grew 16 experts into 64 nine ways, and looked inside what they learned.
+          - generic [ref=e33]: "The question: can a trained dense GPT be converted into a mixture-of-experts that keeps training and keeps reducing loss, and what decides which conversion wins?"
+        - generic [ref=e34]:
+          - generic [ref=e35]:
+            - generic [ref=e36]: dense
+            - group "conversion method" [ref=e37]:
+              - button "copy" [ref=e38] [cursor=pointer]
+              - button "slice" [pressed] [ref=e39] [cursor=pointer]
+              - button "partition" [ref=e40] [cursor=pointer]
+              - button "drop" [ref=e41] [cursor=pointer]
+              - button "shared" [ref=e42] [cursor=pointer]
+          - 'generic "Animation: a dense feed-forward network splits into 8 slices, the slices are cloned into 64 experts, and tokens are routed to 8 of them" [ref=e43]'
+          - generic [ref=e44]: slice · the 1,024 neurons cut into 8 slices of 128, each cloned 8 times; a token uses one clone of each slice → exact
+      - generic [ref=e45]:
+        - generic [ref=e46]:
+          - generic [ref=e47]: 4.0365val
+          - generic [ref=e48]: shared + routed at 100M tokens, against 4.0308 for the dense model trained on the same tokens (+0.006)
+        - generic [ref=e49]:
+          - generic [ref=e50]: "+0.0000"
+          - generic [ref=e51]: "loss jump when the dense model became 64 experts by slicing: the conversion is exact"
+        - generic [ref=e52]:
+          - generic [ref=e53]: 140M
+          - generic [ref=e54]: "parameters stored, 40.9M used per token: the dense model's compute, 3.4× its weights"
+        - generic [ref=e55]:
+          - generic [ref=e56]: 246dead
+          - generic [ref=e57]: experts of 768 with no balancing, against 0 with the bias method (end of training)
+    - generic [ref=e59]:
+      - generic [ref=e60]:
+        - generic [ref=e61]: 01 · the seam · notebook 02
+        - heading [level=2] [ref=e62]:
+          - text: "The seam: it keeps"
+          - emphasis [ref=e63]: learning
+        - paragraph [ref=e64]: "At 50M tokens the dense model scores 4.4555. Every conversion below keeps training on the next 50M tokens and ends between 4.036 and 4.140: that answers it. The harder question is whether the experts were worth it. Upcycled at this budget, the best conversion (shared + routed, 4.0365) only ties the dense model trained on the same tokens (4.0308). The same MoE trained from scratch trails the dense model for 72M tokens, overtakes it at 75M and ends ahead (4.0022 vs 4.0288): Skywork-MoE's budget rule showing up in my own runs. And a conversion that is exact at step 0 is not the one that wins: the slice conversion without its scaling factor starts at 8.50, heals in a hundred steps, and finishes ahead of the exact one."
+      - generic [ref=e65]:
+        - button "copy 8 full copies, top-1 4.1404 +0.110" [ref=e66] [cursor=pointer]:
+          - generic [ref=e67]: copy
+          - generic [ref=e69]: 8 full copies, top-1
+          - generic [ref=e70]: 4.1404 +0.110
+        - button "slice 8 clones × 8 slices, top-8, exact 4.0913 +0.060" [ref=e71] [cursor=pointer]:
+          - generic [ref=e72]: slice
+          - generic [ref=e74]: 8 clones × 8 slices, top-8, exact
+          - generic [ref=e75]: 4.0913 +0.060
+        - button "partition random 128 of 1,024 neurons 4.0499 +0.019" [ref=e76] [cursor=pointer]:
+          - generic [ref=e77]: partition
+          - generic [ref=e79]: random 128 of 1,024 neurons
+          - generic [ref=e80]: 4.0499 +0.019
+        - button "drop slice, half the neurons redrawn 4.0681 +0.037" [ref=e81] [cursor=pointer]:
+          - generic [ref=e82]: drop
+          - generic [ref=e84]: slice, half the neurons redrawn
+          - generic [ref=e85]: 4.0681 +0.037
+        - button "shared shared 512 + 60 routed, top-4 4.0365 +0.006" [ref=e86] [cursor=pointer]:
+          - generic [ref=e87]: shared
+          - generic [ref=e89]: shared 512 + 60 routed, top-4
+          - generic [ref=e90]: 4.0365 +0.006
+        - button "Switch gate copy, un-normalised top-1 4.1199 +0.089" [ref=e91] [cursor=pointer]:
+          - generic [ref=e92]: Switch gate
+          - generic [ref=e94]: copy, un-normalised top-1
+          - generic [ref=e95]: 4.1199 +0.089
+        - button "no scale factor slice without the ×8 4.0439 +0.013" [ref=e96] [cursor=pointer]:
+          - generic [ref=e97]: no scale factor
+          - generic [ref=e99]: slice without the ×8
+          - generic [ref=e100]: 4.0439 +0.013
+        - button "from scratch same MoE, random start 4.0022 −0.029" [ref=e101] [cursor=pointer]:
+          - generic [ref=e102]: from scratch
+          - generic [ref=e104]: same MoE, random start
+          - generic [ref=e105]: 4.0022 −0.029
+      - generic [ref=e106]:
+        - generic [ref=e107]:
+          - generic [ref=e108]:
+            - generic [ref=e109]:
+              - heading "Validation loss on one token clock" [level=3] [ref=e110]
+              - generic [ref=e111]: Dense 0 → 50M, then every arm continues 50M → 100M on the same tokens. Click the legend to isolate an arm.
+            - generic [ref=e112]:
+              - generic [ref=e113]:
+                - button "0 → 100M" [ref=e114] [cursor=pointer]
+                - button "after the seam" [pressed] [ref=e115] [cursor=pointer]
+              - button "▶ replay" [ref=e116] [cursor=pointer]
+          - generic [ref=e117]:
+            - button "dense (0 → 50M)" [pressed] [ref=e118] [cursor=pointer]
+            - button "dense, continued" [pressed] [ref=e120] [cursor=pointer]
+            - button "copy · top-1" [pressed] [ref=e122] [cursor=pointer]
+            - button "copy · Switch gate" [pressed] [ref=e124] [cursor=pointer]
+            - button "slice · exact" [pressed] [ref=e126] [cursor=pointer]
+            - button "slice, no scale factor" [pressed] [ref=e128] [cursor=pointer]
+            - button "random partition" [pressed] [ref=e130] [cursor=pointer]
+            - button "drop-upcycling" [pressed] [ref=e132] [cursor=pointer]
+            - button "shared + routed" [pressed] [ref=e134] [cursor=pointer]
+            - button "MoE from scratch" [pressed] [ref=e136] [cursor=pointer]
+            - button "dense 8× wide" [pressed] [ref=e138] [cursor=pointer]
+            - button "dense, no restart" [pressed] [ref=e140] [cursor=pointer]
+          - img "chart" [ref=e143]:
+            - generic [ref=e145]: LR decay
+            - generic [ref=e146]: "4"
+            - generic [ref=e147]: "4.2"
+            - generic [ref=e148]: "4.4"
+            - generic [ref=e149]: 50M
+            - generic [ref=e150]: 60M
+            - generic [ref=e151]: 70M
+            - generic [ref=e152]: 80M
+            - generic [ref=e153]: 90M
+            - generic [ref=e154]: 100M
+            - generic [ref=e155]: validation loss
+            - generic [ref=e156]: dense at 50M
+        - generic [ref=e170]:
+          - heading "The seam, step by step" [level=3] [ref=e171]
+          - generic [ref=e172]: Validation loss at 0, 1, 2, 5, 10 … 400 optimizer steps after the conversion. The dotted line is the dense model.
+          - img "chart" [ref=e174]:
+            - generic [ref=e175]: "4.5"
+            - generic [ref=e176]: "5"
+            - generic [ref=e177]: "5.5"
+            - generic [ref=e178]: "6"
+            - generic [ref=e179]: "0"
+            - generic [ref=e180]: "1"
+            - generic [ref=e181]: "2"
+            - generic [ref=e182]: "5"
+            - generic [ref=e183]: "10"
+            - generic [ref=e184]: "20"
+            - generic [ref=e185]: "50"
+            - generic [ref=e186]: "100"
+            - generic [ref=e187]: "200"
+            - generic [ref=e188]: steps after the conversion
+            - generic [ref=e189]: dense
+        - generic [ref=e268]:
+          - heading "What each conversion forgets at step 0" [level=3] [ref=e269]
+          - generic [ref=e270]: Loss jump before a single update, against the dense model on the same 2M held-out tokens.
+          - img [ref=e272]:
+            - generic [ref=e273]: "0"
+            - generic [ref=e274]: "1"
+            - generic [ref=e275]: "2"
+            - generic [ref=e276]: "3"
+            - generic [ref=e277]: "4"
+            - generic [ref=e278]: copy · top-1
+            - generic [ref=e279]: −0.0000
+            - generic [ref=e280]: copy · Switch gate
+            - generic [ref=e282]: "+0.0026"
+            - generic [ref=e283]: slice · exact
+            - generic [ref=e285]: "+0.0000"
+            - generic [ref=e286]: slice, no scale factor
+            - generic [ref=e288]: "+4.0439"
+            - generic [ref=e289]: random partition
+            - generic [ref=e291]: "+0.3875"
+            - generic [ref=e292]: drop-upcycling
+            - generic [ref=e293]: "+1.0353"
+            - generic [ref=e294]: shared + routed
+            - generic [ref=e295]: "+0.1651"
+        - generic [ref=e296]:
+          - heading "Does the router learn?" [level=3] [ref=e297]
+          - generic [ref=e298]: Router gradient norm. With renormalised top-1 the only expert's weight is always exactly 1.
+          - img "chart" [ref=e300]:
+            - generic [ref=e301]: 60M
+            - generic [ref=e302]: 70M
+            - generic [ref=e303]: 80M
+            - generic [ref=e304]: 90M
+        - generic [ref=e305]:
+          - heading "Do the clones become different?" [level=3] [ref=e306]
+          - generic [ref=e307]: Mean cosine similarity between clones of the same dense slice.
+          - img "chart" [ref=e309]:
+            - generic [ref=e310]: "0"
+            - generic [ref=e311]: "0.2"
+            - generic [ref=e312]: "0.4"
+            - generic [ref=e313]: "0.6"
+            - generic [ref=e314]: "0.8"
+            - generic [ref=e315]: "1"
+            - generic [ref=e316]: 60M
+            - generic [ref=e317]: 70M
+            - generic [ref=e318]: 80M
+            - generic [ref=e319]: 90M
+      - table [ref=e427]:
+        - rowgroup [ref=e428]:
+          - row [ref=e429]:
+            - columnheader "arm" [ref=e430]
+            - columnheader "val at the seam" [ref=e431]
+            - columnheader "jump" [ref=e432]
+            - columnheader "val @ 100M" [ref=e433]
+            - columnheader "vs dense-cont" [ref=e434]
+            - columnheader "total" [ref=e435]
+            - columnheader "active" [ref=e436]
+            - columnheader "tok/s" [ref=e437]
+            - columnheader "cost" [ref=e438]
+        - rowgroup [ref=e439]:
+          - row [ref=e440]:
+            - cell "dense, continued" [ref=e441]
+            - cell "4.4555" [ref=e443]
+            - cell "−0.0000" [ref=e444]
+            - cell "4.0308" [ref=e445]
+            - cell "—" [ref=e446]
+            - cell "40.6M" [ref=e447]
+            - cell "40.6M" [ref=e448]
+            - cell "353,598" [ref=e449]
+            - cell "$0.18" [ref=e450]
+          - row [ref=e451]:
+            - cell "copy · top-1" [ref=e452]
+            - cell "4.4555" [ref=e454]
+            - cell "−0.0000" [ref=e455]
+            - cell "4.1404" [ref=e456]
+            - cell "+0.1096" [ref=e457]
+            - cell "139.7M" [ref=e458]
+            - cell "40.6M" [ref=e459]
+            - cell "254,620" [ref=e460]
+            - cell "$0.26" [ref=e461]
+          - row [ref=e462]:
+            - cell "copy · Switch gate" [ref=e463]
+            - cell "4.4582" [ref=e465]
+            - cell "+0.0026" [ref=e466]
+            - cell "4.1199" [ref=e467]
+            - cell "+0.0891" [ref=e468]
+            - cell "139.7M" [ref=e469]
+            - cell "40.6M" [ref=e470]
+            - cell "258,333" [ref=e471]
+            - cell "$0.25" [ref=e472]
+          - row [ref=e473]:
+            - cell "slice · exact" [ref=e474]
+            - cell "4.4555" [ref=e476]
+            - cell "+0.0000" [ref=e477]
+            - cell "4.0913" [ref=e478]
+            - cell "+0.0604" [ref=e479]
+            - cell "139.9M" [ref=e480]
+            - cell "40.9M" [ref=e481]
+            - cell "71,738" [ref=e482]
+            - cell "$0.86" [ref=e483]
+          - row [ref=e484]:
+            - cell "slice, no scale factor" [ref=e485]
+            - cell "8.4994" [ref=e487]
+            - cell "+4.0439" [ref=e488]
+            - cell "4.0439" [ref=e489]
+            - cell "+0.0131" [ref=e490]
+            - cell "139.9M" [ref=e491]
+            - cell "40.9M" [ref=e492]
+            - cell "115,241" [ref=e493]
+            - cell "$0.56" [ref=e494]
+          - row [ref=e495]:
+            - cell "random partition" [ref=e496]
+            - cell "4.8430" [ref=e498]
+            - cell "+0.3875" [ref=e499]
+            - cell "4.0499" [ref=e500]
+            - cell "+0.0191" [ref=e501]
+            - cell "139.9M" [ref=e502]
+            - cell "40.9M" [ref=e503]
+            - cell "101,597" [ref=e504]
+            - cell "$0.63" [ref=e505]
+          - row [ref=e506]:
+            - cell "drop-upcycling" [ref=e507]
+            - cell "5.4908" [ref=e509]
+            - cell "+1.0353" [ref=e510]
+            - cell "4.0681" [ref=e511]
+            - cell "+0.0373" [ref=e512]
+            - cell "139.9M" [ref=e513]
+            - cell "40.9M" [ref=e514]
+            - cell "92,341" [ref=e515]
+            - cell "$0.70" [ref=e516]
+          - row [ref=e517]:
+            - cell "shared + routed" [ref=e518]
+            - cell "4.6207" [ref=e520]
+            - cell "+0.1651" [ref=e521]
+            - cell "4.0365" [ref=e522]
+            - cell "+0.0057" [ref=e523]
+            - cell "139.9M" [ref=e524]
+            - cell "40.8M" [ref=e525]
+            - cell "84,059" [ref=e526]
+            - cell "$0.74" [ref=e527]
+          - row [ref=e528]:
+            - cell "MoE from scratch" [ref=e529]
+            - cell "—" [ref=e531]
+            - cell "—" [ref=e532]
+            - cell "4.0022" [ref=e533]
+            - cell "−0.0287" [ref=e534]
+            - cell "139.9M" [ref=e535]
+            - cell "40.9M" [ref=e536]
+            - cell "150,287" [ref=e537]
+            - cell "$0.82" [ref=e538]
+          - row [ref=e539]:
+            - cell "dense 8× wide" [ref=e540]
+            - cell "—" [ref=e542]
+            - cell "—" [ref=e543]
+            - cell "3.9686" [ref=e544]
+            - cell "−0.0622" [ref=e545]
+            - cell "139.7M" [ref=e546]
+            - cell "139.7M" [ref=e547]
+            - cell "193,012" [ref=e548]
+            - cell "$0.62" [ref=e549]
+          - row [ref=e550]:
+            - cell "dense, no restart" [ref=e551]
+            - cell "—" [ref=e553]
+            - cell "—" [ref=e554]
+            - cell "4.0288" [ref=e555]
+            - cell "−0.0021" [ref=e556]
+            - cell "40.6M" [ref=e557]
+            - cell "40.6M" [ref=e558]
+            - cell "349,471" [ref=e559]
+            - cell "$0.35" [ref=e560]
+    - generic [ref=e562]:
+      - generic [ref=e563]:
+        - generic [ref=e564]: 02 · collapse and balance · notebook 03
+        - heading [level=2] [ref=e565]:
+          - text: A router left alone
+          - emphasis [ref=e566]: favours a few
+        - paragraph [ref=e567]: "Seventeen MoEs trained from scratch for 30M tokens, changing one thing at a time. With no balancing the softmax router leaves 246 of 768 experts dead and runs at half the speed, yet its loss is within the seed spread of the balanced runs (two seeds of the same recipe differ by up to 0.087): at this budget, collapse costs throughput and parameters, not quality. Over-steering costs quality: a bias step of 1e-2 loses +0.183 to 1e-3. The surprise was the z-loss: on a sigmoid router with the bias method it shrinks the scores until the bias steps decide the routing, and the loss jumps by +0.286."
+      - generic [ref=e568]:
+        - generic [ref=e569]:
+          - generic [ref=e570]:
+            - heading "Every expert, every layer, through training" [level=3] [ref=e571]
+            - generic [ref=e572]: Rows are the 12 layers, columns the 64 experts. Pink = overloaded, white = its even share, black = dead (no token in a 10-step window).
+          - generic [ref=e573]:
+            - button "none (softmax)" [pressed] [ref=e574] [cursor=pointer]
+            - button "none (sigmoid)" [ref=e575] [cursor=pointer]
+            - button "aux α=0.01" [ref=e576] [cursor=pointer]
+            - button "aux α=0.001" [ref=e577] [cursor=pointer]
+            - button "bias u=1e-3" [ref=e578] [cursor=pointer]
+            - button "bias + seq loss" [ref=e579] [cursor=pointer]
+            - button "bias u=1e-2" [ref=e580] [cursor=pointer]
+            - button "capacity 1.0" [ref=e581] [cursor=pointer]
+        - generic [ref=e582]:
+          - generic [ref=e584]:
+            - button "▶ play" [ref=e585] [cursor=pointer]
+            - slider "training step" [ref=e586]: "0"
+          - generic [ref=e587]:
+            - generic [ref=e588]: none (softmax)
+            - generic [ref=e589]: tokens 0.3M
+            - generic [ref=e590]: loss 10.43
+            - generic [ref=e591]: MaxVio 4.43
+            - generic [ref=e592]: dead 0 / 768
+          - generic [ref=e593]:
+            - generic [ref=e594]: dead
+            - generic [ref=e596]: 16× its share
+      - generic [ref=e597]:
+        - generic [ref=e598]:
+          - heading "Balance against quality" [level=3] [ref=e599]
+          - generic [ref=e600]: Imbalance over the last 10% of training against validation loss at 30M tokens. Hover a point.
+          - img [ref=e602]:
+            - generic [ref=e603]: "0.1"
+            - generic [ref=e604]: "0.2"
+            - generic [ref=e605]: "0.5"
+            - generic [ref=e606]: "1"
+            - generic [ref=e607]: "2"
+            - generic [ref=e608]: "5"
+            - generic [ref=e609]: "4.60"
+            - generic [ref=e610]: "4.70"
+            - generic [ref=e611]: "4.80"
+            - generic [ref=e612]: "4.90"
+            - generic [ref=e613]: MaxVio (log)
+            - generic [ref=e614]: validation loss at 30M
+            - 'generic "none (softmax): MaxVio 6.19, val 4.6670" [ref=e615]'
+            - generic [ref=e616]: none (softmax)
+            - 'generic "aux α=0.001: MaxVio 0.92, val 4.6393" [ref=e617]'
+            - generic [ref=e618]: aux α=0.001
+            - 'generic "aux α=0.01: MaxVio 0.21, val 4.7074" [ref=e619]'
+            - generic [ref=e620]: aux α=0.01
+            - 'generic "aux α=0.1: MaxVio 0.11, val 4.7187"'
+            - generic [ref=e621]: aux α=0.1
+            - 'generic "bias u=1e-3: MaxVio 1.07, val 4.6067"'
+            - generic [ref=e622]: bias u=1e-3
+            - 'generic "bias + seq loss: MaxVio 0.39, val 4.6569"'
+            - generic [ref=e623]: bias + seq loss
+            - 'generic "bias u=1e-2: MaxVio 0.08, val 4.7899"'
+            - generic [ref=e624]: bias u=1e-2
+            - 'generic "bias, softmax: MaxVio 0.16, val 4.6623"'
+            - generic [ref=e625]: bias, softmax
+            - 'generic "z-loss: MaxVio 0.21, val 4.9426"'
+            - generic [ref=e626]: z-loss
+            - 'generic "bf16 router: MaxVio 0.34, val 4.6248"'
+            - generic [ref=e627]: bf16 router
+            - 'generic "router init ×10: MaxVio 0.30, val 4.6004"'
+            - generic [ref=e628]: router init ×10
+        - generic [ref=e629]:
+          - heading "Dead experts over training" [level=3] [ref=e630]
+          - generic [ref=e631]: Of 12 × 64 = 768.
+          - generic [ref=e632]:
+            - button "none (softmax)" [pressed] [ref=e633] [cursor=pointer]
+            - button "none (sigmoid)" [pressed] [ref=e635] [cursor=pointer]
+            - button "aux α=0.01" [pressed] [ref=e637] [cursor=pointer]
+            - button "bias u=1e-3" [pressed] [ref=e639] [cursor=pointer]
+            - button "bias + seq loss" [pressed] [ref=e641] [cursor=pointer]
+            - button "bias u=1e-2" [pressed] [ref=e643] [cursor=pointer]
+          - img "chart" [ref=e646]:
+            - generic [ref=e647]: "0"
+            - generic [ref=e648]: "100"
+            - generic [ref=e649]: "200"
+            - generic [ref=e650]: "300"
+            - generic [ref=e651]: 5M
+            - generic [ref=e652]: 10M
+            - generic [ref=e653]: 15M
+            - generic [ref=e654]: 20M
+            - generic [ref=e655]: 25M
+        - generic [ref=e663]:
+          - 'heading "Scope: over how many tokens is “balanced” counted?" [level=3] [ref=e664]'
+          - generic [ref=e665]: Expert-use entropy inside one sequence (1 = every expert equally), per layer.
+          - img "chart" [ref=e667]:
+            - generic [ref=e668]: "0.7"
+            - generic [ref=e669]: "0.8"
+            - generic [ref=e670]: "0.9"
+            - generic [ref=e671]: "1"
+            - generic [ref=e672]: L2
+            - generic [ref=e673]: L4
+            - generic [ref=e674]: L6
+            - generic [ref=e675]: L8
+            - generic [ref=e676]: L10
+            - generic [ref=e677]: L12
+        - generic [ref=e757]:
+          - 'heading "Capacity: what dropping costs" [level=3] [ref=e758]'
+          - generic [ref=e759]: Share of assignments dropped, and the loss.
+          - img "chart" [ref=e761]:
+            - generic [ref=e762]: 0%
+            - generic [ref=e763]: 20%
+            - generic [ref=e764]: 40%
+            - generic [ref=e765]: 5M
+            - generic [ref=e766]: 10M
+            - generic [ref=e767]: 15M
+            - generic [ref=e768]: 20M
+            - generic [ref=e769]: 25M
+      - table [ref=e774]:
+        - rowgroup [ref=e775]:
+          - row [ref=e776]:
+            - columnheader "run (30M tokens)" [ref=e777]
+            - columnheader "val" [ref=e778]
+            - columnheader "MaxVio" [ref=e779]
+            - columnheader "dead" [ref=e780]
+            - columnheader "router entropy" [ref=e781]
+            - columnheader "dropped" [ref=e782]
+            - columnheader "z" [ref=e783]
+        - rowgroup [ref=e784]:
+          - row [ref=e785]:
+            - cell "bal-bias-s1" [ref=e786]
+            - cell "4.5974" [ref=e788]
+            - cell "1.55" [ref=e789]
+            - cell "4" [ref=e790]
+            - cell "3.59" [ref=e791]
+            - cell "0.0%" [ref=e792]
+            - cell "15.27" [ref=e793]
+          - row [ref=e794]:
+            - cell "router init ×10" [ref=e795]
+            - cell "4.6004" [ref=e797]
+            - cell "0.30" [ref=e798]
+            - cell "0" [ref=e799]
+            - cell "3.68" [ref=e800]
+            - cell "0.0%" [ref=e801]
+            - cell "18.49" [ref=e802]
+          - row [ref=e803]:
+            - cell "bias u=1e-3" [ref=e804]
+            - cell "4.6067" [ref=e806]
+            - cell "1.07" [ref=e807]
+            - cell "2" [ref=e808]
+            - cell "3.62" [ref=e809]
+            - cell "0.0%" [ref=e810]
+            - cell "15.21" [ref=e811]
+          - row [ref=e812]:
+            - cell "bf16 router" [ref=e813]
+            - cell "4.6248" [ref=e815]
+            - cell "0.34" [ref=e816]
+            - cell "0" [ref=e817]
+            - cell "3.71" [ref=e818]
+            - cell "0.0%" [ref=e819]
+            - cell "17.13" [ref=e820]
+          - row [ref=e821]:
+            - cell "aux α=0.001" [ref=e822]
+            - cell "4.6393" [ref=e824]
+            - cell "0.92" [ref=e825]
+            - cell "0" [ref=e826]
+            - cell "3.14" [ref=e827]
+            - cell "0.0%" [ref=e828]
+            - cell "29.87" [ref=e829]
+          - row [ref=e830]:
+            - cell "bal-gb-w64" [ref=e831]
+            - cell "4.6459" [ref=e833]
+            - cell "1.16" [ref=e834]
+            - cell "0" [ref=e835]
+            - cell "2.87" [ref=e836]
+            - cell "0.0%" [ref=e837]
+            - cell "45.97" [ref=e838]
+          - row [ref=e839]:
+            - cell "none (sigmoid)" [ref=e840]
+            - cell "4.6540" [ref=e842]
+            - cell "5.75" [ref=e843]
+            - cell "112" [ref=e844]
+            - cell "3.33" [ref=e845]
+            - cell "0.0%" [ref=e846]
+            - cell "21.12" [ref=e847]
+          - row [ref=e848]:
+            - cell "capacity 1.25" [ref=e849]
+            - cell "4.6556" [ref=e851]
+            - cell "0.22" [ref=e852]
+            - cell "0" [ref=e853]
+            - cell "3.42" [ref=e854]
+            - cell "0.3%" [ref=e855]
+            - cell "25.03" [ref=e856]
+          - row [ref=e857]:
+            - cell "bias + seq loss" [ref=e858]
+            - cell "4.6569" [ref=e860]
+            - cell "0.39" [ref=e861]
+            - cell "0" [ref=e862]
+            - cell "3.69" [ref=e863]
+            - cell "0.0%" [ref=e864]
+            - cell "17.42" [ref=e865]
+          - row [ref=e866]:
+            - cell "bias, softmax" [ref=e867]
+            - cell "4.6623" [ref=e869]
+            - cell "0.16" [ref=e870]
+            - cell "0" [ref=e871]
+            - cell "2.77" [ref=e872]
+            - cell "0.0%" [ref=e873]
+            - cell "31.01" [ref=e874]
+          - row [ref=e875]:
+            - cell "bal-gb-w8" [ref=e876]
+            - cell "4.6658" [ref=e878]
+            - cell "0.88" [ref=e879]
+            - cell "0" [ref=e880]
+            - cell "3.06" [ref=e881]
+            - cell "0.0%" [ref=e882]
+            - cell "33.48" [ref=e883]
+          - row [ref=e884]:
+            - cell "none (softmax)" [ref=e885]
+            - cell "4.6670" [ref=e887]
+            - cell "6.19" [ref=e888]
+            - cell "246" [ref=e889]
+            - cell "2.41" [ref=e890]
+            - cell "0.0%" [ref=e891]
+            - cell "23.26" [ref=e892]
+          - row [ref=e893]:
+            - cell "aux, per 4 seqs" [ref=e894]
+            - cell "4.6699" [ref=e896]
+            - cell "0.27" [ref=e897]
+            - cell "0" [ref=e898]
+            - cell "3.54" [ref=e899]
+            - cell "0.0%" [ref=e900]
+            - cell "24.60" [ref=e901]
+          - row [ref=e902]:
+            - cell "dense (reference)" [ref=e903]
+            - cell "4.6724" [ref=e905]
+            - cell "—" [ref=e906]
+            - cell "—" [ref=e907]
+            - cell "—" [ref=e908]
+            - cell "—" [ref=e909]
+            - cell "—" [ref=e910]
+          - row [ref=e911]:
+            - cell "capacity 1.0" [ref=e912]
+            - cell "4.6748" [ref=e914]
+            - cell "0.23" [ref=e915]
+            - cell "0" [ref=e916]
+            - cell "3.45" [ref=e917]
+            - cell "4.6%" [ref=e918]
+            - cell "24.44" [ref=e919]
+          - row [ref=e920]:
+            - cell "bal-gb-w8-s1" [ref=e921]
+            - cell "4.6819" [ref=e923]
+            - cell "0.79" [ref=e924]
+            - cell "0" [ref=e925]
+            - cell "2.84" [ref=e926]
+            - cell "0.0%" [ref=e927]
+            - cell "37.95" [ref=e928]
+          - row [ref=e929]:
+            - cell "bal-bias-seq-s1" [ref=e930]
+            - cell "4.6852" [ref=e932]
+            - cell "0.30" [ref=e933]
+            - cell "0" [ref=e934]
+            - cell "3.65" [ref=e935]
+            - cell "0.0%" [ref=e936]
+            - cell "18.04" [ref=e937]
+          - row [ref=e938]:
+            - cell "bal-gb-w64-s1" [ref=e939]
+            - cell "4.6878" [ref=e941]
+            - cell "1.12" [ref=e942]
+            - cell "0" [ref=e943]
+            - cell "2.72" [ref=e944]
+            - cell "0.0%" [ref=e945]
+            - cell "49.89" [ref=e946]
+          - row [ref=e947]:
+            - cell "aux α=0.01" [ref=e948]
+            - cell "4.7074" [ref=e950]
+            - cell "0.21" [ref=e951]
+            - cell "0" [ref=e952]
+            - cell "3.22" [ref=e953]
+            - cell "0.0%" [ref=e954]
+            - cell "26.77" [ref=e955]
+          - row [ref=e956]:
+            - cell "aux α=0.1" [ref=e957]
+            - cell "4.7187" [ref=e959]
+            - cell "0.11" [ref=e960]
+            - cell "0" [ref=e961]
+            - cell "3.81" [ref=e962]
+            - cell "0.0%" [ref=e963]
+            - cell "20.44" [ref=e964]
+          - row [ref=e965]:
+            - cell "bal-aux-1e-3-s1" [ref=e966]
+            - cell "4.7265" [ref=e968]
+            - cell "0.75" [ref=e969]
+            - cell "0" [ref=e970]
+            - cell "2.86" [ref=e971]
+            - cell "0.0%" [ref=e972]
+            - cell "33.52" [ref=e973]
+          - row [ref=e974]:
+            - cell "bias u=1e-2" [ref=e975]
+            - cell "4.7899" [ref=e977]
+            - cell "0.08" [ref=e978]
+            - cell "0" [ref=e979]
+            - cell "3.60" [ref=e980]
+            - cell "0.0%" [ref=e981]
+            - cell "16.11" [ref=e982]
+          - row [ref=e983]:
+            - cell "aux, per sequence" [ref=e984]
+            - cell "4.7959" [ref=e986]
+            - cell "0.23" [ref=e987]
+            - cell "0" [ref=e988]
+            - cell "3.48" [ref=e989]
+            - cell "0.0%" [ref=e990]
+            - cell "25.48" [ref=e991]
+          - row [ref=e992]:
+            - cell "z-loss" [ref=e993]
+            - cell "4.9426" [ref=e995]
+            - cell "0.21" [ref=e996]
+            - cell "0" [ref=e997]
+            - cell "2.99" [ref=e998]
+            - cell "0.0%" [ref=e999]
+            - cell "0.18" [ref=e1000]
+    - generic [ref=e1002]:
+      - generic [ref=e1003]:
+        - generic [ref=e1004]: 03 · growing 16 → 64 · notebook 04
+        - heading [level=2] [ref=e1005]:
+          - text: Clone
+          - emphasis [ref=e1006]: families
+        - paragraph [ref=e1007]: "Stage A turns the dense model into 16 experts (exactly, by slicing) and trains to 75M tokens. Then every expert is cloned 4 times. With identical clones a token's top-8 collapses onto the 4 clones of its 2 favourite families, so every k = 8 growth jumps at the seam; only top-32 keeps the old function (jump −0.0000). With 25M tokens left, no top-8 growth beat simply continuing the 16 experts (4.0363); the best, grow-clone-nobal, ended at 4.0451. Top-32 did (4.0238), at 4× the active compute. Watch the families below: which clones get tokens, and whether the dead ones come back."
+      - generic [ref=e1008]:
+        - generic [ref=e1009]:
+          - generic [ref=e1010]:
+            - heading "Load on every clone, after the growth" [level=3] [ref=e1011]
+            - generic [ref=e1012]: 64 experts in 16 families of 4 (shades of one hue). Mean over the 12 layers. The dotted line is an even share.
+          - generic [ref=e1013]:
+            - button "grow-clone" [pressed] [ref=e1014] [cursor=pointer]
+            - button "grow-clone-prob" [ref=e1015] [cursor=pointer]
+            - button "grow-drop" [ref=e1016] [cursor=pointer]
+            - button "grow-clone-nobal" [ref=e1017] [cursor=pointer]
+            - button "grow-clone-prob-nobal" [ref=e1018] [cursor=pointer]
+            - button "grow-clone-k32" [ref=e1019] [cursor=pointer]
+        - img [ref=e1021]:
+          - generic [ref=e1086]: F0
+          - generic [ref=e1087]: F1
+          - generic [ref=e1088]: F2
+          - generic [ref=e1089]: F3
+          - generic [ref=e1090]: F4
+          - generic [ref=e1091]: F5
+          - generic [ref=e1092]: F6
+          - generic [ref=e1093]: F7
+          - generic [ref=e1094]: F8
+          - generic [ref=e1095]: F9
+          - generic [ref=e1096]: F10
+          - generic [ref=e1097]: F11
+          - generic [ref=e1098]: F12
+          - generic [ref=e1099]: F13
+          - generic [ref=e1100]: F14
+          - generic [ref=e1101]: F15
+        - generic [ref=e1102]:
+          - button "▶ play" [ref=e1103] [cursor=pointer]
+          - slider "training step" [ref=e1104]: "0"
+        - generic [ref=e1106]:
+          - generic [ref=e1107]: grow-clone
+          - generic [ref=e1108]: tokens 75.3M
+          - generic [ref=e1109]: loss 5.54
+          - generic [ref=e1110]: dead 8 / 768
+          - generic [ref=e1111]: MaxVio 1.31
+      - generic [ref=e1112]:
+        - generic [ref=e1113]:
+          - heading "After growth, back to 75M → 100M" [level=3] [ref=e1114]
+          - generic [ref=e1115]: Every growth against stage A continued, and against converting straight to 64 experts.
+          - generic [ref=e1116]:
+            - button "stage A (16 experts)" [pressed] [ref=e1117] [cursor=pointer]
+            - button "stageA-cont" [pressed] [ref=e1119] [cursor=pointer]
+            - button "grow-clone-k32" [pressed] [ref=e1121] [cursor=pointer]
+            - button "grow-clone-nobal" [pressed] [ref=e1123] [cursor=pointer]
+            - button "grow-clone-prob-nobal" [pressed] [ref=e1125] [cursor=pointer]
+            - button "grow-clone-prob" [pressed] [ref=e1127] [cursor=pointer]
+            - button "grow-clone" [pressed] [ref=e1129] [cursor=pointer]
+            - button "grow-drop-prob" [pressed] [ref=e1131] [cursor=pointer]
+            - button "grow-drop" [pressed] [ref=e1133] [cursor=pointer]
+            - button "grow-noise" [pressed] [ref=e1135] [cursor=pointer]
+            - button "slice · exact (direct)" [pressed] [ref=e1137] [cursor=pointer]
+            - button "drop-upcycling (direct)" [pressed] [ref=e1139] [cursor=pointer]
+          - img "chart" [ref=e1142]:
+            - generic [ref=e1143]: "4.1"
+            - generic [ref=e1144]: "4.2"
+            - generic [ref=e1145]: "4.3"
+            - generic [ref=e1146]: "4.4"
+            - generic [ref=e1147]: "4.5"
+            - generic [ref=e1148]: 50M
+            - generic [ref=e1149]: 60M
+            - generic [ref=e1150]: 70M
+            - generic [ref=e1151]: 80M
+            - generic [ref=e1152]: 90M
+            - generic [ref=e1153]: 100M
+        - generic [ref=e1167]:
+          - heading "Clones drifting apart" [level=3] [ref=e1168]
+          - generic [ref=e1169]: Mean cosine similarity within a family.
+          - img "chart" [ref=e1171]:
+            - generic [ref=e1172]: "0"
+            - generic [ref=e1173]: "0.2"
+            - generic [ref=e1174]: "0.4"
+            - generic [ref=e1175]: "0.6"
+            - generic [ref=e1176]: "0.8"
+            - generic [ref=e1177]: "1"
+            - generic [ref=e1178]: 80M
+            - generic [ref=e1179]: 85M
+            - generic [ref=e1180]: 90M
+            - generic [ref=e1181]: 95M
+      - table [ref=e1272]:
+        - rowgroup [ref=e1273]:
+          - row [ref=e1274]:
+            - columnheader "run (75M → 100M)" [ref=e1275]
+            - columnheader "val at growth" [ref=e1276]
+            - columnheader "jump" [ref=e1277]
+            - columnheader "val @ 100M" [ref=e1278]
+            - columnheader "vs stage A continued" [ref=e1279]
+            - columnheader "dead at end" [ref=e1280]
+        - rowgroup [ref=e1281]:
+          - row [ref=e1282]:
+            - cell "stageA-cont" [ref=e1283]
+            - cell "4.2894" [ref=e1285]
+            - cell "−0.0000" [ref=e1286]
+            - cell "4.0363" [ref=e1287]
+            - cell "—" [ref=e1288]
+            - cell "0" [ref=e1289]
+          - row [ref=e1290]:
+            - cell "grow-clone-k32" [ref=e1291]
+            - cell "4.2894" [ref=e1293]
+            - cell "−0.0000" [ref=e1294]
+            - cell "4.0238" [ref=e1295]
+            - cell "−0.0124" [ref=e1296]
+            - cell "0" [ref=e1297]
+          - row [ref=e1298]:
+            - cell "grow-clone-nobal" [ref=e1299]
+            - cell "5.8749" [ref=e1301]
+            - cell "+1.5855" [ref=e1302]
+            - cell "4.0451" [ref=e1303]
+            - cell "+0.0088" [ref=e1304]
+            - cell "105" [ref=e1305]
+          - row [ref=e1306]:
+            - cell "grow-clone-prob-nobal" [ref=e1307]
+            - cell "5.8749" [ref=e1309]
+            - cell "+1.5855" [ref=e1310]
+            - cell "4.0600" [ref=e1311]
+            - cell "+0.0237" [ref=e1312]
+            - cell "42" [ref=e1313]
+          - row [ref=e1314]:
+            - cell "grow-clone-prob" [ref=e1315]
+            - cell "5.8749" [ref=e1317]
+            - cell "+1.5855" [ref=e1318]
+            - cell "4.1136" [ref=e1319]
+            - cell "+0.0773" [ref=e1320]
+            - cell "0" [ref=e1321]
+          - row [ref=e1322]:
+            - cell "grow-clone" [ref=e1323]
+            - cell "5.8749" [ref=e1325]
+            - cell "+1.5855" [ref=e1326]
+            - cell "4.0961" [ref=e1327]
+            - cell "+0.0598" [ref=e1328]
+            - cell "0" [ref=e1329]
+          - row [ref=e1330]:
+            - cell "grow-drop-prob" [ref=e1331]
+            - cell "6.2181" [ref=e1333]
+            - cell "+1.9287" [ref=e1334]
+            - cell "4.1280" [ref=e1335]
+            - cell "+0.0917" [ref=e1336]
+            - cell "0" [ref=e1337]
+          - row [ref=e1338]:
+            - cell "grow-drop" [ref=e1339]
+            - cell "6.2181" [ref=e1341]
+            - cell "+1.9287" [ref=e1342]
+            - cell "4.1462" [ref=e1343]
+            - cell "+0.1099" [ref=e1344]
+            - cell "0" [ref=e1345]
+          - row [ref=e1346]:
+            - cell "grow-noise" [ref=e1347]
+            - cell "5.7812" [ref=e1349]
+            - cell "+1.4917" [ref=e1350]
+            - cell "4.0899" [ref=e1351]
+            - cell "+0.0536" [ref=e1352]
+            - cell "0" [ref=e1353]
+    - generic [ref=e1355]:
+      - generic [ref=e1356]:
+        - generic [ref=e1357]: 04 · inside the experts · notebook 05
+        - heading [level=2] [ref=e1358]:
+          - text: What did they
+          - emphasis [ref=e1359]: learn
+          - text: "?"
+        - paragraph [ref=e1360]: The OLMoE analysis says experts learn kinds of tokens, not subjects (OLMoE). On held-out text the router's choice carries 4.5× more information about a token's class (punctuation, digit, capitalised word, word piece…) than about its document's topic. Neighbouring tokens reuse an expert far more often than chance, a handful of experts produce the extreme activations, and the routing that the model ends with is visible long before training ends.
+      - generic [ref=e1361]:
+        - generic [ref=e1362]:
+          - heading "Hover a token" [level=3] [ref=e1363]
+          - generic [ref=e1364]: Held-out FineWeb-Edu text. Each token's 8 experts in each of the 12 layers, lit on the right.
+          - generic [ref=e1365]: for Kamrul. It took eight out of his 11 hours of working to earn the money for the owner. Now Kamrul believes that his bad days are over and he can do something more for his children and family. Kamrul��s working hours are now more flexible. To work eight hours throughout the day is enough for him to take care of his family. Whenever he is on the road driving his cycle van, he keeps the faces of his children in his mind rather than the worry of paying the owner of the cycle van. You made this possible for him. Kamrul had a bitter childhood. After the death of his father, his mother was kicked out of the house by his stepbrothers. His father married twice, and Kamrul��s mother was the second wife. It is common in Bangladesh for stepmothers not to be well-accepted by their stepchildren. Kamrul��s mother had to struggle a lot to raise her children. She stayed in a different town from them and worked as a housemaid. She was unable to provide education for her children. Kamrul grew up to become an illiterate rickshaw puller. He couldn�
+        - generic [ref=e1366]:
+          - heading "“ It” → its 4 experts in each layer" [level=3] [ref=e1367]
+          - generic [ref=e1368]: 12 layers × 64 experts; brightness = router weight; colour = the dense slice the expert came from.
+        - generic [ref=e1370]:
+          - heading "Token type or subject?" [level=3] [ref=e1371]
+          - generic [ref=e1372]: I(label; expert) ÷ H(label) per layer.
+          - img "chart" [ref=e1374]:
+            - generic [ref=e1375]: "0"
+            - generic [ref=e1376]: "0.1"
+            - generic [ref=e1377]: "0.2"
+            - generic [ref=e1378]: "0.3"
+            - generic [ref=e1379]: "0.4"
+            - generic [ref=e1380]: L2
+            - generic [ref=e1381]: L4
+            - generic [ref=e1382]: L6
+            - generic [ref=e1383]: L8
+            - generic [ref=e1384]: L10
+            - generic [ref=e1385]: L12
+        - generic [ref=e1414]:
+          - 'heading "Pruning: which experts can go?" [level=3] [ref=e1415]'
+          - generic [ref=e1416]: Loss increase as experts are removed from every layer.
+          - img "chart" [ref=e1418]:
+            - generic [ref=e1419]: "0"
+            - generic [ref=e1420]: "0.05"
+            - generic [ref=e1421]: "0.1"
+            - generic [ref=e1422]: "0.15"
+            - generic [ref=e1423]: 0%
+            - generic [ref=e1424]: 20%
+            - generic [ref=e1425]: 40%
+            - generic [ref=e1426]: 60%
+            - generic [ref=e1427]: 80%
+        - generic [ref=e1450]:
+          - heading "Where does the MoE win?" [level=3] [ref=e1451]
+          - generic [ref=e1452]: Per-token loss of the MoE minus the dense control, by the class of the predicted token.
+          - img [ref=e1454]:
+            - generic [ref=e1455]: "-0.01"
+            - generic [ref=e1456]: "0"
+            - generic [ref=e1457]: "0.01"
+            - generic [ref=e1458]: "0.02"
+            - generic [ref=e1459]: punctuation
+            - generic [ref=e1461]: "+0.004"
+            - generic [ref=e1462]: digit
+            - generic [ref=e1464]: −0.009
+            - generic [ref=e1465]: newline
+            - generic [ref=e1467]: −0.019
+            - generic [ref=e1468]: function word
+            - generic [ref=e1470]: −0.001
+            - generic [ref=e1471]: Capitalised
+            - generic [ref=e1473]: "+0.005"
+            - generic [ref=e1474]: word start
+            - generic [ref=e1475]: "+0.024"
+            - generic [ref=e1476]: word piece
+            - generic [ref=e1477]: −0.004
+            - generic [ref=e1478]: other
+            - generic [ref=e1479]: −0.012
+        - generic [ref=e1480]:
+          - heading "Routing settles early" [level=3] [ref=e1481]
+          - generic [ref=e1482]: Agreement with the final routing (0 = chance), against the share of the run.
+          - img "chart" [ref=e1484]:
+            - generic [ref=e1485]: "0"
+            - generic [ref=e1486]: "0.2"
+            - generic [ref=e1487]: "0.4"
+            - generic [ref=e1488]: "0.6"
+            - generic [ref=e1489]: "0.8"
+            - generic [ref=e1490]: "1"
+            - generic [ref=e1491]: 0.5%
+            - generic [ref=e1492]: 1%
+            - generic [ref=e1493]: 2%
+            - generic [ref=e1494]: 5%
+            - generic [ref=e1495]: 10%
+            - generic [ref=e1496]: 20%
+            - generic [ref=e1497]: 50%
+            - generic [ref=e1498]: 100%
+            - generic [ref=e1499]: "OLMoE: 60% after 1%"
+    - generic [ref=e1678]:
+      - generic [ref=e1679]:
+        - generic [ref=e1680]: 05 · placing the experts
+        - heading [level=2] [ref=e1681]:
+          - text: Eight GPUs,
+          - emphasis [ref=e1682]: real
+          - text: routing
+        - paragraph [ref=e1683]: Qwen3-30B-A3B puts 128 experts on 8 GPUs. Here the 64-expert model's real routing is placed on 8 virtual GPUs, 8 experts each. Only 12.6% of the (token, expert) copies stay on their home GPU, and with experts placed in order the busiest GPU gets 1.22× the average load. Placing the experts by measured load (EPLB-style) brings that to 1.049×.
+      - generic [ref=e1685]:
+        - generic [ref=e1686]:
+          - generic [ref=e1687]:
+            - heading "Dispatch and combine" [level=3] [ref=e1688]
+            - generic [ref=e1689]: Each dot is one copy of a token. It leaves its home GPU for the GPU that holds the expert it chose, and returns.
+          - generic [ref=e1690]:
+            - button "experts in order" [pressed] [ref=e1691] [cursor=pointer]
+            - button "placed by load" [ref=e1692] [cursor=pointer]
+        - generic [ref=e1695]:
+          - generic [ref=e1696]: experts 0–7 on GPU 0, 8–15 on GPU 1, …
+          - generic [ref=e1697]: "tokens per GPU, layer 7: MaxVio 0.06"
+          - generic [ref=e1698]: mean over layers 0.22
+          - generic [ref=e1699]: stay home 12.6%
+    - generic [ref=e1701]:
+      - generic [ref=e1702]:
+        - generic [ref=e1703]: 06 · published claims, checked
+        - heading [level=2] [ref=e1704]:
+          - text: What held, and what
+          - emphasis [ref=e1705]: moved
+      - table [ref=e1707]:
+        - rowgroup [ref=e1708]:
+          - row [ref=e1709]:
+            - columnheader "source" [ref=e1710]
+            - columnheader "the literature says" [ref=e1711]
+            - columnheader "what I measured" [ref=e1712]
+            - columnheader [ref=e1713]
+        - rowgroup [ref=e1714]:
+          - row [ref=e1715]:
+            - cell "Sparse Upcycling" [ref=e1716]
+            - cell "Upcycling keeps what the dense model learned, and the MoE continues to train." [ref=e1717]
+            - cell "Every conversion trained on from the seam; the dense loss of 4.4555 fell to 4.140–4.036 by 100M." [ref=e1718]
+            - cell "holds" [ref=e1719]
+          - row [ref=e1721]:
+            - cell "Skywork-MoE" [ref=e1722]
+            - cell "Upcycling pays only below about 2× the dense budget; past it, train from scratch (Skywork)." [ref=e1723]
+            - cell "At exactly 2×, upcycled ties dense (+0.006) while from-scratch MoE beats dense (−0.027)." [ref=e1724]
+            - cell "holds" [ref=e1725]
+          - row [ref=e1727]:
+            - cell "Switch · GLaM" [ref=e1728]
+            - cell "An MoE reaches the quality of a larger dense model for the compute of a small one." [ref=e1729]
+            - 'cell "From scratch: MoE 4.0022 at 1× active compute; dense 4.0288 at 1×; dense 8× wide 3.9686 at 3.4×. The MoE recovers 44% of the gap." [ref=e1730]'
+            - cell "depends" [ref=e1731]
+          - row [ref=e1733]:
+            - cell "DeepSeek-V3" [ref=e1734]
+            - cell "The routed scaling factor restores the size of the layer output." [ref=e1735]
+            - cell "Without it the exact slice conversion jumps from 4.46 to 8.50 at step 0; with it, Δ = +0.0000." [ref=e1736]
+            - cell "holds" [ref=e1737]
+          - row [ref=e1739]:
+            - cell "Shazeer 2017 · Switch" [ref=e1740]
+            - cell "A router left alone favours a few experts, and the rest stop learning." [ref=e1741]
+            - 'cell "No balancing: 246 of 768 experts dead, MaxVio 6.19, and the dead count still rising at 30M." [ref=e1742]'
+            - cell "holds" [ref=e1743]
+          - row [ref=e1745]:
+            - cell "Switch Transformer" [ref=e1746]
+            - cell "A small α lets the load collapse, a large α makes the model worse." [ref=e1747]
+            - 'cell "α = 0.001: MaxVio 0.92, val 4.6393 (second seed 4.7265); α = 0.01: 4.7074; α = 0.1: 4.7187. Inside the seed spread." [ref=e1748]'
+            - cell "depends" [ref=e1749]
+          - row [ref=e1751]:
+            - cell "ST-MoE" [ref=e1752]
+            - cell "The router z-loss keeps the router stable." [ref=e1753]
+            - cell "On a sigmoid router with the bias method it squashed the logits (z 17.42 → 0.18) and cost +0.286." [ref=e1754]
+            - cell "did not hold" [ref=e1755]
+          - row [ref=e1757]:
+            - cell "DeepSeek-V3" [ref=e1758]
+            - cell "The bias method balances without touching the language-loss gradient." [ref=e1759]
+            - 'cell "Bias γ = 1e-3: 4.6067, 2 dead; at γ = 1e-2 it over-steers: 4.7899." [ref=e1760]'
+            - cell "holds" [ref=e1761]
+          - row [ref=e1763]:
+            - cell "Qwen global-batch balancing" [ref=e1764]
+            - cell "Balancing over small groups blocks specialisation." [ref=e1765]
+            - cell "Per-sequence Switch loss 4.7959 vs whole batch 4.7074 (+0.089); every sequence is forced to spread over more experts." [ref=e1766]
+            - cell "holds" [ref=e1767]
+          - row [ref=e1769]:
+            - cell "MegaBlocks" [ref=e1770]
+            - cell "Dropping tokens costs quality." [ref=e1771]
+            - cell "Capacity 1.0 dropped 4.6% of assignments at the end and ended −0.033 against dropless; 1.25 dropped 0.3% (−0.052). Fixed shapes ran 1.36× faster." [ref=e1772]
+            - cell "did not hold" [ref=e1773]
+          - row [ref=e1775]:
+            - cell "Switch Transformer" [ref=e1776]
+            - cell "Switch diverged with a bf16 router; fp32 fixed it." [ref=e1777]
+            - cell "At this scale the bf16 router did not diverge (4.6248 vs 4.6569 in fp32)." [ref=e1778]
+            - cell "depends" [ref=e1779]
+          - row [ref=e1781]:
+            - cell "Growth literature" [ref=e1782]
+            - cell "Clones must be protected until the router can tell them apart (probabilistic selection)." [ref=e1783]
+            - cell "Clone + probabilistic 4.1136 vs hard 4.0961; without balancing 4.0600 vs 4.0451." [ref=e1784]
+            - cell "depends" [ref=e1785]
+          - row [ref=e1787]:
+            - cell "OLMoE" [ref=e1788]
+            - cell "Experts specialise by kind of token, not by subject." [ref=e1789]
+            - cell "Mutual information with the token class is 4.5× that with the document topic, averaged over layers." [ref=e1790]
+            - cell "holds" [ref=e1791]
+      - generic [ref=e1793]:
+        - heading "What one step costs" [level=3] [ref=e1795]
+        - generic [ref=e1796]:
+          - heading "What it all cost" [level=3] [ref=e1797]
+          - generic [ref=e1798]: Every training run, H100 on Modal.
+          - generic [ref=e1800]:
+            - generic [ref=e1801]: $37.89for 102 runs
+            - generic [ref=e1802]: "9.9 GPU-hours. The most expensive: up-slice ($0.86), moe-scratch ($0.82), up-shared-s1 ($0.81)."
+    - generic [ref=e1804]:
+      - generic [ref=e1805]:
+        - generic [ref=e1806]: 07 · technique guide
+        - heading [level=2] [ref=e1807]:
+          - text: How each technique
+          - emphasis [ref=e1808]: works
+        - paragraph [ref=e1809]:
+          - text: One short explanation and one moving diagram per technique and study. The status chip says whether it is queued, in review or has results; the full page for each lives in
+          - link "docs/learn" [ref=e1810] [cursor=pointer]:
+            - /url: https://github.com/sourav-dhar/moe-lab/tree/main/docs/learn
+          - text: . A difference in loss counts only when |Δval| > 0.09 with both seeds agreeing; anything smaller is reported as inconclusive.
+      - group "Technique group" [ref=e1811]:
+        - button "Primers" [pressed] [ref=e1812] [cursor=pointer]
+        - button "Routing and balancing" [ref=e1813] [cursor=pointer]
+        - button "Depth and training" [ref=e1814] [cursor=pointer]
+        - button "Experts and structure" [ref=e1815] [cursor=pointer]
+        - button "Systems and serving" [ref=e1816] [cursor=pointer]
+      - generic [ref=e1817]:
+        - article [ref=e1818]:
+          - generic [ref=e1819]:
+            - generic [ref=e1820]: primer
+            - heading "What is an MoE layer?" [level=3] [ref=e1822]
+            - paragraph [ref=e1823]: "A transformer block has two halves: attention, which mixes information between tokens, and a feed-forward network (FFN), which transforms each token on its own. In a dense model the FFN is one big block of weights that every token uses. A mixture-of-experts (MoE) layer replaces that one block by many smaller FFNs, called experts, plus a small router that looks at each token and picks only a few experts for it. The model therefore holds many more weights (more capacity) than any single token ever touches (the active weights), so total parameters can grow without the per-token compute growing with them."
+            - generic [ref=e1824]: "y = shared(x) + γ · Σ_{i∈TopK} wᵢ · Eᵢ(x)"
+            - 'link "Read the full page: worked example, failure modes, how we test it ↗" [ref=e1825] [cursor=pointer]':
+              - /url: https://github.com/sourav-dhar/moe-lab/blob/main/docs/learn/00-what-is-an-moe-layer.md
+          - figure "Animated schematic." [ref=e1826]:
+            - img "Three tokens pass through a router, and each is sent to two of six experts" [ref=e1827]:
+              - generic [ref=e1829]: router
+              - generic [ref=e1831]: E0
+              - generic [ref=e1833]: E1
+              - generic [ref=e1835]: E2
+              - generic [ref=e1837]: E3
+              - generic [ref=e1839]: E4
+              - generic [ref=e1841]: E5
+              - generic [ref=e1843]: tok 1
+              - generic [ref=e1850]: tok 2
+              - generic [ref=e1856]: tok 3
+        - article [ref=e1863]:
+          - generic [ref=e1864]:
+            - generic [ref=e1865]:
+              - generic [ref=e1866]: primer
+              - link "#21" [ref=e1867] [cursor=pointer]:
+                - /url: https://github.com/sourav-dhar/moe-lab/issues/21
+            - 'heading "Router scoring: softmax vs sigmoid" [level=3] [ref=e1868]'
+            - paragraph [ref=e1869]: "The router turns each token into one number per expert (a logit) and then has to decide how strongly each expert \"wants\" the token. Softmax makes the experts compete: scores sum to one, so raising one lowers the others. Sigmoid scores each expert independently between 0 and 1, so several experts can all be confident at once. The choice matters because the scores become the mixing weights, and because the balancing method you can use depends on it: the aux-loss-free bias method of DeepSeek-V3 is built for sigmoid scores."
+            - generic [ref=e1870]: softmax sᵢ = e^ℓᵢ / Σⱼ e^ℓⱼ; sigmoid sᵢ = 1 / (1 + e^−ℓᵢ)
+            - 'link "Read the full page: worked example, failure modes, how we test it ↗" [ref=e1871] [cursor=pointer]':
+              - /url: https://github.com/sourav-dhar/moe-lab/blob/main/docs/learn/01-router-scoring.md
+          - figure "Animated schematic." [ref=e1872]:
+            - img "Softmax scores sum to one; sigmoid scores are independent" [ref=e1873]:
+              - generic [ref=e1874]: "0"
+              - generic [ref=e1875]: "1"
+              - generic [ref=e1876]: "2"
+              - generic [ref=e1877]: "3"
+              - generic [ref=e1878]: "0"
+              - generic [ref=e1879]: "1"
+              - generic [ref=e1880]: "2"
+              - generic [ref=e1881]: "3"
+              - generic [ref=e1882]: softmax (sum = 1)
+              - generic [ref=e1883]: sigmoid (independent)
+        - article [ref=e1885]:
+          - generic [ref=e1886]:
+            - generic [ref=e1887]:
+              - generic [ref=e1888]: primer
+              - link "#20" [ref=e1889] [cursor=pointer]:
+                - /url: https://github.com/sourav-dhar/moe-lab/issues/20
+            - 'heading "Load balancing: aux loss vs bias" [level=3] [ref=e1890]'
+            - paragraph [ref=e1891]: "A router trained alone drifts toward a few favourite experts: they get more tokens, so they learn faster, so the router likes them more. The rest starve (\"dead experts\") and the model wastes the capacity it paid for. There are two standard cures. An auxiliary loss adds a penalty to the training loss whenever load is uneven. The bias method (also called auxiliary-loss-free) leaves the loss alone and, after every step, nudges a per-expert bias up for under-used experts and down for over-used ones."
+            - generic [ref=e1892]: L_aux = α·E·Σᵢ fᵢPᵢ; bᵢ ← bᵢ + u·sign(mean T − Tᵢ)
+            - 'link "Read the full page: worked example, failure modes, how we test it ↗" [ref=e1893] [cursor=pointer]':
+              - /url: https://github.com/sourav-dhar/moe-lab/blob/main/docs/learn/02-load-balancing.md
+          - figure "Animated schematic." [ref=e1894]:
+            - img "Expert loads move toward the mean as the bias is updated after each step" [ref=e1895]:
+              - generic [ref=e1897]: E0
+              - generic [ref=e1899]: E1
+              - generic [ref=e1901]: E2
+              - generic [ref=e1903]: E3
+              - generic [ref=e1904]: mean
+              - generic [ref=e1905]: load per expert, step by step
+        - article [ref=e1907]:
+          - generic [ref=e1908]:
+            - generic [ref=e1909]: primer
+            - heading "Upcycling and growth" [level=3] [ref=e1911]
+            - paragraph [ref=e1912]: Training an MoE from scratch is expensive, but you may already own a trained dense model. Upcycling converts that checkpoint into an MoE by turning its FFN into experts (copies or slices of the original weights), so the new model starts exactly where the dense one stopped and keeps training. Growth does the same step again inside an MoE, for example turning 16 experts into 64 by cloning.
+            - generic [ref=e1913]: "slice: dense(x) = Σₛ yₛ; with weights 1/S and γ = S the MoE equals the dense output"
+            - 'link "Read the full page: worked example, failure modes, how we test it ↗" [ref=e1914] [cursor=pointer]':
+              - /url: https://github.com/sourav-dhar/moe-lab/blob/main/docs/learn/03-upcycling-and-growth.md
+          - figure "Animated schematic." [ref=e1915]:
+            - img "A dense FFN is cut into slices and each slice becomes one expert" [ref=e1916]:
+              - generic [ref=e1919]: expert
+              - generic [ref=e1922]: expert
+              - generic [ref=e1925]: expert
+              - generic [ref=e1928]: expert
+              - generic [ref=e1933]: dense FFN
+              - generic [ref=e1934]: experts
+    - generic [ref=e1937]:
+      - generic [ref=e1938]:
+        - generic [ref=e1939]: 08 · Part II · phase-2 studies
+        - heading [level=2] [ref=e1940]:
+          - text: What the
+          - emphasis [ref=e1941]: phase-2
+          - text: studies found
+        - paragraph [ref=e1942]:
+          - text: "After the original study came six training studies, a real expert-parallel benchmark on 8 GPUs, and placement and serving studies on trained checkpoints. Every verdict follows one rule: a loss difference counts if |Δval| > 0.09 and both seeds agree in sign, a mechanism metric counts if it changes at least 2× on both seeds. The numbers on this page are read from"
+          - code [ref=e1943]: phase2.js
+          - text: ", exported from the results files by"
+          - code [ref=e1944]: tools/export_phase2.py
+          - text: . For how each technique works, see the
+          - link "technique guide" [ref=e1945] [cursor=pointer]:
+            - /url: "#guide"
+          - text: above; the written results are in
+          - link "Part II of the README" [ref=e1946] [cursor=pointer]:
+            - /url: https://github.com/sourav-dhar/moe-lab#part-ii--phase-2-studies
+          - text: .
+      - generic [ref=e1947]:
+        - 'table "Scoreboard: every phase-2 question under one pass rule. A loss difference counts if |dval| > 0.09 and both seeds agree in sign; a mechanism metric counts if it changes at least 2x on both seeds." [ref=e1949]':
+          - caption [ref=e1950]: "Scoreboard: every phase-2 question under one pass rule. A loss difference counts if |dval| > 0.09 and both seeds agree in sign; a mechanism metric counts if it changes at least 2x on both seeds."
+          - rowgroup [ref=e1951]:
+            - row [ref=e1952]:
+              - columnheader "question" [ref=e1953]
+              - columnheader "issue" [ref=e1954]
+              - columnheader "verdict" [ref=e1955]
+              - columnheader "headline" [ref=e1956]
+          - rowgroup [ref=e1957]:
+            - row [ref=e1958]:
+              - cell "Does balancing over the last W batches beat per-batch balancing?" [ref=e1959]
+              - cell "#8" [ref=e1960]
+              - cell "inconclusive" [ref=e1961]
+              - cell "dval W=8 +0.027 / -0.045; W=64 +0.007 / -0.039" [ref=e1963]
+            - row [ref=e1964]:
+              - 'cell "Limit each token to 4 of 8 expert groups: is the loss cost small?" [ref=e1965]'
+              - cell "#9" [ref=e1966]
+              - cell "inconclusive" [ref=e1967]
+              - cell "dval +0.096 / +0.057; GPUs per token 3.97 vs 5.40" [ref=e1969]
+            - row [ref=e1970]:
+              - 'cell "Limit each token to 2 of 8 expert groups: is the loss cost small?" [ref=e1971]'
+              - cell "#9" [ref=e1972]
+              - cell "loses" [ref=e1973]
+              - cell "dval +0.236 / +0.219; GPUs per token 2.00 vs 5.40" [ref=e1975]
+            - row [ref=e1976]:
+              - 'cell "Limit each token to 1 of 8 expert groups: is the loss cost small?" [ref=e1977]'
+              - cell "#9" [ref=e1978]
+              - cell "loses" [ref=e1979]
+              - cell "dval +0.415 / +0.384; GPUs per token 1.00 vs 5.40" [ref=e1981]
+            - row [ref=e1982]:
+              - cell "Does a fixed hash of the token id match a learned router?" [ref=e1983]
+              - cell "#10" [ref=e1984]
+              - cell "inconclusive" [ref=e1985]
+              - cell "dval +0.070 / +0.045; 2.8x / 2.4x tok/s" [ref=e1987]
+            - row [ref=e1988]:
+              - cell "Is top-1 with 8 big experts as good as top-8 of 64 small ones?" [ref=e1989]
+              - cell "#17" [ref=e1990]
+              - cell "loses" [ref=e1991]
+              - cell "dval +0.387 / +0.304" [ref=e1993]
+            - row [ref=e1994]:
+              - cell "Does cutting the same width into 16 to 256 experts change loss?" [ref=e1995]
+              - cell "#17" [ref=e1996]
+              - cell "inconclusive" [ref=e1997]
+              - cell "all four within seed noise of 64 x 128" [ref=e1999]
+            - row [ref=e2000]:
+              - cell "Does one always-on shared expert help?" [ref=e2001]
+              - cell "#18" [ref=e2002]
+              - cell "inconclusive" [ref=e2003]
+              - cell "dval -0.024 / -0.089 (scale 1), -0.055 / -0.105 (2.5)" [ref=e2005]
+            - row [ref=e2006]:
+              - cell "Should the first layers be dense?" [ref=e2007]
+              - cell "#19" [ref=e2008]
+              - cell "inconclusive" [ref=e2009]
+              - cell "dval -0.078 / -0.129 (first layer dense)" [ref=e2011]
+            - row [ref=e2012]:
+              - 'cell "Lagged (causal) quantile balancer against sign-bias: is the loss difference counted? (MaxVio is the mechanism)" [ref=e2013]'
+              - cell "#20" [ref=e2014]
+              - cell "inconclusive" [ref=e2015]
+              - cell "Δval +0.040 / +0.032; MaxVio 0.128 / 0.151 vs 1.215 / 1.707 (9.5× / 11.3× lower)" [ref=e2017]
+            - row [ref=e2018]:
+              - 'cell "Lagged (causal) quantile balancer against softmax + aux loss: is the loss difference counted? (MaxVio is the mechanism)" [ref=e2019]'
+              - cell "#20" [ref=e2020]
+              - cell "inconclusive" [ref=e2021]
+              - cell "Δval +0.008 / -0.097; MaxVio 0.128 / 0.151 vs 0.947 / 0.790 (7.4× / 5.2× lower)" [ref=e2023]
+            - row [ref=e2024]:
+              - 'cell "Same-batch quantile ORACLE (non-causal ceiling) against sign-bias: is the loss difference counted?" [ref=e2025]'
+              - cell "#20" [ref=e2026]
+              - cell "inconclusive" [ref=e2027]
+              - cell "Δval +0.004 / -0.011; MaxVio 0.009 / 0.006 vs 1.215 / 1.707 (136.4× / 278.7× lower)" [ref=e2029]
+            - row [ref=e2030]:
+              - cell "Does Muon (peak lr 2e-3) beat AdamW (peak lr 2e-3) on loss, same data and schedule?" [ref=e2031]
+              - cell "#22" [ref=e2032]
+              - cell "wins" [ref=e2033]
+              - cell "Δval -0.310 / -0.337; MaxVio 1.70× / 1.64× the AdamW value (higher, not a 2× change on both seeds)" [ref=e2035]
+            - row [ref=e2036]:
+              - cell "Does Muon (peak lr 1e-3) beat AdamW (peak lr 2e-3) on loss, same data and schedule?" [ref=e2037]
+              - cell "#22" [ref=e2038]
+              - cell "wins" [ref=e2039]
+              - cell "Δval -0.173 / -0.208; MaxVio 1.78× / 2.21× the AdamW value (higher, not a 2× change on both seeds)" [ref=e2041]
+            - row [ref=e2042]:
+              - cell "Does expert parallelism speed up a model that fits on one GPU?" [ref=e2043]
+              - cell "#24" [ref=e2044]
+              - cell "loses" [ref=e2045]
+              - 'cell "EP=8 vs EP=1 tok/s/GPU: -33% (small shape), +4% (large shape)" [ref=e2047]'
+            - row [ref=e2048]:
+              - cell "Does balanced routing make the EP step faster than a collapsed router?" [ref=e2049]
+              - cell "#25" [ref=e2050]
+              - cell "wins" [ref=e2051]
+              - cell "collapsed step 1.63x / 1.94x the balanced step at EP=8" [ref=e2053]
+            - row [ref=e2054]:
+              - cell "Does overlapping all-to-all with compute (2 micro-batches) cut step time?" [ref=e2055]
+              - cell "#25" [ref=e2056]
+              - cell "loses" [ref=e2057]
+              - cell "slower in 12 of 12 paired v2 runs" [ref=e2059]
+            - row [ref=e2060]:
+              - cell "Greedy (EPLB-style) placement vs in-order, same-domain traffic?" [ref=e2061]
+              - cell "#26" [ref=e2062]
+              - cell "wins" [ref=e2063]
+              - cell "excess imbalance cut 2.5x to 5.7x" [ref=e2065]
+            - row [ref=e2066]:
+              - cell "Does the greedy placement still hold under a domain shift?" [ref=e2067]
+              - cell "#26" [ref=e2068]
+              - cell "inconclusive" [ref=e2069]
+              - cell "cut only 1.00x to 1.96x" [ref=e2071]
+            - row [ref=e2072]:
+              - cell "Do replicas of the hottest experts cut imbalance a further 2×?" [ref=e2073]
+              - cell "#26" [ref=e2074]
+              - cell "inconclusive" [ref=e2075]
+              - cell "extra cut 1.18x to 1.94x (same domain)" [ref=e2077]
+            - row [ref=e2078]:
+              - cell "Serve k'=6 of 8 experts without a counted loss?" [ref=e2079]
+              - cell "#27" [ref=e2080]
+              - cell "inconclusive" [ref=e2081]
+              - cell "cost +0.008 to +0.028, below 0.09" [ref=e2083]
+            - row [ref=e2084]:
+              - cell "Serve k'=2 of 8 experts without a counted loss?" [ref=e2085]
+              - cell "#27" [ref=e2086]
+              - cell "loses" [ref=e2087]
+              - cell "cost +0.18 to +0.72 on every checkpoint" [ref=e2089]
+            - row [ref=e2090]:
+              - cell "Do 4-bit experts cost counted loss?" [ref=e2091]
+              - cell "#27" [ref=e2092]
+              - cell "inconclusive" [ref=e2093]
+              - cell "int4 / MXFP4 cost +0.0007 to +0.0054; int8 at most 0.0000" [ref=e2095]
+            - row [ref=e2096]:
+              - cell "Do routing flips (bf16 router, batch size) change loss?" [ref=e2097]
+              - cell "#27" [ref=e2098]
+              - cell "inconclusive" [ref=e2099]
+              - cell "3.4% to 9.1% of tokens flip; loss moves at most 0.00019" [ref=e2101]
+            - row [ref=e2102]:
+              - cell "Is the padded-bmm dispatch faster than the per-expert loop?" [ref=e2103]
+              - cell "#28" [ref=e2104]
+              - cell "wins" [ref=e2105]
+              - 'cell "balanced routing: 1.4× / 3.5× / 10.2× faster at 16 / 64 / 256 experts; collapsed routing leaves bmm at loop speed; one H100" [ref=e2107]'
+            - row [ref=e2108]:
+              - cell "Is grouped-GEMM (gmm) faster than padded bmm?" [ref=e2109]
+              - cell "#28" [ref=e2110]
+              - cell "wins" [ref=e2111]
+              - cell "1.28× to 1.57× faster wherever it ran; hung on collapsed routing at 64 and 256 experts" [ref=e2113]
+            - row [ref=e2114]:
+              - cell "Does a capacity factor make the layer cheaper without dropping tokens?" [ref=e2115]
+              - cell "#28" [ref=e2116]
+              - cell "loses" [ref=e2117]
+              - cell "63 cells with no drop change step time by -0.9% to +7.3% (median +2.9%); 31 of 37 cells that drop tokens are faster" [ref=e2119]
+            - row [ref=e2120]:
+              - cell "Does activation recompute in the MoE layer save memory at a small step cost?" [ref=e2121]
+              - cell "#28" [ref=e2122]
+              - cell "loses" [ref=e2123]
+              - cell "step time +14% to +37%; peak memory -21% to +25% (raised in 2 of 25 cells)" [ref=e2125]
+            - row [ref=e2126]:
+              - 'cell "OLMoE-1B-7B: does greedy placement cut the 8-GPU imbalance excess 2×, on held-out text?" [ref=e2127]'
+              - cell "#30" [ref=e2128]
+              - cell "wins" [ref=e2129]
+              - cell "max/mean GPU load 1.177 in order → 1.042 greedy; excess cut 4.24×" [ref=e2131]
+            - row [ref=e2132]:
+              - 'cell "OLMoE-1B-7B: does REAP-style expert pruning beat random pruning?" [ref=e2133]'
+              - cell "#30" [ref=e2134]
+              - cell "wins" [ref=e2135]
+              - 'cell "12.5%: Δ 0.1039, 25%: Δ 0.2905, 50%: Δ 1.0929 against random means 0.1899, 0.4495, 1.6514" [ref=e2137]'
+            - row [ref=e2138]:
+              - 'cell "OLMoE-1B-7B: does frequency pruning of 12.5% of experts beat random pruning?" [ref=e2139]'
+              - cell "#30" [ref=e2140]
+              - cell "wins" [ref=e2141]
+              - cell "Δ 0.1529 against random 0.1899; a narrow win (2.1× the random spread, under 3×)" [ref=e2143]
+            - row [ref=e2144]:
+              - 'cell "OLMoE-1B-7B: does frequency pruning of 25% or 50% of experts beat random pruning?" [ref=e2145]'
+              - cell "#30" [ref=e2146]
+              - cell "loses" [ref=e2147]
+              - 'cell "25%: Δ 0.5391 against random 0.4495; 50%: Δ 2.5212 against random 1.6514" [ref=e2149]'
+            - row [ref=e2150]:
+              - 'cell "Qwen4-35B-A3B (FP8): does greedy placement cut the 8-GPU imbalance excess 2×, on held-out text?" [ref=e2151]'
+              - cell "#30" [ref=e2152]
+              - cell "wins" [ref=e2153]
+              - cell "max/mean GPU load 1.340 in order → 1.056 greedy; excess cut 6.12×" [ref=e2155]
+            - row [ref=e2156]:
+              - 'cell "Qwen4-35B-A3B (FP8): does REAP-style expert pruning beat random pruning?" [ref=e2157]'
+              - cell "#30" [ref=e2158]
+              - cell "wins" [ref=e2159]
+              - 'cell "25%: Δ 0.0431 against random mean 0.1941 (3 seeds)" [ref=e2161]'
+            - row [ref=e2162]:
+              - 'cell "Qwen4-35B-A3B (FP8): does frequency expert pruning beat random pruning?" [ref=e2163]'
+              - cell "#30" [ref=e2164]
+              - cell "wins" [ref=e2165]
+              - 'cell "25%: Δ 0.0061 against random mean 0.1941 (3 seeds)" [ref=e2167]'
+        - 'heading "Training studies: loss against the baseline" [level=3] [ref=e2168]'
+        - generic [ref=e2169]:
+          - heading "Δ validation loss, both seeds" [level=4] [ref=e2170]
+          - generic [ref=e2171]:
+            - text: "Each row is one arm, 30M tokens, 64 experts unless stated. Circle = seed 0, diamond = seed 1. Dots inside the shaded band are not counted. Training GPU: H100 80GB; the 128- and 256-expert arms and"
+            - code [ref=e2172]: df-alt
+            - text: seed 1 ran on an H200 (loss is unaffected).
+          - img "Change in validation loss against the baseline for every phase-2 arm, two seeds each, with the plus and minus 0.09 band" [ref=e2174]:
+            - generic [ref=e2176]: "|Δval| ≤ 0.09: not counted"
+            - generic [ref=e2177]: −0.2
+            - generic [ref=e2178]: −0.1
+            - generic [ref=e2179]: "0.0"
+            - generic [ref=e2180]: "+0.1"
+            - generic [ref=e2181]: "+0.2"
+            - generic [ref=e2182]: "+0.3"
+            - generic [ref=e2183]: "+0.4"
+            - generic [ref=e2184]: "+0.5"
+            - generic [ref=e2185]: Δ validation loss vs the baseline of the same seed (right = worse)
+            - generic [ref=e2186]: Global-batch (#8), vs W=1
+            - generic [ref=e2187]: W=8
+            - 'generic "W=8, seed 0: Δval +0.027" [ref=e2188]'
+            - 'generic "W=8, seed 1: Δval −0.045" [ref=e2189]'
+            - generic [ref=e2190]: W=64
+            - 'generic "W=64, seed 0: Δval +0.007" [ref=e2191]'
+            - 'generic "W=64, seed 1: Δval −0.039" [ref=e2192]'
+            - generic [ref=e2193]: Group-limited (#9), vs unlimited
+            - generic [ref=e2194]: m=4 of 8 groups
+            - 'generic "m=4 of 8 groups, seed 0: Δval +0.096" [ref=e2195]'
+            - 'generic "m=4 of 8 groups, seed 1: Δval +0.057" [ref=e2196]'
+            - generic [ref=e2197]: m=2 of 8 groups
+            - 'generic "m=2 of 8 groups, seed 0: Δval +0.236" [ref=e2198]'
+            - 'generic "m=2 of 8 groups, seed 1: Δval +0.219" [ref=e2199]'
+            - generic [ref=e2200]: loses
+            - generic [ref=e2201]: m=1 of 8 groups
+            - 'generic "m=1 of 8 groups, seed 0: Δval +0.415" [ref=e2202]'
+            - 'generic "m=1 of 8 groups, seed 1: Δval +0.384" [ref=e2203]'
+            - generic [ref=e2204]: loses
+            - generic [ref=e2205]: Hash routing (#10), vs learned
+            - generic [ref=e2206]: hash routing
+            - 'generic "hash routing, seed 0: Δval +0.070" [ref=e2207]'
+            - 'generic "hash routing, seed 1: Δval +0.045" [ref=e2208]'
+            - generic [ref=e2209]: Granularity (#17), vs 64 × 128
+            - generic [ref=e2210]: 8x1024 (top-1)
+            - 'generic "8x1024 (top-1), seed 0: Δval +0.387" [ref=e2211]'
+            - 'generic "8x1024 (top-1), seed 1: Δval +0.304" [ref=e2212]'
+            - generic [ref=e2213]: loses
+            - generic [ref=e2214]: 16x512
+            - 'generic "16x512, seed 0: Δval +0.052" [ref=e2215]'
+            - 'generic "16x512, seed 1: Δval −0.000" [ref=e2216]'
+            - generic [ref=e2217]: 32x256
+            - 'generic "32x256, seed 0: Δval −0.021" [ref=e2218]'
+            - 'generic "32x256, seed 1: Δval −0.015" [ref=e2219]'
+            - generic [ref=e2220]: 128x64
+            - 'generic "128x64, seed 0: Δval +0.028" [ref=e2221]'
+            - 'generic "128x64, seed 1: Δval +0.067" [ref=e2222]'
+            - generic [ref=e2223]: 256x32
+            - 'generic "256x32, seed 0: Δval +0.091" [ref=e2224]'
+            - 'generic "256x32, seed 1: Δval +0.022" [ref=e2225]'
+            - generic [ref=e2226]: Shared expert (#18)
+            - generic [ref=e2227]: shared, scale 1
+            - 'generic "shared, scale 1, seed 0: Δval −0.024" [ref=e2228]'
+            - 'generic "shared, scale 1, seed 1: Δval −0.089" [ref=e2229]'
+            - generic [ref=e2230]: shared, scale 2.5
+            - 'generic "shared, scale 2.5, seed 0: Δval −0.055" [ref=e2231]'
+            - 'generic "shared, scale 2.5, seed 1: Δval −0.105" [ref=e2232]'
+            - generic [ref=e2233]: Dense-first (#19)
+            - generic [ref=e2234]: first layer dense
+            - 'generic "first layer dense, seed 0: Δval −0.078" [ref=e2235]'
+            - 'generic "first layer dense, seed 1: Δval −0.129" [ref=e2236]'
+            - generic [ref=e2237]: first 3 dense
+            - 'generic "first 3 dense, seed 0: Δval −0.065" [ref=e2238]'
+            - 'generic "first 3 dense, seed 1: Δval −0.088" [ref=e2239]'
+            - generic [ref=e2240]: alternating dense / MoE
+            - 'generic "alternating dense / MoE, seed 0: Δval −0.051" [ref=e2241]'
+            - 'generic "alternating dense / MoE, seed 1: Δval −0.075" [ref=e2242]'
+            - generic [ref=e2243]:
+              - generic [ref=e2245]: seed 0
+              - generic [ref=e2247]: seed 1
+          - group [ref=e2248]:
+            - generic "Values as a table" [ref=e2249] [cursor=pointer]
+        - generic [ref=e2250]:
+          - generic [ref=e2251]:
+            - 'heading "Group-limited routing: GPUs per token" [level=4] [ref=e2252]'
+            - generic [ref=e2253]:
+              - text: Mean distinct GPUs a token goes to (8-GPU simulation, contiguous placement). Baseline from seed 1 (
+              - code [ref=e2254]: bal-bias
+              - text: seed 0 had no checkpoint when this analysis ran; not re-run).
+            - generic [ref=e2255]: GPUs per token
+            - img "GPUs per token by group limit" [ref=e2260]:
+              - generic [ref=e2261]: "0"
+              - generic [ref=e2262]: "2"
+              - generic [ref=e2263]: "4"
+              - generic [ref=e2264]: "6"
+              - generic [ref=e2265]: unlimited
+              - generic [ref=e2266]: m = 4
+              - generic [ref=e2267]: m = 2
+              - generic [ref=e2268]: m = 1
+              - 'generic "GPUs per token, unlimited: 5.401855" [ref=e2269]'
+              - generic [ref=e2270]: "5.40"
+              - 'generic "GPUs per token, m = 4: 3.973653" [ref=e2271]'
+              - generic [ref=e2272]: "3.97"
+              - 'generic "GPUs per token, m = 2: 1.999797" [ref=e2273]'
+              - generic [ref=e2274]: "2.00"
+              - 'generic "GPUs per token, m = 1: 1" [ref=e2275]'
+              - generic [ref=e2276]: "1.00"
+            - group [ref=e2277]:
+              - generic "Values as a table" [ref=e2278] [cursor=pointer]
+            - paragraph [ref=e2279]: "m=2 gives 2.7× fewer GPUs per token at +0.24 loss: a loss that counts."
+          - generic [ref=e2280]:
+            - 'heading "Group-limited routing: modelled all-to-all" [level=4] [ref=e2281]'
+            - generic [ref=e2282]:
+              - text: MiB per 1,024-token sequence from
+              - code [ref=e2283]: theory.all_to_all_bytes
+              - text: with k replaced by the measured GPUs per token. Modelled, not measured.
+            - generic [ref=e2284]: MiB per sequence
+            - img "Modelled all-to-all MiB by group limit" [ref=e2289]:
+              - generic [ref=e2290]: "0"
+              - generic [ref=e2291]: "50"
+              - generic [ref=e2292]: "100"
+              - generic [ref=e2293]: "150"
+              - generic [ref=e2294]: "200"
+              - generic [ref=e2295]: unlimited
+              - generic [ref=e2296]: m = 4
+              - generic [ref=e2297]: m = 2
+              - generic [ref=e2298]: m = 1
+              - 'generic "MiB per sequence, unlimited: 170.158447" [ref=e2299]'
+              - generic [ref=e2300]: "170"
+              - 'generic "MiB per sequence, m = 4: 125.170074" [ref=e2301]'
+              - generic [ref=e2302]: "125"
+              - 'generic "MiB per sequence, m = 2: 62.993591" [ref=e2303]'
+              - generic [ref=e2304]: "63"
+              - 'generic "MiB per sequence, m = 1: 31.5" [ref=e2305]'
+              - generic [ref=e2306]: "32"
+            - group [ref=e2307]:
+              - generic "Values as a table" [ref=e2308] [cursor=pointer]
+            - paragraph [ref=e2309]
+          - generic [ref=e2310]:
+            - heading "Hash routing against the learned router" [level=4] [ref=e2311]
+            - generic [ref=e2312]: Tokens per second, H100 80GB, both seeds. Hash is 2.4–2.8× faster but 0.045–0.070 worse in loss (not counted).
+            - generic [ref=e2313]:
+              - generic [ref=e2314]: seed 0
+              - generic [ref=e2317]: seed 1
+            - img "Tokens per second, hash vs learned routing" [ref=e2321]:
+              - generic [ref=e2322]: 0k
+              - generic [ref=e2323]: 50k
+              - generic [ref=e2324]: 100k
+              - generic [ref=e2325]: 150k
+              - generic [ref=e2326]: learned (bal-bias)
+              - generic [ref=e2327]: hash
+              - 'generic "seed 0, learned (bal-bias): 62,802 tok/s" [ref=e2328]'
+              - generic [ref=e2329]: 63k
+              - 'generic "seed 0, hash: 176,901 tok/s" [ref=e2330]'
+              - generic [ref=e2331]: 177k
+              - 'generic "seed 1, learned (bal-bias): 75,012 tok/s" [ref=e2332]'
+              - generic [ref=e2333]: 75k
+              - 'generic "seed 1, hash: 176,376 tok/s" [ref=e2334]'
+              - generic [ref=e2335]: 176k
+            - group [ref=e2336]:
+              - generic "Values as a table" [ref=e2337] [cursor=pointer]
+            - paragraph [ref=e2338]
+          - generic [ref=e2339]:
+            - 'heading "Global-batch balancing: transient imbalance" [level=4] [ref=e2340]'
+            - generic [ref=e2341]: Peak layer-averaged MaxVio between 3M and 27M tokens, by balancing window W. A longer window leaves the router unbalanced for longer; final loss does not move.
+            - generic [ref=e2342]:
+              - generic [ref=e2343]: seed 0
+              - generic [ref=e2346]: seed 1
+            - img "Peak MaxVio during training by balancing window" [ref=e2350]:
+              - generic [ref=e2351]: "0"
+              - generic [ref=e2352]: "1"
+              - generic [ref=e2353]: "2"
+              - generic [ref=e2354]: "3"
+              - generic [ref=e2355]: "4"
+              - generic [ref=e2356]: "5"
+              - generic [ref=e2357]: W = 1
+              - generic [ref=e2358]: W = 8
+              - generic [ref=e2359]: W = 64
+              - 'generic "seed 0, W = 1: 1.871412" [ref=e2360]'
+              - generic [ref=e2361]: "1.9"
+              - 'generic "seed 0, W = 8: 2.506549" [ref=e2362]'
+              - generic [ref=e2363]: "2.5"
+              - 'generic "seed 0, W = 64: 4.678123" [ref=e2364]'
+              - generic [ref=e2365]: "4.7"
+              - 'generic "seed 1, W = 1: 2.310221" [ref=e2366]'
+              - generic [ref=e2367]: "2.3"
+              - 'generic "seed 1, W = 8: 2.609515" [ref=e2368]'
+              - generic [ref=e2369]: "2.6"
+              - 'generic "seed 1, W = 64: 4.603958" [ref=e2370]'
+              - generic [ref=e2371]: "4.6"
+            - group [ref=e2372]:
+              - generic "Values as a table" [ref=e2373] [cursor=pointer]
+            - paragraph [ref=e2374]
+          - generic [ref=e2375]:
+            - 'heading "Global-batch balancing: in-sequence entropy" [level=4] [ref=e2376]'
+            - generic [ref=e2377]: Mean over layers of how evenly one sequence uses its experts (1 = uniform), by window W. Seed 0 and seed 1.
+            - generic [ref=e2378]:
+              - generic [ref=e2379]: seed 0
+              - generic [ref=e2382]: seed 1
+            - img "In-sequence expert entropy by balancing window" [ref=e2386]:
+              - generic [ref=e2387]: "0.950"
+              - generic [ref=e2388]: "0.955"
+              - generic [ref=e2389]: "0.960"
+              - generic [ref=e2390]: "0.965"
+              - generic [ref=e2391]: "0.970"
+              - generic [ref=e2392]: "0.975"
+              - generic [ref=e2393]: W = 1
+              - generic [ref=e2394]: W = 8
+              - generic [ref=e2395]: W = 64
+              - 'generic "seed 0, W = 1: 0.9648" [ref=e2397]'
+              - 'generic "seed 0, W = 8: 0.9678" [ref=e2398]'
+              - 'generic "seed 0, W = 64: 0.9589" [ref=e2399]'
+              - 'generic "seed 1, W = 1: 0.9685" [ref=e2401]'
+              - 'generic "seed 1, W = 8: 0.9651" [ref=e2402]'
+              - 'generic "seed 1, W = 64: 0.9586" [ref=e2403]'
+            - group [ref=e2404]:
+              - generic "Values as a table" [ref=e2405] [cursor=pointer]
+            - paragraph [ref=e2406]
+          - generic [ref=e2407]:
+            - 'heading "Granularity: throughput against expert count" [level=4] [ref=e2408]'
+            - generic [ref=e2409]: "Tokens per second, seeds 0 and 1. Hollow points ran on an H200 with activation recompute and a chunked LM head: not comparable with the H100 points."
+            - generic [ref=e2410]:
+              - generic [ref=e2411]: seed 0
+              - generic [ref=e2414]: seed 1
+            - img "Throughput against expert count" [ref=e2418]:
+              - generic [ref=e2419]: 0k
+              - generic [ref=e2420]: 50k
+              - generic [ref=e2421]: 100k
+              - generic [ref=e2422]: 150k
+              - generic [ref=e2423]: 200k
+              - generic [ref=e2424]: 250k
+              - generic [ref=e2425]: 8 × 1024
+              - generic [ref=e2426]: 16 × 512
+              - generic [ref=e2427]: 32 × 256
+              - generic [ref=e2428]: 64 × 128
+              - generic [ref=e2429]: 128 × 64
+              - generic [ref=e2430]: 256 × 32
+              - 'generic "seed 0, 8 × 1024: 245,197 tok/s" [ref=e2432]'
+              - 'generic "seed 0, 16 × 512: 165,667 tok/s" [ref=e2433]'
+              - 'generic "seed 0, 32 × 256: 143,733 tok/s" [ref=e2434]'
+              - 'generic "seed 0, 64 × 128: 103,028 tok/s" [ref=e2435]'
+              - 'generic "seed 0, 128 × 64: 71,760 tok/s" [ref=e2436]'
+              - 'generic "seed 0, 256 × 32: 43,675 tok/s" [ref=e2437]'
+              - 'generic "seed 1, 8 × 1024: 242,505 tok/s" [ref=e2439]'
+              - 'generic "seed 1, 16 × 512: 170,949 tok/s" [ref=e2440]'
+              - 'generic "seed 1, 32 × 256: 140,599 tok/s" [ref=e2441]'
+              - 'generic "seed 1, 64 × 128: 109,267 tok/s" [ref=e2442]'
+              - 'generic "seed 1, 128 × 64: 69,849 tok/s" [ref=e2443]'
+              - 'generic "seed 1, 256 × 32: 43,623 tok/s" [ref=e2444]'
+            - group [ref=e2445]:
+              - generic "Values as a table" [ref=e2446] [cursor=pointer]
+            - paragraph [ref=e2447]
+        - 'heading "Real expert parallelism: measured on 8 GPUs" [level=3] [ref=e2448]'
+        - paragraph [ref=e2449]: Measured on 8 × NVIDIA H200 (requested as H100; the node reports H200), one node, freshly initialised layers on random token ids, no trained checkpoint. Section 6's earlier numbers are simulated and stay as they were.
+        - generic [ref=e2450]:
+          - generic [ref=e2451]:
+            - heading "Step time, small shape (12 × 384 tokens per GPU)" [level=4] [ref=e2452]
+            - generic [ref=e2453]: Milliseconds per step, EP = 1, 2, 4, 8, balanced and collapsed routing. The all-to-all segments (orange and red in the legend, drawn with a dark outline) are the communication. Bars above 200 ms are clipped (↑).
+            - generic [ref=e2454]:
+              - generic [ref=e2455]: forward (compute)
+              - generic [ref=e2458]: all-to-all forward
+              - generic [ref=e2461]: backward (compute)
+              - generic [ref=e2464]: all-to-all backward
+              - generic [ref=e2467]: gradient sync
+              - generic [ref=e2470]: optimizer
+            - img "Step-time breakdown, tier0 shape, EP 1 to 8, balanced and collapsed routing" [ref=e2474]:
+              - generic [ref=e2475]: "0"
+              - generic [ref=e2476]: "50"
+              - generic [ref=e2477]: "100"
+              - generic [ref=e2478]: "150"
+              - generic [ref=e2479]: "200"
+              - generic [ref=e2480]: EP 1
+              - generic [ref=e2481]: balanced
+              - generic [ref=e2482]: EP 1
+              - generic [ref=e2483]: collapsed
+              - generic [ref=e2484]: EP 2
+              - generic [ref=e2485]: balanced
+              - generic [ref=e2486]: EP 2
+              - generic [ref=e2487]: collapsed
+              - generic [ref=e2488]: EP 4
+              - generic [ref=e2489]: balanced
+              - generic [ref=e2490]: EP 4
+              - generic [ref=e2491]: collapsed
+              - generic [ref=e2492]: EP 8
+              - generic [ref=e2493]: balanced
+              - generic [ref=e2494]: EP 8
+              - generic [ref=e2495]: collapsed
+              - 'generic "forward (compute), EP 1 balanced: 28.7 ms" [ref=e2496]'
+              - 'generic "forward (compute), EP 1 collapsed: 102.3 ms" [ref=e2497]'
+              - 'generic "forward (compute), EP 2 balanced: 42.0 ms" [ref=e2498]'
+              - 'generic "forward (compute), EP 2 collapsed: 40.8 ms" [ref=e2499]'
+              - 'generic "forward (compute), EP 4 balanced: 49.8 ms" [ref=e2500]'
+              - 'generic "forward (compute), EP 4 collapsed: 38.3 ms" [ref=e2501]'
+              - 'generic "forward (compute), EP 8 balanced: 49.8 ms" [ref=e2502]'
+              - 'generic "forward (compute), EP 8 collapsed: 39.3 ms" [ref=e2503]'
+              - 'generic "all-to-all forward, EP 2 balanced: 3.5 ms" [ref=e2504]'
+              - 'generic "all-to-all forward, EP 2 collapsed: 14.7 ms" [ref=e2505]'
+              - 'generic "all-to-all forward, EP 4 balanced: 14.1 ms" [ref=e2506]'
+              - 'generic "all-to-all forward, EP 4 collapsed: 33.6 ms" [ref=e2507]'
+              - 'generic "all-to-all forward, EP 8 balanced: 5.6 ms" [ref=e2508]'
+              - 'generic "all-to-all forward, EP 8 collapsed: 40.5 ms" [ref=e2509]'
+              - 'generic "backward (compute), EP 1 balanced: 24.9 ms" [ref=e2510]'
+              - 'generic "backward (compute), EP 1 collapsed: 298.7 ms" [ref=e2511]'
+              - 'generic "backward (compute), EP 2 balanced: 26.7 ms" [ref=e2512]'
+              - 'generic "backward (compute), EP 2 collapsed: 30.4 ms" [ref=e2513]'
+              - 'generic "backward (compute), EP 4 balanced: 26.7 ms" [ref=e2514]'
+              - 'generic "backward (compute), EP 4 collapsed: 26.0 ms" [ref=e2515]'
+              - 'generic "backward (compute), EP 8 balanced: 26.6 ms" [ref=e2516]'
+              - 'generic "backward (compute), EP 8 collapsed: 25.7 ms" [ref=e2517]'
+              - 'generic "all-to-all backward, EP 2 balanced: 2.7 ms" [ref=e2518]'
+              - 'generic "all-to-all backward, EP 2 collapsed: 16.3 ms" [ref=e2519]'
+              - 'generic "all-to-all backward, EP 4 balanced: 3.8 ms" [ref=e2520]'
+              - 'generic "all-to-all backward, EP 4 collapsed: 33.1 ms" [ref=e2521]'
+              - 'generic "all-to-all backward, EP 8 balanced: 4.2 ms" [ref=e2522]'
+              - 'generic "all-to-all backward, EP 8 collapsed: 36.0 ms" [ref=e2523]'
+              - 'generic "gradient sync, EP 1 balanced: 4.1 ms" [ref=e2524]'
+              - 'generic "gradient sync, EP 2 balanced: 3.5 ms" [ref=e2525]'
+              - 'generic "gradient sync, EP 2 collapsed: 4.0 ms" [ref=e2526]'
+              - 'generic "gradient sync, EP 4 balanced: 16.7 ms" [ref=e2527]'
+              - 'generic "gradient sync, EP 4 collapsed: 2.2 ms" [ref=e2528]'
+              - 'generic "gradient sync, EP 8 balanced: 1.2 ms" [ref=e2529]'
+              - 'generic "gradient sync, EP 8 collapsed: 1.2 ms" [ref=e2530]'
+              - 'generic "optimizer, EP 1 balanced: 1.3 ms" [ref=e2531]'
+              - 'generic "optimizer, EP 2 balanced: 0.8 ms" [ref=e2532]'
+              - 'generic "optimizer, EP 2 collapsed: 0.9 ms" [ref=e2533]'
+              - 'generic "optimizer, EP 4 balanced: 0.5 ms" [ref=e2534]'
+              - 'generic "optimizer, EP 4 collapsed: 0.6 ms" [ref=e2535]'
+              - 'generic "optimizer, EP 8 balanced: 0.4 ms" [ref=e2536]'
+              - 'generic "optimizer, EP 8 collapsed: 0.5 ms" [ref=e2537]'
+              - generic [ref=e2538]: "59"
+              - generic [ref=e2539]: 600 ↑
+              - generic [ref=e2540]: "79"
+              - generic [ref=e2541]: "107"
+              - generic [ref=e2542]: "112"
+              - generic [ref=e2543]: "134"
+              - generic [ref=e2544]: "88"
+              - generic [ref=e2545]: "143"
+            - group [ref=e2546]:
+              - generic "Values as a table" [ref=e2547] [cursor=pointer]
+            - paragraph [ref=e2548]: Collapsed routing makes the all-to-all about half of the step at EP = 8.
+          - generic [ref=e2549]:
+            - heading "Step time, large shape (8 × 1,024 tokens per GPU)" [level=4] [ref=e2550]
+            - generic [ref=e2551]: Same layout. The model fits on one GPU, so EP = 1 is already as fast as EP = 8 when balanced. Bars above 200 ms are clipped (↑) and labelled with the true value.
+            - generic [ref=e2552]:
+              - generic [ref=e2553]: forward (compute)
+              - generic [ref=e2556]: all-to-all forward
+              - generic [ref=e2559]: backward (compute)
+              - generic [ref=e2562]: all-to-all backward
+              - generic [ref=e2565]: gradient sync
+              - generic [ref=e2568]: optimizer
+            - img "Step-time breakdown, large shape, EP 1 to 8, balanced and collapsed routing" [ref=e2572]:
+              - generic [ref=e2573]: "0"
+              - generic [ref=e2574]: "50"
+              - generic [ref=e2575]: "100"
+              - generic [ref=e2576]: "150"
+              - generic [ref=e2577]: "200"
+              - generic [ref=e2578]: EP 1
+              - generic [ref=e2579]: balanced
+              - generic [ref=e2580]: EP 1
+              - generic [ref=e2581]: collapsed
+              - generic [ref=e2582]: EP 2
+              - generic [ref=e2583]: balanced
+              - generic [ref=e2584]: EP 2
+              - generic [ref=e2585]: collapsed
+              - generic [ref=e2586]: EP 4
+              - generic [ref=e2587]: balanced
+              - generic [ref=e2588]: EP 4
+              - generic [ref=e2589]: collapsed
+              - generic [ref=e2590]: EP 8
+              - generic [ref=e2591]: balanced
+              - generic [ref=e2592]: EP 8
+              - generic [ref=e2593]: collapsed
+              - 'generic "forward (compute), EP 1 balanced: 23.4 ms" [ref=e2594]'
+              - 'generic "forward (compute), EP 1 collapsed: 143.8 ms" [ref=e2595]'
+              - 'generic "forward (compute), EP 2 balanced: 30.8 ms" [ref=e2596]'
+              - 'generic "forward (compute), EP 2 collapsed: 33.7 ms" [ref=e2597]'
+              - 'generic "forward (compute), EP 4 balanced: 32.5 ms" [ref=e2598]'
+              - 'generic "forward (compute), EP 4 collapsed: 29.7 ms" [ref=e2599]'
+              - 'generic "forward (compute), EP 8 balanced: 35.4 ms" [ref=e2600]'
+              - 'generic "forward (compute), EP 8 collapsed: 35.6 ms" [ref=e2601]'
+              - 'generic "all-to-all forward, EP 2 balanced: 2.8 ms" [ref=e2602]'
+              - 'generic "all-to-all forward, EP 2 collapsed: 15.6 ms" [ref=e2603]'
+              - 'generic "all-to-all forward, EP 4 balanced: 3.8 ms" [ref=e2604]'
+              - 'generic "all-to-all forward, EP 4 collapsed: 32.3 ms" [ref=e2605]'
+              - 'generic "all-to-all forward, EP 8 balanced: 4.5 ms" [ref=e2606]'
+              - 'generic "all-to-all forward, EP 8 collapsed: 36.8 ms" [ref=e2607]'
+              - 'generic "backward (compute), EP 1 balanced: 24.6 ms" [ref=e2608]'
+              - 'generic "backward (compute), EP 1 collapsed: 277.0 ms" [ref=e2609]'
+              - 'generic "backward (compute), EP 2 balanced: 24.8 ms" [ref=e2610]'
+              - 'generic "backward (compute), EP 2 collapsed: 32.3 ms" [ref=e2611]'
+              - 'generic "backward (compute), EP 4 balanced: 24.1 ms" [ref=e2612]'
+              - 'generic "backward (compute), EP 4 collapsed: 24.6 ms" [ref=e2613]'
+              - 'generic "backward (compute), EP 8 balanced: 23.8 ms" [ref=e2614]'
+              - 'generic "backward (compute), EP 8 collapsed: 23.8 ms" [ref=e2615]'
+              - 'generic "all-to-all backward, EP 2 balanced: 2.3 ms" [ref=e2616]'
+              - 'generic "all-to-all backward, EP 2 collapsed: 20.3 ms" [ref=e2617]'
+              - 'generic "all-to-all backward, EP 4 balanced: 3.1 ms" [ref=e2618]'
+              - 'generic "all-to-all backward, EP 4 collapsed: 37.2 ms" [ref=e2619]'
+              - 'generic "all-to-all backward, EP 8 balanced: 3.5 ms" [ref=e2620]'
+              - 'generic "all-to-all backward, EP 8 collapsed: 38.5 ms" [ref=e2621]'
+              - 'generic "gradient sync, EP 1 balanced: 18.8 ms" [ref=e2622]'
+              - 'generic "gradient sync, EP 2 balanced: 12.4 ms" [ref=e2623]'
+              - 'generic "gradient sync, EP 2 collapsed: 12.8 ms" [ref=e2624]'
+              - 'generic "gradient sync, EP 4 balanced: 6.4 ms" [ref=e2625]'
+              - 'generic "gradient sync, EP 4 collapsed: 6.5 ms" [ref=e2626]'
+              - 'generic "gradient sync, EP 8 balanced: 2.9 ms" [ref=e2627]'
+              - 'generic "gradient sync, EP 8 collapsed: 2.9 ms" [ref=e2628]'
+              - 'generic "optimizer, EP 1 balanced: 8.1 ms" [ref=e2629]'
+              - 'generic "optimizer, EP 2 balanced: 4.5 ms" [ref=e2630]'
+              - 'generic "optimizer, EP 2 collapsed: 4.8 ms" [ref=e2631]'
+              - 'generic "optimizer, EP 4 balanced: 2.6 ms" [ref=e2632]'
+              - 'generic "optimizer, EP 4 collapsed: 2.7 ms" [ref=e2633]'
+              - 'generic "optimizer, EP 8 balanced: 1.7 ms" [ref=e2634]'
+              - 'generic "optimizer, EP 8 collapsed: 1.8 ms" [ref=e2635]'
+              - generic [ref=e2636]: "75"
+              - generic [ref=e2637]: 518 ↑
+              - generic [ref=e2638]: "78"
+              - generic [ref=e2639]: "119"
+              - generic [ref=e2640]: "73"
+              - generic [ref=e2641]: "133"
+              - generic [ref=e2642]: "72"
+              - generic [ref=e2643]: "139"
+            - group [ref=e2644]:
+              - generic "Values as a table" [ref=e2645] [cursor=pointer]
+            - paragraph [ref=e2646]
+          - generic [ref=e2647]:
+            - heading "Overlap off vs on (v2 re-measurement, balanced)" [level=4] [ref=e2648]
+            - generic [ref=e2649]: Mean of 3 interleaved repeats, ms per step. Overlap is slower in every pair; the backward all-to-alls are not overlapped.
+            - generic [ref=e2650]:
+              - generic [ref=e2651]: forward
+              - generic [ref=e2654]: backward
+              - generic [ref=e2657]: gradient sync + optimizer
+            - img "Step time with overlap off and on" [ref=e2661]:
+              - generic [ref=e2662]: "0"
+              - generic [ref=e2663]: "20"
+              - generic [ref=e2664]: "40"
+              - generic [ref=e2665]: "60"
+              - generic [ref=e2666]: "80"
+              - generic [ref=e2667]: "100"
+              - generic [ref=e2668]: small EP 4
+              - generic [ref=e2669]: "off"
+              - generic [ref=e2670]: small EP 4
+              - generic [ref=e2671]: "on"
+              - generic [ref=e2672]: small EP 8
+              - generic [ref=e2673]: "off"
+              - generic [ref=e2674]: small EP 8
+              - generic [ref=e2675]: "on"
+              - generic [ref=e2676]: large EP 4
+              - generic [ref=e2677]: "off"
+              - generic [ref=e2678]: large EP 4
+              - generic [ref=e2679]: "on"
+              - generic [ref=e2680]: large EP 8
+              - generic [ref=e2681]: "off"
+              - generic [ref=e2682]: large EP 8
+              - generic [ref=e2683]: "on"
+              - 'generic "forward, small EP 4 off: 39.9 ms" [ref=e2684]'
+              - 'generic "forward, small EP 4 on: 55.1 ms" [ref=e2685]'
+              - 'generic "forward, small EP 8 off: 40.0 ms" [ref=e2686]'
+              - 'generic "forward, small EP 8 on: 54.6 ms" [ref=e2687]'
+              - 'generic "forward, large EP 4 off: 30.5 ms" [ref=e2688]'
+              - 'generic "forward, large EP 4 on: 36.8 ms" [ref=e2689]'
+              - 'generic "forward, large EP 8 off: 30.6 ms" [ref=e2690]'
+              - 'generic "forward, large EP 8 on: 36.7 ms" [ref=e2691]'
+              - 'generic "backward, small EP 4 off: 30.3 ms" [ref=e2692]'
+              - 'generic "backward, small EP 4 on: 34.7 ms" [ref=e2693]'
+              - 'generic "backward, small EP 8 off: 30.7 ms" [ref=e2694]'
+              - 'generic "backward, small EP 8 on: 35.1 ms" [ref=e2695]'
+              - 'generic "backward, large EP 4 off: 27.2 ms" [ref=e2696]'
+              - 'generic "backward, large EP 4 on: 31.5 ms" [ref=e2697]'
+              - 'generic "backward, large EP 8 off: 27.2 ms" [ref=e2698]'
+              - 'generic "backward, large EP 8 on: 31.0 ms" [ref=e2699]'
+              - 'generic "gradient sync + optimizer, small EP 4 off: 2.7 ms" [ref=e2700]'
+              - 'generic "gradient sync + optimizer, small EP 4 on: 2.9 ms" [ref=e2701]'
+              - 'generic "gradient sync + optimizer, small EP 8 off: 1.6 ms" [ref=e2702]'
+              - 'generic "gradient sync + optimizer, small EP 8 on: 1.7 ms" [ref=e2703]'
+              - 'generic "gradient sync + optimizer, large EP 4 off: 9.1 ms" [ref=e2704]'
+              - 'generic "gradient sync + optimizer, large EP 4 on: 9.2 ms" [ref=e2705]'
+              - 'generic "gradient sync + optimizer, large EP 8 off: 4.6 ms" [ref=e2706]'
+              - 'generic "gradient sync + optimizer, large EP 8 on: 4.6 ms" [ref=e2707]'
+              - generic [ref=e2708]: "73"
+              - generic [ref=e2709]: "93"
+              - generic [ref=e2710]: "72"
+              - generic [ref=e2711]: "91"
+              - generic [ref=e2712]: "67"
+              - generic [ref=e2713]: "77"
+              - generic [ref=e2714]: "62"
+              - generic [ref=e2715]: "72"
+            - group [ref=e2716]:
+              - generic "Values as a table" [ref=e2717] [cursor=pointer]
+            - paragraph [ref=e2718]
+          - generic [ref=e2719]:
+            - heading "Overlap on / off step-time ratio, v1 and v2" [level=4] [ref=e2720]
+            - generic [ref=e2721]: Above 1 = overlap made the step slower. v1 is the single run before the review fix, v2 the re-measurement.
+            - generic [ref=e2722]:
+              - generic [ref=e2723]: v1 (1 run)
+              - generic [ref=e2726]: v2 (median of 3)
+            - img "Overlap on over off step-time ratio" [ref=e2730]:
+              - generic [ref=e2731]: "0.8"
+              - generic [ref=e2732]: "1.0"
+              - generic [ref=e2733]: "1.2"
+              - generic [ref=e2734]: "1.4"
+              - generic [ref=e2735]: "1.6"
+              - generic [ref=e2736]: no change
+              - generic [ref=e2737]: small EP 4
+              - generic [ref=e2738]: small EP 8
+              - generic [ref=e2739]: large EP 4
+              - generic [ref=e2740]: large EP 8
+              - 'generic "v1 (1 run), small EP 4: 1.07×" [ref=e2741]'
+              - generic [ref=e2742]: "1.07"
+              - 'generic "v1 (1 run), small EP 8: 1.54×" [ref=e2743]'
+              - generic [ref=e2744]: "1.54"
+              - 'generic "v1 (1 run), large EP 4: 1.24×" [ref=e2745]'
+              - generic [ref=e2746]: "1.24"
+              - 'generic "v1 (1 run), large EP 8: 1.40×" [ref=e2747]'
+              - generic [ref=e2748]: "1.40"
+              - 'generic "v2 (median of 3), small EP 4: 1.24×" [ref=e2749]'
+              - generic [ref=e2750]: "1.24"
+              - 'generic "v2 (median of 3), small EP 8: 1.26×" [ref=e2751]'
+              - generic [ref=e2752]: "1.26"
+              - 'generic "v2 (median of 3), large EP 4: 1.16×" [ref=e2753]'
+              - generic [ref=e2754]: "1.16"
+              - 'generic "v2 (median of 3), large EP 8: 1.15×" [ref=e2755]'
+              - generic [ref=e2756]: "1.15"
+            - group [ref=e2757]:
+              - generic "Values as a table" [ref=e2758] [cursor=pointer]
+            - paragraph [ref=e2759]
+        - heading "Placement and serving (evaluation on NVIDIA L4; nothing here is a speed measurement)" [level=3] [ref=e2760]
+        - generic [ref=e2761]:
+          - generic [ref=e2762]:
+            - 'heading "Expert placement, 8 GPUs: max / mean GPU load" [level=4] [ref=e2763]'
+            - generic [ref=e2764]: Bars start at 1.00 (perfect). Fitted on the same domain or on another.
+            - generic [ref=e2765]:
+              - generic [ref=e2766]: in order
+              - generic [ref=e2769]: greedy, same domain
+              - generic [ref=e2772]: greedy, other domain
+              - generic [ref=e2775]: replicas, other domain
+            - img "Max over mean GPU load by placement, 8 GPUs" [ref=e2779]:
+              - generic [ref=e2780]: "1.00"
+              - generic [ref=e2781]: "1.10"
+              - generic [ref=e2782]: "1.20"
+              - generic [ref=e2783]: "1.30"
+              - generic [ref=e2784]: bias
+              - generic [ref=e2785]: bias s1
+              - generic [ref=e2786]: aux
+              - generic [ref=e2787]: aux s1
+              - generic [ref=e2788]: bias-seq
+              - generic [ref=e2789]: bias-seq s1
+              - 'generic "in order, bias: 1.180" [ref=e2790]'
+              - 'generic "in order, bias s1: 1.253" [ref=e2791]'
+              - 'generic "in order, aux: 1.226" [ref=e2792]'
+              - 'generic "in order, aux s1: 1.226" [ref=e2793]'
+              - 'generic "in order, bias-seq: 1.107" [ref=e2794]'
+              - 'generic "in order, bias-seq s1: 1.095" [ref=e2795]'
+              - 'generic "greedy, same domain, bias: 1.059" [ref=e2796]'
+              - 'generic "greedy, same domain, bias s1: 1.062" [ref=e2797]'
+              - 'generic "greedy, same domain, aux: 1.046" [ref=e2798]'
+              - 'generic "greedy, same domain, aux s1: 1.039" [ref=e2799]'
+              - 'generic "greedy, same domain, bias-seq: 1.040" [ref=e2800]'
+              - 'generic "greedy, same domain, bias-seq s1: 1.037" [ref=e2801]'
+              - 'generic "greedy, other domain, bias: 1.141" [ref=e2802]'
+              - 'generic "greedy, other domain, bias s1: 1.139" [ref=e2803]'
+              - 'generic "greedy, other domain, aux: 1.127" [ref=e2804]'
+              - 'generic "greedy, other domain, aux s1: 1.115" [ref=e2805]'
+              - 'generic "greedy, other domain, bias-seq: 1.103" [ref=e2806]'
+              - 'generic "greedy, other domain, bias-seq s1: 1.095" [ref=e2807]'
+              - 'generic "replicas, other domain, bias: 1.141" [ref=e2808]'
+              - 'generic "replicas, other domain, bias s1: 1.144" [ref=e2809]'
+              - 'generic "replicas, other domain, aux: 1.130" [ref=e2810]'
+              - 'generic "replicas, other domain, aux s1: 1.110" [ref=e2811]'
+              - 'generic "replicas, other domain, bias-seq: 1.113" [ref=e2812]'
+              - 'generic "replicas, other domain, bias-seq s1: 1.101" [ref=e2813]'
+            - group [ref=e2814]:
+              - generic "Values as a table" [ref=e2815] [cursor=pointer]
+            - paragraph [ref=e2816]: Greedy cuts the same-domain excess 2.5–5.7×; under a domain shift only 1.00–1.96×.
+          - generic [ref=e2817]:
+            - heading "Serving with fewer experts (k')" [level=4] [ref=e2818]
+            - generic [ref=e2819]: Δ val loss against k' = 8, renormalised weights, 2M held-out tokens, five checkpoints. Dashed line = 0.09.
+            - generic [ref=e2820]:
+              - generic [ref=e2821]: bal-aux-1e-3-s1
+              - generic [ref=e2824]: bal-aux-1e-3
+              - generic [ref=e2827]: bal-bias-s1
+              - generic [ref=e2830]: bal-bias-seq-s1
+              - generic [ref=e2833]: bal-bias
+            - img "Validation loss change against serving k'" [ref=e2837]:
+              - generic [ref=e2838]: "0.0"
+              - generic [ref=e2839]: "0.2"
+              - generic [ref=e2840]: "0.4"
+              - generic [ref=e2841]: "0.6"
+              - generic [ref=e2842]: "0.8"
+              - generic [ref=e2843]: "0.09"
+              - generic [ref=e2844]: k' = 8
+              - generic [ref=e2845]: k' = 6
+              - generic [ref=e2846]: k' = 4
+              - generic [ref=e2847]: k' = 2
+              - 'generic "bal-aux-1e-3-s1, k'' = 8: +0.000" [ref=e2849]'
+              - 'generic "bal-aux-1e-3-s1, k'' = 6: +0.008" [ref=e2850]'
+              - 'generic "bal-aux-1e-3-s1, k'' = 4: +0.038" [ref=e2851]'
+              - 'generic "bal-aux-1e-3-s1, k'' = 2: +0.175" [ref=e2852]'
+              - 'generic "bal-aux-1e-3, k'' = 8: +0.000" [ref=e2854]'
+              - 'generic "bal-aux-1e-3, k'' = 6: +0.009" [ref=e2855]'
+              - 'generic "bal-aux-1e-3, k'' = 4: +0.046" [ref=e2856]'
+              - 'generic "bal-aux-1e-3, k'' = 2: +0.200" [ref=e2857]'
+              - 'generic "bal-bias-s1, k'' = 8: +0.000" [ref=e2859]'
+              - 'generic "bal-bias-s1, k'' = 6: +0.025" [ref=e2860]'
+              - 'generic "bal-bias-s1, k'' = 4: +0.141" [ref=e2861]'
+              - 'generic "bal-bias-s1, k'' = 2: +0.723" [ref=e2862]'
+              - 'generic "bal-bias-seq-s1, k'' = 8: +0.000" [ref=e2864]'
+              - 'generic "bal-bias-seq-s1, k'' = 6: +0.020" [ref=e2865]'
+              - 'generic "bal-bias-seq-s1, k'' = 4: +0.107" [ref=e2866]'
+              - 'generic "bal-bias-seq-s1, k'' = 2: +0.485" [ref=e2867]'
+              - 'generic "bal-bias, k'' = 8: +0.000" [ref=e2869]'
+              - 'generic "bal-bias, k'' = 6: +0.028" [ref=e2870]'
+              - 'generic "bal-bias, k'' = 4: +0.206" [ref=e2871]'
+              - 'generic "bal-bias, k'' = 2: +0.722" [ref=e2872]'
+            - group [ref=e2873]:
+              - generic "Values as a table" [ref=e2874] [cursor=pointer]
+            - paragraph [ref=e2875]
+          - generic [ref=e2876]:
+            - heading "Fake-quantised weights" [level=4] [ref=e2877]
+            - generic [ref=e2878]: "Δ val loss against the unquantised model (group size 32). Dashed line = 0.09: every point is far below it."
+            - generic [ref=e2879]:
+              - generic [ref=e2880]: bal-aux-1e-3-s1
+              - generic [ref=e2883]: bal-aux-1e-3
+              - generic [ref=e2886]: bal-bias-s1
+              - generic [ref=e2889]: bal-bias-seq-s1
+              - generic [ref=e2892]: bal-bias
+            - img "Validation loss change after fake quantisation" [ref=e2896]:
+              - generic [ref=e2897]: "0.00"
+              - generic [ref=e2898]: "0.02"
+              - generic [ref=e2899]: "0.04"
+              - generic [ref=e2900]: "0.06"
+              - generic [ref=e2901]: "0.08"
+              - generic [ref=e2902]: "0.10"
+              - generic [ref=e2903]: "0.09"
+              - generic [ref=e2904]: int8
+              - generic [ref=e2905]: int4
+              - generic [ref=e2906]: int4 + attn
+              - generic [ref=e2907]: MXFP4
+              - generic [ref=e2908]: MXFP4 + attn
+              - 'generic "bal-aux-1e-3-s1, int8: +0.0000" [ref=e2910]'
+              - 'generic "bal-aux-1e-3-s1, int4: +0.0008" [ref=e2911]'
+              - 'generic "bal-aux-1e-3-s1, int4 + attn: +0.0032" [ref=e2912]'
+              - 'generic "bal-aux-1e-3-s1, MXFP4: +0.0025" [ref=e2913]'
+              - 'generic "bal-aux-1e-3-s1, MXFP4 + attn: +0.0050" [ref=e2914]'
+              - 'generic "bal-aux-1e-3, int8: −0.0000" [ref=e2916]'
+              - 'generic "bal-aux-1e-3, int4: +0.0009" [ref=e2917]'
+              - 'generic "bal-aux-1e-3, int4 + attn: +0.0030" [ref=e2918]'
+              - 'generic "bal-aux-1e-3, MXFP4: +0.0034" [ref=e2919]'
+              - 'generic "bal-aux-1e-3, MXFP4 + attn: +0.0054" [ref=e2920]'
+              - 'generic "bal-bias-s1, int8: −0.0000" [ref=e2922]'
+              - 'generic "bal-bias-s1, int4: +0.0011" [ref=e2923]'
+              - 'generic "bal-bias-s1, int4 + attn: +0.0027" [ref=e2924]'
+              - 'generic "bal-bias-s1, MXFP4: +0.0028" [ref=e2925]'
+              - 'generic "bal-bias-s1, MXFP4 + attn: +0.0031" [ref=e2926]'
+              - 'generic "bal-bias-seq-s1, int8: −0.0000" [ref=e2928]'
+              - 'generic "bal-bias-seq-s1, int4: +0.0007" [ref=e2929]'
+              - 'generic "bal-bias-seq-s1, int4 + attn: +0.0032" [ref=e2930]'
+              - 'generic "bal-bias-seq-s1, MXFP4: +0.0028" [ref=e2931]'
+              - 'generic "bal-bias-seq-s1, MXFP4 + attn: +0.0049" [ref=e2932]'
+              - 'generic "bal-bias, int8: +0.0000" [ref=e2934]'
+              - 'generic "bal-bias, int4: +0.0011" [ref=e2935]'
+              - 'generic "bal-bias, int4 + attn: +0.0033" [ref=e2936]'
+              - 'generic "bal-bias, MXFP4: +0.0032" [ref=e2937]'
+              - 'generic "bal-bias, MXFP4 + attn: +0.0051" [ref=e2938]'
+            - group [ref=e2939]:
+              - generic "Values as a table" [ref=e2940] [cursor=pointer]
+            - paragraph [ref=e2941]
+          - generic [ref=e2942]:
+            - heading "Routing flips" [level=4] [ref=e2943]
+            - generic [ref=e2944]: Share of tokens whose top-8 set differs from the fp32-router, batch-16 reference. The other dispatch backend flips 0%.
+            - generic [ref=e2945]:
+              - generic [ref=e2946]: bf16 router
+              - generic [ref=e2949]: batch 1
+              - generic [ref=e2952]: batch 4
+            - img "Share of tokens whose chosen experts flip" [ref=e2956]:
+              - generic [ref=e2957]: 0%
+              - generic [ref=e2958]: 2%
+              - generic [ref=e2959]: 4%
+              - generic [ref=e2960]: 6%
+              - generic [ref=e2961]: 8%
+              - generic [ref=e2962]: aux s1
+              - generic [ref=e2963]: aux
+              - generic [ref=e2964]: bias s1
+              - generic [ref=e2965]: bias-seq s1
+              - generic [ref=e2966]: bias
+              - 'generic "bf16 router, aux s1: 3.42%" [ref=e2967]'
+              - generic [ref=e2968]: "3.4"
+              - 'generic "bf16 router, aux: 3.67%" [ref=e2969]'
+              - generic [ref=e2970]: "3.7"
+              - 'generic "bf16 router, bias s1: 6.83%" [ref=e2971]'
+              - generic [ref=e2972]: "6.8"
+              - 'generic "bf16 router, bias-seq s1: 4.16%" [ref=e2973]'
+              - generic [ref=e2974]: "4.2"
+              - 'generic "bf16 router, bias: 9.07%" [ref=e2975]'
+              - generic [ref=e2976]: "9.1"
+              - 'generic "batch 1, aux s1: 0.37%" [ref=e2977]'
+              - generic [ref=e2978]: "0.4"
+              - 'generic "batch 1, aux: 0.38%" [ref=e2979]'
+              - generic [ref=e2980]: "0.4"
+              - 'generic "batch 1, bias s1: 0.20%" [ref=e2981]'
+              - generic [ref=e2982]: "0.2"
+              - 'generic "batch 1, bias-seq s1: 0.12%" [ref=e2983]'
+              - generic [ref=e2984]: "0.1"
+              - 'generic "batch 1, bias: 0.22%" [ref=e2985]'
+              - generic [ref=e2986]: "0.2"
+              - 'generic "batch 4, aux s1: 0.38%" [ref=e2987]'
+              - generic [ref=e2988]: "0.4"
+              - 'generic "batch 4, aux: 0.37%" [ref=e2989]'
+              - generic [ref=e2990]: "0.4"
+              - 'generic "batch 4, bias s1: 0.17%" [ref=e2991]'
+              - generic [ref=e2992]: "0.2"
+              - 'generic "batch 4, bias-seq s1: 0.11%" [ref=e2993]'
+              - generic [ref=e2994]: "0.1"
+              - 'generic "batch 4, bias: 0.20%" [ref=e2995]'
+              - generic [ref=e2996]: "0.2"
+            - group [ref=e2997]:
+              - generic "Values as a table" [ref=e2998] [cursor=pointer]
+            - paragraph [ref=e2999]: Flips are real but move held-out loss by at most 0.0002.
+        - heading "Balancer shootout (#20)" [level=3] [ref=e3000]
+        - paragraph [ref=e3001]: "Seven balancers against two baselines, two seeds each, 30M tokens. The lagged quantile is the causal, trainable method; the same-batch quantile oracle sees the batch it routes, so it is a non-causal ceiling, not a method. Forced-even routes on random logits: a speed ceiling, its loss is not a result. 15 runs, $5.37 as logged."
+        - list [ref=e3002]:
+          - listitem [ref=e3003]:
+            - generic [ref=e3004]: inconclusive
+            - text: "Lagged (causal) quantile balancer against sign-bias: is the loss difference counted? (MaxVio is the mechanism) Δval +0.040 / +0.032; MaxVio 0.128 / 0.151 vs 1.215 / 1.707 (9.5× / 11.3× lower)"
+          - listitem [ref=e3005]:
+            - generic [ref=e3006]: inconclusive
+            - text: "Lagged (causal) quantile balancer against softmax + aux loss: is the loss difference counted? (MaxVio is the mechanism) Δval +0.008 / -0.097; MaxVio 0.128 / 0.151 vs 0.947 / 0.790 (7.4× / 5.2× lower)"
+          - listitem [ref=e3007]:
+            - generic [ref=e3008]: inconclusive
+            - text: "Same-batch quantile ORACLE (non-causal ceiling) against sign-bias: is the loss difference counted? Δval +0.004 / -0.011; MaxVio 0.009 / 0.006 vs 1.215 / 1.707 (136.4× / 278.7× lower)"
+        - generic [ref=e3009]:
+          - generic [ref=e3010]:
+            - heading "MaxVio at the end of training" [level=4] [ref=e3011]
+            - generic [ref=e3012]: Mean of the last 20 logged values of the layer-averaged MaxVio, seeds 0 and 1 (lower is more even). Forced-even has one run.
+            - generic [ref=e3013]:
+              - generic [ref=e3014]: seed 0
+              - generic [ref=e3017]: seed 1
+            - img "MaxVio at the end of training for each balancer, two seeds" [ref=e3021]:
+              - generic [ref=e3022]: "0.0"
+              - generic [ref=e3023]: "0.5"
+              - generic [ref=e3024]: "1.0"
+              - generic [ref=e3025]: "1.5"
+              - generic [ref=e3026]: sign bias
+              - generic [ref=e3027]: (baseline)
+              - generic [ref=e3028]: softmax + aux
+              - generic [ref=e3029]: (baseline)
+              - generic [ref=e3030]: quantile
+              - generic [ref=e3031]: lagged
+              - generic [ref=e3032]: quantile
+              - generic [ref=e3033]: oracle
+              - generic [ref=e3034]: oracle
+              - generic [ref=e3035]: + EMA
+              - generic [ref=e3036]: linear
+              - generic [ref=e3037]: γ 3e-3
+              - generic [ref=e3038]: linear
+              - generic [ref=e3039]: γ 1e-3
+              - generic [ref=e3040]: sigmoid
+              - generic [ref=e3041]: + aux
+              - generic [ref=e3042]: softmax
+              - generic [ref=e3043]: + z-loss
+              - generic [ref=e3044]: forced-even
+              - generic [ref=e3045]: (control)
+              - 'generic "seed 0, sign bias (baseline): 1.215" [ref=e3046]'
+              - generic [ref=e3047]: "1.22"
+              - 'generic "seed 0, softmax + aux (baseline): 0.947" [ref=e3048]'
+              - generic [ref=e3049]: "0.95"
+              - 'generic "seed 0, quantile lagged: 0.128" [ref=e3050]'
+              - generic [ref=e3051]: "0.13"
+              - 'generic "seed 0, quantile oracle: 0.009" [ref=e3052]'
+              - generic [ref=e3053]: "0.01"
+              - 'generic "seed 0, oracle + EMA: 0.173" [ref=e3054]'
+              - generic [ref=e3055]: "0.17"
+              - 'generic "seed 0, linear γ 3e-3: 0.380" [ref=e3056]'
+              - generic [ref=e3057]: "0.38"
+              - 'generic "seed 0, linear γ 1e-3: 0.930" [ref=e3058]'
+              - generic [ref=e3059]: "0.93"
+              - 'generic "seed 0, sigmoid + aux: 0.783" [ref=e3060]'
+              - generic [ref=e3061]: "0.78"
+              - 'generic "seed 0, softmax + z-loss: 1.494" [ref=e3062]'
+              - generic [ref=e3063]: "1.49"
+              - 'generic "seed 0, forced-even (control): 0.013" [ref=e3064]'
+              - generic [ref=e3065]: "0.01"
+              - 'generic "seed 1, sign bias (baseline): 1.707" [ref=e3066]'
+              - generic [ref=e3067]: "1.71"
+              - 'generic "seed 1, softmax + aux (baseline): 0.790" [ref=e3068]'
+              - generic [ref=e3069]: "0.79"
+              - 'generic "seed 1, quantile lagged: 0.151" [ref=e3070]'
+              - generic [ref=e3071]: "0.15"
+              - 'generic "seed 1, quantile oracle: 0.006" [ref=e3072]'
+              - generic [ref=e3073]: "0.01"
+              - 'generic "seed 1, oracle + EMA: 0.181" [ref=e3074]'
+              - generic [ref=e3075]: "0.18"
+              - 'generic "seed 1, linear γ 3e-3: 0.393" [ref=e3076]'
+              - generic [ref=e3077]: "0.39"
+              - 'generic "seed 1, linear γ 1e-3: 0.874" [ref=e3078]'
+              - generic [ref=e3079]: "0.87"
+              - 'generic "seed 1, sigmoid + aux: 0.736" [ref=e3080]'
+              - generic [ref=e3081]: "0.74"
+              - 'generic "seed 1, softmax + z-loss: 1.630" [ref=e3082]'
+              - generic [ref=e3083]: "1.63"
+            - group [ref=e3084]:
+              - generic "Values as a table" [ref=e3085] [cursor=pointer]
+            - paragraph [ref=e3086]: The lagged quantile is several times more even than both baselines; the oracle is almost perfectly even.
+          - generic [ref=e3087]:
+            - heading "Δ validation loss against sign bias" [level=4] [ref=e3088]
+            - generic [ref=e3089]: Same seed. Dashed line = the 0.09 that would count. Dots inside ±0.09, or with seeds on opposite sides of zero, are not counted; only softmax + z-loss counts, as a loss.
+            - generic [ref=e3090]:
+              - generic [ref=e3091]: seed 0
+              - generic [ref=e3094]: seed 1
+            - img "Change in validation loss against sign bias for each balancer, two seeds" [ref=e3098]:
+              - generic [ref=e3099]: "-0.10"
+              - generic [ref=e3100]: "0.00"
+              - generic [ref=e3101]: "0.10"
+              - generic [ref=e3102]: "0.20"
+              - generic [ref=e3103]: "0.09"
+              - generic [ref=e3104]: quantile
+              - generic [ref=e3105]: lagged
+              - generic [ref=e3106]: quantile
+              - generic [ref=e3107]: oracle
+              - generic [ref=e3108]: oracle
+              - generic [ref=e3109]: + EMA
+              - generic [ref=e3110]: linear
+              - generic [ref=e3111]: γ 3e-3
+              - generic [ref=e3112]: linear
+              - generic [ref=e3113]: γ 1e-3
+              - generic [ref=e3114]: sigmoid
+              - generic [ref=e3115]: + aux
+              - generic [ref=e3116]: softmax
+              - generic [ref=e3117]: + z-loss
+              - 'generic "seed 0, quantile lagged: +0.040" [ref=e3118]'
+              - generic [ref=e3119]: "+0.04"
+              - 'generic "seed 0, quantile oracle: +0.004" [ref=e3120]'
+              - generic [ref=e3121]: "+0.00"
+              - 'generic "seed 0, oracle + EMA: +0.066" [ref=e3122]'
+              - generic [ref=e3123]: "+0.07"
+              - 'generic "seed 0, linear γ 3e-3: +0.043" [ref=e3124]'
+              - generic [ref=e3125]: "+0.04"
+              - 'generic "seed 0, linear γ 1e-3: +0.148" [ref=e3126]'
+              - generic [ref=e3127]: "+0.15"
+              - 'generic "seed 0, sigmoid + aux: +0.054" [ref=e3128]'
+              - generic [ref=e3129]: "+0.05"
+              - 'generic "seed 0, softmax + z-loss: +0.186" [ref=e3130]'
+              - generic [ref=e3131]: "+0.19"
+              - 'generic "seed 1, quantile lagged: +0.032" [ref=e3132]'
+              - generic [ref=e3133]: "+0.03"
+              - 'generic "seed 1, quantile oracle: −0.011" [ref=e3134]'
+              - generic [ref=e3135]: −0.01
+              - 'generic "seed 1, oracle + EMA: +0.043" [ref=e3136]'
+              - generic [ref=e3137]: "+0.04"
+              - 'generic "seed 1, linear γ 3e-3: +0.020" [ref=e3138]'
+              - generic [ref=e3139]: "+0.02"
+              - 'generic "seed 1, linear γ 1e-3: +0.061" [ref=e3140]'
+              - generic [ref=e3141]: "+0.06"
+              - 'generic "seed 1, sigmoid + aux: +0.001" [ref=e3142]'
+              - generic [ref=e3143]: "+0.00"
+              - 'generic "seed 1, softmax + z-loss: +0.174" [ref=e3144]'
+              - generic [ref=e3145]: "+0.17"
+            - group [ref=e3146]:
+              - generic "Values as a table" [ref=e3147] [cursor=pointer]
+            - paragraph [ref=e3148]
+        - heading "Muon against AdamW (#22)" [level=3] [ref=e3149]
+        - paragraph [ref=e3150]:
+          - text: Same recipe, data and schedule; only the optimizer (and Muon's peak learning rate) differ. The AdamW baselines are the existing
+          - code [ref=e3151]: bal-bias-seq
+          - text: runs, from an earlier commit; the AdamW code path is unchanged. Idle experts are frozen under Muon but keep drifting on momentum under AdamW, and gate|up and qkv are orthogonalised as one matrix each. Four runs, $1.65 as logged.
+        - list [ref=e3152]:
+          - listitem [ref=e3153]:
+            - generic [ref=e3154]: wins
+            - text: Does Muon (peak lr 2e-3) beat AdamW (peak lr 2e-3) on loss, same data and schedule? Δval -0.310 / -0.337; MaxVio 1.70× / 1.64× the AdamW value (higher, not a 2× change on both seeds)
+          - listitem [ref=e3155]:
+            - generic [ref=e3156]: wins
+            - text: Does Muon (peak lr 1e-3) beat AdamW (peak lr 2e-3) on loss, same data and schedule? Δval -0.173 / -0.208; MaxVio 1.78× / 2.21× the AdamW value (higher, not a 2× change on both seeds)
+        - generic [ref=e3157]:
+          - generic [ref=e3158]:
+            - heading "Validation loss at 30M tokens" [level=4] [ref=e3159]
+            - generic [ref=e3160]: Seeds 0 and 1. The axis starts at 4.0, not at zero, so the bars only show differences. The gain is 6× to 12× the AdamW seed spread (0.028) and 1.9× to 3.7× the 0.09 threshold.
+            - generic [ref=e3161]:
+              - generic [ref=e3162]: seed 0
+              - generic [ref=e3165]: seed 1
+            - img "Validation loss, AdamW and Muon, two seeds, axis starting at 4.0" [ref=e3169]:
+              - generic [ref=e3170]: "4.0"
+              - generic [ref=e3171]: "4.2"
+              - generic [ref=e3172]: "4.4"
+              - generic [ref=e3173]: "4.6"
+              - generic [ref=e3174]: "4.8"
+              - generic [ref=e3175]: AdamW
+              - generic [ref=e3176]: lr 2e-3
+              - generic [ref=e3177]: Muon
+              - generic [ref=e3178]: lr 2e-3
+              - generic [ref=e3179]: Muon
+              - generic [ref=e3180]: lr 1e-3
+              - 'generic "seed 0, AdamW lr 2e-3: 4.657" [ref=e3181]'
+              - generic [ref=e3182]: "4.66"
+              - 'generic "seed 0, Muon lr 2e-3: 4.347" [ref=e3183]'
+              - generic [ref=e3184]: "4.35"
+              - 'generic "seed 0, Muon lr 1e-3: 4.483" [ref=e3185]'
+              - generic [ref=e3186]: "4.48"
+              - 'generic "seed 1, AdamW lr 2e-3: 4.685" [ref=e3187]'
+              - generic [ref=e3188]: "4.69"
+              - 'generic "seed 1, Muon lr 2e-3: 4.348" [ref=e3189]'
+              - generic [ref=e3190]: "4.35"
+              - 'generic "seed 1, Muon lr 1e-3: 4.477" [ref=e3191]'
+              - generic [ref=e3192]: "4.48"
+            - group [ref=e3193]:
+              - generic "Values as a table" [ref=e3194] [cursor=pointer]
+            - paragraph [ref=e3195]
+          - generic [ref=e3196]:
+            - heading "MaxVio at the end of training" [level=4] [ref=e3197]
+            - generic [ref=e3198]: "Mean of the last 20 logs. Higher under Muon on both seeds, not by 2× on both: inconclusive. Idle experts are frozen under Muon, so the comparison is not like for like."
+            - generic [ref=e3199]:
+              - generic [ref=e3200]: seed 0
+              - generic [ref=e3203]: seed 1
+            - img "MaxVio at the end of training, AdamW and Muon, two seeds" [ref=e3207]:
+              - generic [ref=e3208]: "0.0"
+              - generic [ref=e3209]: "0.3"
+              - generic [ref=e3210]: "0.5"
+              - generic [ref=e3211]: "0.8"
+              - generic [ref=e3212]: "1.0"
+              - generic [ref=e3213]: AdamW
+              - generic [ref=e3214]: lr 2e-3
+              - generic [ref=e3215]: Muon
+              - generic [ref=e3216]: lr 2e-3
+              - generic [ref=e3217]: Muon
+              - generic [ref=e3218]: lr 1e-3
+              - 'generic "seed 0, AdamW lr 2e-3: 0.526" [ref=e3219]'
+              - generic [ref=e3220]: "0.53"
+              - 'generic "seed 0, Muon lr 2e-3: 0.897" [ref=e3221]'
+              - generic [ref=e3222]: "0.90"
+              - 'generic "seed 0, Muon lr 1e-3: 0.935" [ref=e3223]'
+              - generic [ref=e3224]: "0.94"
+              - 'generic "seed 1, AdamW lr 2e-3: 0.495" [ref=e3225]'
+              - generic [ref=e3226]: "0.49"
+              - 'generic "seed 1, Muon lr 2e-3: 0.811" [ref=e3227]'
+              - generic [ref=e3228]: "0.81"
+              - 'generic "seed 1, Muon lr 1e-3: 1.091" [ref=e3229]'
+              - generic [ref=e3230]: "1.09"
+            - group [ref=e3231]:
+              - generic "Values as a table" [ref=e3232] [cursor=pointer]
+            - paragraph [ref=e3233]
+        - heading "Dispatch backends and capacity factor (#28)" [level=3] [ref=e3234]
+        - paragraph [ref=e3235]: One MoE layer on one NVIDIA H100 80GB HBM3, 32,768 tokens, top-8, forward + backward, 3 repeats per cell, 150 cells. Throughput, so the test is effect size against the repeat ranges, not the training pass rule. The cost of this job is not recorded in the result files. "Balanced" is an untrained, near-uniform router.
+        - list [ref=e3236]:
+          - listitem [ref=e3237]:
+            - generic [ref=e3238]: wins
+            - text: "Is the padded-bmm dispatch faster than the per-expert loop? balanced routing: 1.4× / 3.5× / 10.2× faster at 16 / 64 / 256 experts; collapsed routing leaves bmm at loop speed; one H100"
+          - listitem [ref=e3239]:
+            - generic [ref=e3240]: wins
+            - text: Is grouped-GEMM (gmm) faster than padded bmm? 1.28× to 1.57× faster wherever it ran; hung on collapsed routing at 64 and 256 experts
+          - listitem [ref=e3241]:
+            - generic [ref=e3242]: loses
+            - text: Does a capacity factor make the layer cheaper without dropping tokens? 63 cells with no drop change step time by -0.9% to +7.3% (median +2.9%); 31 of 37 cells that drop tokens are faster
+          - listitem [ref=e3243]:
+            - generic [ref=e3244]: loses
+            - text: Does activation recompute in the MoE layer save memory at a small step cost? step time +14% to +37%; peak memory -21% to +25% (raised in 2 of 25 cells)
+        - generic [ref=e3245]:
+          - generic [ref=e3246]:
+            - heading "Layer throughput, balanced routing" [level=4] [ref=e3247]
+            - generic [ref=e3248]: Million tokens per second (median of 3 repeats), dropless. bmm and gmm barely move with the number of experts; the loop does not.
+            - generic [ref=e3249]:
+              - generic [ref=e3250]: loop
+              - generic [ref=e3253]: bmm
+              - generic [ref=e3256]: gmm
+            - img "Layer throughput by backend and expert count, balanced routing" [ref=e3260]:
+              - generic [ref=e3261]: "0"
+              - generic [ref=e3262]: "2"
+              - generic [ref=e3263]: "4"
+              - generic [ref=e3264]: "6"
+              - generic [ref=e3265]: E = 16
+              - generic [ref=e3266]: E = 64
+              - generic [ref=e3267]: E = 256
+              - 'generic "loop, E = 16: 2.72M tok/s" [ref=e3268]'
+              - generic [ref=e3269]: "2.7"
+              - 'generic "loop, E = 64: 1.05M tok/s" [ref=e3270]'
+              - generic [ref=e3271]: "1.0"
+              - 'generic "loop, E = 256: 0.31M tok/s" [ref=e3272]'
+              - generic [ref=e3273]: "0.3"
+              - 'generic "bmm, E = 16: 3.80M tok/s" [ref=e3274]'
+              - generic [ref=e3275]: "3.8"
+              - 'generic "bmm, E = 64: 3.63M tok/s" [ref=e3276]'
+              - generic [ref=e3277]: "3.6"
+              - 'generic "bmm, E = 256: 3.14M tok/s" [ref=e3278]'
+              - generic [ref=e3279]: "3.1"
+              - 'generic "gmm, E = 16: 5.07M tok/s" [ref=e3280]'
+              - generic [ref=e3281]: "5.1"
+              - 'generic "gmm, E = 64: 4.97M tok/s" [ref=e3282]'
+              - generic [ref=e3283]: "5.0"
+              - 'generic "gmm, E = 256: 4.37M tok/s" [ref=e3284]'
+              - generic [ref=e3285]: "4.4"
+            - group [ref=e3286]:
+              - generic "Values as a table" [ref=e3287] [cursor=pointer]
+            - paragraph [ref=e3288]
+          - generic [ref=e3289]:
+            - heading "Layer throughput, collapsed routing" [level=4] [ref=e3290]
+            - generic [ref=e3291]: Every token to the same 8 experts. gmm hung on the watchdog at 64 and 256 experts (no bar); bmm falls back to the loop there and ties it.
+            - generic [ref=e3292]:
+              - generic [ref=e3293]: loop
+              - generic [ref=e3296]: bmm
+              - generic [ref=e3299]: gmm
+            - img "Layer throughput by backend and expert count, collapsed routing (gmm hung at 64 and 256 experts)" [ref=e3303]:
+              - generic [ref=e3304]: "0"
+              - generic [ref=e3305]: "2"
+              - generic [ref=e3306]: "4"
+              - generic [ref=e3307]: "6"
+              - generic [ref=e3308]: E = 16
+              - generic [ref=e3309]: E = 64
+              - generic [ref=e3310]: E = 256
+              - 'generic "loop, E = 16: 2.69M tok/s" [ref=e3311]'
+              - generic [ref=e3312]: "2.7"
+              - 'generic "loop, E = 64: 1.13M tok/s" [ref=e3313]'
+              - generic [ref=e3314]: "1.1"
+              - 'generic "loop, E = 256: 1.05M tok/s" [ref=e3315]'
+              - generic [ref=e3316]: "1.1"
+              - 'generic "bmm, E = 16: 3.16M tok/s" [ref=e3317]'
+              - generic [ref=e3318]: "3.2"
+              - 'generic "bmm, E = 64: 1.13M tok/s" [ref=e3319]'
+              - generic [ref=e3320]: "1.1"
+              - 'generic "bmm, E = 256: 1.04M tok/s" [ref=e3321]'
+              - generic [ref=e3322]: "1.0"
+              - 'generic "gmm, E = 16: 4.95M tok/s" [ref=e3323]'
+              - generic [ref=e3324]: "5.0"
+            - group [ref=e3325]:
+              - generic "Values as a table" [ref=e3326] [cursor=pointer]
+            - paragraph [ref=e3327]
+          - generic [ref=e3328]:
+            - 'heading "Capacity factor: share of assignments dropped" [level=4] [ref=e3329]'
+            - generic [ref=e3330]: padded-bmm layer, by capacity factor (2.0 is loosest, 1.0 tightest). Balanced routing drops little; a collapsed router drops most of its assignments.
+            - generic [ref=e3331]:
+              - generic [ref=e3332]: balanced E = 64
+              - generic [ref=e3335]: collapsed E = 64
+              - generic [ref=e3338]: balanced E = 256
+              - generic [ref=e3341]: collapsed E = 256
+            - img "Share of assignments dropped by capacity factor" [ref=e3345]:
+              - generic [ref=e3346]: 0%
+              - generic [ref=e3347]: 20%
+              - generic [ref=e3348]: 40%
+              - generic [ref=e3349]: 60%
+              - generic [ref=e3350]: 80%
+              - generic [ref=e3351]: 100%
+              - generic [ref=e3352]: cf 2
+              - generic [ref=e3353]: cf 1.5
+              - generic [ref=e3354]: cf 1.25
+              - generic [ref=e3355]: cf 1
+              - 'generic "balanced E = 64, cf 2: 0.0%" [ref=e3357]'
+              - 'generic "balanced E = 64, cf 1.5: 0.0%" [ref=e3358]'
+              - 'generic "balanced E = 64, cf 1.25: 0.0%" [ref=e3359]'
+              - 'generic "balanced E = 64, cf 1: 2.5%" [ref=e3360]'
+              - 'generic "collapsed E = 64, cf 2: 56.2%" [ref=e3362]'
+              - 'generic "collapsed E = 64, cf 1.5: 64.2%" [ref=e3363]'
+              - 'generic "collapsed E = 64, cf 1.25: 68.6%" [ref=e3364]'
+              - 'generic "collapsed E = 64, cf 1: 73.4%" [ref=e3365]'
+              - 'generic "balanced E = 256, cf 2: 0.0%" [ref=e3367]'
+              - 'generic "balanced E = 256, cf 1.5: 0.0%" [ref=e3368]'
+              - 'generic "balanced E = 256, cf 1.25: 0.4%" [ref=e3369]'
+              - 'generic "balanced E = 256, cf 1: 6.0%" [ref=e3370]'
+              - 'generic "collapsed E = 256, cf 2: 84.5%" [ref=e3372]'
+              - 'generic "collapsed E = 256, cf 1.5: 87.6%" [ref=e3373]'
+              - 'generic "collapsed E = 256, cf 1.25: 89.2%" [ref=e3374]'
+              - 'generic "collapsed E = 256, cf 1: 91.0%" [ref=e3375]'
+            - group [ref=e3376]:
+              - generic "Values as a table" [ref=e3377] [cursor=pointer]
+            - paragraph [ref=e3378]
+          - generic [ref=e3379]:
+            - 'heading "Capacity factor: step time against dropless" [level=4] [ref=e3380]'
+            - generic [ref=e3381]: bmm step time divided by the dropless step (1 = no change, below 1 = faster). The step gets cheaper only where tokens are dropped.
+            - generic [ref=e3382]:
+              - generic [ref=e3383]: balanced E = 64
+              - generic [ref=e3386]: collapsed E = 64
+              - generic [ref=e3389]: balanced E = 256
+              - generic [ref=e3392]: collapsed E = 256
+            - img "bmm step time against dropless by capacity factor" [ref=e3396]:
+              - generic [ref=e3397]: "0.0"
+              - generic [ref=e3398]: "0.3"
+              - generic [ref=e3399]: "0.5"
+              - generic [ref=e3400]: "0.8"
+              - generic [ref=e3401]: "1.0"
+              - generic [ref=e3402]: "1.3"
+              - generic [ref=e3403]: dropless
+              - generic [ref=e3404]: cf 2
+              - generic [ref=e3405]: cf 1.5
+              - generic [ref=e3406]: cf 1.25
+              - generic [ref=e3407]: cf 1
+              - 'generic "balanced E = 64, cf 2: 1.03× dropless" [ref=e3409]'
+              - 'generic "balanced E = 64, cf 1.5: 1.03× dropless" [ref=e3410]'
+              - 'generic "balanced E = 64, cf 1.25: 1.03× dropless" [ref=e3411]'
+              - 'generic "balanced E = 64, cf 1: 0.98× dropless" [ref=e3412]'
+              - 'generic "collapsed E = 64, cf 2: 0.28× dropless" [ref=e3414]'
+              - 'generic "collapsed E = 64, cf 1.5: 0.23× dropless" [ref=e3415]'
+              - 'generic "collapsed E = 64, cf 1.25: 0.21× dropless" [ref=e3416]'
+              - 'generic "collapsed E = 64, cf 1: 0.19× dropless" [ref=e3417]'
+              - 'generic "balanced E = 256, cf 2: 1.03× dropless" [ref=e3419]'
+              - 'generic "balanced E = 256, cf 1.5: 1.03× dropless" [ref=e3420]'
+              - 'generic "balanced E = 256, cf 1.25: 0.98× dropless" [ref=e3421]'
+              - 'generic "balanced E = 256, cf 1: 0.91× dropless" [ref=e3422]'
+              - 'generic "collapsed E = 256, cf 2: 0.78× dropless" [ref=e3424]'
+              - 'generic "collapsed E = 256, cf 1.5: 0.77× dropless" [ref=e3425]'
+              - 'generic "collapsed E = 256, cf 1.25: 0.77× dropless" [ref=e3426]'
+              - 'generic "collapsed E = 256, cf 1: 0.77× dropless" [ref=e3427]'
+            - group [ref=e3428]:
+              - generic "Values as a table" [ref=e3429] [cursor=pointer]
+            - paragraph [ref=e3430]
+        - 'heading "Public models: OLMoE and Qwen4 side by side (#30)" [level=3] [ref=e3431]'
+        - paragraph [ref=e3432]: "Inference only on released checkpoints: allenai/OLMoE-1B-7B-0924 (16 layers, 64 experts, NVIDIA A100-SXM4-80GB) and Qwen/Qwen4-35B-A3B-FP8 (40 layers, 256 experts, NVIDIA H200). The Qwen4 numbers come from the FP8-quantised checkpoint, one text sample and one calibration set; the job costs are not recorded. Statistics only: no weights or text. Issue #30 stays open."
+        - list [ref=e3433]:
+          - listitem [ref=e3434]:
+            - generic [ref=e3435]: wins
+            - text: "OLMoE-1B-7B: does greedy placement cut the 8-GPU imbalance excess 2×, on held-out text? max/mean GPU load 1.177 in order → 1.042 greedy; excess cut 4.24×"
+          - listitem [ref=e3436]:
+            - generic [ref=e3437]: wins
+            - text: "OLMoE-1B-7B: does REAP-style expert pruning beat random pruning? 12.5%: Δ 0.1039, 25%: Δ 0.2905, 50%: Δ 1.0929 against random means 0.1899, 0.4495, 1.6514"
+          - listitem [ref=e3438]:
+            - generic [ref=e3439]: wins
+            - text: "OLMoE-1B-7B: does frequency pruning of 12.5% of experts beat random pruning? Δ 0.1529 against random 0.1899; a narrow win (2.1× the random spread, under 3×)"
+          - listitem [ref=e3440]:
+            - generic [ref=e3441]: loses
+            - text: "OLMoE-1B-7B: does frequency pruning of 25% or 50% of experts beat random pruning? 25%: Δ 0.5391 against random 0.4495; 50%: Δ 2.5212 against random 1.6514"
+          - listitem [ref=e3442]:
+            - generic [ref=e3443]: wins
+            - text: "Qwen4-35B-A3B (FP8): does greedy placement cut the 8-GPU imbalance excess 2×, on held-out text? max/mean GPU load 1.340 in order → 1.056 greedy; excess cut 6.12×"
+          - listitem [ref=e3444]:
+            - generic [ref=e3445]: wins
+            - text: "Qwen4-35B-A3B (FP8): does REAP-style expert pruning beat random pruning? 25%: Δ 0.0431 against random mean 0.1941 (3 seeds)"
+          - listitem [ref=e3446]:
+            - generic [ref=e3447]: wins
+            - text: "Qwen4-35B-A3B (FP8): does frequency expert pruning beat random pruning? 25%: Δ 0.0061 against random mean 0.1941 (3 seeds)"
+        - generic [ref=e3448]:
+          - generic [ref=e3449]:
+            - 'heading "OLMoE: MaxVio per layer" [level=4] [ref=e3450]'
+            - generic [ref=e3451]: Held-out tokens (1,048,576). 0 dead and 0 near-dead experts over all layers.
+            - generic [ref=e3452]: MaxVio
+            - img "OLMoE MaxVio per layer" [ref=e3457]:
+              - generic [ref=e3458]: "0.0"
+              - generic [ref=e3459]: "0.5"
+              - generic [ref=e3460]: "1.0"
+              - generic [ref=e3461]: "1.5"
+              - generic [ref=e3462]: "2.0"
+              - generic [ref=e3463]: "2.5"
+              - generic [ref=e3464]: "0"
+              - generic [ref=e3465]: "1"
+              - generic [ref=e3466]: "2"
+              - generic [ref=e3467]: "3"
+              - generic [ref=e3468]: "4"
+              - generic [ref=e3469]: "5"
+              - generic [ref=e3470]: "6"
+              - generic [ref=e3471]: "7"
+              - generic [ref=e3472]: "8"
+              - generic [ref=e3473]: "9"
+              - generic [ref=e3474]: "10"
+              - generic [ref=e3475]: "11"
+              - generic [ref=e3476]: "12"
+              - generic [ref=e3477]: "13"
+              - generic [ref=e3478]: "14"
+              - generic [ref=e3479]: "15"
+              - 'generic "MaxVio, 0: 2.05" [ref=e3481]'
+              - 'generic "MaxVio, 1: 0.73" [ref=e3482]'
+              - 'generic "MaxVio, 2: 1.26" [ref=e3483]'
+              - 'generic "MaxVio, 3: 0.70" [ref=e3484]'
+              - 'generic "MaxVio, 4: 1.29" [ref=e3485]'
+              - 'generic "MaxVio, 5: 0.92" [ref=e3486]'
+              - 'generic "MaxVio, 6: 2.36" [ref=e3487]'
+              - 'generic "MaxVio, 7: 0.96" [ref=e3488]'
+              - 'generic "MaxVio, 8: 1.62" [ref=e3489]'
+              - 'generic "MaxVio, 9: 0.77" [ref=e3490]'
+              - 'generic "MaxVio, 10: 0.76" [ref=e3491]'
+              - 'generic "MaxVio, 11: 1.47" [ref=e3492]'
+              - 'generic "MaxVio, 12: 1.12" [ref=e3493]'
+              - 'generic "MaxVio, 13: 0.98" [ref=e3494]'
+              - 'generic "MaxVio, 14: 0.95" [ref=e3495]'
+              - 'generic "MaxVio, 15: 1.33" [ref=e3496]'
+            - group [ref=e3497]:
+              - generic "Values as a table" [ref=e3498] [cursor=pointer]
+            - paragraph [ref=e3499]
+          - generic [ref=e3500]:
+            - 'heading "Qwen4: MaxVio per layer" [level=4] [ref=e3501]'
+            - generic [ref=e3502]: Held-out tokens (1,048,576). 20 dead and 1,960 near-dead experts over the 40 layers.
+            - generic [ref=e3503]: MaxVio
+            - img "Qwen4 MaxVio per layer" [ref=e3508]:
+              - generic [ref=e3509]: "0"
+              - generic [ref=e3510]: "3"
+              - generic [ref=e3511]: "5"
+              - generic [ref=e3512]: "8"
+              - generic [ref=e3513]: "10"
+              - generic [ref=e3514]: "0"
+              - generic [ref=e3515]: "1"
+              - generic [ref=e3516]: "2"
+              - generic [ref=e3517]: "3"
+              - generic [ref=e3518]: "4"
+              - generic [ref=e3519]: "5"
+              - generic [ref=e3520]: "6"
+              - generic [ref=e3521]: "7"
+              - generic [ref=e3522]: "8"
+              - generic [ref=e3523]: "9"
+              - generic [ref=e3524]: "10"
+              - generic [ref=e3525]: "11"
+              - generic [ref=e3526]: "12"
+              - generic [ref=e3527]: "13"
+              - generic [ref=e3528]: "14"
+              - generic [ref=e3529]: "15"
+              - generic [ref=e3530]: "16"
+              - generic [ref=e3531]: "17"
+              - generic [ref=e3532]: "18"
+              - generic [ref=e3533]: "19"
+              - generic [ref=e3534]: "20"
+              - generic [ref=e3535]: "21"
+              - generic [ref=e3536]: "22"
+              - generic [ref=e3537]: "23"
+              - generic [ref=e3538]: "24"
+              - generic [ref=e3539]: "25"
+              - generic [ref=e3540]: "26"
+              - generic [ref=e3541]: "27"
+              - generic [ref=e3542]: "28"
+              - generic [ref=e3543]: "29"
+              - generic [ref=e3544]: "30"
+              - generic [ref=e3545]: "31"
+              - generic [ref=e3546]: "32"
+              - generic [ref=e3547]: "33"
+              - generic [ref=e3548]: "34"
+              - generic [ref=e3549]: "35"
+              - generic [ref=e3550]: "36"
+              - generic [ref=e3551]: "37"
+              - generic [ref=e3552]: "38"
+              - generic [ref=e3553]: "39"
+              - 'generic "MaxVio, 0: 4.84" [ref=e3555]'
+              - 'generic "MaxVio, 1: 4.42" [ref=e3556]'
+              - 'generic "MaxVio, 2: 8.01" [ref=e3557]'
+              - 'generic "MaxVio, 3: 6.28" [ref=e3558]'
+              - 'generic "MaxVio, 4: 3.78" [ref=e3559]'
+              - 'generic "MaxVio, 5: 6.10" [ref=e3560]'
+              - 'generic "MaxVio, 6: 4.65" [ref=e3561]'
+              - 'generic "MaxVio, 7: 4.42" [ref=e3562]'
+              - 'generic "MaxVio, 8: 4.50" [ref=e3563]'
+              - 'generic "MaxVio, 9: 5.63" [ref=e3564]'
+              - 'generic "MaxVio, 10: 4.40" [ref=e3565]'
+              - 'generic "MaxVio, 11: 4.04" [ref=e3566]'
+              - 'generic "MaxVio, 12: 7.52" [ref=e3567]'
+              - 'generic "MaxVio, 13: 8.75" [ref=e3568]'
+              - 'generic "MaxVio, 14: 4.89" [ref=e3569]'
+              - 'generic "MaxVio, 15: 4.29" [ref=e3570]'
+              - 'generic "MaxVio, 16: 6.31" [ref=e3571]'
+              - 'generic "MaxVio, 17: 6.30" [ref=e3572]'
+              - 'generic "MaxVio, 18: 3.59" [ref=e3573]'
+              - 'generic "MaxVio, 19: 4.52" [ref=e3574]'
+              - 'generic "MaxVio, 20: 3.72" [ref=e3575]'
+              - 'generic "MaxVio, 21: 5.67" [ref=e3576]'
+              - 'generic "MaxVio, 22: 11.03" [ref=e3577]'
+              - 'generic "MaxVio, 23: 5.40" [ref=e3578]'
+              - 'generic "MaxVio, 24: 4.22" [ref=e3579]'
+              - 'generic "MaxVio, 25: 5.16" [ref=e3580]'
+              - 'generic "MaxVio, 26: 4.25" [ref=e3581]'
+              - 'generic "MaxVio, 27: 6.13" [ref=e3582]'
+              - 'generic "MaxVio, 28: 6.03" [ref=e3583]'
+              - 'generic "MaxVio, 29: 4.82" [ref=e3584]'
+              - 'generic "MaxVio, 30: 6.78" [ref=e3585]'
+              - 'generic "MaxVio, 31: 7.19" [ref=e3586]'
+              - 'generic "MaxVio, 32: 6.65" [ref=e3587]'
+              - 'generic "MaxVio, 33: 7.61" [ref=e3588]'
+              - 'generic "MaxVio, 34: 7.25" [ref=e3589]'
+              - 'generic "MaxVio, 35: 8.33" [ref=e3590]'
+              - 'generic "MaxVio, 36: 7.76" [ref=e3591]'
+              - 'generic "MaxVio, 37: 9.19" [ref=e3592]'
+              - 'generic "MaxVio, 38: 11.36" [ref=e3593]'
+              - 'generic "MaxVio, 39: 8.80" [ref=e3594]'
+            - group [ref=e3595]:
+              - generic "Values as a table" [ref=e3596] [cursor=pointer]
+            - paragraph [ref=e3597]
+          - generic [ref=e3598]:
+            - 'heading "Simulated 8-GPU placement: max / mean GPU load" [level=4] [ref=e3599]'
+            - generic [ref=e3600]: Fitted on 64 calibration sequences, measured on held-out counts; bars start at 1.00 (perfect). The replica placements use 9 and 10 (OLMoE) or 33 and 34 (Qwen4) slots per GPU, not 8 or 32.
+            - generic [ref=e3601]:
+              - generic [ref=e3602]: OLMoE
+              - generic [ref=e3605]: Qwen4 (FP8)
+            - img "Simulated 8-GPU max over mean load by placement, OLMoE and Qwen4" [ref=e3609]:
+              - generic [ref=e3610]: "1.00"
+              - generic [ref=e3611]: "1.10"
+              - generic [ref=e3612]: "1.20"
+              - generic [ref=e3613]: "1.30"
+              - generic [ref=e3614]: "1.40"
+              - generic [ref=e3615]: in order
+              - generic [ref=e3616]: greedy
+              - generic [ref=e3617]: greedy +
+              - generic [ref=e3618]: replicas G
+              - generic [ref=e3619]: greedy +
+              - generic [ref=e3620]: replicas 2G
+              - generic [ref=e3621]: oracle
+              - 'generic "OLMoE, in order: 1.177" [ref=e3622]'
+              - generic [ref=e3623]: "1.18"
+              - 'generic "OLMoE, greedy: 1.042" [ref=e3624]'
+              - generic [ref=e3625]: "1.04"
+              - 'generic "OLMoE, greedy + replicas G: 1.038" [ref=e3626]'
+              - generic [ref=e3627]: "1.04"
+              - 'generic "OLMoE, greedy + replicas 2G: 1.038" [ref=e3628]'
+              - generic [ref=e3629]: "1.04"
+              - 'generic "OLMoE, oracle: 1.016" [ref=e3630]'
+              - generic [ref=e3631]: "1.02"
+              - 'generic "Qwen4 (FP8), in order: 1.340" [ref=e3632]'
+              - generic [ref=e3633]: "1.34"
+              - 'generic "Qwen4 (FP8), greedy: 1.056" [ref=e3634]'
+              - generic [ref=e3635]: "1.06"
+              - 'generic "Qwen4 (FP8), greedy + replicas G: 1.056" [ref=e3636]'
+              - generic [ref=e3637]: "1.06"
+              - 'generic "Qwen4 (FP8), greedy + replicas 2G: 1.051" [ref=e3638]'
+              - generic [ref=e3639]: "1.05"
+              - 'generic "Qwen4 (FP8), oracle: 1.000" [ref=e3640]'
+              - generic [ref=e3641]: "1.00"
+            - group [ref=e3642]:
+              - generic "Values as a table" [ref=e3643] [cursor=pointer]
+            - paragraph [ref=e3644]
+          - generic [ref=e3645]:
+            - 'heading "OLMoE: expert pruning, loss increase" [level=4] [ref=e3646]'
+            - generic [ref=e3647]: Δ nats/token on all held-out tokens against the unpruned model. REAP-style is better than random at every share; frequency is a narrow win at 12.5% and worse than random at 25% and 50%.
+            - generic [ref=e3648]:
+              - generic [ref=e3649]: REAP-style
+              - generic [ref=e3652]: frequency
+              - generic [ref=e3655]: random (mean of 3)
+            - img "OLMoE loss increase after pruning 12.5, 25 and 50 percent of experts" [ref=e3659]:
+              - generic [ref=e3660]: "0.0"
+              - generic [ref=e3661]: "0.5"
+              - generic [ref=e3662]: "1.0"
+              - generic [ref=e3663]: "1.5"
+              - generic [ref=e3664]: "2.0"
+              - generic [ref=e3665]: "2.5"
+              - generic [ref=e3666]: 12.5%
+              - generic [ref=e3667]: 25%
+              - generic [ref=e3668]: 50%
+              - 'generic "REAP-style, 12.5%: 0.1039" [ref=e3669]'
+              - generic [ref=e3670]: "0.10"
+              - 'generic "REAP-style, 25%: 0.2905" [ref=e3671]'
+              - generic [ref=e3672]: "0.29"
+              - 'generic "REAP-style, 50%: 1.0929" [ref=e3673]'
+              - generic [ref=e3674]: "1.09"
+              - 'generic "frequency, 12.5%: 0.1529" [ref=e3675]'
+              - generic [ref=e3676]: "0.15"
+              - 'generic "frequency, 25%: 0.5391" [ref=e3677]'
+              - generic [ref=e3678]: "0.54"
+              - 'generic "frequency, 50%: 2.5212" [ref=e3679]'
+              - generic [ref=e3680]: "2.52"
+              - 'generic "random (mean of 3), 12.5%: 0.1899" [ref=e3681]'
+              - generic [ref=e3682]: "0.19"
+              - 'generic "random (mean of 3), 25%: 0.4495" [ref=e3683]'
+              - generic [ref=e3684]: "0.45"
+              - 'generic "random (mean of 3), 50%: 1.6514" [ref=e3685]'
+              - generic [ref=e3686]: "1.65"
+            - group [ref=e3687]:
+              - generic "Values as a table" [ref=e3688] [cursor=pointer]
+            - paragraph [ref=e3689]
+          - generic [ref=e3690]:
+            - 'heading "Qwen4 (FP8): expert pruning at 25%" [level=4] [ref=e3691]'
+            - generic [ref=e3692]: "Δ nats/token on the first 128 held-out sequences (262,144 tokens, unpruned loss 2.1162): compare only with each other. Frequency is best here: the opposite order to OLMoE. One calibration set, one share."
+            - generic [ref=e3693]:
+              - generic [ref=e3694]: REAP-style
+              - generic [ref=e3697]: frequency
+              - generic [ref=e3700]: random (mean of 3)
+            - img "Qwen4 loss increase after pruning 25 percent of experts" [ref=e3704]:
+              - generic [ref=e3705]: "0.00"
+              - generic [ref=e3706]: "0.05"
+              - generic [ref=e3707]: "0.10"
+              - generic [ref=e3708]: "0.15"
+              - generic [ref=e3709]: "0.20"
+              - generic [ref=e3710]: 25%
+              - 'generic "REAP-style, 25%: 0.0431" [ref=e3711]'
+              - generic [ref=e3712]: "0.043"
+              - 'generic "frequency, 25%: 0.0061" [ref=e3713]'
+              - generic [ref=e3714]: "0.006"
+              - 'generic "random (mean of 3), 25%: 0.1941" [ref=e3715]'
+              - generic [ref=e3716]: "0.194"
+            - group [ref=e3717]:
+              - generic "Values as a table" [ref=e3718] [cursor=pointer]
+            - paragraph [ref=e3719]: "An observation, not a finding: see the confound in the next two charts."
+          - generic [ref=e3720]:
+            - heading "Routing mass removed at 25% (held-out counts)" [level=4] [ref=e3721]
+            - generic [ref=e3722]: "Mean over layers of the share of expert assignments that go to the removed experts. The REAP-style score is a per-token mean and ignores usage frequency: on Qwen4 it removes about five times more routing mass than the frequency rule. This confound has to be ruled out before the ordering is put down to FP8 noise."
+            - generic [ref=e3723]:
+              - generic [ref=e3724]: frequency rule
+              - generic [ref=e3727]: REAP-style rule
+            - img "Routing mass removed by each pruning rule at 25 percent, held-out counts" [ref=e3731]:
+              - generic [ref=e3732]: 0%
+              - generic [ref=e3733]: 5%
+              - generic [ref=e3734]: 10%
+              - generic [ref=e3735]: 15%
+              - generic [ref=e3736]: OLMoE
+              - generic [ref=e3737]: Qwen4 (FP8)
+              - 'generic "frequency rule, OLMoE: 14.47%" [ref=e3738]'
+              - generic [ref=e3739]: 14.5%
+              - 'generic "frequency rule, Qwen4 (FP8): 1.84%" [ref=e3740]'
+              - generic [ref=e3741]: 1.8%
+              - 'generic "REAP-style rule, OLMoE: 17.95%" [ref=e3742]'
+              - generic [ref=e3743]: 17.9%
+              - 'generic "REAP-style rule, Qwen4 (FP8): 10.02%" [ref=e3744]'
+              - generic [ref=e3745]: 10.0%
+            - group [ref=e3746]:
+              - generic "Values as a table" [ref=e3747] [cursor=pointer]
+            - paragraph [ref=e3748]
+          - generic [ref=e3749]:
+            - heading "Removed experts that are near-dead at 25%" [level=4] [ref=e3750]
+            - generic [ref=e3751]: Share of the removed experts with under 10% of the layer mean count on held-out text. OLMoE has none.
+            - generic [ref=e3752]:
+              - generic [ref=e3753]: frequency rule
+              - generic [ref=e3756]: REAP-style rule
+            - img "Share of removed experts that are near-dead, by pruning rule at 25 percent" [ref=e3760]:
+              - generic [ref=e3761]: 0%
+              - generic [ref=e3762]: 20%
+              - generic [ref=e3763]: 40%
+              - generic [ref=e3764]: 60%
+              - generic [ref=e3765]: 80%
+              - generic [ref=e3766]: 100%
+              - generic [ref=e3767]: OLMoE
+              - generic [ref=e3768]: Qwen4 (FP8)
+              - 'generic "frequency rule, OLMoE: 0.0%" [ref=e3769]'
+              - generic [ref=e3770]: 0%
+              - 'generic "frequency rule, Qwen4 (FP8): 71.2%" [ref=e3771]'
+              - generic [ref=e3772]: 71%
+              - 'generic "REAP-style rule, OLMoE: 0.0%" [ref=e3773]'
+              - generic [ref=e3774]: 0%
+              - 'generic "REAP-style rule, Qwen4 (FP8): 28.4%" [ref=e3775]'
+              - generic [ref=e3776]: 28%
+            - group [ref=e3777]:
+              - generic "Values as a table" [ref=e3778] [cursor=pointer]
+            - paragraph [ref=e3779]
+  - contentinfo [ref=e3780]:
+    - generic [ref=e3781]:
+      - text: moe-lab ·
+      - link "github.com/sourav-dhar/moe-lab" [ref=e3782] [cursor=pointer]:
+        - /url: https://github.com/sourav-dhar/moe-lab
+      - text: · every number on this page is read from
+      - code [ref=e3783]: docs/data.js
+      - text: ", exported from the training logs by"
+      - code [ref=e3784]: tools/export_site.py
+      - text: .
