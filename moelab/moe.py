@@ -25,6 +25,11 @@ Every design choice is a field of ``MoECfg``:
                    unbalanced scores (selection-only, like the bias method).  NON-CAUSAL in training: the balancing mixes
                    information across all tokens of the batch, so which experts a token gets can depend on later tokens (it
                    changes the choice of experts, never the gate weights).  Eval uses plain top-k on the raw scores: causal.
+                   Caveats: BASE / S-BASE are top-1 methods; here top-k of a balanced matrix only APPROXIMATES N*k/E slots
+                   per expert.  The balancing scope is the whole flattened micro-batch (no padding mask, no packing or
+                   document awareness).  Not combinable with force_even, balance='bias' (the bias would be added after
+                   balancing, mixing scales) or prob_tau > 0 (which would override the selection).
+                   ``sinkhorn_log=True`` (opt-in) runs the iterations on log-scores so underflowed probabilities can still be balanced.
     router_init    std of the router's initial weights; 0 = zeros (needed for exact upcycling, see upcycle.py)
 
 Dispatch is **dropless and grouped**: the N*k (token, expert) assignments are sorted by expert so every expert
@@ -74,6 +79,7 @@ class MoECfg:
     router: str = 'learned'         # 'learned' | 'hash' (fixed token-id -> experts table, Hash Layers; balance forced off)
     hash_seed: int = 0
     sinkhorn_iters: int = 8         # router='sinkhorn' only: Sinkhorn-Knopp alternations on the selection scores
+    sinkhorn_log: bool = False      # router='sinkhorn' only: balance in the log domain (robust to underflowed scores)
     hash_vocab: int = 50304
     recompute: bool = False         # rebuild the gathered tokens and expert activations in backward (Megatron recipe)
 
@@ -137,6 +143,17 @@ def sinkhorn_balance(scores, iters=8, eps=1e-20):
     return P
 
 
+def sinkhorn_balance_log(scores, iters=8, eps=1e-30):
+    """Log-domain ``sinkhorn_balance``: same fixed point, but works on log(scores) with logsumexp, so rows whose
+    probabilities underflowed to 0 still get a finite, rebalanceable score.  Returns probabilities (rows sum to 1)."""
+    N, E = scores.shape
+    L = scores.clamp_min(eps).log()
+    for _ in range(iters):
+        L = L - torch.logsumexp(L, 0, keepdim=True) + math.log(N / E)
+        L = L - torch.logsumexp(L, 1, keepdim=True)
+    return L.exp() if iters else scores
+
+
 def grouped_mm_ok(device) -> bool:
     if device.type != 'cuda' or not hasattr(torch, '_grouped_mm'):
         return False
@@ -158,6 +175,8 @@ class MoE(nn.Module):
         E, h = c.n_experts, c.d_expert
         if c.router not in ('learned', 'hash', 'sinkhorn'):
             raise ValueError(f'unknown router {c.router!r}')
+        if c.router == 'sinkhorn' and (c.force_even or c.balance == 'bias'):
+            raise ValueError("router='sinkhorn' does not combine with force_even or balance='bias'")
         if c.router == 'sinkhorn' and (c.balance.startswith('quantile') or c.n_group):
             raise ValueError("router='sinkhorn' does not combine with balance='quantile*' or group-limited routing")
         assert c.n_group > 0 or c.topk_group == 0, 'topk_group needs n_group > 0'
@@ -251,7 +270,10 @@ class MoE(nn.Module):
             s._quantile_update(scores, k, 1, -s.bias)         # `sel` is already built: the new thresholds apply from the next step
         if c.router == 'sinkhorn' and s.training and not c.force_even:
             with torch.no_grad():
-                sel = sinkhorn_balance(scores.detach(), c.sinkhorn_iters) + s.bias.to(scores.dtype)
+                if s.prob_tau > 0:
+                    raise ValueError("router='sinkhorn' does not combine with prob_tau > 0")
+                bal = sinkhorn_balance_log if c.sinkhorn_log else sinkhorn_balance
+                sel = bal(scores.detach(), c.sinkhorn_iters) + s.bias.to(scores.dtype)
         if s.training and s.prob_tau > 0:
             u = torch.rand_like(logits).clamp_(1e-9, 1 - 1e-9)
             sel = logits.detach() / s.prob_tau - torch.log(-torch.log(u))
