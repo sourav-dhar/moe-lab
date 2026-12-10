@@ -1,0 +1,21 @@
+[rt-sinkhorn-s1] 915 steps x 32,768 tok from clock 0M | ffn=moe E=64 k=8 h=128 | params total 139.9M active 40.9M | NVIDIA H100 80GB HBM3
+[rt-sinkhorn-s1]    1.5M  train 7.4357  val 7.5393 maxvio 2.95 dead 6  102,186 tok/s
+[rt-sinkhorn-s1]    3.0M  train 6.8025  val 6.8856 maxvio 1.50 dead 3  119,459 tok/s
+[rt-sinkhorn-s1]    4.5M  train 6.4723  val 6.4279 maxvio 0.96 dead 0  129,211 tok/s
+[rt-sinkhorn-s1]    6.0M  train 6.1022  val 6.1628 maxvio 0.74 dead 0  135,577 tok/s
+[rt-sinkhorn-s1]    7.5M  train 5.9114  val 5.9680 maxvio 0.65 dead 0  139,740 tok/s
+[rt-sinkhorn-s1]    9.0M  train 5.7181  val 5.7789 maxvio 0.57 dead 0  142,961 tok/s
+[rt-sinkhorn-s1]   10.5M  train 5.5562  val 5.6356 maxvio 0.50 dead 0  145,311 tok/s
+[rt-sinkhorn-s1]   12.0M  train 5.4414  val 5.5085 maxvio 0.55 dead 0  147,407 tok/s
+[rt-sinkhorn-s1]   13.5M  train 5.3452  val 5.4222 maxvio 0.47 dead 0  149,015 tok/s
+[rt-sinkhorn-s1]   15.0M  train 5.2597  val 5.3317 maxvio 0.49 dead 0  150,445 tok/s
+[rt-sinkhorn-s1]   16.5M  train 5.2142  val 5.2628 maxvio 0.45 dead 0  151,710 tok/s
+[rt-sinkhorn-s1]   18.0M  train 5.1050  val 5.2059 maxvio 0.48 dead 0  152,703 tok/s
+[rt-sinkhorn-s1]   19.5M  train 5.0891  val 5.1251 maxvio 0.49 dead 0  153,509 tok/s
+[rt-sinkhorn-s1]   21.0M  train 4.9817  val 5.0657 maxvio 0.52 dead 0  154,084 tok/s
+[rt-sinkhorn-s1]   22.5M  train 4.9521  val 5.0116 maxvio 0.54 dead 0  154,692 tok/s
+[rt-sinkhorn-s1]   24.0M  train 4.8986  val 4.9613 maxvio 0.51 dead 0  155,164 tok/s
+[rt-sinkhorn-s1]   25.5M  train 4.8591  val 4.9157 maxvio 0.53 dead 0  155,603 tok/s
+[rt-sinkhorn-s1]   27.0M  train 4.7401  val 4.8269 maxvio 0.52 dead 0  154,818 tok/s
+[rt-sinkhorn-s1]   28.5M  train 4.6421  val 4.7410 maxvio 0.52 dead 0  155,000 tok/s
+[rt-sinkhorn-s1] done: val 4.6649 | 155,200 tok/s | peak 58.03 GiB | 265s | $0.290
