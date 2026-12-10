@@ -32,5 +32,5 @@ Mean ratio 0.858: the balanced run is *faster*, not slower; the 8 Sinkhorn itera
 ## 3. Loss and verdict
 Val minus final train loss: Sinkhorn 0.099 / 0.085 against 0.054 to 0.056 for bal-aux-1e-3 and bal-bias (both seeds). The eval router differs from the training router, so this is a train/eval mismatch cost: train losses are not comparable across arms, and val loss measures a router the model was not trained with.
 
-- Mechanism: the training-path MaxVio is lower than bal-bias by 2.28x / 3.29x (passes the 2x rule), but the score functions differ (softmax vs sigmoid) and the figure is training-path only. On the eval path, which is what serves traffic, the Sinkhorn arms are worse than bal-aux-1e-3 (table above).
+- Mechanism: the training-path MaxVio is lower than bal-bias by 2.28x / 3.29x as quoted in the PR (ratio definition not re-derived here; passes the 2x rule), but the score functions differ (softmax vs sigmoid) and the figure is training-path only. On the eval path, which is what serves traffic, the Sinkhorn arms are worse than bal-aux-1e-3 (table above).
 - Loss: inconclusive against both baselines (val 4.716 / 4.665 vs 4.639 / 4.727 for bal-aux-1e-3 and 4.607 / 4.597 for bal-bias; differences are within the seed noise, and the train/eval mismatch confounds them).
