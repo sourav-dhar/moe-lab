@@ -375,6 +375,14 @@ Part I asked what happens when a dense model becomes an MoE. Part II asks which 
 | Limit each token to 2 of 8 expert groups: is the loss cost small? | #9 | **loses** | Δval +0.236 / +0.219; GPUs per token 2.00 vs 5.40 unlimited |
 | Limit each token to 1 of 8 expert groups: is the loss cost small? | #9 | **loses** | Δval +0.415 / +0.384; GPUs per token 1.00 vs 5.40 unlimited |
 | Does a fixed hash of the token id match a learned router? | #10 | inconclusive | Δval +0.070 / +0.045; 2.8× / 2.4× the tokens per second |
+| Does Sinkhorn (BASE-style) balanced routing match the loss of softmax + aux loss? | #12 | inconclusive | Δval +0.076 / -0.062; seeds disagree in sign |
+| Does Sinkhorn (BASE-style) balanced routing match the loss of sign bias? | #12 | inconclusive | Δval +0.109 / +0.067; seed 1 is under 0.09; the comparison also changes the score function (softmax vs sigmoid) |
+| Does the training-path balance of Sinkhorn carry to the plain top-k router that serves traffic? | #12 | **loses** | training-path MaxVio 0.533 / 0.519 (selection sees the whole batch, never used at inference); eval-path MaxVio 2.291 / 2.117 with 4 / 2 dead experts, vs 0.898 / 0.739 and 0 dead for softmax + aux |
+| Do the 8 Sinkhorn iterations cost step time (same host A/B)? | #12 | inconclusive | iters 8 vs 0 step-time ratio 0.895 / 0.851 / 0.830 (mean 0.858); random tokens, untrained router, one H100 |
+| Does one-shot deletion (Wanda or REAP experts, 3.1% of weights) change loss on unseen text? | #13 | inconclusive | largest change in either loss 0.003 (target and off-domain); one seed |
+| Does mask-only deletion tuning lower the loss on unseen text? | #13 | inconclusive | Δtarget -0.699 (eta 1/32, mask lr 2e-3) / -0.663 (eta 1/2048); off-domain +0.204 / +0.160; one seed |
+| Does training the survivors after REAP expert deletion lower the loss on unseen text? | #13 | inconclusive | Δtarget -0.844; off-domain +0.264; one seed |
+| Does full fine-tuning (lr 2e-4) lower the loss on unseen text? | #13 | inconclusive | Δtarget -1.010; off-domain +0.535; one seed |
 | Is top-1 with 8 big experts as good as top-8 of 64 small ones? | #17 | **loses** | Δval +0.387 / +0.304; MaxVio 3.4× / 2.6× lower |
 | Does cutting the same width into 16 to 256 experts change loss? | #17 | inconclusive | all four arms within seed noise of 64 × 128: Δval +0.052 / -0.000, -0.021 / -0.015, +0.028 / +0.067, +0.091 / +0.022 |
 | Does one always-on shared expert help? | #18 | inconclusive | Δval -0.024 / -0.089 (scale 1), -0.055 / -0.105 (scale 2.5): lower on both seeds, but one seed under 0.09 |
@@ -409,6 +417,96 @@ Part I asked what happens when a dense model becomes an MoE. Part II asks which 
 Read the verdicts as the pass rule's, not as opinions. **inconclusive** covers two different things: effects too small to see at 30M tokens (global-batch balancing, shared experts, dense-first layers) and costs that are measured but tiny (4-bit experts, k'=6). The two that **lose** on loss for sure are limiting routing to one or two expert groups and using top-1 routing; the first buys a large cut in communication, the second a large cut in imbalance. **Wins** are mechanisms confirmed by measurement: greedy expert placement removes most of the in-distribution imbalance, and balanced routing keeps the all-to-all from dominating the step.
 
 **Phase-2b rows (#20, #22, #28, #30).** The balancer shootout and Muon rows use the pass rule. The dispatch rows (#28) are single-GPU throughput measurements, judged by effect size against the repeat ranges, so "wins" means the ranges do not overlap and "loses" means slower or no cheaper in the measured cells. The public-model rows (#30) are deterministic evaluations of released checkpoints with one calibration set: "wins" means a pruning score is below the lowest of three random seeds by more than their spread, "loses" the mirror, and a placement "wins" if the greedy placement cuts the imbalance excess (max/mean - 1) by at least 2×. The same-batch quantile ORACLE row is a non-causal ceiling, not a method.
+
+**Phase-2c rows (#12, #13).** The Sinkhorn rows use the pass rule on loss; the mechanism row compares the deployed (eval-path) MaxVio with the softmax + aux baseline of the same seed and counts at 2×. The deletion-tuning rows are **one seed per arm**, so by the pass rule every one of them is *inconclusive (one seed)* even though the effect sizes are far above 0.09: the effects are large but unreplicated, and nothing here is a ranking of the arms (they used different learning rates). The deletion study also does not use the 30M-token recipe: it fine-tunes one trained checkpoint for 400 steps.
+
+### Why so many results are inconclusive
+
+Most rows of the scoreboard say *inconclusive*. That is not a polite way of saying "no effect": it is what the data allows. This section measures the seed-to-seed noise in the committed runs, and from it estimates how many seeds each headline comparison would need. Everything below is computed by `tools/seed_noise.py` from `results/full/run_*.json` and checked by CI through `docs/phase2.json`.
+
+**(a) The noise.** Every arm that was run twice gives a same-recipe pair (seed 0 and seed 1, same data and schedule, only the seed differs). There are 32 such pairs: 29 at the 30M-token horizon of the studies above and 3 dense or continued runs at 50M tokens. The per-run SD implied by the pairs is `sqrt(mean(d²/2))`, with d the seed-1 minus seed-0 final validation loss: **0.029 at 30M tokens** (n = 29 pairs; the largest pair gap is 0.096, the mean absolute gap 0.034, and 1 of 29 pairs exceeds 0.09). The 3 pairs at 50M tokens give 0.0034 and all 32 pairs 0.028. This is a crude estimate from few pairs: its own relative standard error is about 13% at n = 29 (1/sqrt(2n)), pairs from different arms are pooled as if they had the same noise, and the 50M-token pairs are dense or continued runs with much smaller gaps. Two independent runs of an arm differ in their difference by `sqrt(2)` times the per-run SD, which is 0.041: the 0.09 threshold of the pass rule is about 2.2 of those SDs away.
+
+<details><summary>The same-recipe seed pairs (final validation loss, seed 1 minus seed 0)</summary>
+
+| Run | val seed 0 | val seed 1 | seed 1 − seed 0 | horizon (M tokens) |
+|---|---|---|---|---|
+| `bal-aux-1e-3` | 4.6393 | 4.7265 | +0.0873 | 30.0 |
+| `bal-bias` | 4.6067 | 4.5974 | -0.0092 | 30.0 |
+| `bal-bias-seq` | 4.6569 | 4.6852 | +0.0283 | 30.0 |
+| `bal-gb-w64` | 4.6459 | 4.6878 | +0.0419 | 30.0 |
+| `bal-gb-w8` | 4.6658 | 4.6819 | +0.0160 | 30.0 |
+| `dense` | 4.4555 | 4.4472 | -0.0083 | 50.0 |
+| `dense-cont` | 4.0308 | 4.0316 | +0.0007 | 50.0 |
+| `df-1` | 4.5791 | 4.5558 | -0.0233 | 30.0 |
+| `df-3` | 4.5915 | 4.5969 | +0.0053 | 30.0 |
+| `df-alt` | 4.6058 | 4.6107 | +0.0049 | 30.0 |
+| `gran-128x64` | 4.6847 | 4.7520 | +0.0673 | 30.0 |
+| `gran-16x512` | 4.7092 | 4.6849 | -0.0244 | 30.0 |
+| `gran-256x32` | 4.7475 | 4.7068 | -0.0407 | 30.0 |
+| `gran-32x256` | 4.6360 | 4.6703 | +0.0343 | 30.0 |
+| `gran-8x1024` | 5.0438 | 4.9890 | -0.0547 | 30.0 |
+| `opt-muon` | 4.3468 | 4.3484 | +0.0016 | 30.0 |
+| `opt-muon-lr1e-3` | 4.4835 | 4.4774 | -0.0061 | 30.0 |
+| `rt-group-g8-m1` | 5.0222 | 4.9813 | -0.0409 | 30.0 |
+| `rt-group-g8-m2` | 4.8425 | 4.8161 | -0.0264 | 30.0 |
+| `rt-group-g8-m4` | 4.7032 | 4.6549 | -0.0483 | 30.0 |
+| `rt-hash` | 4.6763 | 4.6422 | -0.0341 | 30.0 |
+| `rt-sinkhorn` | 4.7156 | 4.6649 | -0.0506 | 30.0 |
+| `sh-aux-sigmoid` | 4.6603 | 4.5987 | -0.0616 | 30.0 |
+| `sh-linear-bias` | 4.6497 | 4.6170 | -0.0327 | 30.0 |
+| `sh-linear-bias-g1e-3` | 4.7544 | 4.6586 | -0.0958 | 30.0 |
+| `sh-quantile` | 4.6105 | 4.5868 | -0.0237 | 30.0 |
+| `sh-quantile-ema` | 4.6722 | 4.6399 | -0.0323 | 30.0 |
+| `sh-quantile-lag` | 4.6469 | 4.6294 | -0.0174 | 30.0 |
+| `sh-zloss-softmax` | 4.7925 | 4.7713 | -0.0212 | 30.0 |
+| `shared-rs1` | 4.6334 | 4.5964 | -0.0370 | 30.0 |
+| `shared-rs2.5` | 4.6021 | 4.5803 | -0.0217 | 30.0 |
+| `up-shared` | 4.0365 | 4.0370 | +0.0005 | 50.0 |
+
+</details>
+
+**(b) Seeds needed.** For each headline loss comparison: the observed mean of the two per-seed differences, and the estimated number of seeds **per arm** to resolve a true gap of that size at 80% power and a two-sided 5% level, `n ≈ 2 (2.8 σ / Δ)²` with σ = 0.029 (the 30M-token pooled SD). This is an **estimate under stated assumptions** (independent runs with equal noise, normal errors, the true gap equal to the observed mean difference, which is itself noisy), not a guarantee. 'Runs' counts both arms and 'cost' prices them at $0.40 per run (the logged cost of a 30M-token H100 run in this repo averages $0.34, n = 66); the runs already done are not subtracted.
+
+| Comparison | Δval seed 0 / seed 1 | mean Δ | verdict | seeds per arm (estimate) | runs (both arms) | cost |
+|---|---|---|---|---|---|---|
+| Global-batch W=8 vs W=1 (#8) | +0.027 / -0.045 | -0.009 | inconclusive | 162 (n ≈ 161.3) | 324 | $129.60 |
+| Global-batch W=64 vs W=1 (#8) | +0.007 / -0.039 | -0.016 | inconclusive | 52 (n ≈ 51.1) | 104 | $41.60 |
+| Group-limited m=4 (#9) | +0.096 / +0.057 | +0.077 | inconclusive | 3 (n ≈ 2.2) | 6 | $2.40 |
+| Group-limited m=2 (#9) | +0.236 / +0.219 | +0.227 | **loses** | 1 (n ≈ 0.3) | 2 | $0.80 |
+| Hash routing (#10) | +0.070 / +0.045 | +0.057 | inconclusive | 5 (n ≈ 4.0) | 10 | $4.00 |
+| Top-1, 8 x 1024 (#17) | +0.387 / +0.304 | +0.345 | **loses** | 1 (n ≈ 0.1) | 2 | $0.80 |
+| 16 x 512 (#17) | +0.052 / -0.000 | +0.026 | inconclusive | 20 (n ≈ 19.5) | 40 | $16.00 |
+| 32 x 256 (#17) | -0.021 / -0.015 | -0.018 | inconclusive | 42 (n ≈ 41.0) | 84 | $33.60 |
+| 128 x 64 (#17) | +0.028 / +0.067 | +0.047 | inconclusive | 6 (n ≈ 5.9) | 12 | $4.80 |
+| 256 x 32 (#17) | +0.091 / +0.022 | +0.056 | inconclusive | 5 (n ≈ 4.2) | 10 | $4.00 |
+| Shared expert, scale 1 (#18) | -0.024 / -0.089 | -0.056 | inconclusive | 5 (n ≈ 4.2) | 10 | $4.00 |
+| Shared expert, scale 2.5 (#18) | -0.055 / -0.105 | -0.080 | inconclusive | 3 (n ≈ 2.1) | 6 | $2.40 |
+| First layer dense (#19) | -0.078 / -0.129 | -0.104 | inconclusive | 2 (n ≈ 1.2) | 4 | $1.60 |
+| First 3 layers dense (#19) | -0.065 / -0.088 | -0.077 | inconclusive | 3 (n ≈ 2.2) | 6 | $2.40 |
+| Alternating dense / MoE (#19) | -0.051 / -0.075 | -0.063 | inconclusive | 4 (n ≈ 3.3) | 8 | $3.20 |
+| Lagged quantile vs sign bias (#20) | +0.040 / +0.032 | +0.036 | inconclusive | 11 (n ≈ 10.1) | 22 | $8.80 |
+| Lagged quantile vs softmax + aux (#20) | +0.008 / -0.097 | -0.045 | inconclusive | 7 (n ≈ 6.6) | 14 | $5.60 |
+| Quantile oracle vs sign bias (#20) | +0.004 / -0.011 | -0.003 | inconclusive | 1151 (n ≈ 1150.0) | 2302 | $920.80 |
+| Softmax + z-loss vs sign bias (#20) | +0.186 / +0.174 | +0.180 | **loses** | 1 (n ≈ 0.4) | 2 | $0.80 |
+| Muon lr 2e-3 vs AdamW (#22) | -0.310 / -0.337 | -0.323 | **wins** | 1 (n ≈ 0.1) | 2 | $0.80 |
+| Muon lr 1e-3 vs AdamW (#22) | -0.173 / -0.208 | -0.191 | **wins** | 1 (n ≈ 0.4) | 2 | $0.80 |
+| Sinkhorn vs softmax + aux (#12) | +0.076 / -0.062 | +0.007 | inconclusive | 245 (n ≈ 244.1) | 490 | $196.00 |
+| Sinkhorn vs sign bias (#12) | +0.109 / +0.067 | +0.088 | inconclusive | 2 (n ≈ 1.7) | 4 | $1.60 |
+
+Of the 23 comparisons, 7 are already resolvable with two seeds per arm (the clear wins and losses) and 16 need more than two. Several are estimated at hundreds of seeds or more because the observed gap is close to zero (the global-batch W=8 comparison, the quantile oracle against sign bias, Sinkhorn against the aux loss): for those the honest reading is not "run 1,000 seeds" but "any gap is smaller than we could care about", which is an equivalence claim (below).
+
+**(c) Why this happens, in plain English.**
+
+- **The noise is as large as the effects.** One run's validation loss moves by about 0.029 from the seed alone, and the effects of most techniques in this repo are a few hundredths. A difference of 0.05 is a real effect and still hides in noise of this size.
+- **The rule is strict on purpose.** A loss difference counts only if |Δ| > 0.09 *and* both seeds agree in sign. If the true gap is 0.05 and each per-seed difference is normal with SD 0.041, the chance that both seeds clear 0.09 is about 3%; at a true gap of 0.09 it is 25%; it only becomes likely at a gap of 0.15 (86%). (A model, not a measurement.) A strict rule keeps false positives rare and pays for it with *inconclusive*.
+- **Two seeds, small models.** Two runs per arm estimate a gap with an error comparable to the gap; the runs are 30M tokens on a 21M-active-parameter model, where seed-to-seed spread is large relative to technique effects. Larger or longer runs usually have less relative noise, but that is not measured here.
+
+**What would resolve it.**
+
+- **More seeds.** The table above says how many; at $0.40 per run a middling case (5 seeds per arm, 10 runs) costs about $4.00, and a hundred-seed case is not worth buying.
+- **Paired runs.** Giving the two arms the same seed, data order and initialisation can cancel part of the shared noise. This repo's per-seed differences are already same-seed pairs, but how much the pairing helps was not measured here; it is a hypothesis, not a result.
+- **Bigger models and longer runs.** A technique worth keeping should show a gap that grows past the noise at scale. Untested here.
+- **Equivalence margins instead of 'no difference'.** To claim that two methods are within a stated margin, plan for that margin: with the same formula, a margin of 0.09 needs about 1.6 seeds per arm, 0.05 about 5.3, and 0.03 about 14.7. Rough guide only: a formal equivalence test uses a slightly different constant.
 
 ### Global-batch balancing (#8)
 
@@ -717,6 +815,64 @@ Both models are far from the evenly-used regime of the small models trained here
 
 **What this does not show.** Nothing about training, about bf16 Qwen4, about other calibration sets, other shares on Qwen4 (12.5% and 50% were not run), or other models of issue #30 (which stays open). Sources: `results/public/{olmoe,qwen4}/` (`*_study.json`, `SUMMARY.md`, `NOTES.md` for Qwen4), figures `figures/public_*`, built by `tools/public_report.py`.
 
+### Sinkhorn routing (#12)
+
+**Question.** Does Sinkhorn balanced assignment (BASE-style: 8 row/column rescaling iterations on softmax scores) keep experts even without an auxiliary loss, and does that survive at inference, where only plain top-k is used? Two training runs (seeds 0 and 1, the usual 30M-token recipe, $0.56 as logged for both) plus two follow-up measurements: the balance of the router that actually serves tokens, and a same-host step-time A/B.
+
+**Two routers behind one name.** During training the Sinkhorn selection looks at the whole batch to even out the columns, so a token's experts depend on **other tokens in the batch, future tokens included: it is non-causal**. It is never used at inference, which uses plain top-k on the raw scores. The MaxVio logged during training is therefore the *training-path* MaxVio, of a router that cannot be deployed. The *eval-path* MaxVio measures the deployed router on 196,608 held-out tokens (eval mode, mean over the 12 layers, NVIDIA L4).
+
+| Checkpoint | training-path MaxVio | eval-path MaxVio (mean over layers) | eval-path worst layer | dead experts, all 12 layers (eval path) | val | val − train |
+|---|---|---|---|---|---|---|
+| `rt-sinkhorn` | 0.533 | 2.291 | 4.41 | 4 | 4.716 | 0.099 |
+| `rt-sinkhorn-s1` | 0.519 | 2.117 | 3.42 | 2 | 4.665 | 0.085 |
+| `bal-aux-1e-3` | 0.947 | 0.898 | 3.65 | 0 | 4.639 | 0.054 |
+| `bal-aux-1e-3-s1` | 0.790 | 0.739 | 2.52 | 0 | 4.727 | 0.055 |
+| `bal-bias` | 1.215 | not measured | not measured | not measured | 4.607 | 0.056 |
+| `bal-bias-s1` | 1.707 | not measured | not measured | not measured | 4.597 | 0.054 |
+
+For the aux-loss baselines the two paths are the same router, so their training and eval figures agree up to batch size (32,768 tokens in training, 196,608 here). Training-path MaxVio is the mean of the last 20 logs of the layer-averaged value, as everywhere in Part II.
+
+**Verdicts (pass rule).**
+
+- **The mechanism does not carry to inference (headline): loses.** The deployed router is 2.6× and 2.9× *less* balanced than softmax + aux (eval-path MaxVio 2.291 / 2.117 against 0.898 / 0.739, worse by 2× or more on both seeds) and it leaves 4 and 2 experts dead, against 0 for the baseline. The training-path MaxVio of 0.533 / 0.519 is 2.28× and 3.29× lower than sign bias (1.215 / 1.707) and would pass the 2× rule, but it belongs to a non-causal router that is not deployed, and that comparison also changes the score function (softmax against sigmoid). It is not a statement about serving.
+- **Loss against softmax + aux: inconclusive** (Δval +0.076 / -0.062; the seeds disagree in sign).
+- **Loss against sign bias: inconclusive** (Δval +0.109 / +0.067; seed 1 is under 0.09).
+- **Train/eval mismatch.** Validation minus final training loss is 0.099 / 0.085 for Sinkhorn against 0.054 to 0.056 for the aux and sign-bias baselines on both seeds: the model is validated with a router it was not trained with. Training losses are therefore not comparable across these arms.
+- **Step time: no slowdown measured, with limits.** The earlier "no overhead visible" statement compared runs that had different throughputs and is replaced by one same-host A/B: one NVIDIA H100 80GB HBM3 container, one model, 100 steps each alternating 8 iterations and 0, 3 repeats, step-time ratio (8 iterations / 0) **0.895, 0.851, 0.830**, mean 0.858. It used random tokens and an untrained router, so it says nothing about a trained router, and the cause of the faster 8-iteration steps was not investigated (one untested idea: more even loads shorten the batched expert matmuls).
+
+**What this does not show.** One recipe, 30M tokens, two seeds; the loss gaps are inside the seed noise (see *Why so many results are inconclusive*). Nothing here says Sinkhorn is a bad training-time balancer; it says its balance is a property of a router the model cannot use at inference, and that the model does not learn to balance without it. The eval-path and A/B jobs record no dollar cost. Sources: `results/full/run_rt-sinkhorn*.json`, `results/sinkhorn/` (`SUMMARY.md`, `sinkhorn_evalpath.json`, `sinkhorn_ab.json`); code `tools/modal_sinkhorn.py`.
+
+### Deletion tuning on an MoE (#13)
+
+**Question.** Deletion tuning learns which weights to delete (a trainable mask on the expert weights) instead of fine-tuning them. On an MoE, does it adapt the model to new text while deleting a small fraction of the expert weights, and how does it compare with one-shot deletion (Wanda, whole experts) and with training the weights? One trained checkpoint (`moe-scratch`, 12 layers, 64 experts, top-8), one NVIDIA L4, 400 steps of 24 × 1,024 tokens, global grad-norm clip 1.0 on every trained arm. **Every arm is a single seed.**
+
+**v1 is superseded and was a flawed design.** The first run tuned on data the checkpoint had already seen in pretraining (a topic slice of the pretraining data; 3% deletion): deletion tuning moved the target loss by -0.008 and plateaued, one-shot Wanda moved it by +0.0000, and full fine-tuning by -0.053. A model has little left to learn from text it has seen, so "no effect" in v1 said little about deletion tuning. The v1 files stay in `results/deletion/seed0/` for the record and are not used below.
+
+**v2: unseen target text.** WikiText-103 (CC BY-SA 3.0; only statistics and fingerprints are published, no text): train 6,000,000 tokens from 1,588 articles, validation 500,000 tokens from 116 disjoint articles, tokenised with the repo's GPT-2 BPE. Off-domain loss is measured on the repo's FineWeb-Edu held-out set. Base loss: 4.8765 on the target and 3.9649 off-domain, so the shift is real. Δ is the change against the base model on the same windows; negative is better.
+
+| Arm | weights removed | Δ target | Δ off-domain | off-domain cost per unit of target gain | verdict (target) |
+|---|---|---|---|---|---|
+| One-shot Wanda, eta 1/32 | 3.12% | -0.0000 | +0.0000 | n/a | inconclusive (one seed) |
+| One-shot Wanda, eta 1/2048 | 0.049% | -0.0000 | +0.0001 | n/a | inconclusive (one seed) |
+| REAP whole-expert deletion, one-shot (24 of 768 experts) | 3.12% | +0.0018 | +0.0030 | n/a | inconclusive (one seed) |
+| Deletion tuning, eta 1/32, mask lr 2e-3 | 4.63% | -0.699 | +0.204 | 0.29 | inconclusive (one seed) |
+| Deletion tuning, eta 1/2048, mask lr 5e-4 | 1.23% | -0.663 | +0.160 | 0.24 | inconclusive (one seed) |
+| REAP deletion, survivors trained, lr 5e-5 | 3.12% | -0.844 | +0.264 | 0.31 | inconclusive (one seed) |
+| Full fine-tuning, lr 2e-4 | 0 | -1.010 | +0.535 | 0.53 | inconclusive (one seed) |
+
+**What the numbers say, and what they do not.**
+
+- **One-shot deletion does nothing measurable here.** Wanda at eta 1/32 and 1/2048 and one-shot REAP expert deletion (24 of 768 experts) change either loss by at most 0.003.
+- **Learning the mask lowers the target loss.** Mask-only deletion tuning gives -0.699 (eta 1/32, mask lr 2e-3, 4.63% of expert weights deleted at the end, 3.25% at the start) and -0.663 (eta 1/2048, mask lr 5e-4, 1.23% deleted, 0.18% at the start) on the unseen target, while off-domain loss rises by +0.204 and +0.160. This is domain adaptation with forgetting, not a free gain. The comparison arms: trained REAP expert deletion -0.844 / +0.264 off-domain, full fine-tuning (lr 2e-4) -1.010 / +0.535.
+- **Effect sizes are large but unreplicated.** The effects are 7 to 11 times the 0.09 threshold, but each arm is one seed, so by the pass rule every arm is *inconclusive (one seed)*. That label is about the evidence, not about the size of the effect.
+- **No ranking of deletion tuning against fine-tuning.** The arms used different learning rates (mask 2e-3 and 5e-4, trained experts 5e-5, full fine-tuning 2e-4) and the trained-expert and fine-tuning arms were still improving at the last step, while deletion tuning had stopped moving. The off-domain cost per unit of target gain is lowest for deletion tuning in this table, which is a description of these runs only.
+- **The mask freezes early (dynamics log).** The share of mask logits still in the trainable band falls from 1.00 at step 0 to 0.011 at step 100 for eta 1/32 (and 0.035 at step 100 for eta 1/2048); the hard-mask target loss is flat from step 200 (4.178 at step 200 and 4.178 at step 400 for eta 1/32). So the sharpening schedule fixes the mask after roughly 100 to 200 steps. Whether a gentler schedule would reach a lower loss was not tested.
+- **Routed and router-blind masks overlap a lot.** The Jaccard overlap of the deleted sets of routed and router-blind Wanda masks is 0.84 (eta 1/32) and 0.83 (eta 1/2048); the router-blind arm was not trained in v2. The deleted fraction per expert correlates with the expert's load on the target text (mean per-layer Spearman 0.47 and 0.42).
+
+**Differences from the paper.** This version masks the gate-and-up and the down projections of each expert (`w_gu` and `w_d`) where the paper masks the gate projection only; masks are unstructured; the eta 1/32 arm uses a sparsity target 64× the paper's 1/2048; and the eta 1/32 arm used mask lr 2e-3 where the paper uses 5e-4. The eta 1/2048 arm did use 5e-4. **The eta 1/32 arm at mask lr 5e-4, the direct test of the learning-rate difference, was not run: the compute budget ran out.** A seed-1 replicate of every arm and a lower-lr full fine-tuning arm (5e-5) were also cut. The logit initialisation puts a few kept weights below zero, so the hard mask starts at 0.18% deleted for eta 1/2048 (nominal 0.05%): at the paper's sparsity the initial noise, not the Wanda quantile, sets the starting mask.
+
+**Cost.** Not recorded: the result files hold per-arm wall-clock seconds (2308 s summed over the v2 arms on one L4) but no dollar amount, and the preparation and any cancelled starts are in no file. Sources: `results/deletion/v2/` (`SUMMARY.md`, per-arm JSON, `corpus_wikitext103.json`), `results/deletion/seed0/` (v1); code `moelab/deletion.py`, `tools/modal_deletion_v2.py`; the table regenerates with `tools/deletion_v2_report.py`.
+
 ### Honest limitations
 
 - **Small scale, two seeds.** 30M tokens, 21M active parameters, seeds 0 and 1. The pass rule is deliberately strict because seed noise is 0.087 on the baseline pair above and up to 0.09 elsewhere; a real effect of a few hundredths in shared experts or dense-first layers could be hiding under it.
@@ -730,6 +886,9 @@ Both models are far from the evenly-used regime of the small models trained here
 - **Public models (#30): FP8 checkpoint, one calibration set, mixed GPUs.** The Qwen4 numbers are from the FP8-quantised checkpoint (the bf16 weights were not tried: the run used a 141 GB H200 with the 68 GB FP8 files), pruning on Qwen4 was run at 25% only, on a reduced 128-sequence evaluation, with one calibration set of 64 sequences; calibration-set noise was not measured. OLMoE ran on an A100 and Qwen4 on an H200; the single-GPU dispatch benchmark ran on an H100 and the two softmax + z-loss shootout runs on an H200 (their tokens per second are not compared with the H100 ceiling). The pruning ordering reversal between the two models is an observation with untested hypotheses, not a finding.
 - **Phase-2b costs.** The dispatch, OLMoE and Qwen4 jobs record seconds but no dollar cost in their result files, and launches that were lost or relaunched are in no file at all: the real spend is higher than the figures in "What it cost".
 - **Shootout and Muon scale.** Both are 30M-token, two-seed results. In the shootout the loss gaps are inside the seed noise, so "same loss" means "not distinguishable here", and the tokens-per-second ratios mix nodes. Muon is compared at two learning rates against an AdamW rate tuned on its own side, and idle experts are frozen under Muon but keep drifting on momentum under AdamW, so the dead-expert counts are not like for like.
+- **Sinkhorn (#12): the training-path MaxVio is not a serving number.** It comes from a non-causal selection that sees the whole batch and is never used at inference; the eval-path MaxVio (plain top-k, the deployed router) is the one to read, and it is worse than the aux baseline. The comparison with sign bias also changes the score function (softmax against sigmoid). The step-time A/B used random tokens and an untrained router on one host, so it does not speak to trained-router speed.
+- **Deletion tuning (#13): one seed per arm, different learning rates.** Every arm is a single seed, so none carries a pass-rule verdict although the effects are far above 0.09; the arms used different learning rates, so there is no deletion-tuning-against-fine-tuning ranking; the paper's mask learning rate was run only at eta 1/2048 (the eta 1/32 arm at 5e-4 was not run for lack of budget); v2 masks two projections, unstructured, at a sparsity 64× the paper's. v1 (seen data) is superseded. WikiText-103 text is not redistributed (CC BY-SA 3.0, statistics only).
+- **Seed noise (new section).** The pooled seed SD is estimated from 29 pairs at 30M tokens and 3 pairs at 50M, so it is itself uncertain by about 13%; the seeds-needed figures assume equal, normal noise and a true gap equal to the observed one. They are estimates, not guarantees.
 
 ---
 
@@ -751,11 +910,11 @@ Each technique and study in this repo has a plain-English page in [`docs/learn/`
 | **Group / node-limited routing** | Restrict each token to experts in at most M groups (nodes), capping how many devices it reaches (bytes fall only with a per-node dispatcher). | [#9](https://github.com/sourav-dhar/moe-lab/issues/9) | results in [PR #37](https://github.com/sourav-dhar/moe-lab/pull/37): m=1, m=2 cost loss; m=4 inconclusive | [`group-limited-routing.md`](docs/learn/group-limited-routing.md) |
 | **Hash routing** | Pick each token's experts from a fixed table indexed by token id; nothing is learned. | [#10](https://github.com/sourav-dhar/moe-lab/issues/10) | results in [PR #38](https://github.com/sourav-dhar/moe-lab/pull/38): inconclusive on loss, 2.4-2.8x faster | [`hash-routing.md`](docs/learn/hash-routing.md) |
 | **Expert-choice routing** | Invert the choice: each expert picks its top-c tokens, so load is perfectly even by construction. | [#11](https://github.com/sourav-dhar/moe-lab/issues/11) | queued | [`expert-choice.md`](docs/learn/expert-choice.md) |
-| **Sinkhorn / BASE balanced assignment** | Solve routing as a balanced assignment so every expert gets an equal share, then use plain top-k at inference. | [#12](https://github.com/sourav-dhar/moe-lab/issues/12) | queued | [`sinkhorn-base.md`](docs/learn/sinkhorn-base.md) |
+| **Sinkhorn / BASE balanced assignment** | Solve routing as a balanced assignment so every expert gets an equal share, then use plain top-k at inference. | [#12](https://github.com/sourav-dhar/moe-lab/issues/12) | results in Part II: loss inconclusive; the balance does not carry to the deployed top-k router | [`sinkhorn-base.md`](docs/learn/sinkhorn-base.md) |
 | **Soft MoE and ReMoE** | Make routing differentiable: Soft MoE mixes all tokens into slots (and leaks the future); ReMoE uses ReLU gates and stays causal. | [#15](https://github.com/sourav-dhar/moe-lab/issues/15) | queued | [`soft-moe-and-remoe.md`](docs/learn/soft-moe-and-remoe.md) |
 | **Mixture-of-Depths** | Let only a fraction of tokens go through each block; the rest skip it on the residual path. | [#14](https://github.com/sourav-dhar/moe-lab/issues/14) | queued | [`mixture-of-depths.md`](docs/learn/mixture-of-depths.md) |
 | **StableMoE and multi-token prediction** | Freeze the router after a while so routing stops churning; add a head that predicts a further token. | [#16](https://github.com/sourav-dhar/moe-lab/issues/16) | queued | [`stablemoe-and-mtp.md`](docs/learn/stablemoe-and-mtp.md) |
-| **Deletion tuning and masking on MoE** | Compare removing whole experts, zeroing weights inside experts, and merging experts at the same parameter budget. | [#13](https://github.com/sourav-dhar/moe-lab/issues/13) | queued | [`deletion-tuning-and-masking.md`](docs/learn/deletion-tuning-and-masking.md) |
+| **Deletion tuning and masking on MoE** | Compare removing whole experts, zeroing weights inside experts, and merging experts at the same parameter budget. | [#13](https://github.com/sourav-dhar/moe-lab/issues/13) | results in Part II (one seed per arm): deletion tuning lowers loss on unseen text, effects large but unreplicated | [`deletion-tuning-and-masking.md`](docs/learn/deletion-tuning-and-masking.md) |
 | **Expert granularity** | Hold total and active FFN width fixed and vary how many experts it is cut into: 8×1024 down to 256×32. | [#17](https://github.com/sourav-dhar/moe-lab/issues/17) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): only top-1 worse; rest inconclusive | [`expert-granularity.md`](docs/learn/expert-granularity.md) |
 | **Shared experts** | One expert that always runs: how much of the layer's output should it carry? | [#18](https://github.com/sourav-dhar/moe-lab/issues/18) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): inconclusive | [`shared-experts.md`](docs/learn/shared-experts.md) |
 | **Dense-first layers and layer placement** | Should the first layers be ordinary dense FFNs, and where should MoE layers go? | [#19](https://github.com/sourav-dhar/moe-lab/issues/19) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): inconclusive | [`dense-first-layers.md`](docs/learn/dense-first-layers.md) |
@@ -792,6 +951,8 @@ All on Modal H100 80GB at $3.95/GPU-hour, including evaluation: ****$20.73 for 5
 - **Placement and serving studies:** run on a single NVIDIA L4; their cost is not recorded in the results files.
 - **Phase-2b training (balancer shootout and Muon):** the 15 shootout runs cost $5.37 as logged (the 2 softmax + z-loss runs ran on an H200 and were logged at the H200 table rate, so pricing them again changes nothing) and the 4 Muon runs $1.65. All 51 runs outside the original study: $17.16 as logged (4.7 GPU-hours), about $19.39 with the H200 seconds priced at the table rate.
 - **Single-GPU dispatch benchmark, OLMoE and Qwen4 analyses:** the result files record container seconds (281 s on an H100, 735 s on an A100, 522 s on an H200) but no dollar amount, so **no cost is stated for them**. Launches that were lost or relaunched are not in any result file either, so the real spend is higher than the sum of the lines above.
+- **Sinkhorn routing (#12):** the 2 training runs cost $0.56 as logged (0.14 GPU-hours, H100). The eval-path measurement (NVIDIA L4) and the step-time A/B (H100) record no dollar cost or seconds in their result files: **not recorded**. The 51-run total above does not include these 2 runs.
+- **Deletion tuning on an MoE (#13):** one NVIDIA L4. The v2 result files record 2308 s of per-arm wall-clock time and no dollar amount: **not recorded**; lost or cancelled launches are in no file.
 
 
 ---
