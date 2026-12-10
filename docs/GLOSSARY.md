@@ -1,6 +1,6 @@
 # Glossary of terms, metrics and benchmarks
 
-Every technical term, metric and benchmark used anywhere in moe-lab, in plain English, with how it is calculated **in this repository**, a small worked example, how to read it and where it is used. 112 entries. Each formula was checked against the code it cites, and each worked example is recomputed by `tests/unit/test_glossary.py` (a CI check) from the functions named in the entry's **Code** field. This page is also on the [companion site](https://sourav-dhar.github.io/moe-lab/#glossary), where it has a search box.
+Every technical term, metric and benchmark used in the results and guides of moe-lab, in plain English, with how it is calculated **in this repository**, a small worked example, how to read it and where it is used. 118 entries. Each formula was checked against the code it cites, and each worked example is recomputed by `tests/unit/test_glossary.py` (a CI check) from the functions named in the entry's **Code** field. This page is also on the [companion site](https://sourav-dhar.github.io/moe-lab/#glossary), where it has a search box.
 
 **Reading an entry.** Eight fixed parts: *In plain English* (one or two sentences, no unexplained jargon); *How it is calculated* (the formula or procedure as implemented here); *Worked example* (computed with Python); *What it tells you* (and what healthy or unhealthy looks like); *Where we use it* (README section, arm names, result files, issue numbers); *Pitfalls*; *Code* (file and function; "none" if the item is planned or not implemented); *Further reading* (arXiv ids from [`papers/moe/INDEX.md`](../papers/moe/INDEX.md), the handbook section, or a repo page). Items that are planned or not run are labelled as such. "README section N" means the heading with that number in [`README.md`](../README.md).
 
@@ -44,8 +44,8 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 | README section | Terms |
 |---|---|
 | At a glance | [Dense vs sparse](#dense-vs-sparse), [Active vs total parameters](#active-vs-total-parameters), [Non-embedding parameters](#non-embedding-parameters), [Upcycling](#upcycling), [Exactness at the seam](#exactness-at-the-seam), [Validation loss (nats per token)](#validation-loss-nats-per-token) |
-| Setup | [MoE layer](#moe-layer), [SwiGLU](#swiglu), [Router (gate)](#router-gate), [Softmax vs sigmoid scoring](#softmax-vs-sigmoid-scoring), [Normalised top-k and routed scaling factor](#normalised-top-k-and-routed-scaling-factor), [Aux-loss-free bias balancing](#aux-loss-free-bias-balancing), [Dropless](#dropless), [Token clock](#token-clock), [Warmup-stable-decay schedule](#warmup-stable-decay-schedule), [AdamW](#adamw), [Mixed precision (bf16 autocast)](#mixed-precision-bf16-autocast), [Training tokens](#training-tokens), [GPU model (H100 and H200)](#gpu-model-h100-and-h200) |
-| 1 · The dense model, and the arithmetic | [FLOPs per token](#flops-per-token), [Training state](#training-state), [Dispatch backends](#dispatch-backends), [Tokens per second](#tokens-per-second), [All-to-all](#all-to-all), [Top-k](#top-k), [Expert](#expert), [Fine-grained experts](#fine-grained-experts), [Shared expert](#shared-expert) |
+| Setup | [RoPE (rotary position embedding)](#rope-rotary-position-embedding), [RMSNorm](#rmsnorm), [FineWeb-Edu and the GPT-2 BPE tokenizer](#fineweb-edu-and-the-gpt-2-bpe-tokenizer), [MoE layer](#moe-layer), [SwiGLU](#swiglu), [Router (gate)](#router-gate), [Softmax vs sigmoid scoring](#softmax-vs-sigmoid-scoring), [Normalised top-k and routed scaling factor](#normalised-top-k-and-routed-scaling-factor), [Aux-loss-free bias balancing](#aux-loss-free-bias-balancing), [Dropless](#dropless), [Token clock](#token-clock), [Warmup-stable-decay schedule](#warmup-stable-decay-schedule), [AdamW](#adamw), [Mixed precision (bf16 autocast)](#mixed-precision-bf16-autocast), [Training tokens](#training-tokens), [GPU model (H100 and H200)](#gpu-model-h100-and-h200) |
+| 1 · The dense model, and the arithmetic | [B200](#b200), [FLOPs per token](#flops-per-token), [Training state](#training-state), [Dispatch backends](#dispatch-backends), [Tokens per second](#tokens-per-second), [All-to-all](#all-to-all), [Top-k](#top-k), [Expert](#expert), [Fine-grained experts](#fine-grained-experts), [Shared expert](#shared-expert) |
 | 2 · The seam: every conversion keeps training | [Copy upcycling](#copy-upcycling), [Slice upcycling](#slice-upcycling), [Partition upcycling](#partition-upcycling), [Drop-upcycling](#drop-upcycling), [Shared upcycling](#shared-upcycling), [The seam and the jump](#the-seam-and-the-jump), [Clone families](#clone-families), [Router gradient norm](#router-gradient-norm), [Dense control](#dense-control), [Seed](#seed), [Paired vs unpaired comparison](#paired-vs-unpaired-comparison) |
 | 3 · Balance: collapse, and what stops it | [Expert load](#expert-load), [MaxVio](#maxvio), [Dead experts](#dead-experts), [Router entropy](#router-entropy), [Collapse (routing collapse)](#collapse-routing-collapse), [Load balancing](#load-balancing), [Auxiliary loss (Switch)](#auxiliary-loss-switch), [Sequence-level balance loss](#sequence-level-balance-loss), [z-loss](#z-loss), [Global-batch balancing](#global-batch-balancing), [In-sequence expert entropy](#in-sequence-expert-entropy), [Capacity factor and dropped tokens](#capacity-factor-and-dropped-tokens), [Router precision and flip rate](#router-precision-and-flip-rate), [Seed noise](#seed-noise) |
 | 4 · Growing: 16 experts into 64, and the clone families | [Growth](#growth), [Distinct families per token](#distinct-families-per-token), [Probabilistic selection](#probabilistic-selection) |
@@ -53,7 +53,7 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 | 6 · Placing the experts: expert parallelism with real routing | [Expert placement](#expert-placement), [Max over mean load and imbalance excess](#max-over-mean-load-and-imbalance-excess), [GPUs per token](#gpus-per-token) |
 | Part II · Phase-2 studies | [Mechanism metric 2x rule](#mechanism-metric-2x-rule), [Delta val](#delta-val), [Scoreboard verdicts for non-loss studies](#scoreboard-verdicts-for-non-loss-studies), [Arm](#arm), [Calibration set and held-out set](#calibration-set-and-held-out-set), [Pass rule](#pass-rule), [Seed](#seed), [MaxVio](#maxvio), [Dead experts](#dead-experts), [Claims checker](#claims-checker), [Results immutability](#results-immutability) |
 | Scoreboard | [Pass rule](#pass-rule), [Inconclusive](#inconclusive) |
-| Why so many results are inconclusive | [Power](#power), [Seeds-needed formula](#seeds-needed-formula), [Welch 95 percent interval](#welch-95-percent-interval), [Pre-registered equivalence margin](#pre-registered-equivalence-margin) |
+| Why so many results are inconclusive | [Power](#power), [Seeds-needed formula](#seeds-needed-formula), [Welch 95 percent interval](#welch-95-percent-interval), [Pre-registered equivalence margin](#pre-registered-equivalence-margin), [Pre-registered seed wave](#pre-registered-seed-wave) |
 | Global-batch balancing (#8) | [Global-batch balancing](#global-batch-balancing), [In-sequence expert entropy](#in-sequence-expert-entropy), [Mutual information (token class and topic)](#mutual-information-token-class-and-topic) |
 | Group-limited routing (#9) | [Group-limited routing and GPUs per token](#group-limited-routing-and-gpus-per-token) |
 | Hash routing (#10) | [Hash routing](#hash-routing), [Mutual information (token class and topic)](#mutual-information-token-class-and-topic) |
@@ -73,7 +73,7 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 | The MoE layer, in brief | [MoE layer](#moe-layer), [Router (gate)](#router-gate), [Top-k](#top-k), [Normalised top-k and routed scaling factor](#normalised-top-k-and-routed-scaling-factor), [Shared expert](#shared-expert), [Auxiliary loss (Switch)](#auxiliary-loss-switch), [z-loss](#z-loss), [Capacity factor and dropped tokens](#capacity-factor-and-dropped-tokens) |
 | Reproduce | [Claims checker](#claims-checker), [Results immutability](#results-immutability) |
 | Honest limitations | [GPU model (H100 and H200)](#gpu-model-h100-and-h200), [Seed noise](#seed-noise), [Expert quantisation (int8, int4, MXFP4)](#expert-quantisation-int8-int4-mxfp4) |
-| What went wrong on the way | [Dispatch backends](#dispatch-backends), [Peak GiB](#peak-gib), [Chunked LM head](#chunked-lm-head) |
+| What went wrong on the way | [HBM / GPU memory](#hbm--gpu-memory), [Dispatch backends](#dispatch-backends), [Peak GiB](#peak-gib), [Chunked LM head](#chunked-lm-head) |
 
 ## 1. The MoE layer and its size
 
@@ -328,6 +328,42 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 **Code.** `moelab/theory.py::counts`, `moelab/theory.py::ep_memory`
 
 **Further reading.** The README section 1 and `tests/test_moe.py` for the Qwen3 arithmetic.
+
+### RoPE (rotary position embedding)
+
+**In plain English.** A way to tell attention where each token sits in the sequence by rotating the query and key vectors by an angle that grows with position. It adds no learned position parameters.
+
+**How it is calculated.** Each head's vector is split into two halves (x1, x2); for position t and frequency index j the pair is rotated: (x1·cos − x2·sin, x1·sin + x2·cos) with angle t · base^(−2j/head_dim) and base 10,000 (`rope_base`). Applied to queries and keys, not values.
+
+**Worked example.** Head dimension 384 / 6 = 64, so 32 frequencies per head. At position 0 every angle is 0 and the vector is unchanged; at position 1 the fastest pair (j = 0) turns by 1 radian.
+
+**What it tells you.** Attention scores then depend on the distance between two tokens, not on absolute position, and nothing has to be learned or stored per position.
+
+**Where we use it.** README "Setup" (Model row); every model in the repo.
+
+**Pitfalls.** Computed in fp32 and cast back. Unlike a learned position table it adds no weights, so it is not counted in the parameter totals.
+
+**Code.** `moelab/model.py::Rotary`, `moelab/model.py::_rope`
+
+**Further reading.** RoFormer (2104.09864).
+
+### RMSNorm
+
+**In plain English.** A normalisation layer that rescales a vector so its root-mean-square is 1, then multiplies by a learned per-channel weight. It is LayerNorm without the mean subtraction and without a bias.
+
+**How it is calculated.** y = x / sqrt(mean(x²) + ε) · g, with learned g of one value per channel. This repo uses `torch.nn.RMSNorm` before attention, before the feed-forward block and at the end of the stack (pre-norm).
+
+**Worked example.** x = (3, 4): mean(x²) = 12.5, root = 3.536, so the output is (0.849, 1.131) before the weight g (initially 1).
+
+**What it tells you.** It keeps activations at a stable scale from layer to layer so deep stacks train; the choice follows Qwen3.
+
+**Where we use it.** README "Setup" (Model row); each block has two, plus one final norm.
+
+**Pitfalls.** The router's input is the normalised stream, so a change to the norm changes routing. The ε here is the library default, not a tuned value.
+
+**Code.** `moelab/model.py::Block`, `moelab/model.py::GPT`
+
+**Further reading.** Root Mean Square Layer Normalization (1910.07467).
 
 ## 2. Upcycling, the seam and growth
 
@@ -639,21 +675,39 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 
 **Further reading.** README "Setup".
 
+### FineWeb-Edu and the GPT-2 BPE tokenizer
+
+**In plain English.** FineWeb-Edu is the web-text corpus every model here trains and is evaluated on; the GPT-2 byte-pair-encoding (BPE) tokenizer cuts that text into the integer tokens the model reads.
+
+**How it is calculated.** `moelab/data.py` streams FineWeb-Edu `sample-10BT`, tokenises it with tiktoken's `gpt2` encoding (vocabulary padded to 50,304 in the model), appends an end-of-text token per document and stores flat uint16 files: 105M training and 2M held-out tokens from separate documents. They are cut into non-overlapping windows of 1,025 tokens (1,024 inputs plus the shifted targets) and visited in one fixed shuffled order.
+
+**Worked example.** 2M held-out tokens / 1,024 per window is about 1,953 validation windows; a token ID below 65,536 fits in 16 bits, hence uint16.
+
+**What it tells you.** Why a loss in nats per token is not comparable with other corpora or other tokenizers: the unit is one GPT-2 BPE token of this text.
+
+**Where we use it.** README "Setup" (Data row); every validation loss in the repo; the public-model analysis reuses the same text.
+
+**Pitfalls.** Losses are specific to this text and this tokenizer. Perplexity of a model with another tokenizer cannot be compared directly.
+
+**Code.** `moelab/data.py::prepare`, `moelab/data.py::Windows`
+
+**Further reading.** FineWeb-Edu dataset card (Hugging Face); Language Models are Unsupervised Multitask Learners (GPT-2).
+
 ### Seed
 
 **In plain English.** The number that fixes the random choices of a run. Two runs with the same recipe and different seeds differ only by chance.
 
-**How it is calculated.** `seed` (0 or 1 here) sets `torch.manual_seed` before the model is built, so it sets the weight initialisation. The training data order is fixed by the data windows and is the same for both seeds.
+**How it is calculated.** `seed` (0 or 1 here) sets `torch.manual_seed` before the model is built, so it sets the weight initialisation. In this repo `seed` changes the initialisation only: the training windows are visited in one fixed order for every run (`Windows(..., seed=1234)` in `train.py`, a fixed permutation made in `data.py`), so seeds are not independent draws of the data order.
 
-**Worked example.** `bal-bias` seed 0 ends at 4.6067 and seed 1 (`bal-bias-s1`) at 4.5974: same recipe, same data order, a 0.0092 gap from the seed alone.
+**Worked example.** `bal-bias` seed 0 ends at 4.6067 and seed 1 (`bal-bias-s1`) at 4.5974: same recipe, same data order, a 0.0092 gap from initialisation alone.
 
 **What it tells you.** How much of any difference is luck. See [Seed noise](#seed-noise).
 
 **Where we use it.** All of Part II: two seeds per arm (suffix `-s1` for seed 1).
 
-**Pitfalls.** For `rt-hash` and `rt-hash-s1` the `hash_seed` also changes, so the fixed routing table changes with the seed.
+**Pitfalls.** Because the data order never changes, seed noise here measures initialisation only, and a different data order could add more. For `rt-hash` and `rt-hash-s1` the `hash_seed` also changes, so the fixed routing table changes with the seed.
 
-**Code.** `moelab/train.py::build`, `moelab/arms/sweeps.py::SEEDS`
+**Code.** `moelab/train.py::build`, `moelab/train.py::run`, `moelab/data.py::Windows`, `moelab/arms/sweeps.py::SEEDS`
 
 **Further reading.** README "Why so many results are inconclusive".
 
@@ -735,7 +789,7 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 
 **How it is calculated.** For each seed, ratio = baseline value / arm value (lower is better). It counts if the ratios are ≥ 2 on both seeds, or ≤ 0.5 on both seeds.
 
-**Worked example.** Lagged quantile balancer against sign bias: MaxVio 0.128 / 0.151 against 1.215 / 1.707 gives ratios 9.5 / 11.3 → counts. Muon against AdamW: 0.526 / 0.495 against 0.897 / 0.811 gives 0.59 / 0.61 → higher, but not 2× on both seeds, so does not count.
+**Worked example.** Lagged quantile balancer against sign bias: MaxVio 0.128 / 0.151 against 1.215 / 1.707 gives ratios 9.5 / 11.3 → counts. Muon (0.897 / 0.811) against AdamW (0.526 / 0.495): ratio baseline / arm = 0.59 / 0.61, so Muon's MaxVio is higher, and not 2× on both seeds, so it does not count.
 
 **What it tells you.** Whether a balance or communication change is big enough to matter regardless of noise on the loss.
 
@@ -795,7 +849,7 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 
 **Where we use it.** The seeds-needed table in README "Why so many results are inconclusive"; `tools/seed_noise.py`.
 
-**Pitfalls.** Sized from an observed two-seed mean, so it blows up near zero (1,151 seeds for a mean of −0.003); under the pass rule extra seeds do not resolve a gap below 0.09.
+**Pitfalls.** Sized from an observed two-seed mean, so it blows up near zero (1,151 seeds for a mean of −0.003, from the unrounded gap of about −0.00339); under the pass rule extra seeds do not resolve a gap below 0.09.
 
 **Code.** `tools/seed_noise.py::seeds_needed`
 
@@ -819,11 +873,29 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 
 **Further reading.** Welch 1947 (a statistics textbook reference; not in the local library).
 
+### Pre-registered seed wave
+
+**In plain English.** A planned set of extra seeds whose analysis was written down before the runs, so the result cannot be bent after the fact. It was pre-registered in PR #71 (`docs/PREREGISTRATION_seedwave.md`).
+
+**How it is calculated.** For each pair of arms, 5 seeds per arm; the Welch 95% interval of the mean difference (see [Welch 95 percent interval](#welch-95-percent-interval)). Verdicts: "effect" (the interval excludes 0 and the sign is clear), "no effect larger than 0.05" (the whole interval lies inside −0.05 to +0.05) and "inconclusive" (neither).
+
+**Worked example.** Interval −0.02 to +0.03: inside ±0.05, so "no effect larger than 0.05". Interval +0.01 to +0.12: excludes 0, so "effect". Interval −0.04 to +0.08: neither, so "inconclusive".
+
+**What it tells you.** The difference between a difference that is real, one shown to be small, and one the data cannot settle.
+
+**Where we use it.** README "Why so many results are inconclusive" ("What would resolve it").
+
+**Pitfalls.** The three verdicts are not a pass rule: the 0.09 two-seed rule does not apply to this wave. The intervals above are illustrative, not results.
+
+**Code.** none (planned)
+
+**Further reading.** README "Why so many results are inconclusive".
+
 ### Pre-registered equivalence margin
 
 **In plain English.** A claim of "no meaningful difference" written down before the runs: the two arms differ by no more than a stated margin, here 0.05 nats. Planned, not yet run.
 
-**How it is calculated.** Planned procedure: pick the margin before running, run enough seeds, compute a 95% interval of the difference (see [Welch 95 percent interval](#welch-95-percent-interval)), and claim equivalence only if the whole interval lies inside −0.05 to +0.05. A pre-registration document, `docs/PREREGISTRATION_seedwave.md`, is planned for it and is not on the main branch yet.
+**How it is calculated.** Planned procedure: pick the margin before running, run enough seeds, compute a 95% interval of the difference (see [Welch 95 percent interval](#welch-95-percent-interval)), and claim equivalence only if the whole interval lies inside −0.05 to +0.05. The seed wave that uses it is pre-registered in PR #71 (`docs/PREREGISTRATION_seedwave.md`); see [Pre-registered seed wave](#pre-registered-seed-wave).
 
 **Worked example.** A margin of 0.05 needs about 5.3 seeds per arm at σ = 0.029 (2 · (2.8 · 0.029 / 0.05)²), and a margin of 0.09 about 1.6.
 
@@ -1005,7 +1077,7 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 
 **In plain English.** An extra training loss that penalises uneven expert use. The router is pushed to spread tokens out.
 
-**How it is calculated.** L_aux = α · E · Σᵢ fᵢ Pᵢ, where fᵢ is the share of the group's N·k assignments sent to expert i (no gradient) and Pᵢ is the mean router probability of expert i (normalised scores; sigmoid scores are divided by their sum). Perfectly even gives α; everything on one expert gives α · E. α is `aux_alpha` (0.1, 0.01, 0.001 tested).
+**How it is calculated.** L_aux = α · E · Σᵢ fᵢ Pᵢ, where fᵢ is the share of the group's N·k assignments sent to expert i (no gradient) and Pᵢ is the mean router probability of expert i (normalised scores; sigmoid scores are divided by their sum). Perfectly even gives α; everything on one expert gives α · E exactly only for k = 1 (for larger k a token's k choices are spread over k experts, so the collapsed value is lower). α is `aux_alpha` (0.1, 0.01, 0.001 tested).
 
 **Worked example.** 4 tokens, 4 experts, k = 1, choices [0, 0, 1, 2], mean probabilities [0.4, 0.3, 0.2, 0.1]: f = [0.5, 0.25, 0.25, 0], Σ fP = 0.325, E · Σ = 1.3. Even routing gives 1.0, full collapse 4.0. With α = 0.001 the 1.3 adds 0.0013 to the loss.
 
@@ -1578,6 +1650,42 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 **Code.** `moelab/train.py::gpu_name`, `moelab/train.py::run`
 
 **Further reading.** README "Honest limitations".
+
+### HBM / GPU memory
+
+**In plain English.** HBM (high-bandwidth memory) is the memory attached to a GPU: all weights, optimiser state, activations and gradients of a run must fit in it, and its speed limits memory-bound steps.
+
+**How it is calculated.** This repo reads it from the device: `torch.cuda.get_device_properties(0).total_memory` for capacity and `torch.cuda.max_memory_allocated()` for use (see [Peak GiB](#peak-gib)). The Qwen3-30B-A3B accounting adds weights, optimiser state and activations in GiB (2³⁰ bytes).
+
+**Worked example.** An H100 80GB holds 80 GB of HBM, about 74.5 GiB, so the 55–59 GiB fine-grained run fits and a 40 GB A100 ran out of memory.
+
+**What it tells you.** Whether a configuration can run at all, and which cards to compare it on.
+
+**Where we use it.** README "What went wrong on the way" (A100 40 GB out of memory); the EP memory table.
+
+**Pitfalls.** GB and GiB differ by 7%; a card's marketed size is not all usable. Memory per card is a different limit from bandwidth.
+
+**Code.** `moelab/train.py::run`, `moelab/theory.py::ep_memory`
+
+**Further reading.** README "What went wrong on the way".
+
+### B200
+
+**In plain English.** An NVIDIA data-centre GPU of the generation after H100/H200. In this repo it appears only in the arithmetic of the Qwen3-30B-A3B accounting, never as a card a run used.
+
+**How it is calculated.** `moelab/theory.py::ep_memory` with expert parallelism 8 and data parallel 8 and an 8,192-token sequence: expert state 16 bytes per parameter / 8, dense state 4 + 12/8 bytes per parameter, plus activations. It gives 61.9 GiB of state and 25.5 GiB of activations, 87.4 GiB per GPU.
+
+**Worked example.** 61.9 + 25.5 = 87.4 GiB; the test checks `round(total_gib, 1) == 87.4`. With EP = 16 and DP = 16 the state falls to 33.8 GiB.
+
+**What it tells you.** That the model's training state, once sharded eight ways, is a per-GPU budget a B200-class card can hold, where one 80 GB card cannot hold the 455 GiB unsharded.
+
+**Where we use it.** README "Setup" (accounting paragraph) and the tests in `tests/test_moe.py`.
+
+**Pitfalls.** Arithmetic only: no B200 was used and no memory was measured on one. The card name is a label for the per-GPU figure, not a measurement.
+
+**Code.** `moelab/theory.py::ep_memory`
+
+**Further reading.** README "Setup".
 
 ### Modal and cost accounting
 
