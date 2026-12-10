@@ -305,14 +305,14 @@ function hero() {
     g.fillStyle = panel; g.fillRect(0, 0, W, H);
     // the dense layer
     const dx = 120, dw = W - 160, dy = 60, dh = 60;
-    g.font = '500 30px Geist, sans-serif'; g.fillStyle = muted; g.fillText('dense FFN: 1,024 neurons = 8 slices of 128', dx, dy - 14);
+    g.font = '500 30px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = muted; g.fillText('dense FFN: 1,024 neurons = 8 slices of 128', dx, dy - 14);
     const split = ease((t - 0.8) / 1.2);
     for (let s = 0; s < 8; s++) {
       const x = dx + s * dw / 8 + split * (s - 3.5) * 6;
       g.fillStyle = SLOTS[s]; g.globalAlpha = 0.95; g.fillRect(x + 1, dy, dw / 8 - 2, dh); g.globalAlpha = 1;
     }
     const L = layout(), P = parts[method], grow = ease((t - 2) / 1.8);
-    g.fillStyle = muted; g.font = '500 30px Geist, sans-serif';
+    g.fillStyle = muted; g.font = '500 30px "IBM Plex Sans", system-ui, sans-serif';
     g.fillText(method === 'copy' ? '8 experts × 1,024' : method === 'shared' ? 'shared 512   +   60 routed experts × 128' : '64 experts × 128', method === 'shared' ? 300 : 120, 214);
     if (method === 'shared') {     // the shared expert
       const a = grow; g.globalAlpha = a;
@@ -574,7 +574,7 @@ function place() {
     g.clearRect(0, 0, W, H);
     for (let i = 0; i < 8; i++) {
       g.fillStyle = css('--rule-2'); g.fillRect(gx(i), gy, gw, gh);
-      g.fillStyle = css('--muted'); g.font = '500 24px Geist, sans-serif'; g.fillText('GPU ' + i, gx(i) + 8, gy - 12);
+      g.fillStyle = css('--muted'); g.font = '500 24px "IBM Plex Sans", system-ui, sans-serif'; g.fillText('GPU ' + i, gx(i) + 8, gy - 12);
       for (let e = 0; e < 8; e++) { g.fillStyle = shade(SLOTS[i], e, 8); g.fillRect(gx(i) + 8 + (e % 4) * (gw - 16) / 4, gy + 14 + Math.floor(e / 4) * 36, (gw - 16) / 4 - 4, 30); }
       const bh = 120 * load[i] / mx;
       g.fillStyle = load[i] > mean_ * 1.15 ? css('--bad') : css('--accent'); g.fillRect(gx(i) + 10, H - 30 - bh, gw - 20, bh);

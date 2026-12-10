@@ -23,7 +23,7 @@ PAL = {
 STATS = [('4.4555', 'validation loss of the dense model at 50M tokens'),
          ('\u22120.310', 'Muon against AdamW, same learning rate (seed 0)'),
          ('6.12\u00d7', 'imbalance excess cut by greedy placement on Qwen4-35B-A3B'),
-         ('\u221233%', 'tokens/s/GPU with 8-way expert parallelism, small shape')]
+         ('\u221233%', 'tokens/s/GPU with 8-way expert parallelism, small shape (H200)')]
 
 
 def long_date(iso):

@@ -7,22 +7,56 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const io = (fn, opt) => 'IntersectionObserver' in window ? new IntersectionObserver(fn, opt) : null;
 
 /* ---- deferred data: on first need (the chapters are near, or the reader acts), with a late fallback ---- */
-let started = false;
-function loadData() {
-  if (started) return; started = true;
-  const files = ['data.js', 'findings.js', 'learn.js', 'phase2.js']; let n = 0;
-  files.forEach(f => {
-    const s = document.createElement('script'); s.src = f; s.async = false;
-    s.onload = () => { if (++n === files.length && window.MOELAB_START) window.MOELAB_START(); };
+let started = false, loading = false;
+const FILES = ['data.js', 'findings.js', 'learn.js', 'phase2.js'], LIMIT = 45000;
+function loadFailed(what) {
+  loading = false;
+  let box = document.getElementById('data-status');
+  if (!box) {
+    box = document.createElement('div'); box.id = 'data-status'; box.className = 'data-status';
+    box.setAttribute('role', 'status');
+    const main = document.getElementById('main'); (main || document.body).insertBefore(box, (main || document.body).firstChild);
+  }
+  box.innerHTML = '';
+  const msg = document.createElement('p'); msg.textContent = 'The chart data did not finish loading (' + what + '). The text of this page is complete; the charts need the data files.';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Try again';
+  b.addEventListener('click', () => { box.remove(); loadData(true); });
+  box.append(msg, b);
+}
+function loadData(retry) {
+  if (loading || (started && !retry)) return;
+  started = true; loading = true;
+  let n = 0, failed = false;
+  const timer = setTimeout(() => { if (!failed && n < FILES.length) { failed = true; loadFailed('timed out'); } }, LIMIT);
+  FILES.forEach(f => {
+    const s = document.createElement('script'); s.src = f + (retry ? '?retry=' + Date.now() : ''); s.async = false;
+    s.onload = () => {
+      if (failed || ++n < FILES.length) return;
+      clearTimeout(timer); loading = false;
+      if (window.MOELAB_START) window.MOELAB_START();
+    };
+    s.onerror = () => { if (failed) return; failed = true; clearTimeout(timer); loadFailed(f + ' could not be fetched'); s.remove(); };
     document.body.appendChild(s);
   });
 }
 const first = document.getElementById('seam');
 const need = io(es => { if (es.some(e => e.isIntersecting)) { need.disconnect(); loadData(); } }, { rootMargin: '500px 0px' });
 if (need && first) need.observe(first); else loadData();
-['scroll', 'pointerdown', 'keydown', 'touchstart', 'hashchange'].forEach(t => addEventListener(t, loadData, { once: true, passive: true }));
+['scroll', 'pointerdown', 'keydown', 'touchstart', 'hashchange'].forEach(t => addEventListener(t, () => loadData(), { once: true, passive: true }));
 if (location.hash.length > 1) loadData();
-setTimeout(loadData, 25000);
+setTimeout(() => loadData(), 25000);
+
+/* ---- chart labels: on a narrow screen the SVG is scaled down, so raise the label size in viewBox units to keep ~11px on screen ---- */
+function fitCharts() {
+  $$('.chart, .p2-chart').forEach(h => {
+    const svg = h.querySelector('svg'), vb = svg && svg.viewBox && svg.viewBox.baseVal; if (!vb || !vb.width) return;
+    const k = svg.getBoundingClientRect().width / vb.width;
+    if (k > 0 && k < 0.95) h.style.setProperty('--fs', (11 / k).toFixed(1) + 'px'); else h.style.removeProperty('--fs');
+  });
+}
+let ft = 0; addEventListener('resize', () => { clearTimeout(ft); ft = setTimeout(fitCharts, 120); });
+document.addEventListener('moelab:ready', () => { fitCharts(); setTimeout(fitCharts, 600); });
+if (document.fonts && document.fonts.load) { document.fonts.load('500 24px "IBM Plex Sans"'); }
 
 /* ---- reading progress hairline ---- */
 const bar = document.querySelector('.progress i');
@@ -38,7 +72,7 @@ progress();
 /* ---- scroll-spy for the running header ---- */
 const links = $$('nav.top a[href^="#"]');
 const byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
-const navWrap = document.querySelector('nav.top .wrap');
+const navWrap = document.querySelector('nav.top .links');
 const spy = io(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   links.forEach(a => a.removeAttribute('aria-current'));
@@ -85,7 +119,7 @@ counters(); document.addEventListener('moelab:ready', counters);
 $$('figure.vid').forEach(f => {
   const v = f.querySelector('video'), b = f.querySelector('.vbtn'); if (!v || !b) return;
   let user = null;                                   // null = follow visibility; true/false = the reader decided
-  const set = on => { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', (on ? 'Pause' : 'Play') + ': ' + (f.dataset.title || 'animation')); };
+  const set = on => { b.setAttribute('aria-pressed', on ? 'true' : 'false'); };
   const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => set(false)); set(true); };
   const stop = () => { v.pause(); set(false); };
   set(false);

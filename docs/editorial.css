@@ -51,7 +51,7 @@ input,select,textarea{caret-color:var(--accent)}
 .site-head{position:sticky; top:0; z-index:30; background:color-mix(in srgb, var(--paper) 94%, transparent); border-bottom:1px solid var(--rule); backdrop-filter:saturate(1.1) blur(6px)}
 nav.top{position:static; background:none; border:0; backdrop-filter:none}
 nav.top .wrap{height:46px; gap:20px}
-nav.top .brand{font:600 1.08rem/1 var(--f-display); letter-spacing:.01em; gap:10px}
+nav.top .brand{font:600 1.08rem/1 var(--f-display); letter-spacing:.01em; gap:10px; flex:none}
 nav.top .brand i{grid-template-columns:repeat(4,3px); gap:1.5px} nav.top .brand i span{width:3px; height:3px; border-radius:0}
 nav.top a{font:500 .72rem/1 var(--f-body); letter-spacing:.09em; text-transform:uppercase; color:var(--ink-2); padding-block:16px; border-bottom:2px solid transparent; margin-bottom:-1px}
 nav.top a:hover{color:var(--ink)}
@@ -74,6 +74,7 @@ nav.top a.nolink{text-decoration:none}
 .dropcap::first-letter{font:500 4.3em/.82 var(--f-display); float:left; padding:.06em .1em 0 0; color:var(--accent)}
 .brief{border:0; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); padding:var(--s3) 0; margin-top:var(--s4); font:italic 400 1.02rem/1.5 var(--f-display); color:var(--ink-2)}
 .brief b{font-style:normal; font-family:var(--f-body); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; font-weight:600; color:var(--ink); margin-right:.4em}
+.hero-grid>.stage{align-self:start}
 .stage{background:var(--panel); border:1px solid var(--rule); border-radius:var(--r); padding:var(--s3)}
 .stage canvas{border-radius:0}
 .stage-top .eyebrow{font:500 .7rem var(--f-body)}
@@ -86,7 +87,7 @@ nav.top a.nolink{text-decoration:none}
 .kpis{background:none; border:0; border-top:1px solid var(--rule); border-radius:0; margin-top:0; gap:0}
 .kpi{background:none; padding:var(--s3) var(--s3) var(--s3) 0}
 .kpi+.kpi{padding-left:var(--s3); border-left:1px solid var(--rule)}
-.kpi .v{font:500 clamp(1.6rem,3vw,2.2rem)/1 var(--f-display); letter-spacing:-.015em}
+.kpi .v{font:500 clamp(1.15rem,2vw,1.45rem)/1 var(--f-display); letter-spacing:-.01em}
 .kpi .v small{font:500 .72rem var(--f-body); letter-spacing:.08em; text-transform:uppercase}
 .kpi .l{font-size:.8rem; color:var(--ink-2)}
 
@@ -111,11 +112,11 @@ section.hero{border-top:0}
 /* ---------- figures: panels become plates ---------- */
 .panel{background:transparent; border:0; border-top:1px solid var(--ink); border-radius:0; padding:var(--s3) 0 0; counter-increment:fig}
 body{counter-reset:fig}
-.panel>h3{font:500 1.22rem/1.25 var(--f-display); letter-spacing:-.005em}
-.panel>h3::before{content:"Fig. " counter(fig); display:block; font:600 .66rem/1 var(--f-body); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:6px}
+.panel h3{font:500 1.22rem/1.25 var(--f-display); letter-spacing:-.005em}
+.panel h3::before{content:"Fig. " counter(fig); display:block; font:600 .66rem/1 var(--f-body); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:6px}
 .panel .sub{font:italic 400 .96rem/1.45 var(--f-display); color:var(--ink-2); margin-bottom:var(--s3); max-width:62ch}
 .chart{min-height:200px}
-.chart text{font-family:var(--f-body); fill:var(--ink-2); font-size:11px; font-variant-numeric:tabular-nums}
+.chart text{font-family:var(--f-body); fill:var(--ink-2); font-size:var(--fs,11px); font-variant-numeric:tabular-nums}
 .chart .ax{stroke:var(--ink-2)} .chart .gl{stroke:var(--grid); stroke-dasharray:none}
 .grid2,.grid3{gap:var(--s5) var(--s5)}
 @media (min-width:1400px){ .grid2>.span2{margin-inline:-72px} }
@@ -132,7 +133,15 @@ input[type=range]{accent-color:var(--accent)}
 .callout{background:var(--panel); border:1px solid var(--rule); border-radius:0; font:400 1rem/1.55 var(--f-display); padding:var(--s3) var(--s4)}
 .finding{background:transparent; border:0; border-top:1px solid var(--ink); border-radius:0; padding:var(--s3) 0 0}
 .finding .n{color:var(--muted); font-style:italic}
-.method{border-radius:2px; background:var(--panel)} .method[aria-pressed="true"]{border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)}
+/* the eight conversions: one plate, hairline-divided entries (no boxed cards) */
+.methods{counter-increment:fig; gap:0 var(--s4); border-top:1px solid var(--ink); padding-top:var(--s3); position:relative}
+.methods::before{content:"Fig. " counter(fig) "  ·  the eight conversions: select one to highlight its curve"; grid-column:1 / -1; font:600 .66rem/1 var(--f-body); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:var(--s3)}
+.method{border:0; border-top:1px solid var(--rule); border-radius:0; background:transparent; padding:var(--s3) 0 var(--s3); gap:4px; position:relative}
+.method .t{font:500 1.02rem/1.2 var(--f-display)}
+.method .d{font-size:.78rem}
+.method:hover .t{color:var(--accent)}
+.method[aria-pressed="true"]{border-color:var(--rule); box-shadow:none}
+.method[aria-pressed="true"]::after{content:""; position:absolute; left:0; right:0; top:-1px; height:2px; background:var(--accent)}
 .tokens{border-radius:0; font-size:.9rem}
 .heat canvas{border-radius:0}
 
@@ -178,8 +187,8 @@ tr:hover td{background:color-mix(in srgb, var(--ink) 4%, transparent)}
 .pull blockquote p{font:italic 400 clamp(1.5rem,3.1vw,2.2rem)/1.25 var(--f-display); letter-spacing:-.012em; max-width:none; color:var(--ink); text-wrap:balance}
 .pull figcaption{margin:var(--s3) 0 0 .2em; font:500 .72rem/1.4 var(--f-body); letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
 .pull figcaption a{color:inherit}
-.pulls{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s5); margin:var(--s5) 0}
-.pulls .pull{margin:0; max-width:none} .pulls .pull blockquote p{font-size:clamp(1.15rem,1.8vw,1.4rem)} .pulls .pull::before{font-size:4rem}
+.pulls{margin:var(--s5) 0 var(--s4)}
+.obs{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s5); margin:0 0 var(--s5)} .obs .note{max-width:none}
 .note{font:400 .84rem/1.5 var(--f-body); color:var(--ink-2); border-top:1px solid var(--ink); padding-top:var(--s2); max-width:34ch}
 .note b{display:block; font:600 .64rem/1 var(--f-body); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:6px}
 .note+.note{margin-top:var(--s3)}
@@ -192,6 +201,7 @@ tr:hover td{background:color-mix(in srgb, var(--ink) 4%, transparent)}
 .vid .frame{position:relative; background:var(--panel); border:1px solid var(--rule)}
 .vid video,.vid img{display:block; width:100%; height:auto}
 .vid .vbtn{position:absolute; right:12px; bottom:12px; width:40px; height:40px; border-radius:50%; border:1px solid var(--ink); background:color-mix(in srgb, var(--paper) 90%, transparent); color:var(--ink); display:grid; place-items:center; cursor:pointer; padding:0}
+.vid .vbtn[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
 .vid .vbtn:hover{background:var(--ink); color:var(--paper)}
 .vid .vbtn svg{width:14px; height:14px; fill:currentColor}
 .vid .vbtn .i-play{display:none} .vid .vbtn[aria-pressed="false"] .i-play{display:block} .vid .vbtn[aria-pressed="false"] .i-pause{display:none}
@@ -220,7 +230,7 @@ footer a{color:var(--ink)}
 /* ---------- responsive ---------- */
 @media (max-width:1079px){ .notes{grid-column:1; grid-row:auto} .note{max-width:none} .head>.note,.guide-head>.note{margin-top:var(--s2)} }
 @media (max-width:900px){
-  .hero-grid,.pulls,.xps{grid-template-columns:minmax(0,1fr)}
+  .hero-grid,.obs,.xps{grid-template-columns:minmax(0,1fr)}
   .stats,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stat:nth-child(3),.kpi:nth-child(3){padding-left:0; border-left:0}
   .stat:nth-child(n+3){border-top:1px solid var(--rule)} .kpi:nth-child(n+3){border-top:1px solid var(--rule)}
@@ -237,4 +247,21 @@ footer a{color:var(--ink)}
 .p2-dt{max-width:100%; overflow-x:auto}
 @media (max-width:520px){ .kpi .v{font-size:1.5rem} .kpi .l{font-size:.76rem} .stat{padding-right:var(--s2)} }
 @media (max-width:700px){ .xpf{overflow-x:auto} .xpf svg{min-width:600px} }
-@media (max-width:700px){ .chart{overflow-x:auto} .chart svg{min-width:480px} }
+@media (max-width:700px){ .chart,.p2-chart{overflow-x:auto} .chart svg,.p2-chart svg{min-width:640px} }
+
+/* ---------- running header: brand and theme toggle stay put at every width; only the chapter links scroll ---------- */
+nav.top .wrap{flex-wrap:nowrap}
+nav.top .links{flex:1 1 auto; min-width:0; display:flex; align-items:stretch; gap:20px; height:46px; overflow-x:auto; scrollbar-width:none; position:relative; overscroll-behavior-x:contain; -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 28px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 28px),transparent 100%); padding-inline:6px 20px}
+nav.top .links::-webkit-scrollbar{display:none}
+nav.top .links a{display:flex; align-items:center; padding-block:0; margin-bottom:0; border-bottom:0; box-shadow:inset 0 -2px 0 transparent; flex:none}
+nav.top .links a[aria-current="true"]{box-shadow:inset 0 -2px 0 var(--accent); border-bottom:0}
+nav.top .gh{flex:none; white-space:nowrap}
+.theme{margin-left:auto}
+@media (max-width:700px){ nav.top .gh{display:none} nav.top .wrap{gap:10px} nav.top .brand{font-size:1rem} }
+@media (max-width:380px){ nav.top .brand{font-size:.94rem; gap:7px} nav.top .wrap{gap:6px} }
+
+/* ---------- data-load failure notice ---------- */
+.data-status{position:fixed; inset:auto 0 0 0; z-index:60; padding:var(--s3) max(20px,env(safe-area-inset-left,0px)); border-top:2px solid var(--accent); display:flex; gap:var(--s3); align-items:center; flex-wrap:wrap; background:var(--panel); box-shadow:0 -1px 0 var(--rule)}
+.data-status p{margin:0; font:400 1rem/1.5 var(--f-display); color:var(--ink)}
+.hero-side{display:grid; gap:var(--s4); min-width:0} .hero-side .brief{margin-top:0}
+.obs .note+.note{margin-top:0} .obs .credit{display:block}
