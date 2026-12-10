@@ -101,7 +101,10 @@ def test_companion_page_keeps_every_old_section_and_adds_part_ii():
     html = (ROOT / 'docs' / 'index.html').read_text()
     for sec in ('seam', 'balance', 'grow', 'inside', 'place', 'claims', 'guide', 'part2'):
         assert f'<section id="{sec}"' in html
-    assert '<script src="phase2.js"></script>' in html and html.index('phase2.js') < html.index('app.js')
+    # data.js and phase2.js are loaded after first paint by editorial.js, which starts app.js's charts once they have arrived
+    ed = (ROOT / 'docs' / 'editorial.js').read_text()
+    assert '<script src="app.js" defer></script>' in html and "'phase2.js'" in ed and ed.index("'data.js'") < ed.index("'phase2.js'")
+    assert 'MOELAB_START' in ed and 'MOELAB_START' in (ROOT / 'docs' / 'app.js').read_text()
     assert 'href="#guide"' in html.split('id="part2"')[1]
 
 

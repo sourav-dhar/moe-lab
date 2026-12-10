@@ -2,9 +2,15 @@
    Narrative sentences live in findings.js (window.MOELAB_TEXT) and are filled with numbers computed here. */
 (function () {
 'use strict';
-const D = window.MOELAB || { runs: {}, frames: {}, ana: {}, bench: {} };
-const T = window.MOELAB_TEXT || {};
-const RUNS = D.runs, FR = D.frames, ANA = D.ana;
+// The data files (data.js, findings.js, learn.js, phase2.js) are loaded after first paint by editorial.js, which then calls
+// window.MOELAB_START; only the hero animation needs nothing from them, so it starts immediately.
+let D, T, RUNS = {}, FR = {}, ANA = {};
+function bindData() {
+  D = window.MOELAB || { runs: {}, frames: {}, ana: {}, bench: {} };
+  T = window.MOELAB_TEXT || {};
+  RUNS = D.runs; FR = D.frames; ANA = D.ana;
+}
+window.MOELAB_APP = true;
 const $ = s => document.querySelector(s);
 const SVGNS = 'http://www.w3.org/2000/svg';
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -94,7 +100,10 @@ function lineChart(host, series, o = {}) {
     const xs = all.flatMap(s => s.x), ys = (vis.length ? vis : all).flatMap(s => s.y).filter(v => v != null && isFinite(v));
     let x0 = o.xmin ?? Math.min(...xs), x1 = o.xmax ?? Math.max(...xs);
     let y0 = o.ymin ?? Math.min(...ys), y1 = o.ymax ?? Math.max(...ys);
-    if (o.ypad !== 0 && o.ymin == null) { const p = (y1 - y0) * 0.06 || 0.1; y0 -= p; y1 += p; }
+    if (o.ypad !== 0 && o.ymin == null) {
+      if (o.ylog && y0 > 0) { y0 /= 1.15; y1 *= 1.15; }   // pad a log axis multiplicatively: an additive pad can push y0 below 0 and log() is NaN
+      else { const p = (y1 - y0) * 0.06 || 0.1; y0 -= p; y1 += p; }
+    }
     if (o.yclip) { y1 = Math.min(y1, y0 + o.yclip); }
     const lx = o.xlog, ly = o.ylog;
     const X = v => m.l + (W - m.l - m.r) * (lx ? (Math.log(v) - Math.log(x0)) / (Math.log(x1) - Math.log(x0)) : (v - x0) / (x1 - x0 || 1));
@@ -238,12 +247,14 @@ function curveSeries(n, key, ema = 0) {
 }
 const tail = (n, key, frac = 0.1) => { const v = RUNS[n].curve[key].filter(x => x != null); return mean(v.slice(-Math.max(1, Math.floor(v.length * frac)))); };
 
-const SEAM = ['dense-cont', 'up-copy', 'up-copy-switch', 'up-slice', 'up-slice-noscale', 'up-partition', 'up-drop', 'up-shared'].filter(has);
-const CONV = SEAM.filter(n => n !== 'dense-cont');
-const best = CONV.length ? CONV.reduce((a, b) => RUNS[a].final_val < RUNS[b].final_val ? a : b) : null;
-const dense50 = has('dense') ? RUNS.dense.final_val : null;
+let SEAM, CONV, best, dense50;
+function bindDerived() {
+  SEAM = ['dense-cont', 'up-copy', 'up-copy-switch', 'up-slice', 'up-slice-noscale', 'up-partition', 'up-drop', 'up-shared'].filter(has);
+  CONV = SEAM.filter(n => n !== 'dense-cont');
+  best = CONV.length ? CONV.reduce((a, b) => RUNS[a].final_val < RUNS[b].final_val ? a : b) : null;
+  dense50 = has('dense') ? RUNS.dense.final_val : null;
+}
 const ctx = {};          // numbers handed to findings.js templates
-if (best) Object.assign(ctx, { best, bestLabel: lab(best), bestVal: RUNS[best].final_val, contVal: has('dense-cont') ? RUNS['dense-cont'].final_val : null });
 
 /* ------------------------------------------------------------------ KPIs */
 function kpis() {
@@ -1017,5 +1028,9 @@ function phase2() {
 }
 
 function redrawAll() { CHARTS.forEach(c => c.draw()); }
-kpis(); hero(); seam(); balance(); grow(); inside(); place(); claims(); guide(); phase2();
+function start() { bindData(); bindDerived();
+  if (best) Object.assign(ctx, { best, bestLabel: lab(best), bestVal: RUNS[best].final_val, contVal: has('dense-cont') ? RUNS['dense-cont'].final_val : null });
+  kpis(); seam(); balance(); grow(); inside(); place(); claims(); guide(); phase2(); document.dispatchEvent(new Event('moelab:ready')); }
+hero();
+if (window.MOELAB) start(); else window.MOELAB_START = start;
 })();
