@@ -141,9 +141,9 @@ def test_hard_mask_is_binary_and_idempotent():
     for mk in dt.hard_keep():
         assert mk.dtype == torch.bool
     # baking the hard mask in leaves the same weights and forward
-    l0 = float(m(x, y))
+    l0 = float(m(x, y).detach())
     dt.bake()
-    assert abs(float(m(x, y)) - l0) < 1e-12
+    assert abs(float(m(x, y).detach()) - l0) < 1e-12
     assert not hasattr(m.moes()[0], 'parametrizations')
 
 
@@ -208,7 +208,56 @@ def test_budget_accounting_matches_between_expert_deletion_and_masking():
 
 
 def test_drop_experts_marks_lowest_scores():
-    m = tiny_gpt()
     score = np.arange(2 * E, dtype=float).reshape(2, E)
     keep = dl.expert_keep(score, [2, 1])
     assert keep[0].tolist() == [False, False, True, True] and keep[1].tolist() == [False, True, True, True]
+
+
+# ------------------------------------------------------------------ the experiment driver (tiny, CPU)
+def test_doc_spans_and_windows():
+    from moelab import deletion_exp as ex
+    t = np.array([5, 6, 50256, 7, 50256, 8, 9, 10], dtype=np.uint16)
+    s, e = ex.doc_spans(t)
+    assert s.tolist() == [0, 3, 5] and e.tolist() == [3, 5, 8]
+    w = ex.windows_from_spans(t, s[[0, 2]], e[[0, 2]], T=3)            # docs 0 and 2 -> 6 tokens -> 1 window of 4
+    assert w.shape == (1, 4) and w.tolist() == [[5, 6, 50256, 8]]
+
+
+def test_build_domain_data_separates_target_and_off_domain():
+    from moelab import deletion_exp as ex
+    tr = np.arange(40, dtype=np.uint16)
+    tags = (np.array([0, 10, 20, 30]), np.array([10, 20, 30, 40]), np.array([1, 0, 1, -1]))
+    vtags = (np.array([0, 10]), np.array([10, 20]), np.array([1, 0]))
+    d = ex.build_domain_data(tr, tags, tr, vtags, topic_idx=1, T=4, n_train=100, n_val_target=100, n_val_off=100)
+    assert set(d['train'].flatten().tolist()) <= set(range(0, 10)) | set(range(20, 30))
+    assert d['val_target'].flatten().tolist() == list(range(0, 10))[:10 // 5 * 5]
+    assert set(d['val_off'].flatten().tolist()) <= set(range(10, 20))
+    assert d['target_tokens_available'] == 20
+
+
+def test_run_arms_end_to_end_on_a_tiny_model(tmp_path):
+    from moelab import deletion_exp as ex
+    base = tiny_gpt()
+    state = {k: v.clone() for k, v in base.state_dict().items()}
+
+    def load():
+        m = tiny_gpt()
+        m.load_state_dict(state)
+        return m
+    g = torch.Generator().manual_seed(3)
+    mk = lambda n: torch.randint(0, 61, (n, 13), generator=g)       # noqa: E731
+    data = {'train': mk(40), 'val_target': mk(6), 'val_off': mk(6)}
+    cfg = dict(steps=4, batch=4, eta=0.1, noise=0.01, dt_lr=5e-2, alpha=(20.0, 200.0), lam=1e-5, fft_lr=1e-3, eval_batch=4,
+               eval_every=2, calib_windows=8, scope='expert', seed=0, thresholds=[0.05, 0.1])
+    saved = {}
+    out = ex.run_arms(load, data, cfg, lambda n, r: saved.__setitem__(n, r), log=lambda *a: None)
+    assert set(saved) == {'base', 'dt_routed', 'dt_blind', 'wanda_routed', 'wanda_blind', 'expert_reap', 'expert_freq',
+                          'expert_random', 'fft'}
+    for r in out.values():
+        assert np.isfinite(r['target']) and np.isfinite(r['off'])
+    # frozen-weights arm edits nothing but the mask; matched budgets: the wanda arm removes what DT ended with
+    f = out['dt_routed']['removed_fraction']
+    assert abs(out['wanda_routed']['removed_fraction'] - f) < 0.02
+    assert abs(out['expert_reap']['removed_fraction'] - f) <= 1 / (E * 2) + 1e-9       # at most half an expert-slot per layer-set
+    import json
+    json.dumps(out)
