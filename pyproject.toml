@@ -14,7 +14,7 @@ dependencies = ["torch>=2.5", "numpy", "tiktoken"]
 
 [project.optional-dependencies]
 dev = [
-  "pytest", "pytest-cov", "pytest-xdist", "hypothesis", "ruff", "pyyaml", "nbformat", "pre-commit", "pip-audit",
+  "scipy", "pytest", "pytest-cov", "pytest-xdist", "hypothesis", "ruff", "pyyaml", "nbformat", "pre-commit", "pip-audit",
 ]
 modal = ["modal"]
 hf = ["datasets", "huggingface_hub"]
