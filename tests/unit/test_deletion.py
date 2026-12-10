@@ -273,3 +273,122 @@ def test_micro_batching_gives_the_same_gradient():
         dl._accumulate(m, x, y, micro, None)
         grads.append(torch.cat([g.grad.flatten() for g in dt.logits()]))
     torch.testing.assert_close(grads[0], grads[1], atol=1e-10, rtol=1e-8)
+
+
+# ------------------------------------------------------------------ v2: mask dynamics, clipping, jaccard, new arms
+def _tuner(frac=0.3, noise=0.0):
+    m = tiny_gpt()
+    x, y = batch()
+    return m, dl.DeletionTuner(m, dl.calibrate(m, [x], routed=True), frac=frac, noise=noise, seed=0), x, y
+
+
+def test_mask_dynamics_start_at_zero_and_count_flips_in_both_directions():
+    m, t, x, y = _tuner()
+    snap = t.snapshot()
+    t.set_alpha(2.0)
+    d0 = t.dynamics(snap)
+    assert d0['flips_0to1'] == 0 and d0['flips_1to0'] == 0 and d0['mean_abs_dlogit'] == 0.0
+    assert d0['deleted_fraction'] == pytest.approx(0.3, abs=0.01)
+    # |alpha G| = 0.06 < 5 everywhere at alpha 2: the whole mask is still trainable
+    assert d0['share_trainable'] == 1.0
+    # alpha s(1-s) at G = +-0.03, alpha 2: s ~ 0.515, scale ~ 2 * 0.25 = 0.5
+    assert d0['eff_grad_scale'] == pytest.approx(0.5, abs=0.01)
+    gs = t.logits()
+    with torch.no_grad():
+        gs[0][0, 0, 0] = -0.03 if gs[0][0, 0, 0] > 0 else 0.03          # exactly one flip, direction decided by the init
+        was_kept = bool(snap['keep'][0][0, 0, 0])
+    d = t.dynamics(snap)
+    assert d['flips_1to0'] + d['flips_0to1'] == 1
+    assert d['flips_1to0'] == int(was_kept) and d['flips_0to1'] == int(not was_kept)
+    assert d['mean_abs_dlogit'] > 0
+    t.set_alpha(1000.0)
+    assert t.dynamics(snap)['share_trainable'] == 0.0                    # saturated: |alpha G| = 30 >> 5
+
+
+def test_train_deletion_logs_dynamics_at_every_eval_and_clips():
+    m, t, x, y = _tuner(noise=0.01)
+    hist = dl.train_deletion(m, t, [(x, y)], lr=1e-2, alpha=(2.0, 50.0), lam=0.0, steps=4, eval_fn=lambda s: {'v': 1.0},
+                             eval_every=2, clip=1e-6)
+    ev = [h for h in hist if 'eval' in h]
+    assert [h['step'] for h in ev] == [0, 2, 4]
+    for h in ev:
+        assert {'flips_0to1', 'flips_1to0', 'mean_abs_dlogit', 'share_trainable', 'deleted_fraction',
+                'eff_grad_scale', 'alpha'} <= set(h['dynamics'])
+    assert ev[0]['dynamics']['mean_abs_dlogit'] == 0.0 and ev[-1]['dynamics']['alpha'] == pytest.approx(50.0)
+    # Adam normalises the step, so tiny clipping must not change what the logits do beyond the update direction
+    assert all(np.isfinite(h['loss']) for h in hist if 'loss' in h)
+
+
+def test_clip_is_applied_to_the_logits():
+    m, t, x, y = _tuner(noise=0.01)
+    seen = []
+    orig = torch.nn.utils.clip_grad_norm_
+    torch.nn.utils.clip_grad_norm_ = lambda p, c, *a, **k: (seen.append(c), orig(p, c, *a, **k))[1]
+    try:
+        dl.train_deletion(m, t, [(x, y)], lr=1e-2, alpha=(2.0, 5.0), lam=0.0, steps=2, clip=1.0)
+    finally:
+        torch.nn.utils.clip_grad_norm_ = orig
+    assert seen == [1.0, 1.0]
+
+
+def test_deleted_jaccard_and_keep_masks():
+    a = [torch.tensor([[True, False, False, True]])]
+    b = [torch.tensor([[True, False, True, False]])]
+    assert dl.deleted_jaccard(a, a) == 1.0
+    assert dl.deleted_jaccard(a, b) == pytest.approx(1 / 3)          # deleted {1,2} vs {1,3}: inter 1, union 3
+    assert dl.deleted_jaccard([torch.ones(2, dtype=torch.bool)], [torch.ones(2, dtype=torch.bool)]) == 1.0   # nothing deleted
+    m = tiny_gpt()
+    x, _ = batch()
+    ks = dl.wanda_keeps(m, dl.calibrate(m, [x], routed=True), 0.25, routed=True)
+    assert len(ks) == 2 * 2 and all(k.dtype == torch.bool for k in ks)
+    j = dl.deleted_jaccard(ks, dl.wanda_keeps(m, dl.calibrate(m, [x], routed=False), 0.25, routed=False))
+    assert 0.0 <= j <= 1.0
+
+
+def test_trained_expert_arm_and_fft_lr_list_end_to_end():
+    from moelab import deletion_exp as ex
+    base = tiny_gpt()
+    state = {k: v.clone() for k, v in base.state_dict().items()}
+
+    def load():
+        m = tiny_gpt()
+        m.load_state_dict(state)
+        return m
+    g = torch.Generator().manual_seed(3)
+    mk = lambda n: torch.randint(0, 61, (n, 13), generator=g)       # noqa: E731
+    data = {'train': mk(40), 'val_target': mk(6), 'val_off': mk(6)}
+    cfg = dict(steps=4, batch=4, eta=0.25, noise=0.01, dt_lr=5e-2, alpha=(20.0, 200.0), lam=1e-5, fft_lr=[1e-3, 3e-3],
+               eval_batch=4, eval_every=2, calib_windows=8, scope='expert', seed=0, thresholds=[0.05], clip=1.0)
+    saved = {}
+    out = ex.run_arms(load, data, cfg, lambda n, r: saved.__setitem__(n, r), log=lambda *a: None,
+                      only=['dt_routed', 'dt_blind', 'fft', 'expert_reap', 'expert_reap_trained'])
+    assert {'fft_lr0.001', 'fft_lr0.003', 'expert_reap', 'expert_reap_trained'} <= set(saved)
+    assert out['expert_reap_trained']['experts_removed'] == out['expert_reap']['experts_removed']
+    assert out['expert_reap_trained']['trained_steps'] == 4
+    assert 0.0 <= out['dt_blind']['jaccard_init_routed_vs_blind'] <= 1.0
+    assert any('dynamics' in h for h in out['dt_routed']['hist'])
+
+
+def test_run_specs_orders_and_stops_at_the_budget():
+    from moelab import deletion_exp as ex
+    base = tiny_gpt()
+    state = {k: v.clone() for k, v in base.state_dict().items()}
+
+    def load():
+        m = tiny_gpt()
+        m.load_state_dict(state)
+        return m
+    g = torch.Generator().manual_seed(3)
+    mk = lambda n: torch.randint(0, 61, (n, 13), generator=g)       # noqa: E731
+    data = {'train': mk(40), 'val_target': mk(6), 'val_off': mk(6)}
+    cfg = dict(steps=3, batch=4, noise=0.01, alpha=(20.0, 200.0), lam=1e-5, eval_batch=4, eval_every=3, calib_windows=8,
+               scope='expert', thresholds=[0.05], clip=1.0)
+    specs = [dict(name='wanda_e8', kind='wanda', eta=1 / 8), dict(name='dt_a', kind='dt', eta=1 / 8, mask_lr=1e-2, seed=0),
+             dict(name='fft_a', kind='fft', lr=1e-3, seed=0), dict(name='exp_t', kind='expert', eta=1 / 8, trained=True, lr=1e-3)]
+    saved = {}
+    ex.run_specs(load, data, cfg, specs, lambda n, r: saved.__setitem__(n, r), log=lambda *a: None)
+    assert list(saved) == ['base', 'wanda_e8', 'dt_a', 'fft_a', 'exp_t']
+    assert saved['exp_t']['experts_removed'] == 1 and saved['dt_a']['spec']['mask_lr'] == 1e-2
+    saved.clear()
+    ex.run_specs(load, data, cfg, specs, lambda n, r: saved.__setitem__(n, r), log=lambda *a: None, budget_s=0.0)
+    assert list(saved) == ['base']                                   # the base is always measured, then the budget stops it
