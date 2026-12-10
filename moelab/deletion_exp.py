@@ -394,3 +394,38 @@ def run_specs(load_model, data, cfg, specs, save, ac=None, log=print, budget_s=N
         finish(name, r, t0, spec)
         last_cost[kind] = out[name]['wall_s']
     return out
+
+
+# ------------------------------------------------------------------ the v2 target corpus (WikiText-103, unseen by the checkpoint)
+def wikitext_docs(lines):
+    """Group the raw WikiText lines into articles: a new article starts at a level-1 title line `` = Title = ``."""
+    import re
+    title = re.compile(r'^ = [^=].* = \n?$')
+    docs, cur = [], []
+    for ln in lines:
+        if title.match(ln) and cur:
+            docs.append(''.join(cur))
+            cur = []
+        cur.append(ln)
+    if cur:
+        docs.append(''.join(cur))
+    return docs
+
+
+def token_stream(docs, encode, eot, max_tokens):
+    """Tokenise whole documents (``encode``: list[str] -> list[list[int]]) in order, each followed by ``eot``, until at
+    least ``max_tokens`` are collected, then cut to exactly ``max_tokens``.  Returns (uint16 array, meta with the token and
+    document counts and the sha256 of the array bytes: the corpus fingerprint)."""
+    import hashlib
+    parts, n, nd = [], 0, 0
+    for i in range(0, len(docs), 256):
+        for t in encode(docs[i:i + 256]):
+            parts.append(np.asarray(t + [eot], dtype=np.uint16))
+            n += len(t) + 1
+            nd += 1
+            if n >= max_tokens:
+                break
+        if n >= max_tokens:
+            break
+    arr = np.concatenate(parts)[:max_tokens] if parts else np.zeros(0, np.uint16)
+    return arr, {'tokens': int(len(arr)), 'docs': nd, 'sha256': hashlib.sha256(arr.tobytes()).hexdigest()}
