@@ -35,3 +35,7 @@ No other comparisons, no stopping rule other than the budget guard, analysed onc
 done; runs not completed because of the budget guard are reported as not run.
 
 The analysis is implemented in `tools/seedwave_report.py` (tests in `tests/unit/test_seedwave_report.py`).
+
+## Addendum (after the runs, 2026-12-10)
+
+The pre-registered text above is unchanged. Outcome notes for the completed runs (budget-guard stop, runs not run, seed semantics, observed interval widths) are in `results/seedwave/SUMMARY.md` on the results branch `abl/seedwave-results`.
