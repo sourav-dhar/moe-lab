@@ -64,7 +64,8 @@ def test_update_rms_matches_moonlight_scale():
     p = torch.nn.Parameter(torch.zeros(16, 64, dtype=D))
     _step(p, torch.randn(16, 64, generator=g, dtype=D), torch.zeros(16, 64, dtype=D), lr=1.0)
     rms = p.detach().pow(2).mean().sqrt().item()
-    assert 0.2 * 0.5 < rms < 0.2 * 1.5            # 0.2 * (RMS of an orthogonal-ish matrix is ~sqrt(1/max dim) * scale)
+    # an orthogonal 16x64 matrix has RMS 1/8 (Frobenius norm 4 over 1024 entries); times 0.2*sqrt(64) = 1.6 gives 0.2
+    assert 0.2 * 0.5 < rms < 0.2 * 1.5
 
 
 def test_idle_expert_untouched_and_no_nan():
@@ -85,6 +86,36 @@ def test_idle_2d_matrix_untouched():
     buf = torch.ones(4, 6, dtype=D)
     _step(p, torch.zeros(4, 6, dtype=D), buf, wd=0.5)
     assert torch.equal(p.detach(), torch.ones(4, 6, dtype=D)) and torch.equal(buf, torch.ones(4, 6, dtype=D))
+
+
+def test_expert_with_some_zero_gradient_rows_is_still_updated():
+    g = torch.Generator().manual_seed(6)
+    w = torch.randn(3, 8, 12, generator=g, dtype=D)
+    gr = torch.randn(3, 8, 12, generator=g, dtype=D)
+    gr[1, :5] = 0                                  # only some rows of expert 1 are zero
+    p = torch.nn.Parameter(w.clone())
+    _step(p, gr, torch.zeros_like(w))
+    assert not torch.equal(p[1], w[1]) and torch.isfinite(p).all()
+
+
+def _opt_pair():
+    m = GPT(train.model_cfg(_tiny()))
+    return m, train.make_opt(m, _tiny(optimizer='muon'), torch.device('cpu'))
+
+
+def test_lr_change_on_param_groups_reaches_inner_adamw():
+    _, opt = _opt_pair()
+    for g in opt.param_groups:
+        g['lr'] = 0.123
+    assert all(g['lr'] == 0.123 for g in opt.inner.param_groups)
+
+
+def test_state_dict_is_explicitly_unsupported():
+    _, opt = _opt_pair()
+    with pytest.raises(NotImplementedError):
+        opt.state_dict()
+    with pytest.raises(NotImplementedError):
+        opt.load_state_dict({})
 
 
 def _tiny(**kw):
