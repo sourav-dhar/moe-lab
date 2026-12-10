@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>One Becomes Many</title>
 <meta name="description" content="moe-lab: a dense 21M-active GPT trained on FineWeb-Edu, converted into a mixture-of-experts eight ways, balanced sixteen ways and grown from 16 to 64 experts nine ways. Every chart is drawn from the training logs.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f0e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151310" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23151310%27/%3E%3Cpath d=%27M3 12V4h2l3 5 3-5h2v8h-2V7.5L8 12 5 7.5V12z%27 fill=%27%23f5f0e6%27/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* A lab notebook in lavender ink. Colour is fixed to the entity: slate = dense, each conversion its own hue,
    expert families = shades of one hue. Every number on the page is read from data.js. */
@@ -217,24 +220,31 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 .p2-vl{list-style:none; padding:0; margin:0 0 16px; font-size:.86rem; color:var(--ink-2)} .p2-vl li{margin:5px 0}
 .p2-cap{font-size:.8rem; color:var(--ink-2); margin-top:6px; min-height:1.4em}
 </style>
+<link rel="stylesheet" href="editorial.css">
 </head>
 <body>
-<nav class="top"><div class="wrap">
+<a class="skip" href="#main">Skip to the article</a>
+<div class="progress" aria-hidden="true"><i></i></div>
+<header class="site-head">
+<nav class="top" aria-label="Chapters"><div class="wrap">
   <span class="brand"><i id="brandmark"></i>One Becomes Many</span>
-  <a href="#seam">The seam</a><a href="#balance">Balance</a><a href="#grow">Growing</a><a href="#inside">Inside</a><a href="#place">Placing</a><a href="#claims">Claims</a><a href="#guide">Guide</a><a href="#part2">Part II</a>
+  <a href="#mechanisms">Mechanisms</a><a href="#seam">The seam</a><a href="#balance">Balance</a><a href="#grow">Growing</a><a href="#motion">In motion</a><a href="#inside">Inside</a><a href="#place">Placing</a><a href="#claims">Claims</a><a href="#guide">Guide</a><a href="#part2">Part II</a>
   <span class="sp"></span>
   <a href="https://github.com/sourav-dhar/moe-lab">GitHub ↗</a>
-  <button class="theme" id="theme" aria-label="Toggle colour theme">◐</button>
+  <button class="theme" id="theme" aria-label="Toggle colour theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg></button>
 </div></nav>
+</header>
 
-<main>
+<main id="main" tabindex="-1">
 <!-- ================================================================ HERO -->
 <section class="hero"><div class="wrap">
+  <div class="masthead"><b>moe-lab</b><span>Issue 01</span><time datetime="2026-12-10">10 December 2026</time><span>A research feature on mixture-of-experts</span></div>
   <div class="hero-grid">
     <div>
-      <div class="eyebrow">moe-lab · dense-to-sparse study</div>
+      <div class="dateline">moe-lab · dense-to-sparse study</div>
       <h1>One becomes <em>many</em></h1>
-      <p class="lede" style="margin-top:20px">I trained a dense GPT for 50M FineWeb-Edu tokens, cut its feed-forward network open, and rebuilt it as experts <b>eight different ways</b>. Then I made the router collapse and stopped it sixteen ways, grew 16 experts into 64 nine ways, and looked inside what they learned.</p>
+      <p class="deck">A dense GPT, cut open and rebuilt as experts eight ways, then balanced, grown and dissected.</p>
+      <p class="lede dropcap">I trained a dense GPT for 50M FineWeb-Edu tokens, cut its feed-forward network open, and rebuilt it as experts <b>eight different ways</b>. Then I made the router collapse and stopped it sixteen ways, grew 16 experts into 64 nine ways, and looked inside what they learned.</p>
       <div class="brief"><b>The question:</b> can a trained dense GPT be converted into a mixture-of-experts that keeps training and keeps reducing loss, and what decides which conversion wins?</div>
     </div>
     <div class="stage">
@@ -248,16 +258,40 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
       <div class="caption" id="hero-cap"></div>
     </div>
   </div>
+  <div class="stats" aria-label="Headline numbers">
+    <div class="stat"><b>4.4555</b><span>validation loss of the dense model at 50M tokens, the starting line for every conversion</span></div>
+    <div class="stat"><b>−0.310</b><span>change in validation loss when Muon replaces AdamW at the same learning rate (seed 0)</span></div>
+    <div class="stat"><b>6.12×</b><span>cut in the 8-GPU imbalance excess on Qwen4-35B-A3B by greedy expert placement</span></div>
+    <div class="stat"><b>−33%</b><span>tokens per second per GPU with 8-way expert parallelism on the small shape, a model that fits on one GPU</span></div>
+  </div>
   <div class="kpis" id="kpis"></div>
+</div></section>
+
+<!-- ================================================================ MECHANISMS -->
+<section id="mechanisms"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow"><span class="ch" aria-hidden="true">i</span><span class="sr-chapter">Interlude · </span>four mechanisms</div>
+    <h2>The machinery, <em>in motion</em></h2>
+    <p class="lede">Four small animations of the ideas the rest of the page measures: how a token reaches its experts, how a bias nudges a router toward an even load, what eight GPUs exchange in one step, and how a quantile cut-off balances an expert exactly.</p>
+  </div>
+  <div class="xps">
+    <figure class="xpf"><!--xp:router--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" class="xp xp-router" role="img" aria-labelledby="t-router"><style>.xp-router text{font:500 11px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink-2)}.xp-router .k{fill:var(--ink);font-weight:600} .xp-router *{animation-play-state:paused}.in-view .xp-router *{animation-play-state:running}@media (prefers-reduced-motion:reduce){.xp-router *{animation:none!important}}@keyframes rt-flow{to{stroke-dashoffset:-20}} @keyframes rt-pulse{0%,100%{opacity:.25}50%{opacity:1}}@keyframes rt-tok{0%{transform:translateX(0);opacity:1}50%{transform:translateX(150px);opacity:1}58%,100%{transform:translateX(150px);opacity:0}}.rt-l{fill:none;stroke:var(--accent);stroke-width:1.4;stroke-dasharray:4 6;animation:rt-flow 1.1s linear infinite}.rt-e{fill:var(--rule-2);stroke:var(--rule)} .rt-on{fill:var(--accent);animation:rt-pulse 4.4s ease-in-out infinite}.rt-t{fill:var(--data);animation:rt-tok 4.4s ease-in-out infinite}</style><title id="t-router">A token enters the router, which scores 64 experts and sends it to the 8 highest.</title><rect width="720" height="260" fill="var(--paper)"/><text x="24" y="34" class="k">token</text><rect class="rt-t" x="40" y="118" width="22" height="22" rx="3"/><rect x="210" y="92" width="110" height="76" rx="6" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="265" y="126" text-anchor="middle" class="k">router</text><text x="265" y="144" text-anchor="middle">score 64, keep 8</text><path d="M64 129H210" stroke="var(--rule)" stroke-width="1.5"/><rect class="rt-e" x="480" y="24" width="20" height="20" rx="3"/><rect class="rt-e" x="505" y="24" width="20" height="20" rx="3"/><rect class="rt-e" x="530" y="24" width="20" height="20" rx="3"/><rect class="rt-e rt-on" x="555" y="24" width="20" height="20" rx="3" style="animation-delay:0.36s"/><path class="rt-l" d="M320 130C390 130 420 34 555 34"/><rect class="rt-e" x="580" y="24" width="20" height="20" rx="3"/><rect class="rt-e" x="605" y="24" width="20" height="20" rx="3"/><rect class="rt-e" x="630" y="24" width="20" height="20" rx="3"/><rect class="rt-e" x="655" y="24" width="20" height="20" rx="3"/><rect class="rt-e" x="480" y="49" width="20" height="20" rx="3"/><rect class="rt-e" x="505" y="49" width="20" height="20" rx="3"/><rect class="rt-e rt-on" x="530" y="49" width="20" height="20" rx="3" style="animation-delay:0.24s"/><path class="rt-l" d="M320 130C390 130 420 59 530 59"/><rect class="rt-e" x="555" y="49" width="20" height="20" rx="3"/><rect class="rt-e rt-on" x="580" y="49" width="20" height="20" rx="3" style="animation-delay:0.48s"/><path class="rt-l" d="M320 130C390 130 420 59 580 59"/><rect class="rt-e" x="605" y="49" width="20" height="20" rx="3"/><rect class="rt-e" x="630" y="49" width="20" height="20" rx="3"/><rect class="rt-e" x="655" y="49" width="20" height="20" rx="3"/><rect class="rt-e" x="480" y="74" width="20" height="20" rx="3"/><rect class="rt-e" x="505" y="74" width="20" height="20" rx="3"/><rect class="rt-e" x="530" y="74" width="20" height="20" rx="3"/><rect class="rt-e" x="555" y="74" width="20" height="20" rx="3"/><rect class="rt-e" x="580" y="74" width="20" height="20" rx="3"/><rect class="rt-e rt-on" x="605" y="74" width="20" height="20" rx="3" style="animation-delay:0.60s"/><path class="rt-l" d="M320 130C390 130 420 84 605 84"/><rect class="rt-e" x="630" y="74" width="20" height="20" rx="3"/><rect class="rt-e" x="655" y="74" width="20" height="20" rx="3"/><rect class="rt-e" x="480" y="99" width="20" height="20" rx="3"/><rect class="rt-e" x="505" y="99" width="20" height="20" rx="3"/><rect class="rt-e" x="530" y="99" width="20" height="20" rx="3"/><rect class="rt-e" x="555" y="99" width="20" height="20" rx="3"/><rect class="rt-e" x="580" y="99" width="20" height="20" rx="3"/><rect class="rt-e" x="605" y="99" width="20" height="20" rx="3"/><rect class="rt-e rt-on" x="630" y="99" width="20" height="20" rx="3" style="animation-delay:0.72s"/><path class="rt-l" d="M320 130C390 130 420 109 630 109"/><rect class="rt-e" x="655" y="99" width="20" height="20" rx="3"/><rect class="rt-e" x="480" y="124" width="20" height="20" rx="3"/><rect class="rt-e" x="505" y="124" width="20" height="20" rx="3"/><rect class="rt-e" x="530" y="124" width="20" height="20" rx="3"/><rect class="rt-e" x="555" y="124" width="20" height="20" rx="3"/><rect class="rt-e" x="580" y="124" width="20" height="20" rx="3"/><rect class="rt-e rt-on" x="605" y="124" width="20" height="20" rx="3" style="animation-delay:0.60s"/><path class="rt-l" d="M320 130C390 130 420 134 605 134"/><rect class="rt-e" x="630" y="124" width="20" height="20" rx="3"/><rect class="rt-e" x="655" y="124" width="20" height="20" rx="3"/><rect class="rt-e" x="480" y="149" width="20" height="20" rx="3"/><rect class="rt-e" x="505" y="149" width="20" height="20" rx="3"/><rect class="rt-e" x="530" y="149" width="20" height="20" rx="3"/><rect class="rt-e" x="555" y="149" width="20" height="20" rx="3"/><rect class="rt-e" x="580" y="149" width="20" height="20" rx="3"/><rect class="rt-e" x="605" y="149" width="20" height="20" rx="3"/><rect class="rt-e" x="630" y="149" width="20" height="20" rx="3"/><rect class="rt-e" x="655" y="149" width="20" height="20" rx="3"/><rect class="rt-e" x="480" y="174" width="20" height="20" rx="3"/><rect class="rt-e" x="505" y="174" width="20" height="20" rx="3"/><rect class="rt-e rt-on" x="530" y="174" width="20" height="20" rx="3" style="animation-delay:0.24s"/><path class="rt-l" d="M320 130C390 130 420 184 530 184"/><rect class="rt-e" x="555" y="174" width="20" height="20" rx="3"/><rect class="rt-e" x="580" y="174" width="20" height="20" rx="3"/><rect class="rt-e" x="605" y="174" width="20" height="20" rx="3"/><rect class="rt-e" x="630" y="174" width="20" height="20" rx="3"/><rect class="rt-e" x="655" y="174" width="20" height="20" rx="3"/><rect class="rt-e" x="480" y="199" width="20" height="20" rx="3"/><rect class="rt-e" x="505" y="199" width="20" height="20" rx="3"/><rect class="rt-e rt-on" x="530" y="199" width="20" height="20" rx="3" style="animation-delay:0.24s"/><path class="rt-l" d="M320 130C390 130 420 209 530 209"/><rect class="rt-e" x="555" y="199" width="20" height="20" rx="3"/><rect class="rt-e" x="580" y="199" width="20" height="20" rx="3"/><rect class="rt-e" x="605" y="199" width="20" height="20" rx="3"/><rect class="rt-e" x="630" y="199" width="20" height="20" rx="3"/><rect class="rt-e" x="655" y="199" width="20" height="20" rx="3"/><text x="480" y="238">64 experts: the 8 lit ones process the token</text></svg><!--/xp:router--><figcaption>A token meets the router, which scores all 64 experts and passes the token to the 8 highest; their outputs are summed with the router weights.</figcaption></figure>
+    <figure class="xpf"><!--xp:bias--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" class="xp xp-bias" role="img" aria-labelledby="t-bias"><style>.xp-bias text{font:500 11px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink-2)}.xp-bias .k{fill:var(--ink);font-weight:600} .xp-bias *{animation-play-state:paused}.in-view .xp-bias *{animation-play-state:running}@media (prefers-reduced-motion:reduce){.xp-bias *{animation:none!important}}@keyframes bi-eq{0%,12%{transform:scaleY(1)}70%,100%{transform:scaleY(var(--r))}}.bi-b{fill:var(--data);transform-box:fill-box;transform-origin:bottom;animation:bi-eq 7s cubic-bezier(.3,.1,.2,1) infinite}@keyframes bi-arr{0%,14%{opacity:1}32%,100%{opacity:0}}.bi-a{animation:bi-arr 7s ease infinite}</style><title id="t-bias">Eight expert load bars start uneven; the bias balancer nudges each expert's bias until every bar reaches the even share.</title><rect width="720" height="260" fill="var(--paper)"/><rect class="bi-b" x="60" y="76" width="40" height="150" rx="2" style="--r:0.600"/><text x="80" y="242" text-anchor="middle">e1</text><text class="bi-a" x="80" y="58" text-anchor="middle" style="fill:var(--accent)">bias −</text><rect class="bi-b" x="122" y="186" width="40" height="40" rx="2" style="--r:2.250"/><text x="142" y="242" text-anchor="middle">e2</text><text class="bi-a" x="142" y="168" text-anchor="middle" style="fill:var(--accent)">bias +</text><rect class="bi-b" x="184" y="106" width="40" height="120" rx="2" style="--r:0.750"/><text x="204" y="242" text-anchor="middle">e3</text><text class="bi-a" x="204" y="88" text-anchor="middle" style="fill:var(--accent)">bias −</text><rect class="bi-b" x="246" y="198" width="40" height="28" rx="2" style="--r:3.214"/><text x="266" y="242" text-anchor="middle">e4</text><text class="bi-a" x="266" y="180" text-anchor="middle" style="fill:var(--accent)">bias +</text><rect class="bi-b" x="308" y="56" width="40" height="170" rx="2" style="--r:0.529"/><text x="328" y="242" text-anchor="middle">e5</text><text class="bi-a" x="328" y="38" text-anchor="middle" style="fill:var(--accent)">bias −</text><rect class="bi-b" x="370" y="166" width="40" height="60" rx="2" style="--r:1.500"/><text x="390" y="242" text-anchor="middle">e6</text><text class="bi-a" x="390" y="148" text-anchor="middle" style="fill:var(--accent)">bias +</text><rect class="bi-b" x="432" y="126" width="40" height="100" rx="2" style="--r:0.900"/><text x="452" y="242" text-anchor="middle">e7</text><text class="bi-a" x="452" y="108" text-anchor="middle" style="fill:var(--accent)">bias −</text><rect class="bi-b" x="494" y="194" width="40" height="32" rx="2" style="--r:2.812"/><text x="514" y="242" text-anchor="middle">e8</text><text class="bi-a" x="514" y="176" text-anchor="middle" style="fill:var(--accent)">bias +</text><line x1="44" x2="542" y1="136" y2="136" stroke="var(--accent)" stroke-dasharray="4 4"/><text x="546" y="140" fill="var(--accent)" style="fill:var(--accent)">even share</text><line x1="44" x2="542" y1="226" y2="226" stroke="var(--ink)"/><text x="24" y="24" class="k">after each step: bias ← bias − γ · sign(load − mean load)</text></svg><!--/xp:bias--><figcaption>The auxiliary-loss-free balancer: after every step each expert's bias moves against its load, so over- and under-used experts drift to the even share with no loss term.</figcaption></figure>
+    <figure class="xpf"><!--xp:a2a--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" class="xp xp-a2a" role="img" aria-labelledby="t-a2a"><style>.xp-a2a text{font:500 11px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink-2)}.xp-a2a .k{fill:var(--ink);font-weight:600} .xp-a2a *{animation-play-state:paused}.in-view .xp-a2a *{animation-play-state:running}@media (prefers-reduced-motion:reduce){.xp-a2a *{animation:none!important}}@keyframes a2-go{0%{offset-distance:0%;opacity:0}8%{opacity:1}46%{offset-distance:100%;opacity:1}50%,100%{offset-distance:100%;opacity:0}}@keyframes a2-back{0%,50%{offset-distance:100%;opacity:0}58%{opacity:1}96%{offset-distance:0%;opacity:1}100%{offset-distance:0%;opacity:0}}.a2-d{fill:var(--accent);animation:a2-go 6s ease-in-out infinite;offset-rotate:0deg}.a2-c{fill:var(--data);animation:a2-back 6s ease-in-out infinite;offset-rotate:0deg}</style><title id="t-a2a">Eight GPUs: every GPU sends each token copy to the GPU holding its expert (dispatch), then the results travel back (combine).</title><rect width="720" height="260" fill="var(--paper)"/><line x1="520.0" y1="32.0" x2="587.9" y2="60.1" stroke="var(--rule)" stroke-width=".8"/><line x1="520.0" y1="32.0" x2="616.0" y2="128.0" stroke="var(--rule)" stroke-width=".8"/><line x1="520.0" y1="32.0" x2="587.9" y2="195.9" stroke="var(--rule)" stroke-width=".8"/><line x1="520.0" y1="32.0" x2="520.0" y2="224.0" stroke="var(--rule)" stroke-width=".8"/><line x1="520.0" y1="32.0" x2="452.1" y2="195.9" stroke="var(--rule)" stroke-width=".8"/><line x1="520.0" y1="32.0" x2="424.0" y2="128.0" stroke="var(--rule)" stroke-width=".8"/><line x1="520.0" y1="32.0" x2="452.1" y2="60.1" stroke="var(--rule)" stroke-width=".8"/><line x1="587.9" y1="60.1" x2="616.0" y2="128.0" stroke="var(--rule)" stroke-width=".8"/><line x1="587.9" y1="60.1" x2="587.9" y2="195.9" stroke="var(--rule)" stroke-width=".8"/><line x1="587.9" y1="60.1" x2="520.0" y2="224.0" stroke="var(--rule)" stroke-width=".8"/><line x1="587.9" y1="60.1" x2="452.1" y2="195.9" stroke="var(--rule)" stroke-width=".8"/><line x1="587.9" y1="60.1" x2="424.0" y2="128.0" stroke="var(--rule)" stroke-width=".8"/><line x1="587.9" y1="60.1" x2="452.1" y2="60.1" stroke="var(--rule)" stroke-width=".8"/><line x1="616.0" y1="128.0" x2="587.9" y2="195.9" stroke="var(--rule)" stroke-width=".8"/><line x1="616.0" y1="128.0" x2="520.0" y2="224.0" stroke="var(--rule)" stroke-width=".8"/><line x1="616.0" y1="128.0" x2="452.1" y2="195.9" stroke="var(--rule)" stroke-width=".8"/><line x1="616.0" y1="128.0" x2="424.0" y2="128.0" stroke="var(--rule)" stroke-width=".8"/><line x1="616.0" y1="128.0" x2="452.1" y2="60.1" stroke="var(--rule)" stroke-width=".8"/><line x1="587.9" y1="195.9" x2="520.0" y2="224.0" stroke="var(--rule)" stroke-width=".8"/><line x1="587.9" y1="195.9" x2="452.1" y2="195.9" stroke="var(--rule)" stroke-width=".8"/><line x1="587.9" y1="195.9" x2="424.0" y2="128.0" stroke="var(--rule)" stroke-width=".8"/><line x1="587.9" y1="195.9" x2="452.1" y2="60.1" stroke="var(--rule)" stroke-width=".8"/><line x1="520.0" y1="224.0" x2="452.1" y2="195.9" stroke="var(--rule)" stroke-width=".8"/><line x1="520.0" y1="224.0" x2="424.0" y2="128.0" stroke="var(--rule)" stroke-width=".8"/><line x1="520.0" y1="224.0" x2="452.1" y2="60.1" stroke="var(--rule)" stroke-width=".8"/><line x1="452.1" y1="195.9" x2="424.0" y2="128.0" stroke="var(--rule)" stroke-width=".8"/><line x1="452.1" y1="195.9" x2="452.1" y2="60.1" stroke="var(--rule)" stroke-width=".8"/><line x1="424.0" y1="128.0" x2="452.1" y2="60.1" stroke="var(--rule)" stroke-width=".8"/><circle class="a2-d" r="4" style="offset-path:path("M520.0 32.0L520.0 224.0");animation-delay:0.00s"/><circle class="a2-c" r="4" style="offset-path:path("M520.0 32.0L520.0 224.0");animation-delay:0.00s"/><circle class="a2-d" r="4" style="offset-path:path("M587.9 60.1L424.0 128.0");animation-delay:0.18s"/><circle class="a2-c" r="4" style="offset-path:path("M587.9 60.1L424.0 128.0");animation-delay:0.18s"/><circle class="a2-d" r="4" style="offset-path:path("M616.0 128.0L452.1 195.9");animation-delay:0.36s"/><circle class="a2-c" r="4" style="offset-path:path("M616.0 128.0L452.1 195.9");animation-delay:0.36s"/><circle class="a2-d" r="4" style="offset-path:path("M587.9 195.9L452.1 60.1");animation-delay:0.54s"/><circle class="a2-c" r="4" style="offset-path:path("M587.9 195.9L452.1 60.1");animation-delay:0.54s"/><circle class="a2-d" r="4" style="offset-path:path("M520.0 224.0L587.9 60.1");animation-delay:0.72s"/><circle class="a2-c" r="4" style="offset-path:path("M520.0 224.0L587.9 60.1");animation-delay:0.72s"/><circle class="a2-d" r="4" style="offset-path:path("M452.1 195.9L520.0 32.0");animation-delay:0.90s"/><circle class="a2-c" r="4" style="offset-path:path("M452.1 195.9L520.0 32.0");animation-delay:0.90s"/><circle class="a2-d" r="4" style="offset-path:path("M424.0 128.0L587.9 195.9");animation-delay:1.08s"/><circle class="a2-c" r="4" style="offset-path:path("M424.0 128.0L587.9 195.9");animation-delay:1.08s"/><circle class="a2-d" r="4" style="offset-path:path("M452.1 60.1L616.0 128.0");animation-delay:1.26s"/><circle class="a2-c" r="4" style="offset-path:path("M452.1 60.1L616.0 128.0");animation-delay:1.26s"/><circle class="a2-d" r="4" style="offset-path:path("M520.0 32.0L587.9 195.9");animation-delay:1.44s"/><circle class="a2-c" r="4" style="offset-path:path("M520.0 32.0L587.9 195.9");animation-delay:1.44s"/><circle class="a2-d" r="4" style="offset-path:path("M616.0 128.0L424.0 128.0");animation-delay:1.62s"/><circle class="a2-c" r="4" style="offset-path:path("M616.0 128.0L424.0 128.0");animation-delay:1.62s"/><rect x="503.0" y="20.0" width="34" height="24" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/><text x="520.0" y="36.0" text-anchor="middle" class="k">GPU0</text><rect x="570.9" y="48.1" width="34" height="24" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/><text x="587.9" y="64.1" text-anchor="middle" class="k">GPU1</text><rect x="599.0" y="116.0" width="34" height="24" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/><text x="616.0" y="132.0" text-anchor="middle" class="k">GPU2</text><rect x="570.9" y="183.9" width="34" height="24" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/><text x="587.9" y="199.9" text-anchor="middle" class="k">GPU3</text><rect x="503.0" y="212.0" width="34" height="24" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/><text x="520.0" y="228.0" text-anchor="middle" class="k">GPU4</text><rect x="435.1" y="183.9" width="34" height="24" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/><text x="452.1" y="199.9" text-anchor="middle" class="k">GPU5</text><rect x="407.0" y="116.0" width="34" height="24" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/><text x="424.0" y="132.0" text-anchor="middle" class="k">GPU6</text><rect x="435.1" y="48.1" width="34" height="24" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/><text x="452.1" y="64.1" text-anchor="middle" class="k">GPU7</text><circle cx="52" cy="206" r="4" fill="var(--accent)"/><text x="62" y="210">dispatch: token copies go to their experts</text><circle cx="52" cy="226" r="4" fill="var(--data)"/><text x="62" y="230">combine: expert outputs come back</text></svg><!--/xp:a2a--><figcaption>All-to-all between 8 GPUs: every GPU sends token copies to the GPUs that hold their chosen experts, then the expert outputs return.</figcaption></figure>
+    <figure class="xpf"><!--xp:quant--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" class="xp xp-quant" role="img" aria-labelledby="t-quant"><style>.xp-quant text{font:500 11px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink-2)}.xp-quant .k{fill:var(--ink);font-weight:600} .xp-quant *{animation-play-state:paused}.in-view .xp-quant *{animation-play-state:running}@media (prefers-reduced-motion:reduce){.xp-quant *{animation:none!important}}@keyframes qu-line{0%,15%{transform:translateY(0)}70%,100%{transform:translateY(-71px)}}.qu-l{stroke:var(--accent);stroke-width:1.6;animation:qu-line 8s cubic-bezier(.4,0,.2,1) infinite}.qu-b{fill:var(--data)}.qu-on{fill:var(--accent)}@keyframes qu-k3{0%,55.6%{fill:var(--accent)}56.1%,100%{fill:var(--data)}}.qu-k3{animation:qu-k3 8s cubic-bezier(.4,0,.2,1) infinite}@keyframes qu-k4{0%,44.7%{fill:var(--accent)}45.2%,100%{fill:var(--data)}}.qu-k4{animation:qu-k4 8s cubic-bezier(.4,0,.2,1) infinite}@keyframes qu-k5{0%,34.6%{fill:var(--accent)}35.1%,100%{fill:var(--data)}}.qu-k5{animation:qu-k5 8s cubic-bezier(.4,0,.2,1) infinite}@keyframes qu-k6{0%,26.1%{fill:var(--accent)}26.6%,100%{fill:var(--data)}}.qu-k6{animation:qu-k6 8s cubic-bezier(.4,0,.2,1) infinite}@keyframes qu-k7{0%,19.1%{fill:var(--accent)}19.6%,100%{fill:var(--data)}}.qu-k7{animation:qu-k7 8s cubic-bezier(.4,0,.2,1) infinite}@keyframes qu-k8{0%,13.0%{fill:var(--accent)}13.5%,100%{fill:var(--data)}}.qu-k8{animation:qu-k8 8s cubic-bezier(.4,0,.2,1) infinite}</style><title id="t-quant">One expert scores 24 tokens. A fixed threshold admits too many; the quantile balancer slides it to the score that admits exactly the even share.</title><rect width="720" height="260" fill="var(--paper)"/><rect class="qu-on" x="40" y="48" width="10" height="178" rx="1.5"/><rect class="qu-on" x="56" y="69" width="10" height="157" rx="1.5"/><rect class="qu-on" x="72" y="88" width="10" height="138" rx="1.5"/><rect class="qu-b qu-k3" x="88" y="104" width="10" height="122" rx="1.5"/><rect class="qu-b qu-k4" x="104" y="118" width="10" height="108" rx="1.5"/><rect class="qu-b qu-k5" x="120" y="131" width="10" height="95" rx="1.5"/><rect class="qu-b qu-k6" x="136" y="142" width="10" height="84" rx="1.5"/><rect class="qu-b qu-k7" x="152" y="151" width="10" height="75" rx="1.5"/><rect class="qu-b qu-k8" x="168" y="159" width="10" height="67" rx="1.5"/><rect class="qu-b" x="184" y="167" width="10" height="59" rx="1.5"/><rect class="qu-b" x="200" y="173" width="10" height="53" rx="1.5"/><rect class="qu-b" x="216" y="179" width="10" height="47" rx="1.5"/><rect class="qu-b" x="232" y="184" width="10" height="42" rx="1.5"/><rect class="qu-b" x="248" y="188" width="10" height="38" rx="1.5"/><rect class="qu-b" x="264" y="192" width="10" height="34" rx="1.5"/><rect class="qu-b" x="280" y="195" width="10" height="31" rx="1.5"/><rect class="qu-b" x="296" y="198" width="10" height="28" rx="1.5"/><rect class="qu-b" x="312" y="200" width="10" height="26" rx="1.5"/><rect class="qu-b" x="328" y="203" width="10" height="23" rx="1.5"/><rect class="qu-b" x="344" y="205" width="10" height="21" rx="1.5"/><rect class="qu-b" x="360" y="206" width="10" height="20" rx="1.5"/><rect class="qu-b" x="376" y="208" width="10" height="18" rx="1.5"/><rect class="qu-b" x="392" y="209" width="10" height="17" rx="1.5"/><rect class="qu-b" x="408" y="210" width="10" height="16" rx="1.5"/><line x1="36" x2="424" y1="226" y2="226" stroke="var(--ink)"/><line class="qu-l" x1="36" x2="424" y1="157" y2="157"/><text x="448" y="60" class="k">one expert, 24 tokens</text><text x="448" y="80">bars: its score for each token</text><text x="448" y="98" style="fill:var(--accent)">line: the cut-off; tokens above it</text><text x="448" y="114" style="fill:var(--accent)">go to this expert</text><text x="448" y="148">A fixed bias lets 9 of 24 through.</text><text x="448" y="172">The quantile cut-off settles at the</text><text x="448" y="188">score that admits exactly 3,</text><text x="448" y="204">an even share.</text></svg><!--/xp:quant--><figcaption>Quantile balancing: instead of nudging, the cut-off sits at the score that admits exactly an even share of the tokens.</figcaption></figure>
+  </div>
 </div></section>
 
 <!-- ================================================================ SEAM -->
 <section id="seam"><div class="wrap">
   <div class="head">
-    <div class="eyebrow">01 · the seam · notebook 02</div>
+    <div class="eyebrow"><span class="ch" aria-hidden="true">01</span><span class="sr-chapter">Chapter 01 · </span>the seam · notebook 02</div>
     <h2>The seam: it keeps <em>learning</em></h2>
     <p class="lede" id="seam-lede"></p>
+    <aside class="note"><b>On the seed</b>The two dense seeds finished at 4.4555 and 4.4472, so differences under about 0.01 sit inside seed noise.</aside>
   </div>
+  <figure class="pull"><blockquote><p>Getting 64 identical-looking experts to divide the work took most of the 50M continuation tokens, and that, not the seam, decided which conversion won.</p></blockquote><figcaption>The seam finding · chapter 1</figcaption></figure>
+
   <div class="methods" id="methods"></div>
   <div class="grid2" style="margin-top:18px">
     <div class="panel span2">
@@ -291,7 +325,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 <!-- ================================================================ BALANCE -->
 <section id="balance"><div class="wrap">
   <div class="head">
-    <div class="eyebrow">02 · collapse and balance · notebook 03</div>
+    <div class="eyebrow"><span class="ch" aria-hidden="true">02</span><span class="sr-chapter">Chapter 02 · </span>collapse and balance · notebook 03</div>
     <h2>A router left alone <em>favours a few</em></h2>
     <p class="lede" id="bal-lede"></p>
   </div>
@@ -319,7 +353,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 <!-- ================================================================ GROW -->
 <section id="grow"><div class="wrap">
   <div class="head">
-    <div class="eyebrow">03 · growing 16 → 64 · notebook 04</div>
+    <div class="eyebrow"><span class="ch" aria-hidden="true">03</span><span class="sr-chapter">Chapter 03 · </span>growing 16 → 64 · notebook 04</div>
     <h2>Clone <em>families</em></h2>
     <p class="lede" id="grow-lede"></p>
   </div>
@@ -339,10 +373,34 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
   <div class="tbl" style="margin-top:18px" id="grow-table"></div>
 </div></section>
 
+<!-- ================================================================ MOTION -->
+<section id="motion"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow"><span class="ch" aria-hidden="true">ii</span><span class="sr-chapter">Interlude · </span>training in motion</div>
+    <h2>Every expert, every layer, <em>step by step</em></h2>
+    <p class="lede">Rows are the 12 layers, columns the 64 experts, and each frame is one logged slice of training. Pink is overloaded, white is an even share, black is dead. The clips play while they are on screen and stop when you scroll past; the button pauses them. The first two are drawn from the original study, the third from the balancer shootout.</p>
+  </div>
+    <figure class="vid bleed" data-title="The takeover: expert load while a conversion trains">
+      <div class="frame"><video muted loop playsinline preload="none" poster="media/02_takeover.jpg" aria-label="The takeover: expert load while a conversion trains"><source src="media/02_takeover.webm" type="video/webm"><source src="media/02_takeover.mp4" type="video/mp4"><img src="media/02_takeover.jpg" alt="The takeover: expert load while a conversion trains"></video>
+      <button class="vbtn" type="button" aria-pressed="false" aria-label="Play: The takeover: expert load while a conversion trains"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l9 6-9 6z"/></svg></button></div>
+      <figcaption>The takeover: how routing changes once the converted model starts training. <span class="credit">Source: logs/full per-step expert counts; figures/02_takeover.gif.</span></figcaption>
+    </figure>
+    <figure class="vid bleed" data-title="The collapse: a router left alone against the bias balancer">
+      <div class="frame"><video muted loop playsinline preload="none" poster="media/03_collapse.jpg" aria-label="The collapse: a router left alone against the bias balancer"><source src="media/03_collapse.webm" type="video/webm"><source src="media/03_collapse.mp4" type="video/mp4"><img src="media/03_collapse.jpg" alt="The collapse: a router left alone against the bias balancer"></video>
+      <button class="vbtn" type="button" aria-pressed="false" aria-label="Play: The collapse: a router left alone against the bias balancer"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l9 6-9 6z"/></svg></button></div>
+      <figcaption>The collapse: with no balancing a few experts take over and others go dead; the bias method keeps the load even. <span class="credit">Source: logs/full per-step expert counts; figures/03_collapse.gif.</span></figcaption>
+    </figure>
+    <figure class="vid bleed" data-title="Three balancers on one recipe: none, sign-bias, lagged quantile">
+      <div class="frame"><video muted loop playsinline preload="none" poster="media/motion_balancers.jpg" aria-label="Three balancers on one recipe: none, sign-bias, lagged quantile"><source src="media/motion_balancers.webm" type="video/webm"><source src="media/motion_balancers.mp4" type="video/mp4"><img src="media/motion_balancers.jpg" alt="Three balancers on one recipe: none, sign-bias, lagged quantile"></video>
+      <button class="vbtn" type="button" aria-pressed="false" aria-label="Play: Three balancers on one recipe: none, sign-bias, lagged quantile"><svg class="i-pause" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z"/></svg><svg class="i-play" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l9 6-9 6z"/></svg></button></div>
+      <figcaption>Three balancers, one 30M-token recipe: no balancing, the sign-bias balancer and the lagged causal quantile balancer. <span class="credit">Source: logs/full bal-none, sh-linear-bias-g1e-3, sh-quantile-lag; figures/motion_balancers.gif.</span></figcaption>
+    </figure>
+</div></section>
+
 <!-- ================================================================ INSIDE -->
 <section id="inside"><div class="wrap">
   <div class="head">
-    <div class="eyebrow">04 · inside the experts · notebook 05</div>
+    <div class="eyebrow"><span class="ch" aria-hidden="true">04</span><span class="sr-chapter">Chapter 04 · </span>inside the experts · notebook 05</div>
     <h2>What did they <em>learn</em>?</h2>
     <p class="lede" id="inside-lede"></p>
   </div>
@@ -365,10 +423,13 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 <!-- ================================================================ PLACE -->
 <section id="place"><div class="wrap">
   <div class="head">
-    <div class="eyebrow">05 · placing the experts</div>
+    <div class="eyebrow"><span class="ch" aria-hidden="true">05</span><span class="sr-chapter">Chapter 05 · </span>placing the experts</div>
     <h2>Eight GPUs, <em>real</em> routing</h2>
     <p class="lede" id="place-lede"></p>
+    <aside class="note"><b>Hardware</b>The expert-parallel measurements ran on H200 GPUs; every training run elsewhere in this feature used an H100 80GB.</aside>
   </div>
+  <figure class="pull"><blockquote><p>Does expert parallelism speed up a model that fits on one GPU? No: 8-way expert parallelism is −33% tokens per second per GPU on the small shape, and +4%, inside the noise, on the large one.</p></blockquote><figcaption>Expert parallelism at small scale · chapter 5</figcaption></figure>
+
   <div class="grid2">
     <div class="panel span2">
       <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center">
@@ -384,7 +445,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 <!-- ================================================================ CLAIMS -->
 <section id="claims"><div class="wrap">
   <div class="head">
-    <div class="eyebrow">06 · published claims, checked</div>
+    <div class="eyebrow"><span class="ch" aria-hidden="true">06</span><span class="sr-chapter">Chapter 06 · </span>published claims, checked</div>
     <h2>What held, and what <em>moved</em></h2>
   </div>
   <div class="tbl" id="claims-table"></div>
@@ -397,7 +458,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 <!-- ================================================================ TECHNIQUE GUIDE -->
 <section id="guide"><div class="wrap">
   <div class="guide-head">
-    <div class="eyebrow">07 · technique guide</div>
+    <div class="eyebrow"><span class="ch" aria-hidden="true">07</span><span class="sr-chapter">Chapter 07 · </span>technique guide</div>
     <h2>How each technique <em>works</em></h2>
     <p class="lede">One short explanation and one moving diagram per technique and study. The status chip says whether it is queued, in review or has results; the full page for each lives in <a href="https://github.com/sourav-dhar/moe-lab/tree/main/docs/learn">docs/learn</a>. A difference in loss counts only when |Δval| > 0.09 with both seeds agreeing; anything smaller is reported as inconclusive.</p>
   </div>
@@ -408,9 +469,15 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 <!-- ================================================================ PART II -->
 <section id="part2"><div class="wrap">
   <div class="head">
-    <div class="eyebrow">08 · Part II · phase-2 studies</div>
+    <div class="eyebrow"><span class="ch" aria-hidden="true">08</span><span class="sr-chapter">Chapter 08 · </span>Part II · phase-2 studies</div>
     <h2>What the <em>phase-2</em> studies found</h2>
     <p class="lede">After the original study came six training studies, a real expert-parallel benchmark on 8 GPUs, and placement and serving studies on trained checkpoints. Every verdict follows one rule: a loss difference counts if |Δval| > 0.09 and both seeds agree in sign, a mechanism metric counts if it changes at least 2× on both seeds. The numbers on this page are read from <code>phase2.js</code>, exported from the results files by <code>tools/export_phase2.py</code>. For how each technique works, see the <a href="#guide">technique guide</a> above; the written results are in <a href="https://github.com/sourav-dhar/moe-lab#part-ii--phase-2-studies">Part II of the README</a>.</p>
+    <aside class="note"><b>Caveats</b>Public-model rows evaluate one checkpoint with one calibration set; Qwen4-35B-A3B is the FP8 checkpoint, and the random-pruning baseline averages 3 seeds.</aside>
+  </div>
+  <div class="pulls">
+  <figure class="pull"><blockquote><p>Muon trained the same MoE to a lower loss than AdamW at both learning rates: Δval −0.310 / −0.337 on two seeds.</p></blockquote><figcaption>Muon against AdamW · issue 22</figcaption></figure>
+  <figure class="pull"><blockquote><p>On OLMoE the REAP-style score prunes best at every share; on Qwen4, at 25%, frequency pruning is best. The ordering reverses between the two models.</p></blockquote><figcaption>Pruning, public models · issue 30</figcaption></figure>
+  <figure class="pull"><blockquote><p>A collapsed router makes the 8-GPU expert-parallel step 1.63× and 1.94× slower than a balanced one.</p></blockquote><figcaption>Why balance matters · issue 25</figcaption></figure>
   </div>
   <div id="p2-body"></div>
 </div></section>
@@ -420,10 +487,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
   moe-lab · <a href="https://github.com/sourav-dhar/moe-lab">github.com/sourav-dhar/moe-lab</a> · every number on this page is read from <code>docs/data.js</code>, exported from the training logs by <code>tools/export_site.py</code>.
 </div></footer>
 
-<script src="data.js"></script>
-<script src="findings.js"></script>
-<script src="learn.js"></script>
-<script src="phase2.js"></script>
-<script src="app.js"></script>
+<script src="app.js" defer></script>
+<script src="editorial.js" defer></script>
 </body>
 </html>
