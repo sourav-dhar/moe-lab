@@ -548,7 +548,7 @@ def build_deletion():
                 train_tokens=int(corp['train']['tokens']), val_tokens=int(corp['val']['tokens']), train_docs=int(corp['train']['docs']), val_docs=int(corp['val']['docs']),
                 base=dict(target=r6(b['target']), off=r6(b['off'])), arms=arms, order=list(arms), oneshot_max_abs=r6(oneshot_max),
                 jaccard=dict(e32=arms['dt_e32']['jaccard'], e2048=arms['dt_e2048']['jaccard']), v1=v1,
-                gpu_seconds_recorded=r6(sum(walls)), cost_usd=None, cost_note='not recorded in the result files (only per-arm seconds are)')
+                gpu_seconds_recorded=r6(sum(walls)), cost_usd=None, cost_note='not recorded in the result files (only per-arm seconds are); the summary file gives an estimate of about $0.65-0.70 from billed GPU seconds, not read from a bill')
 
 
 # ---------------------------------------------------------------- why so many results are inconclusive: seed noise and seeds needed
@@ -563,6 +563,7 @@ def build_noise(t, shoot, mu, sk):
         mean = float(np.mean(d))
         n = N.seeds_needed(sigma, mean)
         comps.append(dict(id=cid, label=label, dval=[r6(x) for x in d], mean=r6(mean), verdict=verdict, n_est=r6(n), seeds_per_arm=max(1, int(np.ceil(n))),
+                          resolved_by_rule=verdict in ('wins', 'loses'),
                           runs_total=2 * max(1, int(np.ceil(n))), cost_usd=r6(2 * max(1, int(np.ceil(n))) * N.USD_PER_RUN)))
     for k, a, label in [('gb', 'w8', 'Global-batch W=8 vs W=1 (#8)'), ('gb', 'w64', 'Global-batch W=64 vs W=1 (#8)'), ('group', 'm4', 'Group-limited m=4 (#9)'),
                         ('group', 'm2', 'Group-limited m=2 (#9)'), ('hash', 'hash', 'Hash routing (#10)'), ('gran', 'e8', 'Top-1, 8 x 1024 (#17)'),
@@ -584,7 +585,10 @@ def build_noise(t, shoot, mu, sk):
     return dict(pairs=ps, summary=summ, sigma=r6(sigma), delta_sd=r6(sigma * np.sqrt(2)), z=N.Z, usd_per_run=N.USD_PER_RUN, logged_usd_per_run_h100_30m=r6(np.mean(cost)),
                 logged_runs_h100_30m=len(cost), comparisons=comps, rule_power=power,
                 margins={f'{m:g}'.replace('.', 'p'): r6(N.seeds_needed(sigma, m)) for m in (0.09, 0.05, 0.03)},
-                needed_over_two=sum(c['seeds_per_arm'] > 2 for c in comps), resolved_with_two=sum(c['seeds_per_arm'] <= 2 for c in comps))
+                needed_over_two=sum(c['seeds_per_arm'] > 2 for c in comps), resolved_with_two=sum(c['seeds_per_arm'] <= 2 for c in comps),
+                two_seed_resolved_by_rule=sum(c['seeds_per_arm'] <= 2 and c['resolved_by_rule'] for c in comps),
+                two_seed_inconclusive=sum(c['seeds_per_arm'] <= 2 and not c['resolved_by_rule'] for c in comps),
+                resolved_by_rule=sum(c['resolved_by_rule'] for c in comps))
 
 
 # ---------------------------------------------------------------- scoreboard

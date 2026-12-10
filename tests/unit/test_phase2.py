@@ -328,6 +328,16 @@ def test_seed_noise_pairs_and_pooled_sd(P):
         assert c['seeds_per_arm'] >= c['n_est'] and c['seeds_per_arm'] - c['n_est'] < 1 + 1e-9 or c['seeds_per_arm'] == 1
 
 
+def test_seeds_counts_separate_rule_resolved_from_mean_difference_sizing(P):
+    N = P['noise']
+    cs = N['comparisons']
+    assert all(c['resolved_by_rule'] == (c['verdict'] in ('wins', 'loses')) for c in cs)
+    assert N['resolved_with_two'] == sum(c['seeds_per_arm'] <= 2 for c in cs)
+    assert N['two_seed_resolved_by_rule'] + N['two_seed_inconclusive'] == N['resolved_with_two']
+    assert N['two_seed_resolved_by_rule'] == sum(c['seeds_per_arm'] <= 2 and c['resolved_by_rule'] for c in cs)
+    assert N['resolved_by_rule'] == sum(c['resolved_by_rule'] for c in cs)
+
+
 def test_cost_has_a_separate_sinkhorn_block_and_the_51_run_total_is_unchanged(P):
     assert P['cost']['runs'] == 51 and P['cost']['sinkhorn']['runs'] == 2
     assert P['cost']['sinkhorn']['cost_usd'] == pytest.approx(sum(J(f'results/full/run_{n}.json')['cost_usd'] for n in ('rt-sinkhorn', 'rt-sinkhorn-s1')), abs=1e-5)

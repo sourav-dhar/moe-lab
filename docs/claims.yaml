@@ -4035,11 +4035,13 @@ claims:
     file: docs/phase2.json
     key: sinkhorn.evalpath.models.rt-sinkhorn.dead_total
     fmt: "d"
+    context: "it leaves 4 and 2 experts dead"
   - id: p2c-012-sinkhorn-evalpath-models-rt-sinkhorn-s1-dead-total
     text: "2"
     file: docs/phase2.json
     key: sinkhorn.evalpath.models.rt-sinkhorn-s1.dead_total
     fmt: "d"
+    context: "it leaves 4 and 2 experts dead"
   - id: p2c-013-sinkhorn-ab-ratio-0
     text: "0.895"
     file: docs/phase2.json
@@ -4110,16 +4112,19 @@ claims:
     file: docs/phase2.json
     key: noise.summary.all.n
     fmt: "d"
+    context: "There are 32 such pairs"
   - id: p2c-027-noise-summary-horizon30m-n
     text: "29"
     file: docs/phase2.json
     key: noise.summary.horizon30m.n
     fmt: "d"
+    context: "29 at the 30M-token horizon"
   - id: p2c-028-noise-summary-horizon50m-n
     text: "3"
     file: docs/phase2.json
     key: noise.summary.horizon50m.n
     fmt: "d"
+    context: "3 dense or continued runs at 50M tokens"
   - id: p2c-029-noise-summary-horizon30m-sd
     text: "0.029"
     file: docs/phase2.json
@@ -4140,6 +4145,7 @@ claims:
     file: docs/phase2.json
     key: noise.summary.horizon30m.over_thresh
     fmt: "d"
+    context: "1 of 29 pairs exceeds 0.09"
   - id: p2c-033-noise-summary-horizon50m-sd
     text: "0.0034"
     file: docs/phase2.json
@@ -4155,6 +4161,7 @@ claims:
     file: docs/phase2.json
     key: noise.summary.horizon30m.rel_se
     fmt: ".0%"
+    context: "about 13% at n = 29"
   - id: p2c-036-noise-delta-sd
     text: "0.041"
     file: docs/phase2.json
@@ -4840,11 +4847,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.0.seeds_per_arm
     fmt: "d"
+    context: "| Global-batch W=8 vs W=1 (#8) |"
   - id: p2c-173-noise-comparisons-0-runs-total
     text: "324"
     file: docs/phase2.json
     key: noise.comparisons.0.runs_total
     fmt: "d"
+    context: "| Global-batch W=8 vs W=1 (#8) |"
   - id: p2c-174-noise-comparisons-0-cost-usd
     text: "$129.60"
     file: docs/phase2.json
@@ -4876,11 +4885,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.1.seeds_per_arm
     fmt: "d"
+    context: "| Global-batch W=64 vs W=1 (#8) |"
   - id: p2c-180-noise-comparisons-1-runs-total
     text: "104"
     file: docs/phase2.json
     key: noise.comparisons.1.runs_total
     fmt: "d"
+    context: "| Global-batch W=64 vs W=1 (#8) |"
   - id: p2c-181-noise-comparisons-1-cost-usd
     text: "$41.60"
     file: docs/phase2.json
@@ -4892,6 +4903,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.2.n_est
     fmt: ".1f"
+    context: "| Group-limited m=4 (#9) |"
   - id: p2c-183-noise-comparisons-2-dval-0
     text: "+0.096"
     file: docs/phase2.json
@@ -4912,11 +4924,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.2.seeds_per_arm
     fmt: "d"
+    context: "| Group-limited m=4 (#9) |"
   - id: p2c-187-noise-comparisons-2-runs-total
     text: "6"
     file: docs/phase2.json
     key: noise.comparisons.2.runs_total
     fmt: "d"
+    context: "| Group-limited m=4 (#9) |"
   - id: p2c-188-noise-comparisons-2-cost-usd
     text: "$2.40"
     file: docs/phase2.json
@@ -4928,6 +4942,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.3.n_est
     fmt: ".1f"
+    context: "| Group-limited m=2 (#9) |"
   - id: p2c-190-noise-comparisons-3-dval-0
     text: "+0.236"
     file: docs/phase2.json
@@ -4948,11 +4963,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.3.seeds_per_arm
     fmt: "d"
+    context: "| Group-limited m=2 (#9) |"
   - id: p2c-194-noise-comparisons-3-runs-total
     text: "2"
     file: docs/phase2.json
     key: noise.comparisons.3.runs_total
     fmt: "d"
+    context: "| Group-limited m=2 (#9) |"
   - id: p2c-195-noise-comparisons-3-cost-usd
     text: "$0.80"
     file: docs/phase2.json
@@ -4964,6 +4981,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.4.n_est
     fmt: ".1f"
+    context: "| Hash routing (#10) |"
   - id: p2c-197-noise-comparisons-4-dval-0
     text: "+0.070"
     file: docs/phase2.json
@@ -4984,11 +5002,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.4.seeds_per_arm
     fmt: "d"
+    context: "| Hash routing (#10) |"
   - id: p2c-201-noise-comparisons-4-runs-total
     text: "10"
     file: docs/phase2.json
     key: noise.comparisons.4.runs_total
     fmt: "d"
+    context: "| Hash routing (#10) |"
   - id: p2c-202-noise-comparisons-4-cost-usd
     text: "$4.00"
     file: docs/phase2.json
@@ -5000,6 +5020,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.5.n_est
     fmt: ".1f"
+    context: "| Top-1, 8 x 1024 (#17) |"
   - id: p2c-204-noise-comparisons-5-dval-0
     text: "+0.387"
     file: docs/phase2.json
@@ -5020,11 +5041,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.5.seeds_per_arm
     fmt: "d"
+    context: "| Top-1, 8 x 1024 (#17) |"
   - id: p2c-208-noise-comparisons-5-runs-total
     text: "2"
     file: docs/phase2.json
     key: noise.comparisons.5.runs_total
     fmt: "d"
+    context: "| Top-1, 8 x 1024 (#17) |"
   - id: p2c-209-noise-comparisons-5-cost-usd
     text: "$0.80"
     file: docs/phase2.json
@@ -5056,11 +5079,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.6.seeds_per_arm
     fmt: "d"
+    context: "| 16 x 512 (#17) |"
   - id: p2c-215-noise-comparisons-6-runs-total
     text: "40"
     file: docs/phase2.json
     key: noise.comparisons.6.runs_total
     fmt: "d"
+    context: "| 16 x 512 (#17) |"
   - id: p2c-216-noise-comparisons-6-cost-usd
     text: "$16.00"
     file: docs/phase2.json
@@ -5092,11 +5117,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.7.seeds_per_arm
     fmt: "d"
+    context: "| 32 x 256 (#17) |"
   - id: p2c-222-noise-comparisons-7-runs-total
     text: "84"
     file: docs/phase2.json
     key: noise.comparisons.7.runs_total
     fmt: "d"
+    context: "| 32 x 256 (#17) |"
   - id: p2c-223-noise-comparisons-7-cost-usd
     text: "$33.60"
     file: docs/phase2.json
@@ -5108,6 +5135,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.8.n_est
     fmt: ".1f"
+    context: "| 128 x 64 (#17) |"
   - id: p2c-225-noise-comparisons-8-dval-0
     text: "+0.028"
     file: docs/phase2.json
@@ -5128,11 +5156,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.8.seeds_per_arm
     fmt: "d"
+    context: "| 128 x 64 (#17) |"
   - id: p2c-229-noise-comparisons-8-runs-total
     text: "12"
     file: docs/phase2.json
     key: noise.comparisons.8.runs_total
     fmt: "d"
+    context: "| 128 x 64 (#17) |"
   - id: p2c-230-noise-comparisons-8-cost-usd
     text: "$4.80"
     file: docs/phase2.json
@@ -5144,6 +5174,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.9.n_est
     fmt: ".1f"
+    context: "| 256 x 32 (#17) |"
   - id: p2c-232-noise-comparisons-9-dval-0
     text: "+0.091"
     file: docs/phase2.json
@@ -5164,11 +5195,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.9.seeds_per_arm
     fmt: "d"
+    context: "| 256 x 32 (#17) |"
   - id: p2c-236-noise-comparisons-9-runs-total
     text: "10"
     file: docs/phase2.json
     key: noise.comparisons.9.runs_total
     fmt: "d"
+    context: "| 256 x 32 (#17) |"
   - id: p2c-237-noise-comparisons-9-cost-usd
     text: "$4.00"
     file: docs/phase2.json
@@ -5180,6 +5213,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.10.n_est
     fmt: ".1f"
+    context: "| Shared expert, scale 1 (#18) |"
   - id: p2c-239-noise-comparisons-10-dval-0
     text: "-0.024"
     file: docs/phase2.json
@@ -5200,11 +5234,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.10.seeds_per_arm
     fmt: "d"
+    context: "| Shared expert, scale 1 (#18) |"
   - id: p2c-243-noise-comparisons-10-runs-total
     text: "10"
     file: docs/phase2.json
     key: noise.comparisons.10.runs_total
     fmt: "d"
+    context: "| Shared expert, scale 1 (#18) |"
   - id: p2c-244-noise-comparisons-10-cost-usd
     text: "$4.00"
     file: docs/phase2.json
@@ -5216,6 +5252,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.11.n_est
     fmt: ".1f"
+    context: "| Shared expert, scale 2.5 (#18) |"
   - id: p2c-246-noise-comparisons-11-dval-0
     text: "-0.055"
     file: docs/phase2.json
@@ -5236,11 +5273,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.11.seeds_per_arm
     fmt: "d"
+    context: "| Shared expert, scale 2.5 (#18) |"
   - id: p2c-250-noise-comparisons-11-runs-total
     text: "6"
     file: docs/phase2.json
     key: noise.comparisons.11.runs_total
     fmt: "d"
+    context: "| Shared expert, scale 2.5 (#18) |"
   - id: p2c-251-noise-comparisons-11-cost-usd
     text: "$2.40"
     file: docs/phase2.json
@@ -5252,6 +5291,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.12.n_est
     fmt: ".1f"
+    context: "| First layer dense (#19) |"
   - id: p2c-253-noise-comparisons-12-dval-0
     text: "-0.078"
     file: docs/phase2.json
@@ -5272,11 +5312,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.12.seeds_per_arm
     fmt: "d"
+    context: "| First layer dense (#19) |"
   - id: p2c-257-noise-comparisons-12-runs-total
     text: "4"
     file: docs/phase2.json
     key: noise.comparisons.12.runs_total
     fmt: "d"
+    context: "| First layer dense (#19) |"
   - id: p2c-258-noise-comparisons-12-cost-usd
     text: "$1.60"
     file: docs/phase2.json
@@ -5288,6 +5330,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.13.n_est
     fmt: ".1f"
+    context: "| First 3 layers dense (#19) |"
   - id: p2c-260-noise-comparisons-13-dval-0
     text: "-0.065"
     file: docs/phase2.json
@@ -5308,11 +5351,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.13.seeds_per_arm
     fmt: "d"
+    context: "| First 3 layers dense (#19) |"
   - id: p2c-264-noise-comparisons-13-runs-total
     text: "6"
     file: docs/phase2.json
     key: noise.comparisons.13.runs_total
     fmt: "d"
+    context: "| First 3 layers dense (#19) |"
   - id: p2c-265-noise-comparisons-13-cost-usd
     text: "$2.40"
     file: docs/phase2.json
@@ -5324,6 +5369,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.14.n_est
     fmt: ".1f"
+    context: "| Alternating dense / MoE (#19) |"
   - id: p2c-267-noise-comparisons-14-dval-0
     text: "-0.051"
     file: docs/phase2.json
@@ -5344,11 +5390,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.14.seeds_per_arm
     fmt: "d"
+    context: "| Alternating dense / MoE (#19) |"
   - id: p2c-271-noise-comparisons-14-runs-total
     text: "8"
     file: docs/phase2.json
     key: noise.comparisons.14.runs_total
     fmt: "d"
+    context: "| Alternating dense / MoE (#19) |"
   - id: p2c-272-noise-comparisons-14-cost-usd
     text: "$3.20"
     file: docs/phase2.json
@@ -5380,11 +5428,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.15.seeds_per_arm
     fmt: "d"
+    context: "| Lagged quantile vs sign bias (#20) |"
   - id: p2c-278-noise-comparisons-15-runs-total
     text: "22"
     file: docs/phase2.json
     key: noise.comparisons.15.runs_total
     fmt: "d"
+    context: "| Lagged quantile vs sign bias (#20) |"
   - id: p2c-279-noise-comparisons-15-cost-usd
     text: "$8.80"
     file: docs/phase2.json
@@ -5396,6 +5446,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.16.n_est
     fmt: ".1f"
+    context: "| Lagged quantile vs softmax + aux (#20) |"
   - id: p2c-281-noise-comparisons-16-dval-0
     text: "+0.008"
     file: docs/phase2.json
@@ -5416,11 +5467,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.16.seeds_per_arm
     fmt: "d"
+    context: "| Lagged quantile vs softmax + aux (#20) |"
   - id: p2c-285-noise-comparisons-16-runs-total
     text: "14"
     file: docs/phase2.json
     key: noise.comparisons.16.runs_total
     fmt: "d"
+    context: "| Lagged quantile vs softmax + aux (#20) |"
   - id: p2c-286-noise-comparisons-16-cost-usd
     text: "$5.60"
     file: docs/phase2.json
@@ -5468,6 +5521,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.18.n_est
     fmt: ".1f"
+    context: "| Softmax + z-loss vs sign bias (#20) |"
   - id: p2c-295-noise-comparisons-18-dval-0
     text: "+0.186"
     file: docs/phase2.json
@@ -5488,11 +5542,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.18.seeds_per_arm
     fmt: "d"
+    context: "| Softmax + z-loss vs sign bias (#20) |"
   - id: p2c-299-noise-comparisons-18-runs-total
     text: "2"
     file: docs/phase2.json
     key: noise.comparisons.18.runs_total
     fmt: "d"
+    context: "| Softmax + z-loss vs sign bias (#20) |"
   - id: p2c-300-noise-comparisons-18-cost-usd
     text: "$0.80"
     file: docs/phase2.json
@@ -5504,6 +5560,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.19.n_est
     fmt: ".1f"
+    context: "| Muon lr 2e-3 vs AdamW (#22) |"
   - id: p2c-302-noise-comparisons-19-dval-0
     text: "-0.310"
     file: docs/phase2.json
@@ -5524,11 +5581,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.19.seeds_per_arm
     fmt: "d"
+    context: "| Muon lr 2e-3 vs AdamW (#22) |"
   - id: p2c-306-noise-comparisons-19-runs-total
     text: "2"
     file: docs/phase2.json
     key: noise.comparisons.19.runs_total
     fmt: "d"
+    context: "| Muon lr 2e-3 vs AdamW (#22) |"
   - id: p2c-307-noise-comparisons-19-cost-usd
     text: "$0.80"
     file: docs/phase2.json
@@ -5540,6 +5599,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.20.n_est
     fmt: ".1f"
+    context: "| Muon lr 1e-3 vs AdamW (#22) |"
   - id: p2c-309-noise-comparisons-20-dval-0
     text: "-0.173"
     file: docs/phase2.json
@@ -5560,11 +5620,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.20.seeds_per_arm
     fmt: "d"
+    context: "| Muon lr 1e-3 vs AdamW (#22) |"
   - id: p2c-313-noise-comparisons-20-runs-total
     text: "2"
     file: docs/phase2.json
     key: noise.comparisons.20.runs_total
     fmt: "d"
+    context: "| Muon lr 1e-3 vs AdamW (#22) |"
   - id: p2c-314-noise-comparisons-20-cost-usd
     text: "$0.80"
     file: docs/phase2.json
@@ -5596,11 +5658,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.21.seeds_per_arm
     fmt: "d"
+    context: "| Sinkhorn vs softmax + aux (#12) |"
   - id: p2c-320-noise-comparisons-21-runs-total
     text: "490"
     file: docs/phase2.json
     key: noise.comparisons.21.runs_total
     fmt: "d"
+    context: "| Sinkhorn vs softmax + aux (#12) |"
   - id: p2c-321-noise-comparisons-21-cost-usd
     text: "$196.00"
     file: docs/phase2.json
@@ -5612,6 +5676,7 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.22.n_est
     fmt: ".1f"
+    context: "| Sinkhorn vs sign bias (#12) |"
   - id: p2c-323-noise-comparisons-22-dval-0
     text: "+0.109"
     file: docs/phase2.json
@@ -5632,11 +5697,13 @@ claims:
     file: docs/phase2.json
     key: noise.comparisons.22.seeds_per_arm
     fmt: "d"
+    context: "| Sinkhorn vs sign bias (#12) |"
   - id: p2c-327-noise-comparisons-22-runs-total
     text: "4"
     file: docs/phase2.json
     key: noise.comparisons.22.runs_total
     fmt: "d"
+    context: "| Sinkhorn vs sign bias (#12) |"
   - id: p2c-328-noise-comparisons-22-cost-usd
     text: "$1.60"
     file: docs/phase2.json
@@ -5648,26 +5715,31 @@ claims:
     file: docs/phase2.json
     key: noise.resolved_with_two
     fmt: "d"
+    context: "7 of the 23 comparisons need no more than two seeds"
   - id: p2c-330-noise-needed-over-two
     text: "16"
     file: docs/phase2.json
     key: noise.needed_over_two
     fmt: "d"
+    context: "16 need more"
   - id: p2c-333-noise-rule-power-0p05
     text: "3%"
     file: docs/phase2.json
     key: noise.rule_power.0p05
     fmt: ".0%"
+    context: "is about 3%"
   - id: p2c-334-noise-rule-power-0p09
     text: "25%"
     file: docs/phase2.json
     key: noise.rule_power.0p09
     fmt: ".0%"
+    context: "at a true gap of 0.09 it is 25%"
   - id: p2c-335-noise-rule-power-0p15
     text: "86%"
     file: docs/phase2.json
     key: noise.rule_power.0p15
     fmt: ".0%"
+    context: "likely at a gap of 0.15 (86%)"
   - id: p2c-337-noise-usd-per-run
     text: "4.00"
     file: docs/phase2.json
@@ -5679,11 +5751,13 @@ claims:
     file: docs/phase2.json
     key: noise.margins.0p09
     fmt: ".1f"
+    context: "a margin of 0.09 needs about 1.6 seeds"
   - id: p2c-339-noise-margins-0p05
     text: "5.3"
     file: docs/phase2.json
     key: noise.margins.0p05
     fmt: ".1f"
+    context: "0.05 about 5.3"
   - id: p2c-340-noise-margins-0p03
     text: "14.7"
     file: docs/phase2.json
@@ -5694,6 +5768,7 @@ claims:
     file: docs/phase2.json
     key: sinkhorn.iters
     fmt: "d"
+    context: "iters 8 vs 0 step-time ratio"
   - id: p2c-342-sinkhorn-cost-cost-usd
     text: "0.56"
     file: docs/phase2.json
@@ -5749,6 +5824,7 @@ claims:
     file: docs/phase2.json
     key: sinkhorn.evalpath.models.bal-aux-1e-3.dead_total
     fmt: "d"
+    context: "against 0 for the baseline"
   - id: p2c-360-sinkhorn-baselines-aux-0-val
     text: "4.639"
     file: docs/phase2.json
@@ -5774,6 +5850,7 @@ claims:
     file: docs/phase2.json
     key: sinkhorn.evalpath.models.bal-aux-1e-3-s1.dead_total
     fmt: "d"
+    context: "against 0 for the baseline"
   - id: p2c-366-sinkhorn-baselines-aux-1-val
     text: "4.727"
     file: docs/phase2.json
@@ -5873,6 +5950,7 @@ claims:
     file: docs/phase2.json
     key: deletion.val_docs
     fmt: ",d"
+    context: "validation 500,000 tokens from 116 disjoint articles"
   - id: p2c-385-deletion-base-target
     text: "4.8765"
     file: docs/phase2.json
@@ -6030,3 +6108,21 @@ claims:
     file: docs/phase2.json
     key: cost.sinkhorn.gpu_hours
     fmt: ".2f"
+  - id: p2c-400-noise-two-seed-resolved-by-rule
+    text: "5"
+    file: docs/phase2.json
+    key: noise.two_seed_resolved_by_rule
+    fmt: d
+    context: "Of those 7, 5 are already wins or losses"
+  - id: p2c-401-noise-two-seed-inconclusive
+    text: "2"
+    file: docs/phase2.json
+    key: noise.two_seed_inconclusive
+    fmt: d
+    context: "the other 2 (First layer dense"
+  - id: p2c-402-noise-resolved-by-rule
+    text: "5"
+    file: docs/phase2.json
+    key: noise.resolved_by_rule
+    fmt: d
+    context: "5 are resolved by the rule today"

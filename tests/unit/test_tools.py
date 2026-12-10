@@ -30,6 +30,21 @@ def test_check_numbers_catches_a_wrong_readme_number(tmp_path, monkeypatch):
     assert 'results give' in check_numbers.check('val 1.2345', [dict(c, text='1.2345')])[0]
 
 
+def test_short_claims_must_match_inside_their_context(tmp_path, monkeypatch):
+    monkeypatch.setattr(check_numbers, 'ROOT', tmp_path)
+    (tmp_path / 'r.json').write_text(json.dumps({'n': 4}))
+    c = dict(id='s', text='4', file='r.json', key='n', fmt='d')
+    readme = '# T\n\n## A\nthe count is 4 here\n\n## B\nnothing\n\n## C\n| row one | 4 |\n| row two | 9 |\n'
+    assert 'needs a `context`' in check_numbers.check(readme, [c])[0]
+    assert check_numbers.check(readme, [dict(c, context='the count is 4')]) == []
+    assert check_numbers.check(readme, [dict(c, context='## A')]) == []
+    assert check_numbers.check(readme, [dict(c, context='| row one |')]) == []
+    assert 'not found in context' in check_numbers.check(readme, [dict(c, context='## B')])[0]
+    assert 'not found in context' in check_numbers.check(readme, [dict(c, context='| row two |')])[0]
+    assert 'not found in context' in check_numbers.check(readme, [dict(c, context='the count is 44')])[0]
+    assert check_numbers.check('x 4.000 y', [dict(c, text='4.000', fmt='.3f')]) == []   # long texts need no context
+
+
 def test_manifest_flags_changes_and_removals_but_not_additions(tmp_path, monkeypatch):
     monkeypatch.setattr(make_manifest, 'ROOT', tmp_path)
     monkeypatch.setattr(make_manifest, 'MANIFEST', tmp_path / 'results' / 'MANIFEST.sha256')
