@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: test e2e site check golden ablation manifest hooks
+.PHONY: test e2e site check golden ablation manifest hooks skill-check
 
 test:          ## unit + integration + regression, CPU, a few seconds
 	$(PY) -m pytest tests -q -n auto --ignore=tests/e2e
@@ -35,3 +35,6 @@ ablation:      ## estimate the cost of a run first:  make ablation NAME=my-run [
 
 hooks:         ## install the git hooks (ruff, commit-message guard)
 	pre-commit install --install-hooks -t pre-commit -t commit-msg
+
+skill-check:   ## the moe-lab skill: frontmatter, scripts, guards, CPU rehearsal
+	$(PY) -m pytest tests/unit/test_skill.py -q -p no:cacheprovider

@@ -1,0 +1,77 @@
+"""Shared registry helpers for the moe-lab skill scripts (CPU only; never imports modal)."""
+import ast
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+
+# question, issue, docs/learn page for each wave; waves without an entry are listed with "-"
+INFO = {
+    'dense': ('Dense baselines for every comparison (two seeds, 50M and 100M tokens, wide variant).', '', ''),
+    'seam': ('Which dense-to-MoE conversion (copy, slice, partition, drop, shared) survives the 50M-token seam?', '',
+             '03-upcycling-and-growth.md'),
+    'balance': ('Aux loss vs bias balancing, scoring, capacity and router precision at 30M tokens.', '',
+                '02-load-balancing.md'),
+    'lr': ('Do the conversions change at other peak learning rates?', '', '03-upcycling-and-growth.md'),
+    'balance-seeds': ('Second seeds for the main balancers.', '', '02-load-balancing.md'),
+    'stageA': ('The grown-model stage A run.', '', '03-upcycling-and-growth.md'),
+    'growth': ('Growing experts: clone, drop, noise variants.', '', '03-upcycling-and-growth.md'),
+    'gb': ('Does counting the balance loss over the last W forward passes help?', '8', 'global-batch-balancing.md'),
+    'group': ('Does limiting each token to m groups of experts cost quality?', '9', 'group-limited-routing.md'),
+    'hash': ('Does a fixed token-id hash route as well as a learned router?', '', 'hash-routing.md'),
+    'muon': ('Muon vs AdamW at tier-0 with the same recipe.', '22', 'muon.md'),
+    'shootout': ('Which balancer wins: quantile, linear-step bias, sigmoid+aux, softmax+z-loss, forced-even?', '20',
+                 'balancer-shootout.md'),
+    'gran': ('Expert granularity at fixed active parameters.', '', 'expert-granularity.md'),
+    'shared': ('How many shared experts?', '', 'shared-experts.md'),
+    'densefirst': ('How many leading layers should stay dense?', '', 'dense-first-layers.md'),
+}
+
+
+def modal_waves():
+    """tools/modal_app.WAVES, read statically so modal need not be installed."""
+    tree = ast.parse((ROOT / 'tools' / 'modal_app.py').read_text(encoding='utf-8'))
+    for n in tree.body:
+        if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'WAVES':
+            return ast.literal_eval(n.value)
+    raise RuntimeError('WAVES not found in tools/modal_app.py')
+
+
+def waves():
+    from moelab import arms
+    out = {k: list(v) for k, v in modal_waves().items()}
+    for k, v in arms.waves().items():
+        if k in out:
+            raise ValueError(f'duplicate wave {k!r}')
+        out[k] = list(v)
+    return out
+
+
+def all_runs():
+    from moelab import experiments
+    runs = dict(experiments.all_runs())
+    for b in ('up-copy', 'up-copy-switch', 'up-slice', 'up-partition', 'up-drop', 'up-shared'):
+        runs.update(experiments.seed_runs(b))
+    return runs
+
+
+def results_dir(profile='full'):
+    return Path(os.environ.get('MOELAB_RESULTS', ROOT / 'results')) / profile
+
+
+def estimate(names, profile='full'):
+    """(total_usd, tokens, unknown_names).  Uses tools/cost_guard's price and nearest measured tok/s."""
+    from tools import cost_guard as cg
+    from moelab.train import full_cfg
+    runs, done = all_runs(), cg.load_results(ROOT / 'results' / profile)
+    usd, tokens, unknown = 0.0, 0, []
+    for n in names:
+        if n not in runs:
+            unknown.append(n)
+            continue
+        cfg = full_cfg(runs[n])
+        usd += cg.estimate_usd(cfg['tokens'], cg.closest_tok_per_s(cfg, done))
+        tokens += cfg['tokens']
+    return usd, tokens, unknown
