@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 from moelab import hf_moe  # noqa: E402
 
 
-NOT_RUN = {'qwen4': 'Not run: B (specialisation), E, F; pruning at 12.5% and 50%; the bf16 checkpoint (does not fit one 80 GB card); '
+NOT_RUN = {'qwen4': 'Not run: B (specialisation), E, F; pruning at 12.5% and 50%; the bf16 checkpoint (not tried; the run used a 141 GB H200 and the FP8 checkpoint); '
                     'a second calibration set; anything on Qwen3-style or other models. Issue #30 stays open.'}
 
 
@@ -31,25 +31,49 @@ def verdicts(r):
               f"greedy {ep['greedy']['mean']:.3f} (ratio {ratio:.2f}x); the imbalance excess (max/mean - 1) shrinks {excess:.2f}x, "
               + ('which passes' if excess >= 2 else 'which does not pass') + ' the 2x rule on the excess.')
     D = r['D_prune']
-    lines = []
+    lines, raw = [], []
     for f in D['fracs']:
         row = D['results'][str(f)]
         rnd = [row[k]['delta_nll'] for k in row if k.startswith('random')]
         spread = max(rnd) - min(rnd)
         for crit in ('reap', 'frequency'):
             d = row[crit]['delta_nll']
+            kind, m = 'inconclusive', None
             if d < min(rnd) - spread:
-                m = (min(rnd) - d) / max(spread, 1e-12)
+                kind, m = 'wins', (min(rnd) - d) / max(spread, 1e-12)
                 w = (f'better than random (below the lowest random seed by {m:.1f}x the random spread; ' +
                      ('narrow win, under 3x' if m < 3 else 'clear win, 3x or more') + ')')
             elif d > max(rnd) + spread:
-                m = (d - max(rnd)) / max(spread, 1e-12)
+                kind, m = 'loses', (d - max(rnd)) / max(spread, 1e-12)
                 w = f'worse than random (above the highest random seed by {m:.1f}x the random spread)'
             else:
                 w = 'inconclusive (within the random spread)'
             lines.append((f, crit, d, min(rnd), max(rnd), w))
+            raw.append(dict(frac=f, crit=crit, delta=d, random_min=min(rnd), random_max=max(rnd), spread=spread, kind=kind, margin=m))
     v['D'] = lines
+    v['D_raw'] = raw
     return v
+
+
+def removal_stats(r, frac):
+    """What each pruning rule removes at one share: routing mass (calibration and held-out counts), the share of removed experts
+    that are near-dead (< 10% of the layer mean) on the held-out counts, and the overlap of the two removal sets."""
+    cc = np.array(r['calibration_counts'], dtype=float)
+    ho = np.array(r['A_router']['counts'], dtype=float)
+    k = r['top_k']
+    rm = {'frequency': ~hf_moe.keep_mask(cc, frac, min_keep=k), 'reap': ~hf_moe.keep_mask(np.array(r['reap_calibration']['score']), frac, min_keep=k)}
+    near = ho < 0.1 * ho.mean(1, keepdims=True)
+    out = {}
+    for c, m in rm.items():
+        cal, hel = (cc * m).sum(1) / cc.sum(1), (ho * m).sum(1) / ho.sum(1)
+        nd = (m & near).sum(1) / m.sum(1)
+        out[c] = {'mass_cal_mean': float(cal.mean()), 'mass_cal_max': float(cal.max()), 'mass_held_mean': float(hel.mean()),
+                  'mass_held_max': float(hel.max()), 'mass_held_worst_layer': int(hel.argmax()),
+                  'near_dead_share': float((m & near).sum() / m.sum()), 'near_dead_min': float(nd.min()), 'near_dead_max': float(nd.max())}
+    ov = (rm['frequency'] & rm['reap']).sum(1) / rm['frequency'].sum(1)
+    out['overlap_mean'] = float(ov.mean())
+    out['overlap_min'], out['overlap_max'] = float(ov.min()), float(ov.max())
+    return out
 
 
 def figures(r, name, out):
@@ -94,7 +118,7 @@ def summary(r, name):
     a, s = r['A_router'], r['sample']
     ep, D, v = r['C_ep'], r['D_prune'], verdicts(r)
     m = lambda k: float(np.mean(a[k]))  # noqa: E731
-    o = [f"# {r['model']}: inference-only study\n"] + [f"> {n}\n" for n in r.get('notes', [])] + [
+    o = [f"# {r['model']}: inference-only study\n"] + [f"> {n.replace('(the bf16 model does not fit one 80 GB card)', '(the bf16 weights were not tried: this run used a 141 GB H200)')}\n" for n in r.get('notes', [])] + [
          f"Measured on one {r['gpu']} ({r['dtype']}, transformers {r['transformers']}, torch {r['torch']}), model revision `{r['revision']}` (read from the snapshot folder name of the Hugging Face cache the weights were loaded from, not from the Hub API). "
          f"{r['layers']} MoE layers, {r['experts']} experts, top-{r['top_k']}.\n",
          '## Sample\n',
@@ -136,6 +160,19 @@ def summary(r, name):
           'not apply to a deterministic evaluation of one released checkpoint; the random seeds measure selection noise only, and calibration-set '
           'noise is NOT measured (one calibration set).\n']
     o += [f"- {f:.1%}, {c}: Δ {d:.4f} (random {lo:.4f} to {hi:.4f}): {w}" for f, c, d, lo, hi, w in v['D']]
+    o += ['\n### What each rule removes (recomputed from `calibration_counts`, `A_router.counts` and `reap_calibration.score`)\n',
+          'Routing mass = share of a layer\'s expert assignments that go to the removed experts, averaged over layers (max = worst layer); '
+          'near-dead = under 10% of the layer mean on the held-out counts. The REAP-style score is a per-token mean, so it ignores how often '
+          'an expert is used; the frequency score is the count itself. This is a confound for any statement about why the two orderings differ.\n',
+          '| removed | rule | mass, calibration counts (mean / max layer) | mass, held-out counts (mean / max layer) | removed experts near-dead on held-out | '
+          'overlap of the two removal sets (mean over layers, range) |', '|---|---|---|---|---|---|']
+    for f in D['fracs']:
+        st = removal_stats(r, f)
+        for c in ('frequency', 'reap'):
+            x = st[c]
+            o.append(f"| {f:.1%} | {c} | {x['mass_cal_mean']:.2%} / {x['mass_cal_max']:.2%} | {x['mass_held_mean']:.2%} / {x['mass_held_max']:.2%} "
+                     f"(layer {x['mass_held_worst_layer']}) | {x['near_dead_share']:.1%} (layers {x['near_dead_min']:.0%} to {x['near_dead_max']:.0%}) | "
+                     f"{st['overlap_mean']:.1%} ({st['overlap_min']:.0%} to {st['overlap_max']:.0%}) |")
     o += [f"\n![pruning](../../../figures/public_{name}_prune.png)\n",
           '## Timing\n', '```', json.dumps(r['timing_s'], indent=1), '```\n',
           r.get('not_run', NOT_RUN.get(name, 'Not run: B (specialisation), E, F, and the other three models of issue #30; issue #30 stays open.')) + '\n']

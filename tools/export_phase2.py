@@ -4,7 +4,7 @@
     python tools/export_phase2.py --check    exit 1 if either file differs from what the results files give
 
 Sources: results/full/run_*.json (+ ana_gb_summary.json, ana_ep_*.json, ana_model_*.json), results/ep/*.json,
-results/studies/*_v2.json.  Nothing here is typed in: every value is read from those files or computed from them by the
+results/studies/*_v2.json, results/dispatch/run1.jsonl, results/public/{olmoe,qwen4}/*_study.json.  Nothing here is typed in: every value is read from those files or computed from them by the
 rules below.
 
   pass rule      a loss difference counts if |dval| > 0.09 and both seeds agree in sign; a mechanism metric counts if it
@@ -271,13 +271,181 @@ def build_studies():
     return out
 
 
+# ---------------------------------------------------------------- #20 balancer shootout (training runs sh-*)
+SHOOT_ARMS = {'sh-quantile-lag': 'quantile, lagged single update (causal; the cited method)',
+              'sh-quantile': 'quantile ORACLE, same-batch solve (non-causal ceiling)',
+              'sh-quantile-ema': 'quantile ORACLE + EMA 0.9 (non-causal; EMA started from zero)',
+              'sh-linear-bias': 'linear bias (gamma 3e-3)', 'sh-linear-bias-g1e-3': 'linear bias (gamma 1e-3, matched to baseline)',
+              'sh-aux-sigmoid': 'sigmoid + aux 1e-3', 'sh-zloss-softmax': 'softmax + aux 1e-3 + z-loss 1e-3'}
+SHOOT_BASE = {'bal-bias': 'sign bias (baseline)', 'bal-aux-1e-3': 'softmax + aux 1e-3 (baseline)'}
+
+
+def _dead_max20(n):
+    return int(max(J(R / f'run_{n}.json')['curve']['dead'][-20:]))
+
+
+def _mech_dir(ratios):
+    return 'lower' if all(x >= 2 for x in ratios) else 'higher' if all(x <= 0.5 for x in ratios) else 'none'
+
+
+def build_shootout():
+    """Every arm against both baselines, same seed.  tok/s is compared with the forced-even control only on the same GPU model."""
+    fe = run('sh-forced-even')
+
+    def row(n):
+        r = run(n)
+        r['dead_max_last20'] = _dead_max20(n)
+        r['tok_s_vs_forced_even'] = r6(r['tok_s'] / fe['tok_s']) if r['gpu'] == fe['gpu'] else None
+        return r
+    out = dict(baselines={b: dict(label=l, seeds=[row(b), row(b + '-s1')]) for b, l in SHOOT_BASE.items()},
+               arms={}, order=list(SHOOT_ARMS), forced_even=row('sh-forced-even'))
+    for a, label in SHOOT_ARMS.items():
+        seeds = [row(a), row(a + '-s1')]
+        vs = {}
+        for b in SHOOT_BASE:
+            bs = out['baselines'][b]['seeds']
+            d = [r6(x['val'] - y['val']) for x, y in zip(seeds, bs)]
+            m = mech([y['maxvio'] for y in bs], [x['maxvio'] for x in seeds])
+            vs[b] = dict(dval=d, loss_verdict=loss_verdict(*d), maxvio_ratio=m['ratio'], mechanism=_mech_dir(m['ratio']))
+        out['arms'][a] = dict(label=label, seeds=seeds, vs=vs)
+    out['cost_usd'] = r6(sum(run(n)['cost_usd'] for n in
+                             ['sh-forced-even'] + [a + s for a in SHOOT_ARMS for s in ('', '-s1')]))
+    out['runs'] = 1 + 2 * len(SHOOT_ARMS)
+    return out
+
+
+# ---------------------------------------------------------------- #22 Muon vs AdamW
+def build_muon():
+    def extra(a, n0, n1):
+        s = a['seeds']
+        a['dead_max_last20'] = [_dead_max20(n0), _dead_max20(n1)]
+        a['slowdown_pct'] = [r6(100 * (1 - x['tok_s'] / y['tok_s'])) if x['gpu'] == y['gpu'] else None for x, y in zip(s, MUON_BASE_RUNS)]
+        a['lr'] = J(R / f'run_{n0}.json')['cfg']['lr']
+    MUON_BASE_RUNS = [run('bal-bias-seq'), run('bal-bias-seq-s1')]
+    t = sweep(('bal-bias-seq', 'bal-bias-seq-s1'), [('lr2e-3', 'Muon, peak lr 2e-3 (same as AdamW)', 'opt-muon', 'opt-muon-s1'),
+                                                    ('lr1e-3', 'Muon, peak lr 1e-3', 'opt-muon-lr1e-3', 'opt-muon-lr1e-3-s1')], extra)
+    t['baseline']['dead_max_last20'] = [_dead_max20('bal-bias-seq'), _dead_max20('bal-bias-seq-s1')]
+    gains = [-d for a in t['arms'].values() for d in a['dval']]
+    gap = t['baseline']['seed_gap']
+    t['effect'] = dict(gain_min=r6(min(gains)), gain_max=r6(max(gains)), seed_gap=r6(abs(gap)),
+                       over_seed_gap=[r6(min(gains) / abs(gap)), r6(max(gains) / abs(gap))],
+                       over_threshold=[r6(min(gains) / THRESH), r6(max(gains) / THRESH)])
+    t['runs'] = 4
+    t['cost_usd'] = r6(sum(run(n)['cost_usd'] for n in ('opt-muon', 'opt-muon-s1', 'opt-muon-lr1e-3', 'opt-muon-lr1e-3-s1')))
+    return t
+
+
+# ---------------------------------------------------------------- #28 dispatch backends, capacity factor, recompute (one GPU)
+def build_dispatch():
+    import dispatch_report as D
+    DP = ROOT / 'results' / 'dispatch'
+    cells, bad, hdr = D.load(DP / 'run1.jsonl')
+    med = S.median
+    g = lambda E, b, r, cf=0.0, rc=False: cells.get((E, b, r, cf, rc))  # noqa: E731
+    ratio = lambda E, a, b, r: med(g(E, a, r)['step_ms']) / med(g(E, b, r)['step_ms'])  # noqa: E731
+    sep = lambda E, a, b, r: not D.within_noise(g(E, a, r)['step_ms'], g(E, b, r)['step_ms'])  # noqa: E731
+    out = dict(gpu=hdr['gpu'], torch=hdr['torch'], repeats=hdr['repeats'], steps=hdr['steps'], container_wall_s=r6(hdr['wall_s']),
+               cost_usd=None, cost_note='not recorded in the result files (only container seconds are)', experts=list(D.EXPERTS))
+    out['loop_over_bmm'] = {str(E): r6(ratio(E, 'loop', 'bmm', 'balanced')) for E in D.EXPERTS}
+    out['loop_over_bmm_separate'] = all(sep(E, 'loop', 'bmm', 'balanced') for E in D.EXPERTS)
+    bg = [(E, r, ratio(E, 'bmm', 'gmm', r), sep(E, 'bmm', 'gmm', r)) for E in D.EXPERTS for r in ('balanced', 'even', 'collapsed') if g(E, 'gmm', r)]
+    out['bmm_over_gmm'] = dict(min=r6(min(x[2] for x in bg)), max=r6(max(x[2] for x in bg)), cells=len(bg), separate=all(x[3] for x in bg))
+    out['gmm_unavailable'] = sorted([r, E] for (E, b, r, cf, rc) in bad if b == 'gmm' and cf == 0.0 and not rc)
+    out['bmm_collapsed_is_loop'] = {str(E): dict(layout=g(E, 'bmm', 'collapsed')['bmm_layout'], ratio=r6(ratio(E, 'bmm', 'loop', 'collapsed')),
+                                                 within_noise=D.within_noise(g(E, 'bmm', 'collapsed')['step_ms'], g(E, 'loop', 'collapsed')['step_ms'])) for E in (64, 256)}
+    out['tok_s_m'] = {f'{r}_{E}_{b}': r6(med(g(E, b, r)['tok_per_s']) / 1e6) for r in ('balanced', 'collapsed') for E in D.EXPERTS for b in D.BACKENDS if g(E, b, r)}
+    out['step_ms'] = {f'{r}_{E}_{b}': r6(med(g(E, b, r)['step_ms'])) for r in ('balanced', 'collapsed') for E in D.EXPERTS for b in D.BACKENDS if g(E, b, r)}
+    # capacity factor
+    n_all = n_noise = 0
+    for E in D.EXPERTS:
+        for r in D.ROUTINGS:
+            for b in D.BACKENDS:
+                a = g(E, b, r)
+                for cf in D.CFS[1:]:
+                    c = g(E, b, r, cf)
+                    if a and c:
+                        n_all += 1
+                        n_noise += D.within_noise(a['step_ms'], c['step_ms'])
+    nd, dr = D.nodrop_cf(cells)
+    out['cf'] = dict(compared=n_all, within_noise=n_noise, nodrop=dict(cells=len(nd), min=r6(min(nd)), max=r6(max(nd)), median=r6(med(nd))),
+                     dropped=dict(cells=len(dr), faster=sum(d < 0 for d in dr)),
+                     balanced_cf1_drop={str(E): r6(g(E, 'bmm', 'balanced', 1.0)['dropped_share']) for E in D.EXPERTS},
+                     balanced_cf2_max_drop=r6(max(g(E, b, 'balanced', 2.0)['dropped_share'] for E in D.EXPERTS for b in D.BACKENDS if g(E, b, 'balanced', 2.0))),
+                     collapsed64_bmm_cf1=dict(drop=r6(g(64, 'bmm', 'collapsed', 1.0)['dropped_share']), padding=r6(g(64, 'bmm', 'collapsed', 1.0)['padding_factor'])),
+                     curves={f'{r}_{E}': dict(cf=list(D.CFS[1:]), dropped=[r6(g(E, 'bmm', r, cf)['dropped_share']) for cf in D.CFS[1:]],
+                                              step_ratio=[r6(med(g(E, 'bmm', r, cf)['step_ms']) / med(g(E, 'bmm', r)['step_ms'])) for cf in D.CFS[1:]])
+                             for r in ('balanced', 'collapsed') for E in (64, 256)})
+    # recompute
+    rc = [(k, med(c['step_ms']) / med(g(*k[:4])['step_ms']) - 1, med(c['peak_gib']) / med(g(*k[:4])['peak_gib']) - 1) for k, c in cells.items() if k[4] and g(*k[:4])]
+    out['recompute'] = dict(cells=len(rc), step_min=r6(min(x[1] for x in rc)), step_max=r6(max(x[1] for x in rc)),
+                            peak_min=r6(min(x[2] for x in rc)), peak_max=r6(max(x[2] for x in rc)), peak_raised=sum(x[2] > 0 for x in rc),
+                            step_all_slower=all(x[1] > 0 for x in rc))
+    sp = D.repeat_spread(cells)
+    out['repeat_spread'] = dict(median=r6(sp[0]), max=r6(sp[1]), configs=len(cells))
+    v = J(DP / 'verify_gmm.json')
+    rows = [x for x in v['rows'] if x.get('routing') == 'balanced' and x.get('backend') == 'gmm']
+    gm = [x['step_ms'] for x in rows if 'step_ms' in x]
+    old = g(64, 'gmm', 'balanced')['step_ms']
+    out['verify'] = dict(effective=sorted({x.get('effective') for x in rows}), step_ms=r6(med(gm)), run1_step_ms=r6(med(old)),
+                         within_5pct=abs(med(gm) / med(old) - 1) < 0.05, rel_err=float(v['gmm_compare']['rel_err']), gmm_ran=bool(v['gmm_compare']['gmm_ran']))
+    return out
+
+
+# ---------------------------------------------------------------- #30 public models (inference-only studies)
+PUBLIC = ('olmoe', 'qwen4')
+
+
+def build_public():
+    import public_report as PR
+    out = {}
+    for name in PUBLIC:
+        r = J(ROOT / 'results' / 'public' / name / f'{name}_study.json')
+        a, ep, D = r['A_router'], r['C_ep'], r['D_prune']
+        v = PR.verdicts(r)
+        E, G = r['experts'], ep['G']
+        slots = {k: (E + m) // G for k, m in (('greedy', 0), ('rep_m_G', G), ('rep_m_2G', 2 * G))}
+        o = dict(model=r['model'], revision=r['revision'], gpu=r['gpu'], dtype=r['dtype'], layers=r['layers'], experts=E, top_k=r['top_k'],
+                 eval_tokens=r['sample']['evaluation_tokens'], calibration_tokens=r['sample']['calibration_tokens'],
+                 base_nll=r6(r['base']['nll']), base_ppl=r6(r['base']['ppl']),
+                 router=dict(maxvio=[r6(x) for x in a['maxvio']], maxvio_mean=r6(np.mean(a['maxvio'])), maxvio_min=r6(min(a['maxvio'])), maxvio_max=r6(max(a['maxvio'])),
+                             dead=[int(x) for x in a['dead']], dead_total=int(sum(a['dead'])), near_dead=[int(x) for x in a['near_dead']],
+                             near_dead_total=int(sum(a['near_dead'])), near_dead_mean=r6(np.mean(a['near_dead'])),
+                             entropy_ratio=[r6(x / np.log(E)) for x in a['entropy']], entropy_ratio_mean=r6(np.mean(a['entropy']) / np.log(E)),
+                             repeat=[r6(x) for x in a['first_choice_repeat']], repeat_mean=r6(np.mean(a['first_choice_repeat'])),
+                             chance_mean=r6(np.mean(a['first_choice_repeat_chance']))),
+                 ep=dict(G=G, slots_per_gpu=slots, **{k: dict(mean=r6(ep[k]['mean']), worst=r6(ep[k]['worst'])) for k in ep if k != 'G'}),
+                 prune=dict(base_nll=r6(D['base_nll']), eval_tokens=D.get('eval_tokens'), eval_sequences=D.get('eval_sequences'), fracs=D['fracs'], rows={}),
+                 timing_total_s=r6(r['timing_s']['total']), cost_usd=None, cost_note='not recorded in the result file (only seconds are)')
+        o['ep']['excess_ratio'] = r6((ep['inorder']['mean'] - 1) / max(ep['greedy']['mean'] - 1, 1e-9))
+        o['ep']['verdict'] = 'wins' if o['ep']['excess_ratio'] >= 2 else 'inconclusive'
+        for f in D['fracs']:
+            row = D['results'][str(f)]
+            rnd = [row[k]['delta_nll'] for k in row if k.startswith('random')]
+            st = PR.removal_stats(r, f)
+            o['prune']['rows'][str(f)] = dict(
+                kept=row['reap']['experts_kept_per_layer'], reap=r6(row['reap']['delta_nll']), frequency=r6(row['frequency']['delta_nll']),
+                random=[r6(x) for x in rnd], random_mean=r6(np.mean(rnd)), random_spread=r6(max(rnd) - min(rnd)),
+                verdict={x['crit']: dict(kind=x['kind'], margin=r6(x['margin'])) for x in v['D_raw'] if x['frac'] == f},
+                removed={c: {k: r6(x) for k, x in st[c].items()} for c in ('frequency', 'reap')},
+                overlap=dict(mean=r6(st['overlap_mean']), min=r6(st['overlap_min']), max=r6(st['overlap_max'])))
+        out[name] = o
+    return out
+
+
 # ---------------------------------------------------------------- cost of the phase-2 training runs
 def build_cost():
     orig = {Path(x).stem[len('run_'):] for x in (ROOT / 'results' / 'ORIGINAL_STUDY.txt').read_text().split() if x}
     new = [run(Path(p).stem[len('run_'):]) for p in sorted(glob.glob(str(R / 'run_*.json'))) if Path(p).stem[len('run_'):] not in orig]
     h200 = [r for r in new if 'H200' in r['gpu']]
     rate = _h200_rate()
-    return dict(runs=len(new), cost_usd=r6(sum(r['cost_usd'] for r in new)), gpu_hours=r6(sum(r['wall_s'] for r in new) / 3600),
+    grp = lambda r: 'shootout' if r['name'].startswith('sh-') else 'muon' if r['name'].startswith('opt-muon') else 'earlier'  # noqa: E731
+    by = {k: dict(runs=sum(grp(r) == k for r in new), cost_usd=r6(sum(r['cost_usd'] for r in new if grp(r) == k))) for k in ('earlier', 'shootout', 'muon')}
+    hdr = [json.loads(x) for x in (ROOT / 'results' / 'dispatch' / 'run1.jsonl').read_text().splitlines() if '"footer"' in x or '"header"' in x]
+    pub = {n: J(ROOT / 'results' / 'public' / n / f'{n}_study.json') for n in PUBLIC}
+    jobs = dict(dispatch=dict(gpu=hdr[0]['gpu'], seconds=r6(hdr[0]['wall_s']), cost_usd=None),
+                **{n: dict(gpu=d['gpu'], seconds=r6(d['timing_s']['total']), cost_usd=None) for n, d in pub.items()})
+    return dict(by_group=by, jobs_without_recorded_cost=jobs,
+                runs=len(new), cost_usd=r6(sum(r['cost_usd'] for r in new)), gpu_hours=r6(sum(r['wall_s'] for r in new) / 3600),
                 h200_runs=len(h200), h200_wall_s=r6(sum(r['wall_s'] for r in h200)), h200_cost_logged=r6(sum(r['cost_usd'] for r in h200)),
                 h200_logged_rate=r6(sum(r['cost_usd'] for r in h200) / (sum(r['wall_s'] for r in h200) / 3600)),
                 h200_rate=rate, h200_cost_at_rate=r6(sum(r['wall_s'] for r in h200) * rate / 3600),
@@ -285,12 +453,13 @@ def build_cost():
 
 
 # ---------------------------------------------------------------- scoreboard
-def build_scoreboard(t, ep, st):
+def build_scoreboard(t, ep, st, shoot, mu, dp, pub):
     f = lambda v, d=3: f'{v:+.{d}f}'  # noqa: E731
     A = lambda k, a: t[k]['arms'][a]  # noqa: E731
     rows = []
 
-    def add(rid, issue, question, verdict, headline, study):
+    def add(rid, issue, question, verdict, headline, study=None):
+        study = study or rid.split('-')[0]
         rows.append(dict(id=rid, issue=issue, question=question, verdict=verdict, headline=headline, study=study))
     add('gb', '#8', 'Does balancing over the last W batches beat per-batch balancing?',
         'inconclusive' if A('gb', 'w8')['loss_verdict'] == A('gb', 'w64')['loss_verdict'] == 'inconclusive' else 'check',
@@ -342,7 +511,59 @@ def build_scoreboard(t, ep, st):
     fs = st['flips_summary']
     add('flips', '#27', 'Do routing flips (bf16 router, batch size) change loss?', 'inconclusive' if fs['loss_max_abs'] < THRESH else 'loses',
         f"{100 * fs['bf16_min']:.1f}% to {100 * fs['bf16_max']:.1f}% of tokens flip; loss moves at most {fs['loss_max_abs']:.5f}", 'serving')
+    # ---- #20 balancer shootout: the lagged (causal) quantile is the headline; the same-batch oracle is a non-causal ceiling
+    sh = shoot['arms']
+    for arm, base, qtxt in (('sh-quantile-lag', 'bal-bias', 'Lagged (causal) quantile balancer against sign-bias: is the loss difference counted? (MaxVio is the mechanism)'),
+                            ('sh-quantile-lag', 'bal-aux-1e-3', 'Lagged (causal) quantile balancer against softmax + aux loss: is the loss difference counted? (MaxVio is the mechanism)'),
+                            ('sh-quantile', 'bal-bias', 'Same-batch quantile ORACLE (non-causal ceiling) against sign-bias: is the loss difference counted?')):
+        x = sh[arm]['vs'][base]
+        mv = x['maxvio_ratio']
+        add(f'shootout-{arm[3:]}-{base}', '#20', qtxt, x['loss_verdict'],
+            f"Δval {f(x['dval'][0])} / {f(x['dval'][1])}; MaxVio {sh[arm]['seeds'][0]['maxvio']:.3f} / {sh[arm]['seeds'][1]['maxvio']:.3f} vs "
+            f"{shoot['baselines'][base]['seeds'][0]['maxvio']:.3f} / {shoot['baselines'][base]['seeds'][1]['maxvio']:.3f} ({mv[0]:.1f}× / {mv[1]:.1f}× lower)", 'shootout')
+    # ---- #22 Muon vs AdamW
+    for k, lr in (('lr2e-3', '2e-3'), ('lr1e-3', '1e-3')):
+        a = mu['arms'][k]
+        add(f'muon-{k}', '#22', f'Does Muon (peak lr {lr}) beat AdamW (peak lr 2e-3) on loss, same data and schedule?', a['loss_verdict'],
+            f"Δval {f(a['dval'][0])} / {f(a['dval'][1])}; MaxVio {a['maxvio_mech']['ratio'][0]:.2f}× / {a['maxvio_mech']['ratio'][1]:.2f}× the AdamW value (not a 2× change)", 'muon')
+    # ---- #28 dispatch (one GPU, effect size against the repeat ranges, not the training pass rule)
+    lb, bg, cf, rc = dp['loop_over_bmm'], dp['bmm_over_gmm'], dp['cf'], dp['recompute']
+    add('dispatch-bmm', '#28', 'Is the padded-bmm dispatch faster than the per-expert loop?', 'wins' if dp['loop_over_bmm_separate'] else 'inconclusive',
+        f"balanced routing: {lb['16']:.1f}× / {lb['64']:.1f}× / {lb['256']:.1f}× faster at 16 / 64 / 256 experts; collapsed routing leaves bmm at loop speed; one H100")
+    add('dispatch-gmm', '#28', 'Is grouped-GEMM (gmm) faster than padded bmm?', 'wins' if bg['separate'] else 'inconclusive',
+        f"{bg['min']:.2f}× to {bg['max']:.2f}× faster wherever it ran; hung on collapsed routing at 64 and 256 experts")
+    add('dispatch-cf', '#28', 'Does a capacity factor make the layer cheaper without dropping tokens?', 'loses' if cf['nodrop']['median'] > 0 else 'inconclusive',
+        f"{cf['nodrop']['cells']} cells with no drop change step time by {100 * cf['nodrop']['min']:+.1f}% to {100 * cf['nodrop']['max']:+.1f}% (median {100 * cf['nodrop']['median']:+.1f}%); "
+        f"{cf['dropped']['faster']} of {cf['dropped']['cells']} cells that drop tokens are faster")
+    add('dispatch-recompute', '#28', 'Does activation recompute in the MoE layer save memory at a small step cost?', 'loses' if rc['step_all_slower'] and rc['peak_raised'] else 'inconclusive',
+        f"step time {100 * rc['step_min']:+.0f}% to {100 * rc['step_max']:+.0f}%; peak memory {100 * rc['peak_min']:+.0f}% to {100 * rc['peak_max']:+.0f}% (raised in {rc['peak_raised']} of {rc['cells']} cells)")
+    # ---- #30 public models (inference only, one checkpoint each, one calibration set)
+    for name, label in (('olmoe', 'OLMoE-1B-7B'), ('qwen4', 'Qwen4-35B-A3B (FP8)')):
+        o = pub[name]
+        add(f'{name}-ep', '#30', f"{label}: does greedy placement cut the 8-GPU imbalance excess 2×, on held-out text?", o['ep']['verdict'],
+            f"max/mean GPU load {o['ep']['inorder']['mean']:.3f} in order → {o['ep']['greedy']['mean']:.3f} greedy; excess cut {o['ep']['excess_ratio']:.2f}×")
+        pr = o['prune']['rows']
+
+        def pv(crit):
+            return [(fr, pr[fr]['verdict'][crit]) for fr in pr]
+        for crit, nm in (('reap', 'REAP-style'), ('frequency', 'frequency')):
+            if name == 'olmoe' and crit == 'frequency':
+                continue
+            kinds = {v['kind'] for _, v in pv(crit)}
+            verdict = 'wins' if kinds == {'wins'} else 'loses' if kinds == {'loses'} else 'inconclusive'
+            fr_txt = ', '.join(f"{100 * float(fr):g}%: Δ {pr[fr][crit]:.4f}" for fr in pr)
+            add(f'{name}-prune-{crit}', '#30', f"{label}: does {nm} expert pruning beat random pruning?", verdict,
+                f"{fr_txt} against random mean {min(pr[fr]['random_mean'] for fr in pr):.4f} (3 seeds)" if len(pr) == 1 else
+                f"{fr_txt} against random means " + ', '.join(f"{pr[fr]['random_mean']:.4f}" for fr in pr))
+        if name == 'olmoe':
+            f12, f25, f50 = (pr[k]['verdict']['frequency'] for k in ('0.125', '0.25', '0.5'))
+            add('olmoe-prune-frequency-12', '#30', f'{label}: does frequency pruning of 12.5% of experts beat random pruning?', f12['kind'],
+                f"Δ {pr['0.125']['frequency']:.4f} against random {pr['0.125']['random_mean']:.4f}; a narrow win ({f12['margin']:.1f}× the random spread, under 3×)")
+            add('olmoe-prune-frequency-25-50', '#30', f'{label}: does frequency pruning of 25% or 50% of experts beat random pruning?',
+                'loses' if f25['kind'] == f50['kind'] == 'loses' else 'inconclusive',
+                f"25%: Δ {pr['0.25']['frequency']:.4f} against random {pr['0.25']['random_mean']:.4f}; 50%: Δ {pr['0.5']['frequency']:.4f} against random {pr['0.5']['random_mean']:.4f}")
     assert all(x['verdict'] != 'check' for x in rows), [x for x in rows if x['verdict'] == 'check']
+    rows.sort(key=lambda x: int(x['issue'][1:]))
     return rows
 
 
@@ -350,10 +571,12 @@ def build():
     t = build_training()
     ep = build_ep()
     st = build_studies()
+    shoot, mu, dp, pub = build_shootout(), build_muon(), build_dispatch(), build_public()
     return dict(
         rule=dict(threshold=THRESH, text='A loss difference counts if |dval| > 0.09 and both seeds agree in sign; a mechanism metric counts if it changes at least 2x on both seeds.',
                   maxvio='mean of the last 20 logged values of the layer-averaged MaxVio'),
-        train=t, ep=ep, studies=st, cost=build_cost(), scoreboard=build_scoreboard(t, ep, st))
+        train=t, ep=ep, studies=st, shootout=shoot, muon=mu, dispatch=dp, public=pub, cost=build_cost(),
+        scoreboard=build_scoreboard(t, ep, st, shoot, mu, dp, pub))
 
 
 def main():
