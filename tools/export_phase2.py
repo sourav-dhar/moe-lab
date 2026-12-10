@@ -4,7 +4,7 @@
     python tools/export_phase2.py --check    exit 1 if either file differs from what the results files give
 
 Sources: results/full/run_*.json (+ ana_gb_summary.json, ana_ep_*.json, ana_model_*.json), results/ep/*.json,
-results/studies/*_v2.json, results/dispatch/run1.jsonl, results/public/{olmoe,qwen4}/*_study.json.  Nothing here is typed in: every value is read from those files or computed from them by the
+results/studies/*_v2.json, results/dispatch/run1.jsonl, results/public/{olmoe,qwen4}/*_study.json, results/sinkhorn/*.json, results/deletion/{seed0,v2}/*.json.  Nothing here is typed in: every value is read from those files or computed from them by the
 rules below.
 
   pass rule      a loss difference counts if |dval| > 0.09 and both seeds agree in sign; a mechanism metric counts if it
@@ -449,18 +449,146 @@ def build_cost():
     """All runs outside the original study (pinned in results/ORIGINAL_STUDY.txt), in total and by study group.  The OLMoE, Qwen4 and
     dispatch jobs have no dollar cost in their result files, only seconds: they are listed with cost_usd null, never estimated."""
     orig = {Path(x).stem[len('run_'):] for x in (ROOT / 'results' / 'ORIGINAL_STUDY.txt').read_text().split() if x}
-    new = [run(Path(p).stem[len('run_'):]) for p in sorted(glob.glob(str(R / 'run_*.json'))) if Path(p).stem[len('run_'):] not in orig]
+    new = [run(Path(p).stem[len('run_'):]) for p in sorted(glob.glob(str(R / 'run_*.json')))
+           if Path(p).stem[len('run_'):] not in orig and not Path(p).stem.startswith('run_rt-sinkhorn')]
     grp = lambda r: 'shootout' if r['name'].startswith('sh-') else 'muon' if r['name'].startswith('opt-muon') else 'earlier'  # noqa: E731
     hdr = [json.loads(x) for x in (ROOT / 'results' / 'dispatch' / 'run1.jsonl').read_text().splitlines() if '"header"' in x]
     pub = {n: J(ROOT / 'results' / 'public' / n / f'{n}_study.json') for n in PUBLIC}
     jobs = dict(dispatch=dict(gpu=hdr[0]['gpu'], seconds=r6(hdr[0]['wall_s']), cost_usd=None),
                 **{n: dict(gpu=d['gpu'], seconds=r6(d['timing_s']['total']), cost_usd=None) for n, d in pub.items()})
+    sink = [run('rt-sinkhorn'), run('rt-sinkhorn-s1')]
     return dict(**_cost_of(new), by_group={k: _cost_of([r for r in new if grp(r) == k]) for k in ('earlier', 'shootout', 'muon')},
-                jobs_without_recorded_cost=jobs)
+                sinkhorn=_cost_of(sink), jobs_without_recorded_cost=jobs)
+
+
+
+# ---------------------------------------------------------------- #12 Sinkhorn / BASE routing (results/sinkhorn + rt-sinkhorn runs)
+SK = ROOT / 'results' / 'sinkhorn'
+
+
+def build_sinkhorn():
+    """Loss against both baselines (same seed), the training-path MaxVio, the eval-path (deployed plain top-k) MaxVio and dead experts,
+    the val-train gap, and the same-host step-time A/B.  The training-path selection sees the whole batch, future tokens included."""
+    sk = [run('rt-sinkhorn'), run('rt-sinkhorn-s1')]
+    gap = lambda n: r6(J(R / f'run_{n}.json')['final_val'] - J(R / f'run_{n}.json')['final_train'])  # noqa: E731
+    for r in sk:
+        r['val_train_gap'] = gap(r['name'])
+    out = dict(seeds=sk, iters=int(J(R / 'run_rt-sinkhorn.json')['cfg']['sinkhorn_iters']), baselines={}, vs={})
+    for key, base in (('aux', 'bal-aux-1e-3'), ('bias', 'bal-bias')):
+        bs = [run(base), run(base + '-s1')]
+        for r in bs:
+            r['val_train_gap'] = gap(r['name'])
+        d = [r6(x['val'] - y['val']) for x, y in zip(sk, bs)]
+        out['baselines'][key] = bs
+        out['vs'][key] = dict(dval=d, loss_verdict=loss_verdict(*d), train_maxvio_mech=mech([y['maxvio'] for y in bs], [x['maxvio'] for x in sk]))
+    ev = J(SK / 'sinkhorn_evalpath.json')
+    m = ev['models']
+    names = ['rt-sinkhorn', 'rt-sinkhorn-s1', 'bal-aux-1e-3', 'bal-aux-1e-3-s1']
+    out['evalpath'] = dict(gpu=ev['gpu'], tokens=int(ev['tokens']), models={n: dict(maxvio_mean=r6(m[n]['maxvio_mean']), maxvio_max=r6(m[n]['maxvio_max']),
+                           dead_total=int(sum(m[n]['dead_per_layer'])), dead_mean=r6(m[n]['dead_mean']), layers_with_dead=int(sum(x > 0 for x in m[n]['dead_per_layer']))) for n in names})
+    mm = mech([m['bal-aux-1e-3']['maxvio_mean'], m['bal-aux-1e-3-s1']['maxvio_mean']], [m['rt-sinkhorn']['maxvio_mean'], m['rt-sinkhorn-s1']['maxvio_mean']])
+    out['evalpath']['vs_aux'] = dict(ratio=mm['ratio'], times_worse=[r6(1 / x) for x in mm['ratio']], mech=_mech_dir(mm['ratio']))
+    ab = J(SK / 'sinkhorn_ab.json')
+    out['ab'] = dict(gpu=ab['gpu'], steps=int(ab['steps']), repeats=int(ab['repeats']), tokens_per_step=int(ab['tokens_per_step']),
+                     iters8=[r6(x) for x in ab['step_s_iters8']], iters0=[r6(x) for x in ab['step_s_iters0']],
+                     ratio=[r6(a / b) for a, b in zip(ab['step_s_iters8'], ab['step_s_iters0'])], ratio_mean=r6(np.mean([a / b for a, b in zip(ab['step_s_iters8'], ab['step_s_iters0'])])))
+    out['cost'] = _cost_of(sk)
+    out['cost_note'] = 'the eval-path and A/B jobs record no dollar cost or seconds in their result files'
+    return out
+
+
+# ---------------------------------------------------------------- #13 deletion tuning on an MoE (results/deletion)
+DL = ROOT / 'results' / 'deletion'
+
+
+def build_deletion():
+    """v2 (unseen WikiText-103 target, 400 steps, one seed) and the superseded v1 (tuning data already seen in pretraining).
+    Every arm is one seed, so every verdict is 'inconclusive (one seed)' by the pass rule, whatever the effect size."""
+    v2 = DL / 'v2'
+    b = J(v2 / 'base.json')
+    corp = J(v2 / 'corpus_wikitext103.json')
+
+    def arm(f, label, kind):
+        d = J(v2 / f'{f}.json')
+        o = dict(label=label, kind=kind, dtarget=r6(d['target'] - b['target']), doff=r6(d['off'] - b['off']), removed_fraction=r6(d.get('removed_fraction')),
+                 lr=d.get('lr', d.get('spec', {}).get('mask_lr')), seeds=1, verdict='inconclusive (one seed)', wall_s=r6(d['wall_s']))
+        ev = [h for h in d.get('hist', []) if 'eval' in h]
+        if ev:
+            o['target_by_step'] = {str(h['step']): r6(h['eval']['target']) for h in ev}
+        if kind == 'dt':
+            dyn = {str(h['step']): {k: r6(v) for k, v in h['dynamics'].items() if k in ('alpha', 'share_trainable', 'eff_grad_scale', 'deleted_fraction', 'flips_1to0', 'flips_0to1')}
+                   for h in d['hist'] if 'dynamics' in h}
+            o.update(dynamics=dyn, jaccard=r6(d['jaccard_routed_vs_blind_oneshot']), spearman=r6(d['spearman_deleted_vs_target_load']),
+                     init_deleted=r6(dyn['0']['deleted_fraction']), eta=d['spec']['eta'], mask_lr=d['spec']['mask_lr'])
+        return o
+    arms = {k: arm(f, lab, kind) for k, f, lab, kind in [
+        ('wanda_e32', 'wanda_e32', 'One-shot Wanda, eta 1/32', 'oneshot'), ('wanda_e2048', 'wanda_e2048', 'One-shot Wanda, eta 1/2048', 'oneshot'),
+        ('reap_oneshot', 'expert_reap_oneshot', 'REAP whole-expert deletion, one-shot (24 of 768 experts)', 'oneshot'),
+        ('dt_e32', 'dt_e32_mlr2e-3_s0', 'Deletion tuning, eta 1/32, mask lr 2e-3', 'dt'),
+        ('dt_e2048', 'dt_e2048_mlr5e-4_s0', 'Deletion tuning, eta 1/2048, mask lr 5e-4', 'dt'),
+        ('reap_trained', 'expert_reap_trained_lr5e-5_s0', 'REAP deletion, survivors trained, lr 5e-5', 'trained'),
+        ('fft', 'fft_lr2e-4_s0', 'Full fine-tuning, lr 2e-4', 'fft')]}
+    for a in arms.values():
+        if a['kind'] in ('dt', 'trained', 'fft'):
+            a['off_per_gain'] = r6(a['doff'] / -a['dtarget'])
+    oneshot_max = max(abs(arms[k][m]) for k in ('wanda_e32', 'wanda_e2048', 'reap_oneshot') for m in ('dtarget', 'doff'))
+    d1 = DL / 'seed0'
+    b1 = J(d1 / 'base.json')
+    v1 = dict(topic=b1['topic'], eta=b1['cfg']['eta'], base=dict(target=r6(b1['target']), off=r6(b1['off'])), seeds=1, arms={})
+    for f, label in [('dt_routed', 'Deletion tuning, routed'), ('dt_blind', 'Deletion tuning, router-blind'), ('wanda_routed', 'One-shot Wanda, routed'),
+                     ('wanda_blind', 'One-shot Wanda, router-blind'), ('expert_reap', 'REAP expert deletion'), ('expert_freq', 'Frequency expert deletion'),
+                     ('expert_random', 'Random expert deletion'), ('fft', 'Full fine-tuning, lr 5e-5')]:
+        d = J(d1 / f'{f}.json')
+        v1['arms'][f] = dict(label=label, dtarget=r6(d['target'] - b1['target']), doff=r6(d['off'] - b1['off']), removed_fraction=r6(d.get('removed_fraction')))
+    dts = J(d1 / 'dt_routed.json')['hist']
+    v1['dt_routed_target_by_step'] = {str(h['step']): r6(h['eval']['target']) for h in dts if 'eval' in h}
+    walls = [J(p)['wall_s'] for p in sorted(glob.glob(str(v2 / '*.json'))) if 'wall_s' in J(p)]
+    return dict(gpu=b['gpu'], checkpoint=b['ckpt'], layers=b['n_layer'], experts=b['n_experts'], top_k=b['top_k'], steps=b['cfg']['steps'],
+                batch=b['cfg']['batch'], seq=b['cfg']['T'], clip=b['cfg']['clip'], license=corp['license'], corpus=corp['corpus'],
+                train_tokens=int(corp['train']['tokens']), val_tokens=int(corp['val']['tokens']), train_docs=int(corp['train']['docs']), val_docs=int(corp['val']['docs']),
+                base=dict(target=r6(b['target']), off=r6(b['off'])), arms=arms, order=list(arms), oneshot_max_abs=r6(oneshot_max),
+                jaccard=dict(e32=arms['dt_e32']['jaccard'], e2048=arms['dt_e2048']['jaccard']), v1=v1,
+                gpu_seconds_recorded=r6(sum(walls)), cost_usd=None, cost_note='not recorded in the result files (only per-arm seconds are)')
+
+
+# ---------------------------------------------------------------- why so many results are inconclusive: seed noise and seeds needed
+def build_noise(t, shoot, mu, sk):
+    import seed_noise as N
+    ps = N.pairs()
+    summ = N.summary(ps)
+    sigma = summ['horizon30m']['sd']
+    comps = []
+
+    def add(cid, label, d, verdict):
+        mean = float(np.mean(d))
+        n = N.seeds_needed(sigma, mean)
+        comps.append(dict(id=cid, label=label, dval=[r6(x) for x in d], mean=r6(mean), verdict=verdict, n_est=r6(n), seeds_per_arm=max(1, int(np.ceil(n))),
+                          runs_total=2 * max(1, int(np.ceil(n))), cost_usd=r6(2 * max(1, int(np.ceil(n))) * N.USD_PER_RUN)))
+    for k, a, label in [('gb', 'w8', 'Global-batch W=8 vs W=1 (#8)'), ('gb', 'w64', 'Global-batch W=64 vs W=1 (#8)'), ('group', 'm4', 'Group-limited m=4 (#9)'),
+                        ('group', 'm2', 'Group-limited m=2 (#9)'), ('hash', 'hash', 'Hash routing (#10)'), ('gran', 'e8', 'Top-1, 8 x 1024 (#17)'),
+                        ('gran', 'e16', '16 x 512 (#17)'), ('gran', 'e32', '32 x 256 (#17)'), ('gran', 'e128', '128 x 64 (#17)'), ('gran', 'e256', '256 x 32 (#17)'),
+                        ('shared', 'rs1', 'Shared expert, scale 1 (#18)'), ('shared', 'rs2p5', 'Shared expert, scale 2.5 (#18)'),
+                        ('densefirst', 'df1', 'First layer dense (#19)'), ('densefirst', 'df3', 'First 3 layers dense (#19)'), ('densefirst', 'dfalt', 'Alternating dense / MoE (#19)')]:
+        a_ = t[k]['arms'][a]
+        add(f'{k}-{a}', label, a_['dval'], a_['loss_verdict'])
+    for arm, base, label in [('sh-quantile-lag', 'bal-bias', 'Lagged quantile vs sign bias (#20)'), ('sh-quantile-lag', 'bal-aux-1e-3', 'Lagged quantile vs softmax + aux (#20)'),
+                             ('sh-quantile', 'bal-bias', 'Quantile oracle vs sign bias (#20)'), ('sh-zloss-softmax', 'bal-bias', 'Softmax + z-loss vs sign bias (#20)')]:
+        x = shoot['arms'][arm]['vs'][base]
+        add(f'{arm}-{base}', label, x['dval'], x['loss_verdict'])
+    for k, label in (('lr2e-3', 'Muon lr 2e-3 vs AdamW (#22)'), ('lr1e-3', 'Muon lr 1e-3 vs AdamW (#22)')):
+        add(f'muon-{k}', label, mu['arms'][k]['dval'], mu['arms'][k]['loss_verdict'])
+    for key, label in (('aux', 'Sinkhorn vs softmax + aux (#12)'), ('bias', 'Sinkhorn vs sign bias (#12)')):
+        add(f'sinkhorn-{key}', label, sk['vs'][key]['dval'], sk['vs'][key]['loss_verdict'])
+    cost = [J(p)['cost_usd'] for p in sorted(glob.glob(str(R / 'run_*.json'))) if abs(J(p)['steps'] * J(p)['tokens_per_step'] - 30e6) < 2e6 and J(p)['gpu'].startswith('NVIDIA H100')]
+    power = {f'{d:g}': r6(N.rule_power(sigma, d)) for d in (0.03, 0.05, 0.09, 0.15, 0.3)}
+    return dict(pairs=ps, summary=summ, sigma=r6(sigma), delta_sd=r6(sigma * np.sqrt(2)), z=N.Z, usd_per_run=N.USD_PER_RUN, logged_usd_per_run_h100_30m=r6(np.mean(cost)),
+                logged_runs_h100_30m=len(cost), comparisons=comps, rule_power=power,
+                margins={f'{m:g}': r6(N.seeds_needed(sigma, m)) for m in (0.09, 0.05, 0.03)},
+                needed_over_two=sum(c['seeds_per_arm'] > 2 for c in comps), resolved_with_two=sum(c['seeds_per_arm'] <= 2 for c in comps))
 
 
 # ---------------------------------------------------------------- scoreboard
-def build_scoreboard(t, ep, st, shoot, mu, dp, pub):
+def build_scoreboard(t, ep, st, shoot, mu, dp, pub, sk, dl):
     f = lambda v, d=3: f'{v:+.{d}f}'  # noqa: E731
     A = lambda k, a: t[k]['arms'][a]  # noqa: E731
     rows = []
@@ -569,6 +697,32 @@ def build_scoreboard(t, ep, st, shoot, mu, dp, pub):
             add('olmoe-prune-frequency-25-50', '#30', f'{label}: does frequency pruning of 25% or 50% of experts beat random pruning?',
                 'loses' if f25['kind'] == f50['kind'] == 'loses' else 'inconclusive',
                 f"25%: Δ {pr['p250']['frequency']:.4f} against random {pr['p250']['random_mean']:.4f}; 50%: Δ {pr['p500']['frequency']:.4f} against random {pr['p500']['random_mean']:.4f}")
+    # ---- #12 Sinkhorn / BASE routing
+    for key, nm, base in (('aux', 'softmax + aux loss', 'bal-aux-1e-3'), ('bias', 'sign bias', 'bal-bias')):
+        x = sk['vs'][key]
+        extra = ('; the comparison also changes the score function (softmax vs sigmoid)' if key == 'bias' else '')
+        add(f'sinkhorn-loss-{key}', '#12', f'Does Sinkhorn (BASE-style) balanced routing match the loss of {nm}?', x['loss_verdict'],
+            f"Δval {f(x['dval'][0])} / {f(x['dval'][1])}" + ('; seeds disagree in sign' if x['dval'][0] * x['dval'][1] < 0 else '; seed 1 is under 0.09') + extra, 'sinkhorn')
+    ev = sk['evalpath']
+    m = ev['models']
+    add('sinkhorn-mech', '#12', 'Does the training-path balance of Sinkhorn carry to the plain top-k router that serves traffic?',
+        'loses' if ev['vs_aux']['mech'] == 'higher' else 'inconclusive',
+        f"training-path MaxVio {sk['seeds'][0]['maxvio']:.3f} / {sk['seeds'][1]['maxvio']:.3f} (selection sees the whole batch, never used at inference); eval-path MaxVio "
+        f"{m['rt-sinkhorn']['maxvio_mean']:.3f} / {m['rt-sinkhorn-s1']['maxvio_mean']:.3f} with {m['rt-sinkhorn']['dead_total']} / {m['rt-sinkhorn-s1']['dead_total']} dead experts, "
+        f"vs {m['bal-aux-1e-3']['maxvio_mean']:.3f} / {m['bal-aux-1e-3-s1']['maxvio_mean']:.3f} and 0 dead for softmax + aux", 'sinkhorn')
+    ab = sk['ab']
+    add('sinkhorn-speed', '#12', 'Do the 8 Sinkhorn iterations cost step time (same host A/B)?', 'inconclusive',
+        f"iters 8 vs 0 step-time ratio {ab['ratio'][0]:.3f} / {ab['ratio'][1]:.3f} / {ab['ratio'][2]:.3f} (mean {ab['ratio_mean']:.3f}); random tokens, untrained router, one H100", 'sinkhorn')
+    # ---- #13 deletion tuning on an MoE (v2, unseen WikiText-103; one seed per arm)
+    A = dl['arms']
+    add('deletion-oneshot', '#13', 'Does one-shot deletion (Wanda or REAP experts, 3.1% of weights) change loss on unseen text?', 'inconclusive',
+        f"largest change in either loss {dl['oneshot_max_abs']:.3f} (target and off-domain); one seed", 'deletion')
+    add('deletion-dt', '#13', 'Does mask-only deletion tuning lower the loss on unseen text?', 'inconclusive',
+        f"Δtarget {f(A['dt_e32']['dtarget'])} (eta 1/32, mask lr 2e-3) / {f(A['dt_e2048']['dtarget'])} (eta 1/2048); off-domain {f(A['dt_e32']['doff'])} / {f(A['dt_e2048']['doff'])}; one seed", 'deletion')
+    add('deletion-reap-trained', '#13', 'Does training the survivors after REAP expert deletion lower the loss on unseen text?', 'inconclusive',
+        f"Δtarget {f(A['reap_trained']['dtarget'])}; off-domain {f(A['reap_trained']['doff'])}; one seed", 'deletion')
+    add('deletion-fft', '#13', 'Does full fine-tuning (lr 2e-4) lower the loss on unseen text?', 'inconclusive',
+        f"Δtarget {f(A['fft']['dtarget'])}; off-domain {f(A['fft']['doff'])}; one seed", 'deletion')
     assert all(x['verdict'] != 'check' for x in rows), [x for x in rows if x['verdict'] == 'check']
     rows.sort(key=lambda x: int(x['issue'][1:]))
     return rows
@@ -579,11 +733,12 @@ def build():
     ep = build_ep()
     st = build_studies()
     shoot, mu, dp, pub = build_shootout(), build_muon(), build_dispatch(), build_public()
+    sk, dl = build_sinkhorn(), build_deletion()
     return dict(
         rule=dict(threshold=THRESH, text='A loss difference counts if |dval| > 0.09 and both seeds agree in sign; a mechanism metric counts if it changes at least 2x on both seeds.',
                   maxvio='mean of the last 20 logged values of the layer-averaged MaxVio'),
-        train=t, ep=ep, studies=st, shootout=shoot, muon=mu, dispatch=dp, public=pub, cost=build_cost(),
-        scoreboard=build_scoreboard(t, ep, st, shoot, mu, dp, pub))
+        train=t, ep=ep, studies=st, shootout=shoot, muon=mu, dispatch=dp, public=pub, sinkhorn=sk, deletion=dl, noise=build_noise(t, shoot, mu, sk),
+        cost=build_cost(), scoreboard=build_scoreboard(t, ep, st, shoot, mu, dp, pub, sk, dl))
 
 
 def main():

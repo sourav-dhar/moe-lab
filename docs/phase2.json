@@ -4298,6 +4298,1230 @@
    "cost_note": "not recorded in the result file (only seconds are)"
   }
  },
+ "sinkhorn": {
+  "seeds": [
+   {
+    "name": "rt-sinkhorn",
+    "val": 4.715564,
+    "maxvio": 0.533173,
+    "dead": 0,
+    "tok_s": 162539.751609,
+    "peak_gib": 59.22822,
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "cost_usd": 0.273198,
+    "wall_s": 248.990483,
+    "n_experts": 64,
+    "top_k": 8,
+    "d_expert": 128,
+    "recompute": false,
+    "val_train_gap": 0.098874
+   },
+   {
+    "name": "rt-sinkhorn-s1",
+    "val": 4.664918,
+    "maxvio": 0.518848,
+    "dead": 0,
+    "tok_s": 155200.009208,
+    "peak_gib": 58.02775,
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "cost_usd": 0.290496,
+    "wall_s": 264.755616,
+    "n_experts": 64,
+    "top_k": 8,
+    "d_expert": 128,
+    "recompute": false,
+    "val_train_gap": 0.085043
+   }
+  ],
+  "iters": 8,
+  "baselines": {
+   "aux": [
+    {
+     "name": "bal-aux-1e-3",
+     "val": 4.639265,
+     "maxvio": 0.947222,
+     "dead": 0,
+     "tok_s": 132935.24716,
+     "peak_gib": 58.737472,
+     "gpu": "NVIDIA H100 80GB HBM3",
+     "cost_usd": 0.298865,
+     "wall_s": 272.382882,
+     "n_experts": 64,
+     "top_k": 8,
+     "d_expert": 128,
+     "recompute": false,
+     "val_train_gap": 0.054053
+    },
+    {
+     "name": "bal-aux-1e-3-s1",
+     "val": 4.726517,
+     "maxvio": 0.790011,
+     "dead": 0,
+     "tok_s": 122340.79698,
+     "peak_gib": 57.153762,
+     "gpu": "NVIDIA H100 80GB HBM3",
+     "cost_usd": 0.326649,
+     "wall_s": 297.705302,
+     "n_experts": 64,
+     "top_k": 8,
+     "d_expert": 128,
+     "recompute": false,
+     "val_train_gap": 0.055464
+    }
+   ],
+   "bias": [
+    {
+     "name": "bal-bias",
+     "val": 4.606686,
+     "maxvio": 1.215156,
+     "dead": 1,
+     "tok_s": 62802.295016,
+     "peak_gib": 55.184,
+     "gpu": "NVIDIA H100 80GB HBM3",
+     "cost_usd": 0.600452,
+     "wall_s": 547.247804,
+     "n_experts": 64,
+     "top_k": 8,
+     "d_expert": 128,
+     "recompute": false,
+     "val_train_gap": 0.056114
+    },
+    {
+     "name": "bal-bias-s1",
+     "val": 4.597447,
+     "maxvio": 1.706697,
+     "dead": 1,
+     "tok_s": 75011.635735,
+     "peak_gib": 54.317984,
+     "gpu": "NVIDIA H100 80GB HBM3",
+     "cost_usd": 0.508464,
+     "wall_s": 463.41011,
+     "n_experts": 64,
+     "top_k": 8,
+     "d_expert": 128,
+     "recompute": false,
+     "val_train_gap": 0.053589
+    }
+   ]
+  },
+  "vs": {
+   "aux": {
+    "dval": [
+     0.076299,
+     -0.061599
+    ],
+    "loss_verdict": "inconclusive",
+    "train_maxvio_mech": {
+     "ratio": [
+      1.776575,
+      1.522625
+     ],
+     "counts": false
+    }
+   },
+   "bias": {
+    "dval": [
+     0.108878,
+     0.067471
+    ],
+    "loss_verdict": "inconclusive",
+    "train_maxvio_mech": {
+     "ratio": [
+      2.279103,
+      3.289397
+     ],
+     "counts": true
+    }
+   }
+  },
+  "evalpath": {
+   "gpu": "NVIDIA L4",
+   "tokens": 196608,
+   "models": {
+    "rt-sinkhorn": {
+     "maxvio_mean": 2.291487,
+     "maxvio_max": 4.414266,
+     "dead_total": 4,
+     "dead_mean": 0.333333,
+     "layers_with_dead": 2
+    },
+    "rt-sinkhorn-s1": {
+     "maxvio_mean": 2.117096,
+     "maxvio_max": 3.416138,
+     "dead_total": 2,
+     "dead_mean": 0.166667,
+     "layers_with_dead": 2
+    },
+    "bal-aux-1e-3": {
+     "maxvio_mean": 0.898346,
+     "maxvio_max": 3.654256,
+     "dead_total": 0,
+     "dead_mean": 0.0,
+     "layers_with_dead": 0
+    },
+    "bal-aux-1e-3-s1": {
+     "maxvio_mean": 0.738766,
+     "maxvio_max": 2.524495,
+     "dead_total": 0,
+     "dead_mean": 0.0,
+     "layers_with_dead": 0
+    }
+   },
+   "vs_aux": {
+    "ratio": [
+     0.392036,
+     0.348953
+    ],
+    "times_worse": [
+     2.550786,
+     2.865715
+    ],
+    "mech": "higher"
+   }
+  },
+  "ab": {
+   "gpu": "NVIDIA H100 80GB HBM3",
+   "steps": 100,
+   "repeats": 3,
+   "tokens_per_step": 32768,
+   "iters8": [
+    0.203977,
+    0.197861,
+    0.194804
+   ],
+   "iters0": [
+    0.228002,
+    0.232515,
+    0.234817
+   ],
+   "ratio": [
+    0.894628,
+    0.85096,
+    0.829599
+   ],
+   "ratio_mean": 0.858396
+  },
+  "cost": {
+   "runs": 2,
+   "cost_usd": 0.563694,
+   "gpu_hours": 0.142707,
+   "h200_runs": 0,
+   "h200_wall_s": 0.0,
+   "h200_cost_logged": 0.0,
+   "h200_logged_rate": null,
+   "h200_rate": 4.99,
+   "h200_cost_at_rate": 0.0,
+   "cost_with_h200_at_rate": 0.563694
+  },
+  "cost_note": "the eval-path and A/B jobs record no dollar cost or seconds in their result files"
+ },
+ "deletion": {
+  "gpu": "NVIDIA L4",
+  "checkpoint": "moe-scratch",
+  "layers": 12,
+  "experts": 64,
+  "top_k": 8,
+  "steps": 400,
+  "batch": 24,
+  "seq": 1024,
+  "clip": 1.0,
+  "license": "CC BY-SA 3.0",
+  "corpus": "Salesforce/wikitext wikitext-103-raw-v1",
+  "train_tokens": 6000000,
+  "val_tokens": 500000,
+  "train_docs": 1588,
+  "val_docs": 116,
+  "base": {
+   "target": 4.876533,
+   "off": 3.964904
+  },
+  "arms": {
+   "wanda_e32": {
+    "label": "One-shot Wanda, eta 1/32",
+    "kind": "oneshot",
+    "dtarget": -1.4e-05,
+    "doff": 9e-06,
+    "removed_fraction": 0.03125,
+    "lr": null,
+    "seeds": 1,
+    "verdict": "inconclusive (one seed)",
+    "wall_s": 12.840117
+   },
+   "wanda_e2048": {
+    "label": "One-shot Wanda, eta 1/2048",
+    "kind": "oneshot",
+    "dtarget": -3.1e-05,
+    "doff": 9.8e-05,
+    "removed_fraction": 0.000488,
+    "lr": null,
+    "seeds": 1,
+    "verdict": "inconclusive (one seed)",
+    "wall_s": 8.920241
+   },
+   "reap_oneshot": {
+    "label": "REAP whole-expert deletion, one-shot (24 of 768 experts)",
+    "kind": "oneshot",
+    "dtarget": 0.00184,
+    "doff": 0.002994,
+    "removed_fraction": 0.03125,
+    "lr": null,
+    "seeds": 1,
+    "verdict": "inconclusive (one seed)",
+    "wall_s": 13.081898
+   },
+   "dt_e32": {
+    "label": "Deletion tuning, eta 1/32, mask lr 2e-3",
+    "kind": "dt",
+    "dtarget": -0.698776,
+    "doff": 0.203762,
+    "removed_fraction": 0.046272,
+    "lr": 0.002,
+    "seeds": 1,
+    "verdict": "inconclusive (one seed)",
+    "wall_s": 576.684668,
+    "target_by_step": {
+     "0": 4.87605,
+     "100": 4.18389,
+     "200": 4.178225,
+     "300": 4.177776,
+     "400": 4.177757
+    },
+    "dynamics": {
+     "0": {
+      "alpha": 1.0,
+      "flips_1to0": 0.0,
+      "flips_0to1": 0.0,
+      "share_trainable": 1.0,
+      "deleted_fraction": 0.032517,
+      "eff_grad_scale": 0.249938
+     },
+     "100": {
+      "alpha": 322.75,
+      "flips_1to0": 1957083.0,
+      "flips_0to1": 415650.0,
+      "share_trainable": 0.010518,
+      "deleted_fraction": 0.046128,
+      "eff_grad_scale": 0.18617
+     },
+     "200": {
+      "alpha": 547.75,
+      "flips_1to0": 2000574.0,
+      "flips_0to1": 442792.0,
+      "share_trainable": 0.000297,
+      "deleted_fraction": 0.046273,
+      "eff_grad_scale": 0.009491
+     },
+     "300": {
+      "alpha": 772.75,
+      "flips_1to0": 2003795.0,
+      "flips_0to1": 445840.0,
+      "share_trainable": 2.4e-05,
+      "deleted_fraction": 0.046274,
+      "eff_grad_scale": 0.001165
+     },
+     "400": {
+      "alpha": 1000.0,
+      "flips_1to0": 2004049.0,
+      "flips_0to1": 446289.0,
+      "share_trainable": 5e-06,
+      "deleted_fraction": 0.046272,
+      "eff_grad_scale": 0.000305
+     }
+    },
+    "jaccard": 0.840819,
+    "spearman": 0.472726,
+    "init_deleted": 0.032517,
+    "eta": 0.03125,
+    "mask_lr": 0.002,
+    "off_per_gain": 0.291598
+   },
+   "dt_e2048": {
+    "label": "Deletion tuning, eta 1/2048, mask lr 5e-4",
+    "kind": "dt",
+    "dtarget": -0.663078,
+    "doff": 0.160479,
+    "removed_fraction": 0.012311,
+    "lr": 0.0005,
+    "seeds": 1,
+    "verdict": "inconclusive (one seed)",
+    "wall_s": 574.862531,
+    "target_by_step": {
+     "0": 4.876091,
+     "100": 4.24987,
+     "200": 4.218695,
+     "300": 4.214354,
+     "400": 4.213455
+    },
+    "dynamics": {
+     "0": {
+      "alpha": 1.0,
+      "flips_1to0": 0.0,
+      "flips_0to1": 0.0,
+      "share_trainable": 1.0,
+      "deleted_fraction": 0.001837,
+      "eff_grad_scale": 0.249938
+     },
+     "100": {
+      "alpha": 322.75,
+      "flips_1to0": 1017082.0,
+      "flips_0to1": 115063.0,
+      "share_trainable": 0.034611,
+      "deleted_fraction": 0.009803,
+      "eff_grad_scale": 0.790704
+     },
+     "200": {
+      "alpha": 547.75,
+      "flips_1to0": 1248403.0,
+      "flips_0to1": 119012.0,
+      "share_trainable": 0.00727,
+      "deleted_fraction": 0.01181,
+      "eff_grad_scale": 0.202571
+     },
+     "300": {
+      "alpha": 772.75,
+      "flips_1to0": 1294400.0,
+      "flips_0to1": 119592.0,
+      "share_trainable": 0.001277,
+      "deleted_fraction": 0.012211,
+      "eff_grad_scale": 0.045707
+     },
+     "400": {
+      "alpha": 1000.0,
+      "flips_1to0": 1305831.0,
+      "flips_0to1": 119706.0,
+      "share_trainable": 0.000199,
+      "deleted_fraction": 0.012311,
+      "eff_grad_scale": 0.010342
+     }
+    },
+    "jaccard": 0.830478,
+    "spearman": 0.424534,
+    "init_deleted": 0.001837,
+    "eta": 0.00048828125,
+    "mask_lr": 0.0005,
+    "off_per_gain": 0.242021
+   },
+   "reap_trained": {
+    "label": "REAP deletion, survivors trained, lr 5e-5",
+    "kind": "trained",
+    "dtarget": -0.843674,
+    "doff": 0.263985,
+    "removed_fraction": 0.03125,
+    "lr": 5e-05,
+    "seeds": 1,
+    "verdict": "inconclusive (one seed)",
+    "wall_s": 561.181737,
+    "target_by_step": {
+     "0": 4.878373,
+     "100": 4.245525,
+     "200": 4.131113,
+     "300": 4.072037,
+     "400": 4.032859
+    },
+    "off_per_gain": 0.312899
+   },
+   "fft": {
+    "label": "Full fine-tuning, lr 2e-4",
+    "kind": "fft",
+    "dtarget": -1.009661,
+    "doff": 0.535199,
+    "removed_fraction": null,
+    "lr": 0.0002,
+    "seeds": 1,
+    "verdict": "inconclusive (one seed)",
+    "wall_s": 548.909794,
+    "target_by_step": {
+     "0": 4.876533,
+     "100": 4.049608,
+     "200": 3.954587,
+     "300": 3.902795,
+     "400": 3.866871
+    },
+    "off_per_gain": 0.530078
+   }
+  },
+  "order": [
+   "wanda_e32",
+   "wanda_e2048",
+   "reap_oneshot",
+   "dt_e32",
+   "dt_e2048",
+   "reap_trained",
+   "fft"
+  ],
+  "oneshot_max_abs": 0.002994,
+  "jaccard": {
+   "e32": 0.840819,
+   "e2048": 0.830478
+  },
+  "v1": {
+   "topic": "health",
+   "eta": 0.03125,
+   "base": {
+    "target": 3.590729,
+    "off": 4.005272
+   },
+   "seeds": 1,
+   "arms": {
+    "dt_routed": {
+     "label": "Deletion tuning, routed",
+     "dtarget": -0.008216,
+     "doff": 0.000842,
+     "removed_fraction": 0.03195
+    },
+    "dt_blind": {
+     "label": "Deletion tuning, router-blind",
+     "dtarget": -0.008203,
+     "doff": 0.00085,
+     "removed_fraction": 0.032029
+    },
+    "wanda_routed": {
+     "label": "One-shot Wanda, routed",
+     "dtarget": 6e-06,
+     "doff": 2.3e-05,
+     "removed_fraction": 0.031949
+    },
+    "wanda_blind": {
+     "label": "One-shot Wanda, router-blind",
+     "dtarget": 9.3e-05,
+     "doff": 5.4e-05,
+     "removed_fraction": 0.031949
+    },
+    "expert_reap": {
+     "label": "REAP expert deletion",
+     "dtarget": 0.001625,
+     "doff": 0.003023,
+     "removed_fraction": 0.032552
+    },
+    "expert_freq": {
+     "label": "Frequency expert deletion",
+     "dtarget": 0.010061,
+     "doff": 0.015536,
+     "removed_fraction": 0.032552
+    },
+    "expert_random": {
+     "label": "Random expert deletion",
+     "dtarget": 0.013293,
+     "doff": 0.011241,
+     "removed_fraction": 0.032552
+    },
+    "fft": {
+     "label": "Full fine-tuning, lr 5e-5",
+     "dtarget": -0.05324,
+     "doff": -0.002096,
+     "removed_fraction": null
+    }
+   },
+   "dt_routed_target_by_step": {
+    "0": 3.591152,
+    "100": 3.585605,
+    "200": 3.582979,
+    "300": 3.582627,
+    "400": 3.582513
+   }
+  },
+  "gpu_seconds_recorded": 2308.232082,
+  "cost_usd": null,
+  "cost_note": "not recorded in the result files (only per-arm seconds are)"
+ },
+ "noise": {
+  "pairs": [
+   {
+    "name": "bal-aux-1e-3",
+    "val": [
+     4.639265,
+     4.726517
+    ],
+    "d": 0.087252,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "bal-bias",
+    "val": [
+     4.606686,
+     4.597447
+    ],
+    "d": -0.009239,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "bal-bias-seq",
+    "val": [
+     4.656885,
+     4.685219
+    ],
+    "d": 0.028334,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "bal-gb-w64",
+    "val": [
+     4.645875,
+     4.687785
+    ],
+    "d": 0.04191,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "bal-gb-w8",
+    "val": [
+     4.665837,
+     4.681861
+    ],
+    "d": 0.016024,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "dense",
+    "val": [
+     4.455521,
+     4.447196
+    ],
+    "d": -0.008325,
+    "tokens_m": 49.97
+   },
+   {
+    "name": "dense-cont",
+    "val": [
+     4.030826,
+     4.031555
+    ],
+    "d": 0.000729,
+    "tokens_m": 49.97
+   },
+   {
+    "name": "df-1",
+    "val": [
+     4.579096,
+     4.555775
+    ],
+    "d": -0.023321,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "df-3",
+    "val": [
+     4.591531,
+     4.596863
+    ],
+    "d": 0.005332,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "df-alt",
+    "val": [
+     4.60582,
+     4.610683
+    ],
+    "d": 0.004863,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "gran-128x64",
+    "val": [
+     4.684651,
+     4.751976
+    ],
+    "d": 0.067325,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "gran-16x512",
+    "val": [
+     4.709248,
+     4.684878
+    ],
+    "d": -0.02437,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "gran-256x32",
+    "val": [
+     4.747539,
+     4.706828
+    ],
+    "d": -0.04071,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "gran-32x256",
+    "val": [
+     4.635957,
+     4.670287
+    ],
+    "d": 0.03433,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "gran-8x1024",
+    "val": [
+     5.04378,
+     4.98905
+    ],
+    "d": -0.05473,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "opt-muon",
+    "val": [
+     4.346826,
+     4.348437
+    ],
+    "d": 0.001611,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "opt-muon-lr1e-3",
+    "val": [
+     4.483495,
+     4.477436
+    ],
+    "d": -0.006059,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "rt-group-g8-m1",
+    "val": [
+     5.022159,
+     4.981253
+    ],
+    "d": -0.040907,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "rt-group-g8-m2",
+    "val": [
+     4.842546,
+     4.816132
+    ],
+    "d": -0.026414,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "rt-group-g8-m4",
+    "val": [
+     4.703153,
+     4.654851
+    ],
+    "d": -0.048302,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "rt-hash",
+    "val": [
+     4.67631,
+     4.642225
+    ],
+    "d": -0.034085,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "rt-sinkhorn",
+    "val": [
+     4.715564,
+     4.664918
+    ],
+    "d": -0.050646,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "sh-aux-sigmoid",
+    "val": [
+     4.660291,
+     4.598669
+    ],
+    "d": -0.061621,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "sh-linear-bias",
+    "val": [
+     4.649672,
+     4.616965
+    ],
+    "d": -0.032707,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "sh-linear-bias-g1e-3",
+    "val": [
+     4.754358,
+     4.658576
+    ],
+    "d": -0.095783,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "sh-quantile",
+    "val": [
+     4.610514,
+     4.586847
+    ],
+    "d": -0.023667,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "sh-quantile-ema",
+    "val": [
+     4.672203,
+     4.63995
+    ],
+    "d": -0.032253,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "sh-quantile-lag",
+    "val": [
+     4.646858,
+     4.62941
+    ],
+    "d": -0.017448,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "sh-zloss-softmax",
+    "val": [
+     4.792516,
+     4.771292
+    ],
+    "d": -0.021224,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "shared-rs1",
+    "val": [
+     4.633358,
+     4.596394
+    ],
+    "d": -0.036964,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "shared-rs2.5",
+    "val": [
+     4.602056,
+     4.580341
+    ],
+    "d": -0.021716,
+    "tokens_m": 29.98
+   },
+   {
+    "name": "up-shared",
+    "val": [
+     4.036489,
+     4.036955
+    ],
+    "d": 0.000467,
+    "tokens_m": 49.97
+   }
+  ],
+  "summary": {
+   "all": {
+    "n": 32,
+    "sd": 0.027626,
+    "rel_se": 0.125,
+    "mean_abs_d": 0.031208,
+    "max_abs_d": 0.095783,
+    "over_thresh": 1
+   },
+   "horizon30m": {
+    "n": 29,
+    "sd": 0.028998,
+    "rel_se": 0.1313,
+    "mean_abs_d": 0.034109,
+    "max_abs_d": 0.095783,
+    "over_thresh": 1
+   },
+   "horizon50m": {
+    "n": 3,
+    "sd": 0.003417,
+    "rel_se": 0.4082,
+    "mean_abs_d": 0.003174,
+    "max_abs_d": 0.008325,
+    "over_thresh": 0
+   },
+   "pairs_30m": [
+    "bal-aux-1e-3",
+    "bal-bias",
+    "bal-bias-seq",
+    "bal-gb-w64",
+    "bal-gb-w8",
+    "df-1",
+    "df-3",
+    "df-alt",
+    "gran-128x64",
+    "gran-16x512",
+    "gran-256x32",
+    "gran-32x256",
+    "gran-8x1024",
+    "opt-muon",
+    "opt-muon-lr1e-3",
+    "rt-group-g8-m1",
+    "rt-group-g8-m2",
+    "rt-group-g8-m4",
+    "rt-hash",
+    "rt-sinkhorn",
+    "sh-aux-sigmoid",
+    "sh-linear-bias",
+    "sh-linear-bias-g1e-3",
+    "sh-quantile",
+    "sh-quantile-ema",
+    "sh-quantile-lag",
+    "sh-zloss-softmax",
+    "shared-rs1",
+    "shared-rs2.5"
+   ],
+   "pairs_50m": [
+    "dense",
+    "dense-cont",
+    "up-shared"
+   ]
+  },
+  "sigma": 0.028998,
+  "delta_sd": 0.041009,
+  "z": 2.8,
+  "usd_per_run": 0.4,
+  "logged_usd_per_run_h100_30m": 0.340726,
+  "logged_runs_h100_30m": 66,
+  "comparisons": [
+   {
+    "id": "gb-w8",
+    "label": "Global-batch W=8 vs W=1 (#8)",
+    "dval": [
+     0.026572,
+     -0.044656
+    ],
+    "mean": -0.009042,
+    "verdict": "inconclusive",
+    "n_est": 161.269836,
+    "seeds_per_arm": 162,
+    "runs_total": 324,
+    "cost_usd": 129.6
+   },
+   {
+    "id": "gb-w64",
+    "label": "Global-batch W=64 vs W=1 (#8)",
+    "dval": [
+     0.00661,
+     -0.038732
+    ],
+    "mean": -0.016061,
+    "verdict": "inconclusive",
+    "n_est": 51.113661,
+    "seeds_per_arm": 52,
+    "runs_total": 104,
+    "cost_usd": 41.6
+   },
+   {
+    "id": "group-m4",
+    "label": "Group-limited m=4 (#9)",
+    "dval": [
+     0.096467,
+     0.057404
+    ],
+    "mean": 0.076935,
+    "verdict": "inconclusive",
+    "n_est": 2.227556,
+    "seeds_per_arm": 3,
+    "runs_total": 6,
+    "cost_usd": 2.4
+   },
+   {
+    "id": "group-m2",
+    "label": "Group-limited m=2 (#9)",
+    "dval": [
+     0.23586,
+     0.218685
+    ],
+    "mean": 0.227272,
+    "verdict": "loses",
+    "n_est": 0.255263,
+    "seeds_per_arm": 1,
+    "runs_total": 2,
+    "cost_usd": 0.8
+   },
+   {
+    "id": "hash-hash",
+    "label": "Hash routing (#10)",
+    "dval": [
+     0.069624,
+     0.044778
+    ],
+    "mean": 0.057201,
+    "verdict": "inconclusive",
+    "n_est": 4.02972,
+    "seeds_per_arm": 5,
+    "runs_total": 10,
+    "cost_usd": 4.0
+   },
+   {
+    "id": "gran-e8",
+    "label": "Top-1, 8 x 1024 (#17)",
+    "dval": [
+     0.386895,
+     0.303831
+    ],
+    "mean": 0.345363,
+    "verdict": "loses",
+    "n_est": 0.110543,
+    "seeds_per_arm": 1,
+    "runs_total": 2,
+    "cost_usd": 0.8
+   },
+   {
+    "id": "gran-e16",
+    "label": "16 x 512 (#17)",
+    "dval": [
+     0.052363,
+     -0.000341
+    ],
+    "mean": 0.026011,
+    "verdict": "inconclusive",
+    "n_est": 19.488035,
+    "seeds_per_arm": 20,
+    "runs_total": 40,
+    "cost_usd": 16.0
+   },
+   {
+    "id": "gran-e32",
+    "label": "32 x 256 (#17)",
+    "dval": [
+     -0.020928,
+     -0.014932
+    ],
+    "mean": -0.01793,
+    "verdict": "inconclusive",
+    "n_est": 41.013003,
+    "seeds_per_arm": 42,
+    "runs_total": 84,
+    "cost_usd": 33.6
+   },
+   {
+    "id": "gran-e128",
+    "label": "128 x 64 (#17)",
+    "dval": [
+     0.027766,
+     0.066757
+    ],
+    "mean": 0.047261,
+    "verdict": "inconclusive",
+    "n_est": 5.902923,
+    "seeds_per_arm": 6,
+    "runs_total": 12,
+    "cost_usd": 4.8
+   },
+   {
+    "id": "gran-e256",
+    "label": "256 x 32 (#17)",
+    "dval": [
+     0.090654,
+     0.021609
+    ],
+    "mean": 0.056132,
+    "verdict": "inconclusive",
+    "n_est": 4.184744,
+    "seeds_per_arm": 5,
+    "runs_total": 10,
+    "cost_usd": 4.0
+   },
+   {
+    "id": "shared-rs1",
+    "label": "Shared expert, scale 1 (#18)",
+    "dval": [
+     -0.023527,
+     -0.088825
+    ],
+    "mean": -0.056176,
+    "verdict": "inconclusive",
+    "n_est": 4.178116,
+    "seeds_per_arm": 5,
+    "runs_total": 10,
+    "cost_usd": 4.0
+   },
+   {
+    "id": "shared-rs2p5",
+    "label": "Shared expert, scale 2.5 (#18)",
+    "dval": [
+     -0.054829,
+     -0.104878
+    ],
+    "mean": -0.079853,
+    "verdict": "inconclusive",
+    "n_est": 2.067732,
+    "seeds_per_arm": 3,
+    "runs_total": 6,
+    "cost_usd": 2.4
+   },
+   {
+    "id": "densefirst-df1",
+    "label": "First layer dense (#19)",
+    "dval": [
+     -0.077789,
+     -0.129444
+    ],
+    "mean": -0.103617,
+    "verdict": "inconclusive",
+    "n_est": 1.228073,
+    "seeds_per_arm": 2,
+    "runs_total": 4,
+    "cost_usd": 1.6
+   },
+   {
+    "id": "densefirst-df3",
+    "label": "First 3 layers dense (#19)",
+    "dval": [
+     -0.065354,
+     -0.088356
+    ],
+    "mean": -0.076855,
+    "verdict": "inconclusive",
+    "n_est": 2.232225,
+    "seeds_per_arm": 3,
+    "runs_total": 6,
+    "cost_usd": 2.4
+   },
+   {
+    "id": "densefirst-dfalt",
+    "label": "Alternating dense / MoE (#19)",
+    "dval": [
+     -0.051065,
+     -0.074536
+    ],
+    "mean": -0.062801,
+    "verdict": "inconclusive",
+    "n_est": 3.343151,
+    "seeds_per_arm": 4,
+    "runs_total": 8,
+    "cost_usd": 3.2
+   },
+   {
+    "id": "sh-quantile-lag-bal-bias",
+    "label": "Lagged quantile vs sign bias (#20)",
+    "dval": [
+     0.040172,
+     0.031963
+    ],
+    "mean": 0.036068,
+    "verdict": "inconclusive",
+    "n_est": 10.135614,
+    "seeds_per_arm": 11,
+    "runs_total": 22,
+    "cost_usd": 8.8
+   },
+   {
+    "id": "sh-quantile-lag-bal-aux-1e-3",
+    "label": "Lagged quantile vs softmax + aux (#20)",
+    "dval": [
+     0.007593,
+     -0.097107
+    ],
+    "mean": -0.044757,
+    "verdict": "inconclusive",
+    "n_est": 6.582035,
+    "seeds_per_arm": 7,
+    "runs_total": 14,
+    "cost_usd": 5.6
+   },
+   {
+    "id": "sh-quantile-bal-bias",
+    "label": "Quantile oracle vs sign bias (#20)",
+    "dval": [
+     0.003828,
+     -0.0106
+    ],
+    "mean": -0.003386,
+    "verdict": "inconclusive",
+    "n_est": 1150.027543,
+    "seeds_per_arm": 1151,
+    "runs_total": 2302,
+    "cost_usd": 920.8
+   },
+   {
+    "id": "sh-zloss-softmax-bal-bias",
+    "label": "Softmax + z-loss vs sign bias (#20)",
+    "dval": [
+     0.18583,
+     0.173845
+    ],
+    "mean": 0.179837,
+    "verdict": "loses",
+    "n_est": 0.407682,
+    "seeds_per_arm": 1,
+    "runs_total": 2,
+    "cost_usd": 0.8
+   },
+   {
+    "id": "muon-lr2e-3",
+    "label": "Muon lr 2e-3 vs AdamW (#22)",
+    "dval": [
+     -0.310059,
+     -0.336782
+    ],
+    "mean": -0.32342,
+    "verdict": "wins",
+    "n_est": 0.126051,
+    "seeds_per_arm": 1,
+    "runs_total": 2,
+    "cost_usd": 0.8
+   },
+   {
+    "id": "muon-lr1e-3",
+    "label": "Muon lr 1e-3 vs AdamW (#22)",
+    "dval": [
+     -0.17339,
+     -0.207783
+    ],
+    "mean": -0.190586,
+    "verdict": "wins",
+    "n_est": 0.362993,
+    "seeds_per_arm": 1,
+    "runs_total": 2,
+    "cost_usd": 0.8
+   },
+   {
+    "id": "sinkhorn-aux",
+    "label": "Sinkhorn vs softmax + aux (#12)",
+    "dval": [
+     0.076299,
+     -0.061599
+    ],
+    "mean": 0.00735,
+    "verdict": "inconclusive",
+    "n_est": 244.066105,
+    "seeds_per_arm": 245,
+    "runs_total": 490,
+    "cost_usd": 196.0
+   },
+   {
+    "id": "sinkhorn-bias",
+    "label": "Sinkhorn vs sign bias (#12)",
+    "dval": [
+     0.108878,
+     0.067471
+    ],
+    "mean": 0.088175,
+    "verdict": "inconclusive",
+    "n_est": 1.695884,
+    "seeds_per_arm": 2,
+    "runs_total": 4,
+    "cost_usd": 1.6
+   }
+  ],
+  "rule_power": {
+   "0.03": 0.005144,
+   "0.05": 0.027121,
+   "0.09": 0.25,
+   "0.15": 0.861699,
+   "0.3": 1.0
+  },
+  "margins": {
+   "0.09": 1.627785,
+   "0.05": 5.274024,
+   "0.03": 14.650068
+  },
+  "needed_over_two": 16,
+  "resolved_with_two": 7
+ },
  "cost": {
   "runs": 51,
   "cost_usd": 17.161323,
@@ -4346,6 +5570,18 @@
     "h200_cost_at_rate": 0.0,
     "cost_with_h200_at_rate": 1.65241
    }
+  },
+  "sinkhorn": {
+   "runs": 2,
+   "cost_usd": 0.563694,
+   "gpu_hours": 0.142707,
+   "h200_runs": 0,
+   "h200_wall_s": 0.0,
+   "h200_cost_logged": 0.0,
+   "h200_logged_rate": null,
+   "h200_rate": 4.99,
+   "h200_cost_at_rate": 0.0,
+   "cost_with_h200_at_rate": 0.563694
   },
   "jobs_without_recorded_cost": {
    "dispatch": {
@@ -4405,6 +5641,70 @@
    "verdict": "inconclusive",
    "headline": "dval +0.070 / +0.045; 2.8x / 2.4x tok/s",
    "study": "hash"
+  },
+  {
+   "id": "sinkhorn-loss-aux",
+   "issue": "#12",
+   "question": "Does Sinkhorn (BASE-style) balanced routing match the loss of softmax + aux loss?",
+   "verdict": "inconclusive",
+   "headline": "\u0394val +0.076 / -0.062; seeds disagree in sign",
+   "study": "sinkhorn"
+  },
+  {
+   "id": "sinkhorn-loss-bias",
+   "issue": "#12",
+   "question": "Does Sinkhorn (BASE-style) balanced routing match the loss of sign bias?",
+   "verdict": "inconclusive",
+   "headline": "\u0394val +0.109 / +0.067; seed 1 is under 0.09; the comparison also changes the score function (softmax vs sigmoid)",
+   "study": "sinkhorn"
+  },
+  {
+   "id": "sinkhorn-mech",
+   "issue": "#12",
+   "question": "Does the training-path balance of Sinkhorn carry to the plain top-k router that serves traffic?",
+   "verdict": "loses",
+   "headline": "training-path MaxVio 0.533 / 0.519 (selection sees the whole batch, never used at inference); eval-path MaxVio 2.291 / 2.117 with 4 / 2 dead experts, vs 0.898 / 0.739 and 0 dead for softmax + aux",
+   "study": "sinkhorn"
+  },
+  {
+   "id": "sinkhorn-speed",
+   "issue": "#12",
+   "question": "Do the 8 Sinkhorn iterations cost step time (same host A/B)?",
+   "verdict": "inconclusive",
+   "headline": "iters 8 vs 0 step-time ratio 0.895 / 0.851 / 0.830 (mean 0.858); random tokens, untrained router, one H100",
+   "study": "sinkhorn"
+  },
+  {
+   "id": "deletion-oneshot",
+   "issue": "#13",
+   "question": "Does one-shot deletion (Wanda or REAP experts, 3.1% of weights) change loss on unseen text?",
+   "verdict": "inconclusive",
+   "headline": "largest change in either loss 0.003 (target and off-domain); one seed",
+   "study": "deletion"
+  },
+  {
+   "id": "deletion-dt",
+   "issue": "#13",
+   "question": "Does mask-only deletion tuning lower the loss on unseen text?",
+   "verdict": "inconclusive",
+   "headline": "\u0394target -0.699 (eta 1/32, mask lr 2e-3) / -0.663 (eta 1/2048); off-domain +0.204 / +0.160; one seed",
+   "study": "deletion"
+  },
+  {
+   "id": "deletion-reap-trained",
+   "issue": "#13",
+   "question": "Does training the survivors after REAP expert deletion lower the loss on unseen text?",
+   "verdict": "inconclusive",
+   "headline": "\u0394target -0.844; off-domain +0.264; one seed",
+   "study": "deletion"
+  },
+  {
+   "id": "deletion-fft",
+   "issue": "#13",
+   "question": "Does full fine-tuning (lr 2e-4) lower the loss on unseen text?",
+   "verdict": "inconclusive",
+   "headline": "\u0394target -1.010; off-domain +0.535; one seed",
+   "study": "deletion"
   },
   {
    "id": "gran-top1",

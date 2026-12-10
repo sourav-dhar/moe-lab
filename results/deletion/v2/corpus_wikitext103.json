@@ -1,0 +1,18 @@
+{
+ "corpus": "Salesforce/wikitext wikitext-103-raw-v1",
+ "license": "CC BY-SA 3.0",
+ "tokenizer": "gpt2 (tiktoken)",
+ "train": {
+  "tokens": 6000000,
+  "docs": 1588,
+  "sha256": "cfee87e2259ec7b555d3b51a051888768cb6b3e797b056208229b35af2bc7eca",
+  "source": "train split, first articles in file order (first 400k lines read)"
+ },
+ "val": {
+  "tokens": 500000,
+  "docs": 116,
+  "sha256": "087d0af7a868e9bab4afb01b18cbb2def1b1752757c2b04c4aeffaf3a07b31bf",
+  "source": "validation split then test split, articles in file order"
+ },
+ "train_docs_disjoint_from_val": true
+}
