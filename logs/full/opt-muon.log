@@ -1,0 +1,21 @@
+[opt-muon] 915 steps x 32,768 tok from clock 0M | ffn=moe E=64 k=8 h=128 | params total 139.9M active 40.9M | NVIDIA H100 80GB HBM3
+[opt-muon]    1.5M  train 7.7055  val 7.7016 maxvio 6.13 dead 7  36,981 tok/s
+[opt-muon]    3.0M  train 6.7071  val 6.6712 maxvio 5.01 dead 9  33,694 tok/s
+[opt-muon]    4.5M  train 6.3998  val 6.3380 maxvio 4.15 dead 0  37,795 tok/s
+[opt-muon]    6.0M  train 6.0550  val 6.0779 maxvio 3.21 dead 0  44,199 tok/s
+[opt-muon]    7.5M  train 5.8243  val 5.7999 maxvio 2.94 dead 0  50,096 tok/s
+[opt-muon]    9.0M  train 5.5545  val 5.5681 maxvio 2.40 dead 0  55,913 tok/s
+[opt-muon]   10.5M  train 5.3540  val 5.3899 maxvio 1.75 dead 1  61,096 tok/s
+[opt-muon]   12.0M  train 5.2021  val 5.2493 maxvio 1.53 dead 0  65,766 tok/s
+[opt-muon]   13.5M  train 5.0868  val 5.1335 maxvio 1.50 dead 0  69,780 tok/s
+[opt-muon]   15.0M  train 4.9697  val 5.0139 maxvio 1.58 dead 1  73,446 tok/s
+[opt-muon]   16.5M  train 4.8725  val 4.8999 maxvio 1.87 dead 0  76,710 tok/s
+[opt-muon]   18.0M  train 4.7212  val 4.8049 maxvio 1.66 dead 5  79,617 tok/s
+[opt-muon]   19.5M  train 4.7047  val 4.7304 maxvio 1.67 dead 1  82,236 tok/s
+[opt-muon]   21.0M  train 4.6045  val 4.6712 maxvio 1.25 dead 1  84,629 tok/s
+[opt-muon]   22.5M  train 4.5943  val 4.6263 maxvio 1.17 dead 2  86,990 tok/s
+[opt-muon]   24.0M  train 4.5510  val 4.5868 maxvio 1.28 dead 2  89,193 tok/s
+[opt-muon]   25.5M  train 4.5340  val 4.5475 maxvio 1.04 dead 2  91,223 tok/s
+[opt-muon]   27.0M  train 4.4303  val 4.4841 maxvio 0.88 dead 0  93,100 tok/s
+[opt-muon]   28.5M  train 4.3465  val 4.4069 maxvio 0.65 dead 1  94,981 tok/s
+[opt-muon] done: val 4.3468 | 96,762 tok/s | peak 53.62 GiB | 357s | $0.392

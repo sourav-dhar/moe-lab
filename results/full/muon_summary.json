@@ -1,0 +1,145 @@
+{
+ "rule": "a loss difference counts if |dval| > 0.09 and both seeds agree in sign; a mechanism metric (MaxVio,",
+ "arms": {
+  "opt-muon": {
+   "seeds": {
+    "seed0": {
+     "adamw": {
+      "val": 4.656885270029306,
+      "maxvio_last20": 0.5263,
+      "dead_last": 0,
+      "dead_max_last20": 0,
+      "tok_per_s": 103028.18758861575,
+      "peak_gib": 55.57493829727173,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "lr": 0.002,
+      "optimizer": "adamw",
+      "steps": 915,
+      "diverged": false
+     },
+     "muon": {
+      "val": 4.34682584926486,
+      "maxvio_last20": 0.8968010000000002,
+      "dead_last": 0,
+      "dead_max_last20": 6,
+      "tok_per_s": 96762.13196306113,
+      "peak_gib": 53.61644124984741,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "lr": 0.002,
+      "optimizer": "muon",
+      "steps": 915,
+      "diverged": false
+     },
+     "dval": -0.31005942076444626,
+     "maxvio_ratio": 1.7039730191905762,
+     "slowdown_pct": 6.081884746506983,
+     "same_gpu": true
+    },
+    "seed1": {
+     "adamw": {
+      "val": 4.685218989849091,
+      "maxvio_last20": 0.49479700000000004,
+      "dead_last": 0,
+      "dead_max_last20": 0,
+      "tok_per_s": 109267.10516711787,
+      "peak_gib": 55.899178981781006,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "lr": 0.002,
+      "optimizer": "adamw",
+      "steps": 915,
+      "diverged": false
+     },
+     "muon": {
+      "val": 4.348436523228884,
+      "maxvio_last20": 0.8108454999999999,
+      "dead_last": 0,
+      "dead_max_last20": 3,
+      "tok_per_s": 91284.03641887078,
+      "peak_gib": 54.62785482406616,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "lr": 0.002,
+      "optimizer": "muon",
+      "steps": 915,
+      "diverged": false
+     },
+     "dval": -0.33678246662020683,
+     "maxvio_ratio": 1.6387437676461252,
+     "slowdown_pct": 16.457898029551533,
+     "same_gpu": true
+    }
+   },
+   "loss_verdict": "pass",
+   "maxvio_verdict": "inconclusive"
+  },
+  "opt-muon-lr1e-3": {
+   "seeds": {
+    "seed0": {
+     "adamw": {
+      "val": 4.656885270029306,
+      "maxvio_last20": 0.5263,
+      "dead_last": 0,
+      "dead_max_last20": 0,
+      "tok_per_s": 103028.18758861575,
+      "peak_gib": 55.57493829727173,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "lr": 0.002,
+      "optimizer": "adamw",
+      "steps": 915,
+      "diverged": false
+     },
+     "muon": {
+      "val": 4.483494903892279,
+      "maxvio_last20": 0.935134,
+      "dead_last": 0,
+      "dead_max_last20": 7,
+      "tok_per_s": 85439.6569290266,
+      "peak_gib": 56.35081624984741,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "lr": 0.001,
+      "optimizer": "muon",
+      "steps": 915,
+      "diverged": false
+     },
+     "dval": -0.17339036613702774,
+     "maxvio_ratio": 1.7768079042371272,
+     "slowdown_pct": 17.07157145170689,
+     "same_gpu": true
+    },
+    "seed1": {
+     "adamw": {
+      "val": 4.685218989849091,
+      "maxvio_last20": 0.49479700000000004,
+      "dead_last": 0,
+      "dead_max_last20": 0,
+      "tok_per_s": 109267.10516711787,
+      "peak_gib": 55.899178981781006,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "lr": 0.002,
+      "optimizer": "adamw",
+      "steps": 915,
+      "diverged": false
+     },
+     "muon": {
+      "val": 4.4774358086287975,
+      "maxvio_last20": 1.0914344999999999,
+      "dead_last": 0,
+      "dead_max_last20": 7,
+      "tok_per_s": 93660.73149743001,
+      "peak_gib": 55.99504232406616,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "lr": 0.001,
+      "optimizer": "muon",
+      "steps": 915,
+      "diverged": false
+     },
+     "dval": -0.20778318122029305,
+     "maxvio_ratio": 2.2058227919732736,
+     "slowdown_pct": 14.282773983825049,
+     "same_gpu": true
+    }
+   },
+   "loss_verdict": "pass",
+   "maxvio_verdict": "inconclusive"
+  }
+ }
+}
