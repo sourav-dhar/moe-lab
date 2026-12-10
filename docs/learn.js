@@ -242,8 +242,9 @@ window.MOELAB_LEARN = {
    "issues": [
     20
    ],
-   "status": "queued",
-   "pr": "",
+   "status": "results",
+   "pr": "Part II",
+   "verdict": "Inconclusive on loss for the causal (lagged) quantile balancer (Δval +0.040 / +0.032 vs sign bias); MaxVio falls 9.5× and 11.3×. The same-batch oracle is a non-causal ceiling.",
    "one": "Quantile, linear and sign bias, sigmoid+aux and softmax+z-loss against a forced-even speed ceiling.",
    "idea": "Several balancers exist besides the auxiliary loss and the sign-update bias. **Quantile balancing** solves for each expert's bias directly from the batch so that exactly its share of tokens beats the threshold. A **linear** update moves the bias in proportion to the load error rather than by a fixed step. A **forced-even** control sets the logits to random noise so load is perfectly even: it is never trained with, it only measures how fast the hardware could go with perfect balance.",
    "formula": "quantile: bias βᵢ set so only a target share of tokens picks expert i",
@@ -270,8 +271,9 @@ window.MOELAB_LEARN = {
    "issues": [
     22
    ],
-   "status": "queued",
-   "pr": "",
+   "status": "results",
+   "pr": "Part II",
+   "verdict": "Muon beats AdamW on loss at both learning rates (-0.310 / -0.337 at 2e-3, -0.173 / -0.208 at 1e-3); MaxVio inconclusive.",
    "one": "Orthogonalise each weight-matrix update so every step has the same size in every direction.",
    "idea": "AdamW rescales each parameter by its own gradient history. Muon treats a whole weight matrix as one object: it takes the momentum matrix, makes it *orthogonal* (all its singular values become 1, so no direction dominates), and uses that as the step. For MoE the interesting question is whether per-expert orthogonalisation changes how rarely-picked experts and the router behave.",
    "formula": "update = U·Vᵀ from the SVD of the momentum matrix G = U·S·Vᵀ",
@@ -330,8 +332,9 @@ window.MOELAB_LEARN = {
    "issues": [
     28
    ],
-   "status": "queued",
-   "pr": "",
+   "status": "results",
+   "pr": "Part II",
+   "verdict": "bmm 1.4× / 3.5× / 10.2× faster than the loop; gmm 1.28× to 1.57× faster than bmm; capacity factor cheaper only by dropping tokens.",
    "one": "How tokens are grouped for the experts: loop, padded bmm or grouped GEMM, and what capacity padding costs.",
    "idea": "After routing, each expert has a different number of tokens. The code must run a matrix multiply per expert. A **loop** does one multiply per expert; a padded **bmm** pads every expert to one size and runs a single batched multiply; a **grouped GEMM** runs all the uneven multiplies in one kernel. Which is fastest depends on how even the load is and how many experts there are.",
    "formula": "capacity = ⌊N·k/E · CF⌋",
@@ -358,8 +361,9 @@ window.MOELAB_LEARN = {
    "issues": [
     30
    ],
-   "status": "queued",
-   "pr": "",
+   "status": "results",
+   "pr": "Part II",
+   "verdict": "OLMoE and Qwen4 (FP8): router statistics, placement and pruning; the pruning ordering reverses between the two models (observation, with a confound). Issue #30 stays open.",
    "one": "Run this repo's analyses on released MoEs to see whether what we find at 20M active holds at scale.",
    "idea": "Everything else in this guide trains small models. This study asks the same questions of real released MoEs, without training: router statistics, specialisation, expert-parallel simulation, REAP / frequency / random pruning, super experts and Wanda masking against expert deletion. The point is to check which small-scale findings survive at scale.",
    "formula": "same metrics: MaxVio, dead experts, routing MI, EP simulation",

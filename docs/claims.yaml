@@ -2411,52 +2411,52 @@ claims:
   - id: p2-431-cost-h200-runs
     text: "5"
     file: docs/phase2.json
-    key: cost.h200_runs
+    key: cost.by_group.earlier.h200_runs
     fmt: "d"
   - id: p2-432-cost-runs
     text: "32"
     file: docs/phase2.json
-    key: cost.runs
+    key: cost.by_group.earlier.runs
     fmt: "d"
   - id: p2-433-cost-cost-usd
     text: "10.14"
     file: docs/phase2.json
-    key: cost.cost_usd
+    key: cost.by_group.earlier.cost_usd
     fmt: ".2f"
   - id: p2-434-cost-gpu-hours
     text: "2.9"
     file: docs/phase2.json
-    key: cost.gpu_hours
+    key: cost.by_group.earlier.gpu_hours
     fmt: ".1f"
   - id: p2-435-cost-h200-wall-s
     text: "2777"
     file: docs/phase2.json
-    key: cost.h200_wall_s
+    key: cost.by_group.earlier.h200_wall_s
     fmt: ".0f"
   - id: p2-436-cost-h200-logged-rate
     text: "2.10"
     file: docs/phase2.json
-    key: cost.h200_logged_rate
+    key: cost.by_group.earlier.h200_logged_rate
     fmt: ".2f"
   - id: p2-437-cost-h200-cost-logged
     text: "1.62"
     file: docs/phase2.json
-    key: cost.h200_cost_logged
+    key: cost.by_group.earlier.h200_cost_logged
     fmt: ".2f"
   - id: p2-438-cost-h200-rate
     text: "4.99"
     file: docs/phase2.json
-    key: cost.h200_rate
+    key: cost.by_group.earlier.h200_rate
     fmt: ".2f"
   - id: p2-439-cost-h200-cost-at-rate
     text: "3.85"
     file: docs/phase2.json
-    key: cost.h200_cost_at_rate
+    key: cost.by_group.earlier.h200_cost_at_rate
     fmt: ".2f"
   - id: p2-440-cost-cost-with-h200-at-rate
     text: "12.37"
     file: docs/phase2.json
-    key: cost.cost_with_h200_at_rate
+    key: cost.by_group.earlier.cost_with_h200_at_rate
     fmt: ".2f"
   - id: p2-441-ep-cost-total
     text: "11.55"
@@ -2503,3 +2503,1479 @@ claims:
     file: docs/phase2.json
     key: ep.cost.overlap_v2_billed_note
     fmt: ".2f"
+  # ---- phase 2b: balancer shootout, Muon, dispatch, public models (same file, rebuilt by tools/export_phase2.py)
+  - id: p2b-001-shootout-arms-sh-quantile-lag-seeds-0-val
+    text: "4.647"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.seeds.0.val
+    fmt: ".3f"
+  - id: p2b-002-shootout-arms-sh-quantile-lag-seeds-0-maxvio
+    text: "0.128"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.seeds.0.maxvio
+    fmt: ".3f"
+  - id: p2b-003-shootout-arms-sh-quantile-lag-seeds-0-dead-max-last20
+    text: "0"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.seeds.0.dead_max_last20
+    fmt: "d"
+  - id: p2b-004-shootout-arms-sh-quantile-lag-seeds-1-val
+    text: "4.629"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.seeds.1.val
+    fmt: ".3f"
+  - id: p2b-005-shootout-arms-sh-quantile-lag-seeds-1-maxvio
+    text: "0.151"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.seeds.1.maxvio
+    fmt: ".3f"
+  - id: p2b-006-shootout-arms-sh-quantile-lag-seeds-1-dead-max-last20
+    text: "0"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.seeds.1.dead_max_last20
+    fmt: "d"
+  - id: p2b-007-shootout-arms-sh-quantile-lag-seeds-0-tok-s-vs-forced-even
+    text: "0.70"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.seeds.0.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-008-shootout-arms-sh-quantile-lag-seeds-1-tok-s-vs-forced-even
+    text: "0.70"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.seeds.1.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-009-shootout-arms-sh-quantile-lag-vs-bal-bias-dval-0
+    text: "+0.040"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.vs.bal-bias.dval.0
+    fmt: "+.3f"
+  - id: p2b-010-shootout-arms-sh-quantile-lag-vs-bal-bias-dval-1
+    text: "+0.032"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.vs.bal-bias.dval.1
+    fmt: "+.3f"
+  - id: p2b-011-shootout-arms-sh-quantile-lag-vs-bal-aux-1e-3-dval-0
+    text: "+0.008"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.vs.bal-aux-1e-3.dval.0
+    fmt: "+.3f"
+  - id: p2b-012-shootout-arms-sh-quantile-lag-vs-bal-aux-1e-3-dval-1
+    text: "-0.097"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.vs.bal-aux-1e-3.dval.1
+    fmt: "+.3f"
+  - id: p2b-013-shootout-arms-sh-quantile-seeds-0-val
+    text: "4.611"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.seeds.0.val
+    fmt: ".3f"
+  - id: p2b-014-shootout-arms-sh-quantile-seeds-0-maxvio
+    text: "0.009"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.seeds.0.maxvio
+    fmt: ".3f"
+  - id: p2b-015-shootout-arms-sh-quantile-seeds-0-dead-max-last20
+    text: "0"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.seeds.0.dead_max_last20
+    fmt: "d"
+  - id: p2b-016-shootout-arms-sh-quantile-seeds-1-val
+    text: "4.587"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.seeds.1.val
+    fmt: ".3f"
+  - id: p2b-017-shootout-arms-sh-quantile-seeds-1-maxvio
+    text: "0.006"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.seeds.1.maxvio
+    fmt: ".3f"
+  - id: p2b-018-shootout-arms-sh-quantile-seeds-1-dead-max-last20
+    text: "0"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.seeds.1.dead_max_last20
+    fmt: "d"
+  - id: p2b-019-shootout-arms-sh-quantile-seeds-0-tok-s-vs-forced-even
+    text: "0.59"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.seeds.0.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-020-shootout-arms-sh-quantile-seeds-1-tok-s-vs-forced-even
+    text: "0.59"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.seeds.1.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-021-shootout-arms-sh-quantile-vs-bal-bias-dval-0
+    text: "+0.004"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.vs.bal-bias.dval.0
+    fmt: "+.3f"
+  - id: p2b-022-shootout-arms-sh-quantile-vs-bal-bias-dval-1
+    text: "-0.011"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.vs.bal-bias.dval.1
+    fmt: "+.3f"
+  - id: p2b-023-shootout-arms-sh-quantile-vs-bal-aux-1e-3-dval-0
+    text: "-0.029"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.vs.bal-aux-1e-3.dval.0
+    fmt: "+.3f"
+  - id: p2b-024-shootout-arms-sh-quantile-vs-bal-aux-1e-3-dval-1
+    text: "-0.140"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.vs.bal-aux-1e-3.dval.1
+    fmt: "+.3f"
+  - id: p2b-025-shootout-arms-sh-quantile-ema-seeds-0-val
+    text: "4.672"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-ema.seeds.0.val
+    fmt: ".3f"
+  - id: p2b-026-shootout-arms-sh-quantile-ema-seeds-0-maxvio
+    text: "0.173"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-ema.seeds.0.maxvio
+    fmt: ".3f"
+  - id: p2b-027-shootout-arms-sh-quantile-ema-seeds-0-dead-max-last20
+    text: "0"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-ema.seeds.0.dead_max_last20
+    fmt: "d"
+  - id: p2b-028-shootout-arms-sh-quantile-ema-seeds-1-val
+    text: "4.640"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-ema.seeds.1.val
+    fmt: ".3f"
+  - id: p2b-029-shootout-arms-sh-quantile-ema-seeds-1-maxvio
+    text: "0.181"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-ema.seeds.1.maxvio
+    fmt: ".3f"
+  - id: p2b-030-shootout-arms-sh-quantile-ema-seeds-1-dead-max-last20
+    text: "0"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-ema.seeds.1.dead_max_last20
+    fmt: "d"
+  - id: p2b-031-shootout-arms-sh-quantile-ema-seeds-0-tok-s-vs-forced-even
+    text: "0.47"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-ema.seeds.0.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-032-shootout-arms-sh-quantile-ema-seeds-1-tok-s-vs-forced-even
+    text: "0.45"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-ema.seeds.1.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-033-shootout-arms-sh-quantile-ema-vs-bal-bias-dval-0
+    text: "+0.066"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-ema.vs.bal-bias.dval.0
+    fmt: "+.3f"
+  - id: p2b-034-shootout-arms-sh-quantile-ema-vs-bal-bias-dval-1
+    text: "+0.043"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-ema.vs.bal-bias.dval.1
+    fmt: "+.3f"
+  - id: p2b-035-shootout-arms-sh-quantile-ema-vs-bal-aux-1e-3-dval-0
+    text: "+0.033"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-ema.vs.bal-aux-1e-3.dval.0
+    fmt: "+.3f"
+  - id: p2b-036-shootout-arms-sh-quantile-ema-vs-bal-aux-1e-3-dval-1
+    text: "-0.087"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-ema.vs.bal-aux-1e-3.dval.1
+    fmt: "+.3f"
+  - id: p2b-037-shootout-arms-sh-linear-bias-seeds-0-val
+    text: "4.650"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias.seeds.0.val
+    fmt: ".3f"
+  - id: p2b-038-shootout-arms-sh-linear-bias-seeds-0-maxvio
+    text: "0.380"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias.seeds.0.maxvio
+    fmt: ".3f"
+  - id: p2b-039-shootout-arms-sh-linear-bias-seeds-0-dead-max-last20
+    text: "0"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias.seeds.0.dead_max_last20
+    fmt: "d"
+  - id: p2b-040-shootout-arms-sh-linear-bias-seeds-1-val
+    text: "4.617"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias.seeds.1.val
+    fmt: ".3f"
+  - id: p2b-041-shootout-arms-sh-linear-bias-seeds-1-maxvio
+    text: "0.393"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias.seeds.1.maxvio
+    fmt: ".3f"
+  - id: p2b-042-shootout-arms-sh-linear-bias-seeds-1-dead-max-last20
+    text: "0"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias.seeds.1.dead_max_last20
+    fmt: "d"
+  - id: p2b-043-shootout-arms-sh-linear-bias-seeds-0-tok-s-vs-forced-even
+    text: "0.64"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias.seeds.0.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-044-shootout-arms-sh-linear-bias-seeds-1-tok-s-vs-forced-even
+    text: "0.65"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias.seeds.1.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-045-shootout-arms-sh-linear-bias-vs-bal-bias-dval-0
+    text: "+0.043"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias.vs.bal-bias.dval.0
+    fmt: "+.3f"
+  - id: p2b-046-shootout-arms-sh-linear-bias-vs-bal-bias-dval-1
+    text: "+0.020"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias.vs.bal-bias.dval.1
+    fmt: "+.3f"
+  - id: p2b-047-shootout-arms-sh-linear-bias-vs-bal-aux-1e-3-dval-0
+    text: "+0.010"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias.vs.bal-aux-1e-3.dval.0
+    fmt: "+.3f"
+  - id: p2b-048-shootout-arms-sh-linear-bias-vs-bal-aux-1e-3-dval-1
+    text: "-0.110"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias.vs.bal-aux-1e-3.dval.1
+    fmt: "+.3f"
+  - id: p2b-049-shootout-arms-sh-linear-bias-g1e-3-seeds-0-val
+    text: "4.754"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias-g1e-3.seeds.0.val
+    fmt: ".3f"
+  - id: p2b-050-shootout-arms-sh-linear-bias-g1e-3-seeds-0-maxvio
+    text: "0.930"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias-g1e-3.seeds.0.maxvio
+    fmt: ".3f"
+  - id: p2b-051-shootout-arms-sh-linear-bias-g1e-3-seeds-0-dead-max-last20
+    text: "11"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias-g1e-3.seeds.0.dead_max_last20
+    fmt: "d"
+  - id: p2b-052-shootout-arms-sh-linear-bias-g1e-3-seeds-1-val
+    text: "4.659"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias-g1e-3.seeds.1.val
+    fmt: ".3f"
+  - id: p2b-053-shootout-arms-sh-linear-bias-g1e-3-seeds-1-maxvio
+    text: "0.874"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias-g1e-3.seeds.1.maxvio
+    fmt: ".3f"
+  - id: p2b-054-shootout-arms-sh-linear-bias-g1e-3-seeds-1-dead-max-last20
+    text: "15"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias-g1e-3.seeds.1.dead_max_last20
+    fmt: "d"
+  - id: p2b-055-shootout-arms-sh-linear-bias-g1e-3-seeds-0-tok-s-vs-forced-even
+    text: "0.54"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias-g1e-3.seeds.0.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-056-shootout-arms-sh-linear-bias-g1e-3-seeds-1-tok-s-vs-forced-even
+    text: "0.58"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias-g1e-3.seeds.1.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-057-shootout-arms-sh-linear-bias-g1e-3-vs-bal-bias-dval-0
+    text: "+0.148"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias-g1e-3.vs.bal-bias.dval.0
+    fmt: "+.3f"
+  - id: p2b-058-shootout-arms-sh-linear-bias-g1e-3-vs-bal-bias-dval-1
+    text: "+0.061"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias-g1e-3.vs.bal-bias.dval.1
+    fmt: "+.3f"
+  - id: p2b-059-shootout-arms-sh-linear-bias-g1e-3-vs-bal-aux-1e-3-dval-0
+    text: "+0.115"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias-g1e-3.vs.bal-aux-1e-3.dval.0
+    fmt: "+.3f"
+  - id: p2b-060-shootout-arms-sh-linear-bias-g1e-3-vs-bal-aux-1e-3-dval-1
+    text: "-0.068"
+    file: docs/phase2.json
+    key: shootout.arms.sh-linear-bias-g1e-3.vs.bal-aux-1e-3.dval.1
+    fmt: "+.3f"
+  - id: p2b-061-shootout-arms-sh-aux-sigmoid-seeds-0-val
+    text: "4.660"
+    file: docs/phase2.json
+    key: shootout.arms.sh-aux-sigmoid.seeds.0.val
+    fmt: ".3f"
+  - id: p2b-062-shootout-arms-sh-aux-sigmoid-seeds-0-maxvio
+    text: "0.783"
+    file: docs/phase2.json
+    key: shootout.arms.sh-aux-sigmoid.seeds.0.maxvio
+    fmt: ".3f"
+  - id: p2b-063-shootout-arms-sh-aux-sigmoid-seeds-0-dead-max-last20
+    text: "0"
+    file: docs/phase2.json
+    key: shootout.arms.sh-aux-sigmoid.seeds.0.dead_max_last20
+    fmt: "d"
+  - id: p2b-064-shootout-arms-sh-aux-sigmoid-seeds-1-val
+    text: "4.599"
+    file: docs/phase2.json
+    key: shootout.arms.sh-aux-sigmoid.seeds.1.val
+    fmt: ".3f"
+  - id: p2b-065-shootout-arms-sh-aux-sigmoid-seeds-1-maxvio
+    text: "0.736"
+    file: docs/phase2.json
+    key: shootout.arms.sh-aux-sigmoid.seeds.1.maxvio
+    fmt: ".3f"
+  - id: p2b-066-shootout-arms-sh-aux-sigmoid-seeds-1-dead-max-last20
+    text: "0"
+    file: docs/phase2.json
+    key: shootout.arms.sh-aux-sigmoid.seeds.1.dead_max_last20
+    fmt: "d"
+  - id: p2b-067-shootout-arms-sh-aux-sigmoid-seeds-0-tok-s-vs-forced-even
+    text: "0.66"
+    file: docs/phase2.json
+    key: shootout.arms.sh-aux-sigmoid.seeds.0.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-068-shootout-arms-sh-aux-sigmoid-seeds-1-tok-s-vs-forced-even
+    text: "0.68"
+    file: docs/phase2.json
+    key: shootout.arms.sh-aux-sigmoid.seeds.1.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-069-shootout-arms-sh-aux-sigmoid-vs-bal-bias-dval-0
+    text: "+0.054"
+    file: docs/phase2.json
+    key: shootout.arms.sh-aux-sigmoid.vs.bal-bias.dval.0
+    fmt: "+.3f"
+  - id: p2b-070-shootout-arms-sh-aux-sigmoid-vs-bal-bias-dval-1
+    text: "+0.001"
+    file: docs/phase2.json
+    key: shootout.arms.sh-aux-sigmoid.vs.bal-bias.dval.1
+    fmt: "+.3f"
+  - id: p2b-071-shootout-arms-sh-aux-sigmoid-vs-bal-aux-1e-3-dval-0
+    text: "+0.021"
+    file: docs/phase2.json
+    key: shootout.arms.sh-aux-sigmoid.vs.bal-aux-1e-3.dval.0
+    fmt: "+.3f"
+  - id: p2b-072-shootout-arms-sh-aux-sigmoid-vs-bal-aux-1e-3-dval-1
+    text: "-0.128"
+    file: docs/phase2.json
+    key: shootout.arms.sh-aux-sigmoid.vs.bal-aux-1e-3.dval.1
+    fmt: "+.3f"
+  - id: p2b-073-shootout-arms-sh-zloss-softmax-seeds-0-val
+    text: "4.793"
+    file: docs/phase2.json
+    key: shootout.arms.sh-zloss-softmax.seeds.0.val
+    fmt: ".3f"
+  - id: p2b-074-shootout-arms-sh-zloss-softmax-seeds-0-maxvio
+    text: "1.494"
+    file: docs/phase2.json
+    key: shootout.arms.sh-zloss-softmax.seeds.0.maxvio
+    fmt: ".3f"
+  - id: p2b-075-shootout-arms-sh-zloss-softmax-seeds-0-dead-max-last20
+    text: "6"
+    file: docs/phase2.json
+    key: shootout.arms.sh-zloss-softmax.seeds.0.dead_max_last20
+    fmt: "d"
+  - id: p2b-076-shootout-arms-sh-zloss-softmax-seeds-1-val
+    text: "4.771"
+    file: docs/phase2.json
+    key: shootout.arms.sh-zloss-softmax.seeds.1.val
+    fmt: ".3f"
+  - id: p2b-077-shootout-arms-sh-zloss-softmax-seeds-1-maxvio
+    text: "1.630"
+    file: docs/phase2.json
+    key: shootout.arms.sh-zloss-softmax.seeds.1.maxvio
+    fmt: ".3f"
+  - id: p2b-078-shootout-arms-sh-zloss-softmax-seeds-1-dead-max-last20
+    text: "5"
+    file: docs/phase2.json
+    key: shootout.arms.sh-zloss-softmax.seeds.1.dead_max_last20
+    fmt: "d"
+  - id: p2b-079-shootout-arms-sh-zloss-softmax-vs-bal-bias-dval-0
+    text: "+0.186"
+    file: docs/phase2.json
+    key: shootout.arms.sh-zloss-softmax.vs.bal-bias.dval.0
+    fmt: "+.3f"
+  - id: p2b-080-shootout-arms-sh-zloss-softmax-vs-bal-bias-dval-1
+    text: "+0.174"
+    file: docs/phase2.json
+    key: shootout.arms.sh-zloss-softmax.vs.bal-bias.dval.1
+    fmt: "+.3f"
+  - id: p2b-081-shootout-arms-sh-zloss-softmax-vs-bal-aux-1e-3-dval-0
+    text: "+0.153"
+    file: docs/phase2.json
+    key: shootout.arms.sh-zloss-softmax.vs.bal-aux-1e-3.dval.0
+    fmt: "+.3f"
+  - id: p2b-082-shootout-arms-sh-zloss-softmax-vs-bal-aux-1e-3-dval-1
+    text: "+0.045"
+    file: docs/phase2.json
+    key: shootout.arms.sh-zloss-softmax.vs.bal-aux-1e-3.dval.1
+    fmt: "+.3f"
+  - id: p2b-083-shootout-baselines-bal-bias-seeds-0-val
+    text: "4.607"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-bias.seeds.0.val
+    fmt: ".3f"
+  - id: p2b-084-shootout-baselines-bal-bias-seeds-0-maxvio
+    text: "1.215"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-bias.seeds.0.maxvio
+    fmt: ".3f"
+  - id: p2b-085-shootout-baselines-bal-bias-seeds-0-dead-max-last20
+    text: "6"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-bias.seeds.0.dead_max_last20
+    fmt: "d"
+  - id: p2b-086-shootout-baselines-bal-bias-seeds-0-tok-s-vs-forced-even
+    text: "0.33"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-bias.seeds.0.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-087-shootout-baselines-bal-bias-seeds-1-val
+    text: "4.597"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-bias.seeds.1.val
+    fmt: ".3f"
+  - id: p2b-088-shootout-baselines-bal-bias-seeds-1-maxvio
+    text: "1.707"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-bias.seeds.1.maxvio
+    fmt: ".3f"
+  - id: p2b-089-shootout-baselines-bal-bias-seeds-1-dead-max-last20
+    text: "17"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-bias.seeds.1.dead_max_last20
+    fmt: "d"
+  - id: p2b-090-shootout-baselines-bal-bias-seeds-1-tok-s-vs-forced-even
+    text: "0.40"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-bias.seeds.1.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-091-shootout-baselines-bal-aux-1e-3-seeds-0-val
+    text: "4.639"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-aux-1e-3.seeds.0.val
+    fmt: ".3f"
+  - id: p2b-092-shootout-baselines-bal-aux-1e-3-seeds-0-maxvio
+    text: "0.947"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-aux-1e-3.seeds.0.maxvio
+    fmt: ".3f"
+  - id: p2b-093-shootout-baselines-bal-aux-1e-3-seeds-0-dead-max-last20
+    text: "0"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-aux-1e-3.seeds.0.dead_max_last20
+    fmt: "d"
+  - id: p2b-094-shootout-baselines-bal-aux-1e-3-seeds-0-tok-s-vs-forced-even
+    text: "0.70"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-aux-1e-3.seeds.0.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-095-shootout-baselines-bal-aux-1e-3-seeds-1-val
+    text: "4.727"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-aux-1e-3.seeds.1.val
+    fmt: ".3f"
+  - id: p2b-096-shootout-baselines-bal-aux-1e-3-seeds-1-maxvio
+    text: "0.790"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-aux-1e-3.seeds.1.maxvio
+    fmt: ".3f"
+  - id: p2b-097-shootout-baselines-bal-aux-1e-3-seeds-1-dead-max-last20
+    text: "1"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-aux-1e-3.seeds.1.dead_max_last20
+    fmt: "d"
+  - id: p2b-098-shootout-baselines-bal-aux-1e-3-seeds-1-tok-s-vs-forced-even
+    text: "0.65"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-aux-1e-3.seeds.1.tok_s_vs_forced_even
+    fmt: ".2f"
+  - id: p2b-099-shootout-arms-sh-quantile-lag-vs-bal-bias-maxvio-ratio-0
+    text: "9.5×"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.vs.bal-bias.maxvio_ratio.0
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2b-100-shootout-arms-sh-quantile-lag-vs-bal-bias-maxvio-ratio-1
+    text: "11.3×"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.vs.bal-bias.maxvio_ratio.1
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2b-101-shootout-arms-sh-quantile-lag-vs-bal-aux-1e-3-maxvio-ratio-0
+    text: "7.4×"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.vs.bal-aux-1e-3.maxvio_ratio.0
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2b-102-shootout-arms-sh-quantile-lag-vs-bal-aux-1e-3-maxvio-ratio-1
+    text: "5.2×"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile-lag.vs.bal-aux-1e-3.maxvio_ratio.1
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2b-103-shootout-arms-sh-quantile-vs-bal-bias-maxvio-ratio-0
+    text: "136.4×"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.vs.bal-bias.maxvio_ratio.0
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2b-104-shootout-arms-sh-quantile-vs-bal-bias-maxvio-ratio-1
+    text: "278.7×"
+    file: docs/phase2.json
+    key: shootout.arms.sh-quantile.vs.bal-bias.maxvio_ratio.1
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2b-105-shootout-forced-even-val
+    text: "5.0854"
+    file: docs/phase2.json
+    key: shootout.forced_even.val
+    fmt: ".4f"
+  - id: p2b-106-shootout-cost-usd
+    text: "$5.37"
+    file: docs/phase2.json
+    key: shootout.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2b-107-shootout-runs
+    text: "15"
+    file: docs/phase2.json
+    key: shootout.runs
+    fmt: "d"
+  - id: p2b-108-shootout-forced-even-tok-s
+    text: "189,653"
+    file: docs/phase2.json
+    key: shootout.forced_even.tok_s
+    fmt: ",.0f"
+  - id: p2b-109-shootout-baselines-bal-bias-seeds-1-tok-s
+    text: "75,012"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-bias.seeds.1.tok_s
+    fmt: ",.0f"
+  - id: p2b-110-shootout-baselines-bal-bias-seeds-0-tok-s
+    text: "62,802"
+    file: docs/phase2.json
+    key: shootout.baselines.bal-bias.seeds.0.tok_s
+    fmt: ",.0f"
+  - id: p2b-111-muon-arms-lr2e-3-dval-0
+    text: "-0.310"
+    file: docs/phase2.json
+    key: muon.arms.lr2e-3.dval.0
+    fmt: "+.3f"
+  - id: p2b-112-muon-arms-lr2e-3-dval-1
+    text: "-0.337"
+    file: docs/phase2.json
+    key: muon.arms.lr2e-3.dval.1
+    fmt: "+.3f"
+  - id: p2b-113-muon-arms-lr1e-3-dval-0
+    text: "-0.173"
+    file: docs/phase2.json
+    key: muon.arms.lr1e-3.dval.0
+    fmt: "+.3f"
+  - id: p2b-114-muon-arms-lr1e-3-dval-1
+    text: "-0.208"
+    file: docs/phase2.json
+    key: muon.arms.lr1e-3.dval.1
+    fmt: "+.3f"
+  - id: p2b-115-muon-arms-lr2e-3-seeds-0-val
+    text: "4.347"
+    file: docs/phase2.json
+    key: muon.arms.lr2e-3.seeds.0.val
+    fmt: ".3f"
+  - id: p2b-116-muon-arms-lr2e-3-seeds-1-val
+    text: "4.348"
+    file: docs/phase2.json
+    key: muon.arms.lr2e-3.seeds.1.val
+    fmt: ".3f"
+  - id: p2b-117-muon-arms-lr1e-3-seeds-0-val
+    text: "4.483"
+    file: docs/phase2.json
+    key: muon.arms.lr1e-3.seeds.0.val
+    fmt: ".3f"
+  - id: p2b-118-muon-arms-lr1e-3-seeds-1-val
+    text: "4.477"
+    file: docs/phase2.json
+    key: muon.arms.lr1e-3.seeds.1.val
+    fmt: ".3f"
+  - id: p2b-119-muon-baseline-seeds-0-val
+    text: "4.657"
+    file: docs/phase2.json
+    key: muon.baseline.seeds.0.val
+    fmt: ".3f"
+  - id: p2b-120-muon-baseline-seeds-1-val
+    text: "4.685"
+    file: docs/phase2.json
+    key: muon.baseline.seeds.1.val
+    fmt: ".3f"
+  - id: p2b-121-muon-effect-gain-min
+    text: "0.17"
+    file: docs/phase2.json
+    key: muon.effect.gain_min
+    fmt: ".2f"
+  - id: p2b-122-muon-effect-gain-max
+    text: "0.34"
+    file: docs/phase2.json
+    key: muon.effect.gain_max
+    fmt: ".2f"
+  - id: p2b-123-muon-effect-seed-gap
+    text: "0.028"
+    file: docs/phase2.json
+    key: muon.effect.seed_gap
+    fmt: ".3f"
+  - id: p2b-124-muon-effect-over-seed-gap-0
+    text: "6×"
+    file: docs/phase2.json
+    key: muon.effect.over_seed_gap.0
+    fmt: ".0f"
+    suffix: "×"
+  - id: p2b-125-muon-effect-over-seed-gap-1
+    text: "12×"
+    file: docs/phase2.json
+    key: muon.effect.over_seed_gap.1
+    fmt: ".0f"
+    suffix: "×"
+  - id: p2b-126-muon-effect-over-threshold-0
+    text: "1.9×"
+    file: docs/phase2.json
+    key: muon.effect.over_threshold.0
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2b-127-muon-effect-over-threshold-1
+    text: "3.7×"
+    file: docs/phase2.json
+    key: muon.effect.over_threshold.1
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2b-128-muon-cost-usd
+    text: "$1.65"
+    file: docs/phase2.json
+    key: muon.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2b-129-muon-baseline-seeds-0-maxvio
+    text: "0.526"
+    file: docs/phase2.json
+    key: muon.baseline.seeds.0.maxvio
+    fmt: ".3f"
+  - id: p2b-130-muon-baseline-seeds-1-maxvio
+    text: "0.495"
+    file: docs/phase2.json
+    key: muon.baseline.seeds.1.maxvio
+    fmt: ".3f"
+  - id: p2b-131-muon-arms-lr2e-3-dead-max-last20-0
+    text: "6"
+    file: docs/phase2.json
+    key: muon.arms.lr2e-3.dead_max_last20.0
+    fmt: "d"
+  - id: p2b-132-muon-arms-lr2e-3-dead-max-last20-1
+    text: "3"
+    file: docs/phase2.json
+    key: muon.arms.lr2e-3.dead_max_last20.1
+    fmt: "d"
+  - id: p2b-133-muon-arms-lr1e-3-dead-max-last20-0
+    text: "7"
+    file: docs/phase2.json
+    key: muon.arms.lr1e-3.dead_max_last20.0
+    fmt: "d"
+  - id: p2b-134-muon-arms-lr1e-3-dead-max-last20-1
+    text: "7"
+    file: docs/phase2.json
+    key: muon.arms.lr1e-3.dead_max_last20.1
+    fmt: "d"
+  - id: p2b-135-muon-baseline-dead-max-last20-0
+    text: "0"
+    file: docs/phase2.json
+    key: muon.baseline.dead_max_last20.0
+    fmt: "d"
+  - id: p2b-136-muon-baseline-dead-max-last20-1
+    text: "0"
+    file: docs/phase2.json
+    key: muon.baseline.dead_max_last20.1
+    fmt: "d"
+  - id: p2b-137-muon-arms-lr2e-3-slowdown-pct-0
+    text: "6%"
+    file: docs/phase2.json
+    key: muon.arms.lr2e-3.slowdown_pct.0
+    fmt: ".0f"
+    suffix: "%"
+  - id: p2b-138-muon-arms-lr2e-3-slowdown-pct-1
+    text: "16%"
+    file: docs/phase2.json
+    key: muon.arms.lr2e-3.slowdown_pct.1
+    fmt: ".0f"
+    suffix: "%"
+  - id: p2b-139-muon-arms-lr1e-3-slowdown-pct-0
+    text: "17%"
+    file: docs/phase2.json
+    key: muon.arms.lr1e-3.slowdown_pct.0
+    fmt: ".0f"
+    suffix: "%"
+  - id: p2b-140-muon-arms-lr1e-3-slowdown-pct-1
+    text: "14%"
+    file: docs/phase2.json
+    key: muon.arms.lr1e-3.slowdown_pct.1
+    fmt: ".0f"
+    suffix: "%"
+  - id: p2b-141-muon-arms-lr2e-3-maxvio-mech-ratio-0
+    text: "0.59"
+    file: docs/phase2.json
+    key: muon.arms.lr2e-3.maxvio_mech.ratio.0
+    fmt: ".2f"
+  - id: p2b-142-muon-arms-lr2e-3-maxvio-mech-ratio-1
+    text: "0.61"
+    file: docs/phase2.json
+    key: muon.arms.lr2e-3.maxvio_mech.ratio.1
+    fmt: ".2f"
+  - id: p2b-143-muon-arms-lr1e-3-maxvio-mech-ratio-0
+    text: "0.56"
+    file: docs/phase2.json
+    key: muon.arms.lr1e-3.maxvio_mech.ratio.0
+    fmt: ".2f"
+  - id: p2b-144-muon-arms-lr1e-3-maxvio-mech-ratio-1
+    text: "0.45"
+    file: docs/phase2.json
+    key: muon.arms.lr1e-3.maxvio_mech.ratio.1
+    fmt: ".2f"
+  - id: p2b-145-muon-arms-lr2e-3-seeds-0-maxvio
+    text: "0.897"
+    file: docs/phase2.json
+    key: muon.arms.lr2e-3.seeds.0.maxvio
+    fmt: ".3f"
+  - id: p2b-146-muon-arms-lr2e-3-seeds-1-maxvio
+    text: "0.811"
+    file: docs/phase2.json
+    key: muon.arms.lr2e-3.seeds.1.maxvio
+    fmt: ".3f"
+  - id: p2b-147-muon-arms-lr1e-3-seeds-0-maxvio
+    text: "0.935"
+    file: docs/phase2.json
+    key: muon.arms.lr1e-3.seeds.0.maxvio
+    fmt: ".3f"
+  - id: p2b-148-muon-arms-lr1e-3-seeds-1-maxvio
+    text: "1.091"
+    file: docs/phase2.json
+    key: muon.arms.lr1e-3.seeds.1.maxvio
+    fmt: ".3f"
+  - id: p2b-149-dispatch-loop-over-bmm-16
+    text: "1.4×"
+    file: docs/phase2.json
+    key: dispatch.loop_over_bmm.16
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2b-150-dispatch-loop-over-bmm-64
+    text: "3.5×"
+    file: docs/phase2.json
+    key: dispatch.loop_over_bmm.64
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2b-151-dispatch-loop-over-bmm-256
+    text: "10.2×"
+    file: docs/phase2.json
+    key: dispatch.loop_over_bmm.256
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2b-152-dispatch-bmm-over-gmm-min
+    text: "1.28×"
+    file: docs/phase2.json
+    key: dispatch.bmm_over_gmm.min
+    fmt: ".2f"
+    suffix: "×"
+  - id: p2b-153-dispatch-bmm-over-gmm-max
+    text: "1.57×"
+    file: docs/phase2.json
+    key: dispatch.bmm_over_gmm.max
+    fmt: ".2f"
+    suffix: "×"
+  - id: p2b-154-dispatch-cf-compared
+    text: "100"
+    file: docs/phase2.json
+    key: dispatch.cf.compared
+    fmt: "d"
+  - id: p2b-155-dispatch-cf-within-noise
+    text: "6"
+    file: docs/phase2.json
+    key: dispatch.cf.within_noise
+    fmt: "d"
+  - id: p2b-156-dispatch-cf-nodrop-cells
+    text: "63"
+    file: docs/phase2.json
+    key: dispatch.cf.nodrop.cells
+    fmt: "d"
+  - id: p2b-157-dispatch-cf-nodrop-min
+    text: "-0.9%"
+    file: docs/phase2.json
+    key: dispatch.cf.nodrop.min
+    fmt: "+.1%"
+  - id: p2b-158-dispatch-cf-nodrop-max
+    text: "+7.3%"
+    file: docs/phase2.json
+    key: dispatch.cf.nodrop.max
+    fmt: "+.1%"
+  - id: p2b-159-dispatch-cf-nodrop-median
+    text: "+2.9%"
+    file: docs/phase2.json
+    key: dispatch.cf.nodrop.median
+    fmt: "+.1%"
+  - id: p2b-160-dispatch-cf-dropped-cells
+    text: "37"
+    file: docs/phase2.json
+    key: dispatch.cf.dropped.cells
+    fmt: "d"
+  - id: p2b-161-dispatch-cf-dropped-faster
+    text: "31"
+    file: docs/phase2.json
+    key: dispatch.cf.dropped.faster
+    fmt: "d"
+  - id: p2b-162-dispatch-cf-balanced-cf1-drop-16
+    text: "0.2%"
+    file: docs/phase2.json
+    key: dispatch.cf.balanced_cf1_drop.16
+    fmt: ".1%"
+  - id: p2b-163-dispatch-cf-balanced-cf1-drop-64
+    text: "2.5%"
+    file: docs/phase2.json
+    key: dispatch.cf.balanced_cf1_drop.64
+    fmt: ".1%"
+  - id: p2b-164-dispatch-cf-balanced-cf1-drop-256
+    text: "6.0%"
+    file: docs/phase2.json
+    key: dispatch.cf.balanced_cf1_drop.256
+    fmt: ".1%"
+  - id: p2b-165-dispatch-cf-collapsed64-bmm-cf1-drop
+    text: "73%"
+    file: docs/phase2.json
+    key: dispatch.cf.collapsed64_bmm_cf1.drop
+    fmt: ".0%"
+  - id: p2b-166-dispatch-cf-collapsed64-bmm-cf1-padding
+    text: "3.75×"
+    file: docs/phase2.json
+    key: dispatch.cf.collapsed64_bmm_cf1.padding
+    fmt: ".2f"
+    suffix: "×"
+  - id: p2b-167-dispatch-recompute-step-min
+    text: "+14%"
+    file: docs/phase2.json
+    key: dispatch.recompute.step_min
+    fmt: "+.0%"
+  - id: p2b-168-dispatch-recompute-step-max
+    text: "+37%"
+    file: docs/phase2.json
+    key: dispatch.recompute.step_max
+    fmt: "+.0%"
+  - id: p2b-169-dispatch-recompute-peak-min
+    text: "-21%"
+    file: docs/phase2.json
+    key: dispatch.recompute.peak_min
+    fmt: "+.0%"
+  - id: p2b-170-dispatch-recompute-peak-max
+    text: "+25%"
+    file: docs/phase2.json
+    key: dispatch.recompute.peak_max
+    fmt: "+.0%"
+  - id: p2b-171-dispatch-recompute-cells
+    text: "25"
+    file: docs/phase2.json
+    key: dispatch.recompute.cells
+    fmt: "d"
+  - id: p2b-172-dispatch-recompute-peak-raised
+    text: "2"
+    file: docs/phase2.json
+    key: dispatch.recompute.peak_raised
+    fmt: "d"
+  - id: p2b-173-dispatch-repeat-spread-median
+    text: "0.34%"
+    file: docs/phase2.json
+    key: dispatch.repeat_spread.median
+    fmt: ".2%"
+  - id: p2b-174-dispatch-repeat-spread-max
+    text: "4.9%"
+    file: docs/phase2.json
+    key: dispatch.repeat_spread.max
+    fmt: ".1%"
+  - id: p2b-175-dispatch-verify-step-ms
+    text: "6.53"
+    file: docs/phase2.json
+    key: dispatch.verify.step_ms
+    fmt: ".2f"
+  - id: p2b-176-dispatch-verify-run1-step-ms
+    text: "6.60"
+    file: docs/phase2.json
+    key: dispatch.verify.run1_step_ms
+    fmt: ".2f"
+  - id: p2b-177-dispatch-verify-rel-err
+    text: "8.57e-09"
+    file: docs/phase2.json
+    key: dispatch.verify.rel_err
+    fmt: ".2e"
+  - id: p2b-178-dispatch-container-wall-s
+    text: "281 s"
+    file: docs/phase2.json
+    key: dispatch.container_wall_s
+    fmt: ".0f"
+    suffix: " s"
+  - id: p2b-179-dispatch-tok-s-m-balanced-16-loop
+    text: "2.72M"
+    file: docs/phase2.json
+    key: dispatch.tok_s_m.balanced_16_loop
+    fmt: ".2f"
+    suffix: "M"
+  - id: p2b-180-dispatch-tok-s-m-balanced-64-loop
+    text: "1.05M"
+    file: docs/phase2.json
+    key: dispatch.tok_s_m.balanced_64_loop
+    fmt: ".2f"
+    suffix: "M"
+  - id: p2b-181-dispatch-tok-s-m-balanced-256-loop
+    text: "0.31M"
+    file: docs/phase2.json
+    key: dispatch.tok_s_m.balanced_256_loop
+    fmt: ".2f"
+    suffix: "M"
+  - id: p2b-182-dispatch-tok-s-m-balanced-16-bmm
+    text: "3.80M"
+    file: docs/phase2.json
+    key: dispatch.tok_s_m.balanced_16_bmm
+    fmt: ".2f"
+    suffix: "M"
+  - id: p2b-183-dispatch-tok-s-m-balanced-64-bmm
+    text: "3.63M"
+    file: docs/phase2.json
+    key: dispatch.tok_s_m.balanced_64_bmm
+    fmt: ".2f"
+    suffix: "M"
+  - id: p2b-184-dispatch-tok-s-m-balanced-256-bmm
+    text: "3.14M"
+    file: docs/phase2.json
+    key: dispatch.tok_s_m.balanced_256_bmm
+    fmt: ".2f"
+    suffix: "M"
+  - id: p2b-185-dispatch-tok-s-m-balanced-16-gmm
+    text: "5.07M"
+    file: docs/phase2.json
+    key: dispatch.tok_s_m.balanced_16_gmm
+    fmt: ".2f"
+    suffix: "M"
+  - id: p2b-186-dispatch-tok-s-m-balanced-64-gmm
+    text: "4.97M"
+    file: docs/phase2.json
+    key: dispatch.tok_s_m.balanced_64_gmm
+    fmt: ".2f"
+    suffix: "M"
+  - id: p2b-187-dispatch-tok-s-m-balanced-256-gmm
+    text: "4.37M"
+    file: docs/phase2.json
+    key: dispatch.tok_s_m.balanced_256_gmm
+    fmt: ".2f"
+    suffix: "M"
+  - id: p2b-188-dispatch-tok-s-m-collapsed-16-bmm
+    text: "3.16M"
+    file: docs/phase2.json
+    key: dispatch.tok_s_m.collapsed_16_bmm
+    fmt: ".2f"
+    suffix: "M"
+  - id: p2b-189-dispatch-tok-s-m-collapsed-64-bmm
+    text: "1.13M"
+    file: docs/phase2.json
+    key: dispatch.tok_s_m.collapsed_64_bmm
+    fmt: ".2f"
+    suffix: "M"
+  - id: p2b-190-dispatch-tok-s-m-collapsed-256-bmm
+    text: "1.04M"
+    file: docs/phase2.json
+    key: dispatch.tok_s_m.collapsed_256_bmm
+    fmt: ".2f"
+    suffix: "M"
+  - id: p2b-191-dispatch-tok-s-m-collapsed-16-gmm
+    text: "4.95M"
+    file: docs/phase2.json
+    key: dispatch.tok_s_m.collapsed_16_gmm
+    fmt: ".2f"
+    suffix: "M"
+  - id: p2b-192-public-olmoe-router-maxvio-mean
+    text: "1.20"
+    file: docs/phase2.json
+    key: public.olmoe.router.maxvio_mean
+    fmt: ".2f"
+  - id: p2b-193-public-qwen4-router-maxvio-mean
+    text: "6.12"
+    file: docs/phase2.json
+    key: public.qwen4.router.maxvio_mean
+    fmt: ".2f"
+  - id: p2b-194-public-olmoe-router-maxvio-min
+    text: "0.70"
+    file: docs/phase2.json
+    key: public.olmoe.router.maxvio_min
+    fmt: ".2f"
+  - id: p2b-195-public-olmoe-router-maxvio-max
+    text: "2.36"
+    file: docs/phase2.json
+    key: public.olmoe.router.maxvio_max
+    fmt: ".2f"
+  - id: p2b-196-public-qwen4-router-maxvio-min
+    text: "3.59"
+    file: docs/phase2.json
+    key: public.qwen4.router.maxvio_min
+    fmt: ".2f"
+  - id: p2b-197-public-qwen4-router-maxvio-max
+    text: "11.36"
+    file: docs/phase2.json
+    key: public.qwen4.router.maxvio_max
+    fmt: ".2f"
+  - id: p2b-198-public-olmoe-router-dead-total
+    text: "0"
+    file: docs/phase2.json
+    key: public.olmoe.router.dead_total
+    fmt: "d"
+  - id: p2b-199-public-qwen4-router-dead-total
+    text: "20"
+    file: docs/phase2.json
+    key: public.qwen4.router.dead_total
+    fmt: "d"
+  - id: p2b-200-public-olmoe-router-near-dead-total
+    text: "0"
+    file: docs/phase2.json
+    key: public.olmoe.router.near_dead_total
+    fmt: "d"
+  - id: p2b-201-public-qwen4-router-near-dead-total
+    text: "1,960"
+    file: docs/phase2.json
+    key: public.qwen4.router.near_dead_total
+    fmt: ",d"
+  - id: p2b-202-public-qwen4-router-near-dead-mean
+    text: "49"
+    file: docs/phase2.json
+    key: public.qwen4.router.near_dead_mean
+    fmt: ".0f"
+  - id: p2b-203-public-olmoe-router-entropy-ratio-mean
+    text: "0.901"
+    file: docs/phase2.json
+    key: public.olmoe.router.entropy_ratio_mean
+    fmt: ".3f"
+  - id: p2b-204-public-qwen4-router-entropy-ratio-mean
+    text: "0.966"
+    file: docs/phase2.json
+    key: public.qwen4.router.entropy_ratio_mean
+    fmt: ".3f"
+  - id: p2b-205-public-olmoe-router-repeat-mean
+    text: "0.170"
+    file: docs/phase2.json
+    key: public.olmoe.router.repeat_mean
+    fmt: ".3f"
+  - id: p2b-206-public-qwen4-router-repeat-mean
+    text: "0.318"
+    file: docs/phase2.json
+    key: public.qwen4.router.repeat_mean
+    fmt: ".3f"
+  - id: p2b-207-public-olmoe-router-chance-mean
+    text: "0.0254"
+    file: docs/phase2.json
+    key: public.olmoe.router.chance_mean
+    fmt: ".4f"
+  - id: p2b-208-public-qwen4-router-chance-mean
+    text: "0.0164"
+    file: docs/phase2.json
+    key: public.qwen4.router.chance_mean
+    fmt: ".4f"
+  - id: p2b-209-public-olmoe-base-nll
+    text: "2.1488"
+    file: docs/phase2.json
+    key: public.olmoe.base_nll
+    fmt: ".4f"
+  - id: p2b-210-public-qwen4-base-nll
+    text: "2.1979"
+    file: docs/phase2.json
+    key: public.qwen4.base_nll
+    fmt: ".4f"
+  - id: p2b-211-public-olmoe-base-ppl
+    text: "8.57"
+    file: docs/phase2.json
+    key: public.olmoe.base_ppl
+    fmt: ".2f"
+  - id: p2b-212-public-qwen4-base-ppl
+    text: "9.01"
+    file: docs/phase2.json
+    key: public.qwen4.base_ppl
+    fmt: ".2f"
+  - id: p2b-213-public-olmoe-ep-excess-ratio
+    text: "4.24×"
+    file: docs/phase2.json
+    key: public.olmoe.ep.excess_ratio
+    fmt: ".2f"
+    suffix: "×"
+  - id: p2b-214-public-qwen4-ep-excess-ratio
+    text: "6.12×"
+    file: docs/phase2.json
+    key: public.qwen4.ep.excess_ratio
+    fmt: ".2f"
+    suffix: "×"
+  - id: p2b-215-public-qwen4-prune-rows-p250-removed-frequency-mass-held-mean
+    text: "1.8%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.frequency.mass_held_mean
+    fmt: ".1%"
+  - id: p2b-216-public-qwen4-prune-rows-p250-removed-frequency-mass-held-max
+    text: "3.3%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.frequency.mass_held_max
+    fmt: ".1%"
+  - id: p2b-217-public-qwen4-prune-rows-p250-removed-reap-mass-held-mean
+    text: "10.0%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.reap.mass_held_mean
+    fmt: ".1%"
+  - id: p2b-218-public-qwen4-prune-rows-p250-removed-reap-mass-held-max
+    text: "20.5%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.reap.mass_held_max
+    fmt: ".1%"
+  - id: p2b-219-public-qwen4-prune-rows-p250-removed-frequency-mass-cal-mean
+    text: "1.8%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.frequency.mass_cal_mean
+    fmt: ".1%"
+  - id: p2b-220-public-qwen4-prune-rows-p250-removed-frequency-mass-cal-max
+    text: "3.2%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.frequency.mass_cal_max
+    fmt: ".1%"
+  - id: p2b-221-public-qwen4-prune-rows-p250-removed-reap-mass-cal-mean
+    text: "9.2%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.reap.mass_cal_mean
+    fmt: ".1%"
+  - id: p2b-222-public-qwen4-prune-rows-p250-removed-reap-mass-cal-max
+    text: "19.0%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.reap.mass_cal_max
+    fmt: ".1%"
+  - id: p2b-223-public-qwen4-prune-rows-p250-removed-frequency-near-dead-share
+    text: "71%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.frequency.near_dead_share
+    fmt: ".0%"
+  - id: p2b-224-public-qwen4-prune-rows-p250-removed-reap-near-dead-share
+    text: "28%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.reap.near_dead_share
+    fmt: ".0%"
+  - id: p2b-225-public-qwen4-prune-rows-p250-removed-frequency-near-dead-min
+    text: "45%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.frequency.near_dead_min
+    fmt: ".0%"
+  - id: p2b-226-public-qwen4-prune-rows-p250-removed-frequency-near-dead-max
+    text: "100%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.frequency.near_dead_max
+    fmt: ".0%"
+  - id: p2b-227-public-qwen4-prune-rows-p250-removed-reap-near-dead-min
+    text: "9%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.reap.near_dead_min
+    fmt: ".0%"
+  - id: p2b-228-public-qwen4-prune-rows-p250-removed-reap-near-dead-max
+    text: "69%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.removed.reap.near_dead_max
+    fmt: ".0%"
+  - id: p2b-229-public-qwen4-prune-rows-p250-overlap-mean
+    text: "44%"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.overlap.mean
+    fmt: ".0%"
+  - id: p2b-230-public-olmoe-prune-rows-p250-removed-frequency-mass-held-mean
+    text: "14.5%"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p250.removed.frequency.mass_held_mean
+    fmt: ".1%"
+  - id: p2b-231-public-olmoe-prune-rows-p250-removed-reap-mass-held-mean
+    text: "17.9%"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p250.removed.reap.mass_held_mean
+    fmt: ".1%"
+  - id: p2b-232-public-olmoe-prune-rows-p250-overlap-mean
+    text: "61%"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p250.overlap.mean
+    fmt: ".0%"
+  - id: p2b-233-public-qwen4-ep-slots-per-gpu-rep-m-g
+    text: "33"
+    file: docs/phase2.json
+    key: public.qwen4.ep.slots_per_gpu.rep_m_G
+    fmt: "d"
+  - id: p2b-234-public-qwen4-ep-slots-per-gpu-rep-m-2g
+    text: "34"
+    file: docs/phase2.json
+    key: public.qwen4.ep.slots_per_gpu.rep_m_2G
+    fmt: "d"
+  - id: p2b-235-public-olmoe-ep-slots-per-gpu-rep-m-g
+    text: "9"
+    file: docs/phase2.json
+    key: public.olmoe.ep.slots_per_gpu.rep_m_G
+    fmt: "d"
+  - id: p2b-236-public-olmoe-ep-slots-per-gpu-rep-m-2g
+    text: "10"
+    file: docs/phase2.json
+    key: public.olmoe.ep.slots_per_gpu.rep_m_2G
+    fmt: "d"
+  - id: p2b-237-public-olmoe-prune-rows-p125-random-0
+    text: "0.1842"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p125.random.0
+    fmt: ".4f"
+  - id: p2b-238-public-olmoe-prune-rows-p125-random-1
+    text: "0.1990"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p125.random.1
+    fmt: ".4f"
+  - id: p2b-239-public-olmoe-prune-rows-p125-random-2
+    text: "0.1865"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p125.random.2
+    fmt: ".4f"
+  - id: p2b-240-public-olmoe-prune-rows-p125-reap
+    text: "0.1039"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p125.reap
+    fmt: ".4f"
+  - id: p2b-241-public-olmoe-prune-rows-p125-frequency
+    text: "0.1529"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p125.frequency
+    fmt: ".4f"
+  - id: p2b-242-public-olmoe-prune-rows-p125-random-mean
+    text: "0.1899"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p125.random_mean
+    fmt: ".4f"
+  - id: p2b-243-public-olmoe-prune-rows-p250-random-0
+    text: "0.4224"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p250.random.0
+    fmt: ".4f"
+  - id: p2b-244-public-olmoe-prune-rows-p250-random-1
+    text: "0.4694"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p250.random.1
+    fmt: ".4f"
+  - id: p2b-245-public-olmoe-prune-rows-p250-random-2
+    text: "0.4566"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p250.random.2
+    fmt: ".4f"
+  - id: p2b-246-public-olmoe-prune-rows-p250-reap
+    text: "0.2905"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p250.reap
+    fmt: ".4f"
+  - id: p2b-247-public-olmoe-prune-rows-p250-frequency
+    text: "0.5391"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p250.frequency
+    fmt: ".4f"
+  - id: p2b-248-public-olmoe-prune-rows-p250-random-mean
+    text: "0.4495"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p250.random_mean
+    fmt: ".4f"
+  - id: p2b-249-public-olmoe-prune-rows-p500-random-0
+    text: "1.6022"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p500.random.0
+    fmt: ".4f"
+  - id: p2b-250-public-olmoe-prune-rows-p500-random-1
+    text: "1.6559"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p500.random.1
+    fmt: ".4f"
+  - id: p2b-251-public-olmoe-prune-rows-p500-random-2
+    text: "1.6959"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p500.random.2
+    fmt: ".4f"
+  - id: p2b-252-public-olmoe-prune-rows-p500-reap
+    text: "1.0929"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p500.reap
+    fmt: ".4f"
+  - id: p2b-253-public-olmoe-prune-rows-p500-frequency
+    text: "2.5212"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p500.frequency
+    fmt: ".4f"
+  - id: p2b-254-public-olmoe-prune-rows-p500-random-mean
+    text: "1.6514"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p500.random_mean
+    fmt: ".4f"
+  - id: p2b-255-public-qwen4-prune-rows-p250-random-0
+    text: "0.2090"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.random.0
+    fmt: ".4f"
+  - id: p2b-256-public-qwen4-prune-rows-p250-random-1
+    text: "0.1913"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.random.1
+    fmt: ".4f"
+  - id: p2b-257-public-qwen4-prune-rows-p250-random-2
+    text: "0.1821"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.random.2
+    fmt: ".4f"
+  - id: p2b-258-public-qwen4-prune-rows-p250-reap
+    text: "0.0431"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.reap
+    fmt: ".4f"
+  - id: p2b-259-public-qwen4-prune-rows-p250-frequency
+    text: "0.0061"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.frequency
+    fmt: ".4f"
+  - id: p2b-260-public-qwen4-prune-rows-p250-random-mean
+    text: "0.1941"
+    file: docs/phase2.json
+    key: public.qwen4.prune.rows.p250.random_mean
+    fmt: ".4f"
+  - id: p2b-261-public-qwen4-prune-base-nll
+    text: "2.1162"
+    file: docs/phase2.json
+    key: public.qwen4.prune.base_nll
+    fmt: ".4f"
+  - id: p2b-262-public-qwen4-prune-eval-tokens
+    text: "262,144"
+    file: docs/phase2.json
+    key: public.qwen4.prune.eval_tokens
+    fmt: ",d"
+  - id: p2b-263-public-olmoe-timing-total-s
+    text: "735 s"
+    file: docs/phase2.json
+    key: public.olmoe.timing_total_s
+    fmt: ".0f"
+    suffix: " s"
+  - id: p2b-264-public-qwen4-timing-total-s
+    text: "522 s"
+    file: docs/phase2.json
+    key: public.qwen4.timing_total_s
+    fmt: ".0f"
+    suffix: " s"
+  - id: p2b-265-public-olmoe-ep-inorder-mean
+    text: "1.177"
+    file: docs/phase2.json
+    key: public.olmoe.ep.inorder.mean
+    fmt: ".3f"
+  - id: p2b-266-public-olmoe-ep-greedy-mean
+    text: "1.042"
+    file: docs/phase2.json
+    key: public.olmoe.ep.greedy.mean
+    fmt: ".3f"
+  - id: p2b-267-public-qwen4-ep-inorder-mean
+    text: "1.340"
+    file: docs/phase2.json
+    key: public.qwen4.ep.inorder.mean
+    fmt: ".3f"
+  - id: p2b-268-public-qwen4-ep-greedy-mean
+    text: "1.056"
+    file: docs/phase2.json
+    key: public.qwen4.ep.greedy.mean
+    fmt: ".3f"
+  - id: p2b-269-public-olmoe-ep-rep-m-g-mean
+    text: "1.038"
+    file: docs/phase2.json
+    key: public.olmoe.ep.rep_m_G.mean
+    fmt: ".3f"
+  - id: p2b-270-public-olmoe-ep-rep-m-2g-mean
+    text: "1.038"
+    file: docs/phase2.json
+    key: public.olmoe.ep.rep_m_2G.mean
+    fmt: ".3f"
+  - id: p2b-271-public-qwen4-ep-rep-m-g-mean
+    text: "1.056"
+    file: docs/phase2.json
+    key: public.qwen4.ep.rep_m_G.mean
+    fmt: ".3f"
+  - id: p2b-272-public-qwen4-ep-rep-m-2g-mean
+    text: "1.051"
+    file: docs/phase2.json
+    key: public.qwen4.ep.rep_m_2G.mean
+    fmt: ".3f"
+  - id: p2b-273-public-olmoe-ep-greedy-oracle-mean
+    text: "1.016"
+    file: docs/phase2.json
+    key: public.olmoe.ep.greedy_oracle.mean
+    fmt: ".3f"
+  - id: p2b-274-public-qwen4-ep-greedy-oracle-mean
+    text: "1.000"
+    file: docs/phase2.json
+    key: public.qwen4.ep.greedy_oracle.mean
+    fmt: ".3f"
+  - id: p2b-275-public-olmoe-prune-rows-p125-verdict-frequency-margin
+    text: "2.1×"
+    file: docs/phase2.json
+    key: public.olmoe.prune.rows.p125.verdict.frequency.margin
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2b-276-cost-by-group-shootout-runs
+    text: "15"
+    file: docs/phase2.json
+    key: cost.by_group.shootout.runs
+    fmt: "d"
+  - id: p2b-277-cost-by-group-shootout-cost-usd
+    text: "$5.37"
+    file: docs/phase2.json
+    key: cost.by_group.shootout.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2b-278-cost-by-group-muon-runs
+    text: "4"
+    file: docs/phase2.json
+    key: cost.by_group.muon.runs
+    fmt: "d"
+  - id: p2b-279-cost-by-group-muon-cost-usd
+    text: "$1.65"
+    file: docs/phase2.json
+    key: cost.by_group.muon.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2b-280-cost-runs
+    text: "51"
+    file: docs/phase2.json
+    key: cost.runs
+    fmt: "d"
+  - id: p2b-281-cost-cost-usd
+    text: "$17.16"
+    file: docs/phase2.json
+    key: cost.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2b-282-cost-gpu-hours
+    text: "4.7"
+    file: docs/phase2.json
+    key: cost.gpu_hours
+    fmt: ".1f"
+  - id: p2b-283-cost-cost-with-h200-at-rate
+    text: "about $19.39"
+    file: docs/phase2.json
+    key: cost.cost_with_h200_at_rate
+    fmt: ".2f"
+    prefix: "about $"
+  - id: p2b-284-cost-jobs-without-recorded-cost-dispatch-seconds
+    text: "281"
+    file: docs/phase2.json
+    key: cost.jobs_without_recorded_cost.dispatch.seconds
+    fmt: ".0f"
+  - id: p2b-285-cost-jobs-without-recorded-cost-olmoe-seconds
+    text: "735"
+    file: docs/phase2.json
+    key: cost.jobs_without_recorded_cost.olmoe.seconds
+    fmt: ".0f"
+  - id: p2b-286-cost-jobs-without-recorded-cost-qwen4-seconds
+    text: "522"
+    file: docs/phase2.json
+    key: cost.jobs_without_recorded_cost.qwen4.seconds
+    fmt: ".0f"

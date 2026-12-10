@@ -422,8 +422,8 @@ def build_public():
             row = D['results'][str(f)]
             rnd = [row[k]['delta_nll'] for k in row if k.startswith('random')]
             st = PR.removal_stats(r, f)
-            o['prune']['rows'][str(f)] = dict(
-                kept=row['reap']['experts_kept_per_layer'], reap=r6(row['reap']['delta_nll']), frequency=r6(row['frequency']['delta_nll']),
+            o['prune']['rows'][f'p{round(1000 * f)}'] = dict(
+                frac=f, kept=row['reap']['experts_kept_per_layer'], reap=r6(row['reap']['delta_nll']), frequency=r6(row['frequency']['delta_nll']),
                 random=[r6(x) for x in rnd], random_mean=r6(np.mean(rnd)), random_spread=r6(max(rnd) - min(rnd)),
                 verdict={x['crit']: dict(kind=x['kind'], margin=r6(x['margin'])) for x in v['D_raw'] if x['frac'] == f},
                 removed={c: {k: r6(x) for k, x in st[c].items()} for c in ('frequency', 'reap')},
@@ -433,23 +433,30 @@ def build_public():
 
 
 # ---------------------------------------------------------------- cost of the phase-2 training runs
+def _cost_of(rs):
+    """Cost block of a list of training runs: as logged, and with the H200 seconds priced at the table rate in moelab/train.py."""
+    h200 = [r for r in rs if 'H200' in r['gpu']]
+    rate = _h200_rate()
+    sec = sum(r['wall_s'] for r in h200)
+    return dict(runs=len(rs), cost_usd=r6(sum(r['cost_usd'] for r in rs)), gpu_hours=r6(sum(r['wall_s'] for r in rs) / 3600),
+                h200_runs=len(h200), h200_wall_s=r6(sec), h200_cost_logged=r6(sum(r['cost_usd'] for r in h200)),
+                h200_logged_rate=r6(sum(r['cost_usd'] for r in h200) / (sec / 3600)) if sec else None,
+                h200_rate=rate, h200_cost_at_rate=r6(sec * rate / 3600),
+                cost_with_h200_at_rate=r6(sum(r['cost_usd'] for r in rs if r not in h200) + sec * rate / 3600))
+
+
 def build_cost():
+    """All runs outside the original study (pinned in results/ORIGINAL_STUDY.txt), in total and by study group.  The OLMoE, Qwen4 and
+    dispatch jobs have no dollar cost in their result files, only seconds: they are listed with cost_usd null, never estimated."""
     orig = {Path(x).stem[len('run_'):] for x in (ROOT / 'results' / 'ORIGINAL_STUDY.txt').read_text().split() if x}
     new = [run(Path(p).stem[len('run_'):]) for p in sorted(glob.glob(str(R / 'run_*.json'))) if Path(p).stem[len('run_'):] not in orig]
-    h200 = [r for r in new if 'H200' in r['gpu']]
-    rate = _h200_rate()
     grp = lambda r: 'shootout' if r['name'].startswith('sh-') else 'muon' if r['name'].startswith('opt-muon') else 'earlier'  # noqa: E731
-    by = {k: dict(runs=sum(grp(r) == k for r in new), cost_usd=r6(sum(r['cost_usd'] for r in new if grp(r) == k))) for k in ('earlier', 'shootout', 'muon')}
-    hdr = [json.loads(x) for x in (ROOT / 'results' / 'dispatch' / 'run1.jsonl').read_text().splitlines() if '"footer"' in x or '"header"' in x]
+    hdr = [json.loads(x) for x in (ROOT / 'results' / 'dispatch' / 'run1.jsonl').read_text().splitlines() if '"header"' in x]
     pub = {n: J(ROOT / 'results' / 'public' / n / f'{n}_study.json') for n in PUBLIC}
     jobs = dict(dispatch=dict(gpu=hdr[0]['gpu'], seconds=r6(hdr[0]['wall_s']), cost_usd=None),
                 **{n: dict(gpu=d['gpu'], seconds=r6(d['timing_s']['total']), cost_usd=None) for n, d in pub.items()})
-    return dict(by_group=by, jobs_without_recorded_cost=jobs,
-                runs=len(new), cost_usd=r6(sum(r['cost_usd'] for r in new)), gpu_hours=r6(sum(r['wall_s'] for r in new) / 3600),
-                h200_runs=len(h200), h200_wall_s=r6(sum(r['wall_s'] for r in h200)), h200_cost_logged=r6(sum(r['cost_usd'] for r in h200)),
-                h200_logged_rate=r6(sum(r['cost_usd'] for r in h200) / (sum(r['wall_s'] for r in h200) / 3600)),
-                h200_rate=rate, h200_cost_at_rate=r6(sum(r['wall_s'] for r in h200) * rate / 3600),
-                cost_with_h200_at_rate=r6(sum(r['cost_usd'] for r in new if r not in h200) + sum(r['wall_s'] for r in h200) * rate / 3600))
+    return dict(**_cost_of(new), by_group={k: _cost_of([r for r in new if grp(r) == k]) for k in ('earlier', 'shootout', 'muon')},
+                jobs_without_recorded_cost=jobs)
 
 
 # ---------------------------------------------------------------- scoreboard
@@ -525,7 +532,7 @@ def build_scoreboard(t, ep, st, shoot, mu, dp, pub):
     for k, lr in (('lr2e-3', '2e-3'), ('lr1e-3', '1e-3')):
         a = mu['arms'][k]
         add(f'muon-{k}', '#22', f'Does Muon (peak lr {lr}) beat AdamW (peak lr 2e-3) on loss, same data and schedule?', a['loss_verdict'],
-            f"Δval {f(a['dval'][0])} / {f(a['dval'][1])}; MaxVio {a['maxvio_mech']['ratio'][0]:.2f}× / {a['maxvio_mech']['ratio'][1]:.2f}× the AdamW value (not a 2× change)", 'muon')
+            f"Δval {f(a['dval'][0])} / {f(a['dval'][1])}; MaxVio {1 / a['maxvio_mech']['ratio'][0]:.2f}× / {1 / a['maxvio_mech']['ratio'][1]:.2f}× the AdamW value (higher, not a 2× change on both seeds)", 'muon')
     # ---- #28 dispatch (one GPU, effect size against the repeat ranges, not the training pass rule)
     lb, bg, cf, rc = dp['loop_over_bmm'], dp['bmm_over_gmm'], dp['cf'], dp['recompute']
     add('dispatch-bmm', '#28', 'Is the padded-bmm dispatch faster than the per-expert loop?', 'wins' if dp['loop_over_bmm_separate'] else 'inconclusive',
@@ -551,17 +558,17 @@ def build_scoreboard(t, ep, st, shoot, mu, dp, pub):
                 continue
             kinds = {v['kind'] for _, v in pv(crit)}
             verdict = 'wins' if kinds == {'wins'} else 'loses' if kinds == {'loses'} else 'inconclusive'
-            fr_txt = ', '.join(f"{100 * float(fr):g}%: Δ {pr[fr][crit]:.4f}" for fr in pr)
+            fr_txt = ', '.join(f"{100 * pr[fr]['frac']:g}%: Δ {pr[fr][crit]:.4f}" for fr in pr)
             add(f'{name}-prune-{crit}', '#30', f"{label}: does {nm} expert pruning beat random pruning?", verdict,
                 f"{fr_txt} against random mean {min(pr[fr]['random_mean'] for fr in pr):.4f} (3 seeds)" if len(pr) == 1 else
                 f"{fr_txt} against random means " + ', '.join(f"{pr[fr]['random_mean']:.4f}" for fr in pr))
         if name == 'olmoe':
-            f12, f25, f50 = (pr[k]['verdict']['frequency'] for k in ('0.125', '0.25', '0.5'))
+            f12, f25, f50 = (pr[k]['verdict']['frequency'] for k in ('p125', 'p250', 'p500'))
             add('olmoe-prune-frequency-12', '#30', f'{label}: does frequency pruning of 12.5% of experts beat random pruning?', f12['kind'],
-                f"Δ {pr['0.125']['frequency']:.4f} against random {pr['0.125']['random_mean']:.4f}; a narrow win ({f12['margin']:.1f}× the random spread, under 3×)")
+                f"Δ {pr['p125']['frequency']:.4f} against random {pr['p125']['random_mean']:.4f}; a narrow win ({f12['margin']:.1f}× the random spread, under 3×)")
             add('olmoe-prune-frequency-25-50', '#30', f'{label}: does frequency pruning of 25% or 50% of experts beat random pruning?',
                 'loses' if f25['kind'] == f50['kind'] == 'loses' else 'inconclusive',
-                f"25%: Δ {pr['0.25']['frequency']:.4f} against random {pr['0.25']['random_mean']:.4f}; 50%: Δ {pr['0.5']['frequency']:.4f} against random {pr['0.5']['random_mean']:.4f}")
+                f"25%: Δ {pr['p250']['frequency']:.4f} against random {pr['p250']['random_mean']:.4f}; 50%: Δ {pr['p500']['frequency']:.4f} against random {pr['p500']['random_mean']:.4f}")
     assert all(x['verdict'] != 'check' for x in rows), [x for x in rows if x['verdict'] == 'check']
     rows.sort(key=lambda x: int(x['issue'][1:]))
     return rows

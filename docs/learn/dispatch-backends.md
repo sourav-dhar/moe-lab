@@ -26,7 +26,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Results in Part II of the README** (one H100, effect size against repeat ranges). bmm is 1.4× / 3.5× / 10.2× faster than the loop at 16 / 64 / 256 experts; gmm 1.28× to 1.57× faster than bmm where it ran; a capacity factor is cheaper only where it drops tokens; recompute costs step time.
 
 ## Read further
 

@@ -30,7 +30,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Results in Part II of the README.** The lagged (causal) quantile balancer is inconclusive on loss against sign bias (Δval +0.040 / +0.032) but cuts MaxVio 9.5× and 11.3×; the same-batch oracle is a non-causal ceiling, not a method; softmax + aux + z-loss loses to sign bias.
 
 ## Read further
 

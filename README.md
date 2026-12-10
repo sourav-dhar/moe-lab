@@ -318,6 +318,11 @@ Part I asked what happens when a dense model becomes an MoE. Part II asks which 
 | Does cutting the same width into 16 to 256 experts change loss? | #17 | inconclusive | all four arms within seed noise of 64 × 128: Δval +0.052 / -0.000, -0.021 / -0.015, +0.028 / +0.067, +0.091 / +0.022 |
 | Does one always-on shared expert help? | #18 | inconclusive | Δval -0.024 / -0.089 (scale 1), -0.055 / -0.105 (scale 2.5): lower on both seeds, but one seed under 0.09 |
 | Should the first layers be dense? | #19 | inconclusive | Δval -0.078 / -0.129 (first layer dense), -0.065 / -0.088 (three), -0.051 / -0.075 (alternating) |
+| Lagged (causal) quantile balancer against sign-bias: is the loss difference counted? (MaxVio is the mechanism) | #20 | inconclusive | Δval +0.040 / +0.032; MaxVio 0.128 / 0.151 vs 1.215 / 1.707 (9.5× / 11.3× lower) |
+| Lagged (causal) quantile balancer against softmax + aux loss: is the loss difference counted? (MaxVio is the mechanism) | #20 | inconclusive | Δval +0.008 / -0.097; MaxVio 0.128 / 0.151 vs 0.947 / 0.790 (7.4× / 5.2× lower) |
+| Same-batch quantile ORACLE (non-causal ceiling) against sign-bias: is the loss difference counted? | #20 | inconclusive | Δval +0.004 / -0.011; MaxVio 0.009 / 0.006 vs 1.215 / 1.707 (136.4× / 278.7× lower) |
+| Does Muon (peak lr 2e-3) beat AdamW (peak lr 2e-3) on loss, same data and schedule? | #22 | **wins** | Δval -0.310 / -0.337; MaxVio 1.70× / 1.64× the AdamW value (higher, not a 2× change on both seeds) |
+| Does Muon (peak lr 1e-3) beat AdamW (peak lr 2e-3) on loss, same data and schedule? | #22 | **wins** | Δval -0.173 / -0.208; MaxVio 1.78× / 2.21× the AdamW value (higher, not a 2× change on both seeds) |
 | Does expert parallelism speed up a model that fits on one GPU? | #24 | **loses** | EP=8 against EP=1 tokens/s/GPU: -33% (small shape), +4% (large shape, inside noise); H200 |
 | Does balanced routing make the EP step faster than a collapsed router? | #25 | **wins** | a collapsed router makes the EP=8 step 1.63× / 1.94× slower than a balanced one; H200 |
 | Does overlapping all-to-all with compute (2 micro-batches) cut step time? | #25 | **loses** | slower in 12 of 12 paired re-measurements; H200 |
@@ -328,8 +333,21 @@ Part I asked what happens when a dense model becomes an MoE. Part II asks which 
 | Serve k'=2 of 8 experts without a counted loss? | #27 | **loses** | k'=2 costs +0.18 to +0.72 on all five checkpoints |
 | Do 4-bit experts cost counted loss? | #27 | inconclusive | int4 and MXFP4 cost +0.0007 to +0.0054; int8 at most 0.0000: no cost detected, far below 0.09 |
 | Do routing flips (bf16 router, batch size) change loss? | #27 | inconclusive | 3.4% to 9.1% of tokens change experts with a bf16 router; loss moves at most 0.00019 |
+| Is the padded-bmm dispatch faster than the per-expert loop? | #28 | **wins** | balanced routing: 1.4× / 3.5× / 10.2× faster at 16 / 64 / 256 experts; collapsed routing leaves bmm at loop speed; one H100 |
+| Is grouped-GEMM (gmm) faster than padded bmm? | #28 | **wins** | 1.28× to 1.57× faster wherever it ran; hung on collapsed routing at 64 and 256 experts |
+| Does a capacity factor make the layer cheaper without dropping tokens? | #28 | **loses** | 63 cells with no drop change step time by -0.9% to +7.3% (median +2.9%); 31 of 37 cells that drop tokens are faster |
+| Does activation recompute in the MoE layer save memory at a small step cost? | #28 | **loses** | step time +14% to +37%; peak memory -21% to +25% (raised in 2 of 25 cells) |
+| OLMoE-1B-7B: does greedy placement cut the 8-GPU imbalance excess 2×, on held-out text? | #30 | **wins** | max/mean GPU load 1.177 in order → 1.042 greedy; excess cut 4.24× |
+| OLMoE-1B-7B: does REAP-style expert pruning beat random pruning? | #30 | **wins** | 12.5%: Δ 0.1039, 25%: Δ 0.2905, 50%: Δ 1.0929 against random means 0.1899, 0.4495, 1.6514 |
+| OLMoE-1B-7B: does frequency pruning of 12.5% of experts beat random pruning? | #30 | **wins** | Δ 0.1529 against random 0.1899; a narrow win (2.1× the random spread, under 3×) |
+| OLMoE-1B-7B: does frequency pruning of 25% or 50% of experts beat random pruning? | #30 | **loses** | 25%: Δ 0.5391 against random 0.4495; 50%: Δ 2.5212 against random 1.6514 |
+| Qwen4-35B-A3B (FP8): does greedy placement cut the 8-GPU imbalance excess 2×, on held-out text? | #30 | **wins** | max/mean GPU load 1.340 in order → 1.056 greedy; excess cut 6.12× |
+| Qwen4-35B-A3B (FP8): does REAP-style expert pruning beat random pruning? | #30 | **wins** | 25%: Δ 0.0431 against random mean 0.1941 (3 seeds) |
+| Qwen4-35B-A3B (FP8): does frequency expert pruning beat random pruning? | #30 | **wins** | 25%: Δ 0.0061 against random mean 0.1941 (3 seeds) |
 
 Read the verdicts as the pass rule's, not as opinions. **inconclusive** covers two different things: effects too small to see at 30M tokens (global-batch balancing, shared experts, dense-first layers) and costs that are measured but tiny (4-bit experts, k'=6). The two that **lose** on loss for sure are limiting routing to one or two expert groups and using top-1 routing; the first buys a large cut in communication, the second a large cut in imbalance. **Wins** are mechanisms confirmed by measurement: greedy expert placement removes most of the in-distribution imbalance, and balanced routing keeps the all-to-all from dominating the step.
+
+**Phase-2b rows (#20, #22, #28, #30).** The balancer shootout and Muon rows use the pass rule. The dispatch rows (#28) are single-GPU throughput measurements, judged by effect size against the repeat ranges, so "wins" means the ranges do not overlap and "loses" means slower or no cheaper in the measured cells. The public-model rows (#30) are deterministic evaluations of released checkpoints with one calibration set: "wins" means a pruning score is below the lowest of three random seeds by more than their spread, "loses" the mirror, and a placement "wins" if the greedy placement cuts the imbalance excess (max/mean - 1) by at least 2×. The same-batch quantile ORACLE row is a non-causal ceiling, not a method.
 
 ### Global-batch balancing (#8)
 
@@ -533,6 +551,110 @@ Flips are real (3.4% to 9.1% of tokens change at least one expert with a bf16 ro
 
 <p align="center"><img src="figures/studies_routing_flips_v2.png" width="92%" alt="Fraction of tokens whose chosen experts change under router precision, batch size and dispatch backend"></p>
 
+### Balancer shootout (#20)
+
+**Question.** Which way of keeping the experts balanced gives the lowest MaxVio at the same loss, and at what speed? Seven balancers (two seeds each, the same 30M-token recipe, 64 experts, top-8) against the two baselines already above (sign bias and softmax with an auxiliary loss), plus one forced-even control (15 runs in all, $5.37 as logged).
+
+**The balancers.** *Quantile, lagged* solves each expert's bias from the previous step's scores (a single update applied at the next step, so it is causal: this is the cited method and **the headline arm**). *Quantile ORACLE* solves the bias from the same batch it then routes, so it sees the tokens it is balancing and is **not causal**: it is a ceiling for what quantile balancing can reach, not a method you can train with. The ORACLE + EMA arm is the same non-causal solve with an exponential average (0.9) that started from zero. *Linear bias* moves the bias in proportion to the load error (gamma 3e-3, and gamma 1e-3 matched to the sign baseline); *sigmoid + aux* adds the auxiliary loss to a sigmoid router; *softmax + aux + z-loss* adds a z-loss of 1e-3. *Forced-even* routes on random logits: its loss is not a quality result (val 5.0854); it only gives a throughput ceiling. MaxVio is the mean of the last 20 logged values of the layer-averaged MaxVio, dead experts are the most seen in the last 20 logs.
+
+| Arm | val (seed 0 / 1) | MaxVio | dead (max, last 20 logs) | Δval vs sign bias | Δval vs softmax + aux | tok/s vs forced-even |
+|---|---|---|---|---|---|---|
+| sign bias (baseline) | 4.607 / 4.597 | 1.215 / 1.707 | 6 / 17 | n/a | n/a | 0.33 / 0.40 |
+| softmax + aux 1e-3 (baseline) | 4.639 / 4.727 | 0.947 / 0.790 | 0 / 1 | n/a | n/a | 0.70 / 0.65 |
+| quantile, lagged single update (causal; the cited method) | 4.647 / 4.629 | 0.128 / 0.151 | 0 / 0 | +0.040 / +0.032 (inconclusive) | +0.008 / -0.097 (inconclusive) | 0.70 / 0.70 |
+| quantile ORACLE, same-batch solve (non-causal ceiling) | 4.611 / 4.587 | 0.009 / 0.006 | 0 / 0 | +0.004 / -0.011 (inconclusive) | -0.029 / -0.140 (inconclusive) | 0.59 / 0.59 |
+| quantile ORACLE + EMA 0.9 (non-causal; EMA started from zero) | 4.672 / 4.640 | 0.173 / 0.181 | 0 / 0 | +0.066 / +0.043 (inconclusive) | +0.033 / -0.087 (inconclusive) | 0.47 / 0.45 |
+| linear bias (gamma 3e-3) | 4.650 / 4.617 | 0.380 / 0.393 | 0 / 0 | +0.043 / +0.020 (inconclusive) | +0.010 / -0.110 (inconclusive) | 0.64 / 0.65 |
+| linear bias (gamma 1e-3, matched to baseline) | 4.754 / 4.659 | 0.930 / 0.874 | 11 / 15 | +0.148 / +0.061 (inconclusive) | +0.115 / -0.068 (inconclusive) | 0.54 / 0.58 |
+| sigmoid + aux 1e-3 | 4.660 / 4.599 | 0.783 / 0.736 | 0 / 0 | +0.054 / +0.001 (inconclusive) | +0.021 / -0.128 (inconclusive) | 0.66 / 0.68 |
+| softmax + aux 1e-3 + z-loss 1e-3 | 4.793 / 4.771 | 1.494 / 1.630 | 6 / 5 | +0.186 / +0.174 (loses) | +0.153 / +0.045 (inconclusive) | n/a (H200) |
+
+**Verdicts (the pass rule above).**
+
+- **Lagged quantile against sign bias: inconclusive on loss** (Δval +0.040 / +0.032), **mechanism passes**: MaxVio 0.128 / 0.151 against 1.215 / 1.707, 9.5× and 11.3× lower. Against softmax + aux it is also **inconclusive on loss** (Δval +0.008 / -0.097: the seeds disagree in sign, so the -0.097 does not count) and the mechanism passes again (0.947 / 0.790 to 0.128 / 0.151, 7.4× and 5.2× lower). So the causal method keeps loss where the baselines have it and balances several times better; it does not beat them on loss.
+- **The same-batch quantile ORACLE is a non-causal ceiling, not a result about a trainable balancer.** It reaches MaxVio 0.009 / 0.006 (136.4× and 278.7× lower than sign bias) at a loss inside the noise (Δval +0.004 / -0.011 against sign bias, -0.029 / -0.140 against softmax + aux, **inconclusive**). The gap between 0.128 and 0.009 is what the one-step lag costs in balance, not in loss.
+- **Softmax + aux + z-loss loses to sign bias** (Δval +0.186 / +0.174) and is inconclusive against softmax + aux. Linear bias at gamma 3e-3 balances well (MaxVio 0.380 / 0.393) with no dead experts; at the matched gamma 1e-3 it leaves 11 and 15 dead experts in the last 20 logs (sign bias: 6 and 17) and no mechanism win. Sigmoid + aux is inconclusive on both measures.
+
+**Speed.** Tokens per second are a fraction of the forced-even control (189,653 tok/s on its own run). The lagged quantile runs at 0.70 and 0.70 of it, the same as softmax + aux, while the oracle (0.59) is slower. Each arm is a different job on a different node: the two sign-bias runs differ from each other by 75,012 against 62,802 tok/s, so a throughput difference of that size is node noise and not a property of the balancer. The two softmax + z-loss runs landed on an H200 (not comparable with the H100 ceiling, shown as n/a).
+
+**What this does not show.** One recipe, 30M tokens, two seeds; the loss gaps are all below or inside the seed noise, so "same loss" means "not distinguishable here". Sources: `results/full/run_sh-*.json`, `results/studies/shootout.{json,md}` (built by `tools/shootout_report.py`).
+
+### Muon against AdamW (#22)
+
+**Question.** Does the Muon optimizer (each weight-matrix update orthogonalised, so every step has the same size in every direction) train this MoE to a lower loss than AdamW in the same 30M tokens? Four runs: Muon at peak learning rate 2e-3 (the AdamW value) and at 1e-3, two seeds each, $1.65 in total as logged. The AdamW arms are the existing `bal-bias-seq` runs (val 4.657 / 4.685), not re-run; they came from an earlier commit, and the AdamW code path is unchanged (a unit test checks the new `make_opt` returns a bit-identical optimizer for AdamW). Muon got two learning rates and no other tuning; AdamW's 2e-3 was tuned earlier in this repo.
+
+| Arm | val (seed 0 / 1) | Δval vs AdamW | MaxVio (seed 0 / 1) | dead (max, last 20 logs) | tok/s slower than AdamW |
+|---|---|---|---|---|---|
+| AdamW, peak lr 2e-3 (baseline) | 4.657 / 4.685 | n/a | 0.526 / 0.495 | 0 / 0 | n/a |
+| Muon, peak lr 2e-3 | 4.347 / 4.348 | -0.310 / -0.337 | 0.897 / 0.811 | 6 / 3 | 6% / 16% |
+| Muon, peak lr 1e-3 | 4.483 / 4.477 | -0.173 / -0.208 | 0.935 / 1.091 | 7 / 7 | 17% / 14% |
+
+**Verdict: Muon wins on loss, at both learning rates (pass rule).** The loss gain is 0.17 to 0.34. That is 6× to 12× the observed seed spread of the AdamW baseline (0.028, the two seeds' difference) and 1.9× to 3.7× the 0.09 threshold, with both seeds agreeing in sign. **MaxVio is inconclusive**: AdamW's MaxVio divided by Muon's is 0.59 and 0.61 at 2e-3 (0.56 and 0.45 at 1e-3), so Muon's is higher on both seeds, but not by 2× on both seeds. Throughput is lower, by the percentages in the table (same GPU model).
+
+**Things that may affect the MaxVio and dead-expert comparison.** Under Muon an expert that received no token in a step is *frozen*: its weights, weight decay and momentum are left as they were. Under AdamW an idle expert keeps drifting on its momentum. That is a real difference in what "dead" means between the two arms, and the dead-expert counts above (a few experts idle at some log in the last 20 under Muon, none under AdamW) are not a like-for-like measure. Also, the fused gate|up matrix of each expert is orthogonalised as one matrix (not gate and up separately), and the fused qkv attention weight as one matrix: a choice, not the only one; the router, norms, embedding and LM head stay on AdamW.
+
+**What this does not show.** One scale (30M tokens, 21M active parameters), two seeds, two Muon learning rates and an AdamW rate tuned on its own side; Muon's own weight decay, momentum and scale were not tuned. It does not say Muon is better at 1B or at 100B tokens. Sources: `results/full/run_opt-muon*.json`, `results/full/muon_summary.json` (built by `tools/muon_report.py`).
+
+### Dispatch backends and capacity factor (#28)
+
+**Question.** How should the tokens be grouped for the experts: a per-expert Python loop, one padded batched matmul (bmm), or a grouped GEMM (gmm, `torch._grouped_mm`)? What does a capacity factor (dropping the assignments an expert cannot take) and activation recompute cost? One MoE layer on one NVIDIA H100 80GB HBM3 (torch 2.8.0+cu128), 32,768 tokens, width 384, top-8, matched active width, forward + backward, bf16, 10 timed steps per repeat and 3 repeats per configuration, 150 configurations in 281 s of container time. These are throughput measurements, so the verdict is effect size against the repeat ranges (non-overlapping ranges), not the training pass rule. The recorded cost of this job is **not in the result files** (only the container seconds are).
+
+**Routing regimes.** *Balanced* is the router as initialised (near-uniform, an untrained router), *collapsed* sends every token to the same 8 experts, *even* is forced round-robin.
+
+| Layer tok/s (dropless) | E = 16 | E = 64 | E = 256 |
+|---|---|---|---|
+| balanced, loop | 2.72M | 1.05M | 0.31M |
+| balanced, bmm | 3.80M | 3.63M | 3.14M |
+| balanced, gmm | 5.07M | 4.97M | 4.37M |
+| collapsed, bmm | 3.16M | 1.13M | 1.04M |
+| collapsed, gmm | 4.95M | hung (watchdog) | hung (watchdog) |
+
+**Findings.**
+
+1. **loop → bmm: bmm wins.** Balanced bmm is 1.4× / 3.5× / 10.2× faster than the loop at 16 / 64 / 256 experts (ranges do not overlap). The loop's time grows with E; bmm and gmm barely move.
+2. **bmm → gmm: gmm wins where it ran.** 1.28× to 1.57× faster than bmm. On the collapsed regime at 64 and 256 experts (experts with no tokens) gmm hit the 40 s watchdog; there bmm itself falls back to the loop (layout `loop`, no padding) and ties it, so a collapsed router leaves bmm at loop speed. A separate verification run (`results/dispatch/verify_gmm.json`) confirmed that the balanced 64-expert gmm rows really ran grouped-mm: step 6.53 ms against 6.60 ms in the main run, output matching the loop to a relative error of 8.57e-09.
+3. **Capacity factor: cheaper only because it drops work.** 6 of 100 dropless-versus-cf comparisons are within noise. Where no assignment is dropped (63 cells) the step time changes by -0.9% to +7.3% (median +2.9%): mostly slower, the cap bookkeeping. Where assignments are dropped (37 cells), 31 are faster, which is the dropped work. Balanced routing at cf 1.0 already drops 0.2% / 2.5% / 6.0% of assignments at 16 / 64 / 256 experts; at cf 2.0 no balanced cell drops. Collapsed 64-expert bmm at cf 1.0 drops 73% and pads 3.75×.
+4. **Recompute costs time and does not reliably save memory.** In 25 cells the step is +14% to +37% slower, peak memory moves by -21% to +25%, and the peak was *higher* with recompute in 2 of them. This is one layer in isolation, so only that layer's gathered tokens and activations are rebuilt; allocator state also moves the peak.
+
+**Caveat.** The repeats of a configuration run back to back in one container on one card: the spread (0.34% median, 4.9% worst over 150 configurations) is run-to-run on one GPU, a lower bound on real variation across cards and days. "Balanced" is an untrained router. How much a model's step the MoE layer takes decides the end-to-end gain. Sources: `results/dispatch/run1.jsonl`, `results/dispatch/SUMMARY.md` (built by `tools/dispatch_report.py`), figure `figures/dispatch_backends.png`.
+
+### Public models (#30)
+
+OLMoE and Qwen4 side by side (issue #30 stays open).
+
+**Question.** Do the analyses of this repo (router statistics, simulated expert placement, expert pruning) say the same thing on released MoEs as on the 21M-active-parameter models above? Inference only, one checkpoint each, one text sample (FineWeb-Edu, 64 calibration sequences and 512 held-out sequences of 2,048 tokens: 1,048,576 held-out tokens), no weights or text published, statistics only. **OLMoE-1B-7B-0924** (16 layers, 64 experts, top-8, bf16, one A100 80GB, 735 s of job time) and **Qwen4-35B-A3B-FP8** (40 layers, 256 experts, top-8, one H200 141GB, 522 s). **The Qwen4 statistics come from the FP8-quantised checkpoint** (block-wise e4m3 experts, router and attention in bf16), not from the bf16 weights: those (56.8 B parameters) were not tried, the 68 GB FP8 checkpoint was used on a 141 GB card. The two jobs ran on different GPU models and their dollar cost is **not recorded** in the result files.
+
+| | OLMoE-1B-7B | Qwen4-35B-A3B (FP8) |
+|---|---|---|
+| held-out loss, nats/token (perplexity) | 2.1488 (8.57) | 2.1979 (9.01) |
+| MaxVio per layer, mean (range) | 1.20 (0.70 to 2.36) | 6.12 (3.59 to 11.36) |
+| dead experts / near-dead (< 10% of mean), all layers | 0 / 0 | 20 / 1,960 (about 49 per layer) |
+| router entropy / ln E, mean | 0.901 | 0.966 |
+| first-choice repeat, consecutive tokens (chance) | 0.170 (0.0254) | 0.318 (0.0164) |
+| 8-GPU simulated max/mean load: in order → greedy | 1.177 → 1.042 | 1.340 → 1.056 |
+| imbalance excess (max/mean - 1) cut by greedy | 4.24× | 6.12× |
+| greedy + replicas (m = 8 / 16) | 1.038 / 1.038 | 1.056 / 1.051 |
+| oracle placement (fitted on the held-out counts) | 1.016 | 1.000 |
+
+Both models are far from the evenly-used regime of the small models trained here: MaxVio of several units, and in Qwen4 a few experts that never fire. Greedy placement fitted on 64 calibration sequences cuts the 8-GPU imbalance excess by 4.24× and 6.12× on held-out text (the pass rule's 2×, applied to the excess). Replicas do not help beyond greedy here: on OLMoE the replica placements use 9 and 10 slots per GPU (64 experts over 8 GPUs is 8 slots plain) and on Qwen4 they use 33 and 34 slots per GPU, **not 32**, which is what plain greedy uses: the 1.056 and 1.051 for Qwen4 are therefore with a bigger memory budget than the 1.056 and buy nothing for it.
+
+**Expert pruning (delta in held-out loss, nats/token; random is the mean of 3 seeds, the three values in brackets).** REAP-style score = mean over calibration tokens routed to an expert of gate weight × the L2 norm of its output; frequency = how many calibration tokens the expert received. A score beats random only if its delta is below the lowest random seed by more than the random seeds' own spread (the training pass rule is for stochastic training and does not apply to a deterministic evaluation of a released checkpoint). OLMoE pruning is measured on all 1,048,576 held-out tokens. **Qwen4's pruning uses the first 128 held-out sequences only (262,144 tokens, unpruned loss 2.1162, not the 2.1979 above): compare those numbers only with each other.**
+
+| Model | Removed per layer | REAP-style Δ | Frequency Δ | Random Δ |
+|---|---|---|---|---|
+| OLMoE | 12.5% | 0.1039 (better than random (clear win)) | 0.1529 (better than random (narrow win, under 3×)) | 0.1899 (0.1842, 0.1990, 0.1865) |
+| OLMoE | 25% | 0.2905 (better than random (narrow win, under 3×)) | 0.5391 (worse than random) | 0.4495 (0.4224, 0.4694, 0.4566) |
+| OLMoE | 50% | 1.0929 (better than random (clear win)) | 2.5212 (worse than random) | 1.6514 (1.6022, 1.6559, 1.6959) |
+| Qwen4 | 25% | 0.0431 (better than random (clear win)) | 0.0061 (better than random (clear win)) | 0.1941 (0.2090, 0.1913, 0.1821) |
+
+**An observation, not a finding: the ordering reverses between the two models.** On OLMoE the REAP-style score is best at every share and frequency pruning is a narrow win at 12.5% (about 2.1× the random spread, under 3×) and worse than random at 25% and 50%. On Qwen4, at 25%, frequency is the best of the three and REAP-style second. This is one checkpoint each, one calibration set, and one removal share on Qwen4, so "the simplest score is the best" holds for **this checkpoint, this calibration set and this 25% share**, and is not a general statement. The random seeds measure selection noise only; calibration-set noise was not measured.
+
+**What each rule removes on Qwen4 at 25%** (recomputed from the study file: the calibration counts, the held-out counts and the REAP scores). The frequency rule removes 1.8% of a layer's calibration assignments on average (worst layer 3.2%; on the held-out counts 1.8%, worst 3.3%) and 71% of the experts it removes are near-dead on the held-out counts (45% to 100% by layer). The REAP-style rule removes 9.2% of the routing mass on the calibration counts (worst layer 19.0%; held-out 10.0%, worst 20.5%) and only 28% of its removals are near-dead (9% to 69% by layer). The two removal sets overlap by 44% on average. **Confound:** the REAP-style score is a per-token mean of gate weight × output norm, so it ignores how often an expert is used; it removes about five times more routing mass than the frequency rule. That alone could explain the worse loss and has to be ruled out before the ordering is put down to FP8 noise.
+
+**Hypotheses (none tested here).** (1) With about 49 near-dead experts per layer, removing the least-used 25% costs little: frequency pruning is almost free on Qwen4. (2) The REAP-style score goes through FP8 dequantisation (one checked expert shows a 3.25% relative difference between the dequantised and the FP8-linear output, norm ratio 1.001): a noisy score could scramble the ranking; given the confound above this is the weaker explanation. (3) Gate weight × output norm may simply be a worse ranking than count for this model. On OLMoE the mass argument does not carry over: its frequency rule removes 14.5% of the held-out routing mass at 25% against 17.9% for REAP-style (no near-dead experts: none of OLMoE's experts is near-dead), yet frequency loses there; the removal sets overlap by 61%.
+
+**What this does not show.** Nothing about training, about bf16 Qwen4, about other calibration sets, other shares on Qwen4 (12.5% and 50% were not run), or other models of issue #30 (which stays open). Sources: `results/public/{olmoe,qwen4}/` (`*_study.json`, `SUMMARY.md`, `NOTES.md` for Qwen4), figures `figures/public_*`, built by `tools/public_report.py`.
+
 ### Honest limitations
 
 - **Small scale, two seeds.** 30M tokens, 21M active parameters, seeds 0 and 1. The pass rule is deliberately strict because seed noise is 0.087 on the baseline pair above and up to 0.09 elsewhere; a real effect of a few hundredths in shared experts or dense-first layers could be hiding under it.
@@ -543,6 +665,9 @@ Flips are real (3.4% to 9.1% of tokens change at least one expert with a bf16 ro
 - **One node.** No multi-node measurements, so nothing here speaks to the inter-node network that group-limited routing is designed for.
 - **The overlap result is about this implementation.** The backward all-to-alls are not overlapped and the permute stage syncs with the host once per micro-batch; a fused schedule could behave differently.
 - **Fake quantisation and keyword domains.** Quantisation is simulated by rounding weights; the domains behind "cross" are keyword labels on 40% of the tokens.
+- **Public models (#30): FP8 checkpoint, one calibration set, mixed GPUs.** The Qwen4 numbers are from the FP8-quantised checkpoint (the bf16 weights were not tried: the run used a 141 GB H200 with the 68 GB FP8 files), pruning on Qwen4 was run at 25% only, on a reduced 128-sequence evaluation, with one calibration set of 64 sequences; calibration-set noise was not measured. OLMoE ran on an A100 and Qwen4 on an H200; the single-GPU dispatch benchmark ran on an H100 and the two softmax + z-loss shootout runs on an H200 (their tokens per second are not compared with the H100 ceiling). The pruning ordering reversal between the two models is an observation with untested hypotheses, not a finding.
+- **Phase-2b costs.** The dispatch, OLMoE and Qwen4 jobs record seconds but no dollar cost in their result files, and launches that were lost or relaunched are in no file at all: the real spend is higher than the figures in "What it cost".
+- **Shootout and Muon scale.** Both are 30M-token, two-seed results. In the shootout the loss gaps are inside the seed noise, so "same loss" means "not distinguishable here", and the tokens-per-second ratios mix nodes. Muon is compared at two learning rates against an AdamW rate tuned on its own side, and idle experts are frozen under Muon but keep drifting on momentum under AdamW, so the dead-expert counts are not like for like.
 
 ---
 
@@ -570,15 +695,15 @@ Each technique and study in this repo has a plain-English page in [`docs/learn/`
 | **Expert granularity** | Hold total and active FFN width fixed and vary how many experts it is cut into: 8×1024 down to 256×32. | [#17](https://github.com/sourav-dhar/moe-lab/issues/17) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): only top-1 worse; rest inconclusive | [`expert-granularity.md`](docs/learn/expert-granularity.md) |
 | **Shared experts** | One expert that always runs: how much of the layer's output should it carry? | [#18](https://github.com/sourav-dhar/moe-lab/issues/18) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): inconclusive | [`shared-experts.md`](docs/learn/shared-experts.md) |
 | **Dense-first layers and layer placement** | Should the first layers be ordinary dense FFNs, and where should MoE layers go? | [#19](https://github.com/sourav-dhar/moe-lab/issues/19) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): inconclusive | [`dense-first-layers.md`](docs/learn/dense-first-layers.md) |
-| **Balancer shootout** | Quantile, linear and sign bias, sigmoid+aux and softmax+z-loss against a forced-even speed ceiling. | [#20](https://github.com/sourav-dhar/moe-lab/issues/20) | queued | [`balancer-shootout.md`](docs/learn/balancer-shootout.md) |
+| **Balancer shootout** | Quantile, linear and sign bias, sigmoid+aux and softmax+z-loss against a forced-even speed ceiling. | [#20](https://github.com/sourav-dhar/moe-lab/issues/20) | results in Part II: lagged quantile inconclusive on loss, MaxVio several times lower; oracle is a non-causal ceiling | [`balancer-shootout.md`](docs/learn/balancer-shootout.md) |
 | **Router numerics** | Renormalisation, routed scale, soft-capping and bf16 versus fp32 routers: small details that can move loss. | [#21](https://github.com/sourav-dhar/moe-lab/issues/21) | queued | [`router-numerics.md`](docs/learn/router-numerics.md) |
-| **Muon optimizer** | Orthogonalise each weight-matrix update so every step has the same size in every direction. | [#22](https://github.com/sourav-dhar/moe-lab/issues/22) | queued | [`muon.md`](docs/learn/muon.md) |
+| **Muon optimizer** | Orthogonalise each weight-matrix update so every step has the same size in every direction. | [#22](https://github.com/sourav-dhar/moe-lab/issues/22) | results in Part II: Muon beats AdamW on loss at both learning rates | [`muon.md`](docs/learn/muon.md) |
 | **Monitoring metrics** | Fourteen cheap signals from the handbook that say whether routing is healthy. | [#23](https://github.com/sourav-dhar/moe-lab/issues/23) | queued | [`monitoring-metrics.md`](docs/learn/monitoring-metrics.md) |
 | **Expert parallelism** | Shard the experts over GPUs and move tokens with an all-to-all; then balance, place, overlap and cap. | [#24](https://github.com/sourav-dhar/moe-lab/issues/24), [#25](https://github.com/sourav-dhar/moe-lab/issues/25), [#26](https://github.com/sourav-dhar/moe-lab/issues/26) | results in [PR #43](https://github.com/sourav-dhar/moe-lab/pull/43) and [PR #47](https://github.com/sourav-dhar/moe-lab/pull/47) | [`expert-parallelism.md`](docs/learn/expert-parallelism.md) |
 | **Serving studies** | Evaluate trained checkpoints with fewer experts per token, 4-bit experts, and routing replay. | [#27](https://github.com/sourav-dhar/moe-lab/issues/27) | results in [PR #43](https://github.com/sourav-dhar/moe-lab/pull/43) | [`serving-studies.md`](docs/learn/serving-studies.md) |
-| **Dispatch backends and capacity** | How tokens are grouped for the experts: loop, padded bmm or grouped GEMM, and what capacity padding costs. | [#28](https://github.com/sourav-dhar/moe-lab/issues/28) | queued | [`dispatch-backends.md`](docs/learn/dispatch-backends.md) |
+| **Dispatch backends and capacity** | How tokens are grouped for the experts: loop, padded bmm or grouped GEMM, and what capacity padding costs. | [#28](https://github.com/sourav-dhar/moe-lab/issues/28) | results in Part II: bmm and gmm faster than the loop; capacity factor cheaper only by dropping tokens | [`dispatch-backends.md`](docs/learn/dispatch-backends.md) |
 | **FP8 / FP4 expert matmuls** | Run the expert multiplies in 8-bit or 4-bit floating point with block scales; keep router, norms and attention in bf16. | [#29](https://github.com/sourav-dhar/moe-lab/issues/29) | queued | [`fp8-fp4-experts.md`](docs/learn/fp8-fp4-experts.md) |
-| **Public-MoE analyses** | Run this repo's analyses on released MoEs to see whether what we find at 20M active holds at scale. | [#30](https://github.com/sourav-dhar/moe-lab/issues/30) | queued | [`public-moe-analyses.md`](docs/learn/public-moe-analyses.md) |
+| **Public-MoE analyses** | Run this repo's analyses on released MoEs to see whether what we find at 20M active holds at scale. | [#30](https://github.com/sourav-dhar/moe-lab/issues/30) | partial results in Part II (OLMoE and Qwen4); issue stays open | [`public-moe-analyses.md`](docs/learn/public-moe-analyses.md) |
 
 **Reading order for newcomers.**
 
@@ -596,9 +721,11 @@ All on Modal H100 80GB at $3.95/GPU-hour, including evaluation: ****$20.73 for 5
 
 **Phase-2 cost.** The runs added after the original study, from the same files:
 
-- **Training:** 32 new runs, $10.14 as logged in `cost_usd` (2.9 GPU-hours). 5 of them ran on an H200 (2777 s) and were logged at a $2.10/hour fallback, $1.62 in total, because the price table had no H200 entry at the time; pricing those seconds at the $4.99/hour H200 rate now in the table gives $3.85 and a 32-run total of about $12.37. The $20.73 above is the original 51 runs only.
+- **Training (phase 2a):** 32 new runs, $10.14 as logged in `cost_usd` (2.9 GPU-hours). 5 of them ran on an H200 (2777 s) and were logged at a $2.10/hour fallback, $1.62 in total, because the price table had no H200 entry at the time; pricing those seconds at the $4.99/hour H200 rate now in the table gives $3.85 and a 32-run total of about $12.37. The $20.73 above is the original 51 runs only.
 - **8-GPU expert-parallel benchmark** (`results/ep`): $11.55 for all seven benchmark and smoke files, computed as container seconds × GPUs × the $3.95/GPU-hour table rate (the main 8-GPU run $4.10, its repeat $4.05, the 4-GPU run $1.36, the overlap re-measurement $1.71). The nodes were H200 cards: at the $4.99/hour H200 rate the same seconds cost about $14.60. The `est_cost_usd` field in the overlap re-measurement file ($10.23) counts queueing time and is not a bill.
 - **Placement and serving studies:** run on a single NVIDIA L4; their cost is not recorded in the results files.
+- **Phase-2b training (balancer shootout and Muon):** the 15 shootout runs cost $5.37 as logged (the 2 softmax + z-loss runs ran on an H200 and were logged at the H200 table rate, so pricing them again changes nothing) and the 4 Muon runs $1.65. All 51 runs outside the original study: $17.16 as logged (4.7 GPU-hours), about $19.39 with the H200 seconds priced at the table rate.
+- **Single-GPU dispatch benchmark, OLMoE and Qwen4 analyses:** the result files record container seconds (281 s on an H100, 735 s on an A100, 522 s on an H200) but no dollar amount, so **no cost is stated for them**. Launches that were lost or relaunched are not in any result file either, so the real spend is higher than the sum of the lines above.
 
 
 ---
