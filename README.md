@@ -7,13 +7,13 @@
 <a href="https://github.com/sourav-dhar/moe-lab/actions/workflows/site.yml"><img src="https://github.com/sourav-dhar/moe-lab/actions/workflows/site.yml/badge.svg?branch=main" alt="Site checks status"></a>
 </p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/stats-dark.svg"><img src="docs/art/stats-light.svg" alt="Headline numbers: 4.4555 validation loss of the dense model at 50M tokens; -0.310 for Muon against AdamW at the same learning rate (seed 0); 6.12x imbalance excess cut by greedy placement on Qwen4-35B-A3B; -33% tokens per second per GPU with 8-way expert parallelism on the small shape." width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/stats-dark.svg"><img src="docs/art/stats-light.svg" alt="Headline numbers: 4.4555 validation loss of the dense model at 50M tokens; -0.310 for Muon against AdamW at the same learning rate (seed 0); 6.12x imbalance excess cut by greedy placement on Qwen4-35B-A3B; -33% tokens per second per GPU with 8-way expert parallelism on the small shape (H200)." width="100%"></picture></p>
 
 > [!NOTE]
 > **How to read this.** Part I follows one dense model through eight conversions, sixteen balancers and nine growths; Part II tests routing, balancing and layout under one pass rule, plus expert parallelism on 8 GPUs. The [companion site](https://sourav-dhar.github.io/moe-lab/) draws every chart from the logs and has the training runs in motion; the sections below keep the full numbers.
 
 > [!IMPORTANT]
-> **Caveats that travel with the numbers.** Training runs used an H100 80GB, the expert-parallel measurements an H200; the Qwen4-35B-A3B checkpoint is the FP8 one; most Part II comparisons use two seeds with a seed noise of 0.03 to 0.09 at 30M tokens, and a difference only counts under the [pass rule](#part-ii--phase-2-studies).
+> **Caveats that travel with the numbers.** All but 7 of the 102 training runs used an H100 80GB; those 7 (the two softmax + z-loss shootout runs, `df-alt-s1`, and the 128×64 and 256×32 granularity arms on both seeds) and the expert-parallel and Qwen4 measurements used an H200; the Qwen4-35B-A3B checkpoint is the FP8 one; most Part II comparisons use two seeds with a seed noise of 0.03 to 0.09 at 30M tokens, and a difference only counts under the [pass rule](#part-ii--phase-2-studies).
 
 <details>
 <summary><b>Four mechanisms, in motion</b> (animated diagrams: token to router to experts, the bias balancer, all-to-all, quantile balancing)</summary>
@@ -67,7 +67,7 @@ I trained a dense 21M-active GPT on 50M FineWeb-Edu tokens, turned its feed-forw
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## At a glance
 
@@ -83,7 +83,7 @@ I trained a dense 21M-active GPT on 50M FineWeb-Edu tokens, turned its feed-forw
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## Setup
 
@@ -95,13 +95,13 @@ I trained a dense 21M-active GPT on 50M FineWeb-Edu tokens, turned its feed-forw
 | **The token clock** | Every run lives on one clock from 0 to 100M. Dense: 0 → 50M. Every conversion: 50M → 100M, **on the windows that come next**, so no token is ever seen twice and every arm sees the same tokens. LR: warmup-stable-decay (2M warmup, flat 2e-3, linear decay over 85–100M to 10%); a continuation re-warms over 1M tokens because it starts with a fresh AdamW. The dense control restarts the same way (and `dense-full`, trained straight through, shows the restart costs **0.002**). |
 | **Training** | AdamW (0.9, 0.95), clip 1.0, batch 32 × 1,024, bf16 autocast with an fp32 residual stream, weight decay 0, dropout 0. |
 | **Evaluation** | 0.5M held-out tokens every 2.5M; 2M held-out tokens at the end and **at the seam before the first update**; and at steps 1, 2, 5, 10, 20, 50, 100, 200, 400 after the seam. |
-| **Hardware** | Modal **H100 80GB**, torch 2.8. The fine-grained MoE needs 55–59 GiB at batch 32; an A100-40GB ran out of memory (see [what went wrong](#what-went-wrong-on-the-way)). |
+| **Hardware** | Modal **H100 80GB**, torch 2.8 (7 of the 102 training runs ran on an H200, see [Honest limitations](#honest-limitations)). The fine-grained MoE needs 55–59 GiB at batch 32; an A100-40GB ran out of memory (see [what went wrong](#what-went-wrong-on-the-way)). |
 | **Notebooks** | [01 dense and the arithmetic](notebooks/01_dense_and_the_arithmetic.ipynb) · [02 the seam](notebooks/02_the_seam.ipynb) · [03 balance](notebooks/03_balance.ipynb) · [04 growing](notebooks/04_growing.ipynb) · [05 inside the experts](notebooks/05_inside_the_experts.ipynb), executed, with outputs |
 | **Training logs** | [`logs/full/`](logs/full/): for every run, the console log (`.log`) and one JSON line per 10 steps (`.jsonl`) with the loss, auxiliary loss, LR, grad norm, router grad norm, and **for every MoE layer the load of every expert**, MaxVio, dead experts, router entropy, z and dropped share. |
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## 1 · The dense model, and the arithmetic
 
@@ -123,7 +123,7 @@ The Qwen3-30B-A3B accounting (total vs active parameters, training state, FLOPs,
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## 2 · The seam: every conversion keeps training
 
@@ -190,7 +190,7 @@ The hypothesis was half right. A smaller step helped exactly the arm whose clone
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## 3 · Balance: collapse, and what stops it
 
@@ -245,7 +245,7 @@ A from-scratch MoE at 30M tokens moves by **0.03–0.09 between seeds alone**, s
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## 4 · Growing: 16 experts into 64, and the clone families
 
@@ -281,7 +281,7 @@ Stage A also says something about the direct conversions: with 16 experts it was
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## 5 · Inside the experts
 
@@ -305,7 +305,7 @@ All on held-out text, from the trained models of section 2 (`up-shared`, the bes
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## 6 · Placing the experts: expert parallelism with real routing
 
@@ -325,7 +325,7 @@ Expert-level balance (MaxVio 0.37 in this model) mostly averages out across 8 ex
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## Published claims, checked
 
@@ -354,7 +354,7 @@ Expert-level balance (MaxVio 0.37 in this model) mostly averages out across 8 ex
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## Part II · Phase-2 studies
 
@@ -733,7 +733,7 @@ Both models are far from the evenly-used regime of the small models trained here
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## Technique guide
 
@@ -779,7 +779,7 @@ Each technique and study in this repo has a plain-English page in [`docs/learn/`
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## What it cost
 
@@ -796,7 +796,7 @@ All on Modal H100 80GB at $3.95/GPU-hour, including evaluation: ****$20.73 for 5
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## What went wrong on the way
 
@@ -809,7 +809,7 @@ All on Modal H100 80GB at $3.95/GPU-hour, including evaluation: ****$20.73 for 5
 
 ---
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## The MoE layer, in brief
 
@@ -829,7 +829,7 @@ after each step:  bias_i += γ · sign(mean load − load_i)
 
 **Tests** ([`tests/test_moe.py`](tests/test_moe.py), 24 tests, CPU, float64): a worked router example (0.55 / 0.45 softmax, 0.507 / 0.493 sigmoid) and a bias example; the Qwen3-30B-A3B accounting, capacity, balance-loss and expert-parallel arithmetic (30.53B, 3.35B, 640 slots, 0.01 / 1.28, 45.1 GB, 61.9 / 87.4 GiB); grouped dispatch equal to a token-by-token reference, gradients included, for all backends; copy and slice upcycling exact; growth with k × m exact; renormalised top-1 giving the router exactly zero language gradient; capacity dropping; the bias sign rule; probabilistic selection reaching every expert without duplicates.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## Repository
 
@@ -846,7 +846,7 @@ tools/               modal_app.py (all GPU work) · spawn.py · cells/*.md → b
 tests/               test_moe.py
 ```
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## Reproduce
 
@@ -866,7 +866,7 @@ python tools/export_site.py                                  # docs/data.js for 
 
 `MOELAB_PROFILE=quick` runs every code path on a CPU in minutes; `colab` runs the main comparisons at a fifth of the tokens.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="chapter break" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/divider-dark.svg"><img src="docs/art/divider-light.svg" alt="" width="100%"></picture></p>
 
 ## References
 

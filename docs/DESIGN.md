@@ -51,3 +51,12 @@ GitHub-flavoured Markdown cannot carry CSS, so the README borrows the same syste
 Lighthouse (mobile and desktop) for performance, accessibility and best practices; screenshots at 390, 820 and 1440px in both themes (`docs/design/`); `tests/unit/test_editorial_site.py`; the existing `tools/check_site.py`, `check_numbers.py` and `check_no_removal.py`.
 
 The page was checked at 390, 820 and 1440px in both themes; the screenshots are kept in `docs/design/`.
+
+## Revision notes (review follow-up)
+
+- Running header: the brand and the theme toggle are fixed at every width; only the chapter links scroll (edge-faded, scrollbar hidden). The GitHub link is shown from 700px up and is always in the footer.
+- Data files load deferred; if one fails or takes over 45 seconds, a `role="status"` notice with a "Try again" button is shown (`#data-status`).
+- Hardware wording is derived from the `gpu` field of `results/full/run_*.json`: 95 runs on an H100 80GB, 7 on an H200.
+- One pull-quote per part; secondary quotes are marginal notes (`.obs`); the pruning one is labelled "an observation, not a finding".
+- The eight conversions are one plate (a ruled list under a Fig. label), not boxed cards. Headline numbers: the four-cell strip leads; the second row is a quiet ledger.
+- Chart labels are raised in viewBox units on narrow screens (`--fs`, set in `editorial.js`) so they stay near 11px on screen.
