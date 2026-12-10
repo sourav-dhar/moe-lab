@@ -392,3 +392,22 @@ def test_run_specs_orders_and_stops_at_the_budget():
     saved.clear()
     ex.run_specs(load, data, cfg, specs, lambda n, r: saved.__setitem__(n, r), log=lambda *a: None, budget_s=0.0)
     assert list(saved) == ['base']                                   # the base is always measured, then the budget stops it
+
+
+def test_wikitext_documents_split_on_level_one_titles():
+    from moelab import deletion_exp as ex
+    lines = [' = A = \n', '\n', ' text a \n', ' = = sec = = \n', ' more a \n', ' = B = \n', ' text b \n']
+    docs = ex.wikitext_docs(lines)
+    assert len(docs) == 2 and docs[0].startswith(' = A = ') and 'more a' in docs[0] and docs[1] == ' = B = \n text b \n'
+    assert ex.wikitext_docs([]) == []
+
+
+def test_token_stream_from_docs_fingerprints_and_stops_at_the_budget():
+    from moelab import deletion_exp as ex
+    docs = ['aa bb', 'cc dd ee', 'ff', 'gg hh']
+    enc = lambda ds: [[ord(d[0]) for _ in d.split()] for d in ds]          # noqa: E731  (1 id per word)
+    arr, meta = ex.token_stream(docs, enc, eot=9, max_tokens=7)
+    assert arr.dtype == np.uint16 and arr.tolist() == [97, 97, 9, 99, 99, 99, 9]       # docs 0,1 (3 + 4 tokens) reach the budget
+    assert meta['docs'] == 2 and meta['tokens'] == 7 and len(meta['sha256']) == 64
+    arr2, meta2 = ex.token_stream(docs, enc, eot=9, max_tokens=7)
+    assert meta2['sha256'] == meta['sha256']
