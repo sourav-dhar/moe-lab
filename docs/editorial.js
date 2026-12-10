@@ -42,7 +42,8 @@ const navWrap = document.querySelector('nav.top .wrap');
 const spy = io(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   links.forEach(a => a.removeAttribute('aria-current'));
-  const a = byId.get(e.target.id); if (!a) return;
+  const a = byId.get(e.target.id);
+  if (!a) { if (navWrap) navWrap.scrollTo({ left: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
   a.setAttribute('aria-current', 'true');
   if (navWrap && navWrap.scrollWidth > navWrap.clientWidth) navWrap.scrollTo({ left: Math.max(0, a.offsetLeft - 120), behavior: reduce ? 'auto' : 'smooth' });
 }), { rootMargin: '-40% 0px -55% 0px' });
