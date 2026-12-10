@@ -3814,7 +3814,8 @@
      0.5
     ],
     "rows": {
-     "0.125": {
+     "p125": {
+      "frac": 0.125,
       "kept": 56,
       "reap": 0.103911,
       "frequency": 0.152854,
@@ -3863,7 +3864,8 @@
        "max": 0.75
       }
      },
-     "0.25": {
+     "p250": {
+      "frac": 0.25,
       "kept": 48,
       "reap": 0.29046,
       "frequency": 0.539106,
@@ -3912,7 +3914,8 @@
        "max": 0.75
       }
      },
-     "0.5": {
+     "p500": {
+      "frac": 0.5,
       "kept": 32,
       "reap": 1.092949,
       "frequency": 2.521232,
@@ -4238,7 +4241,8 @@
      0.25
     ],
     "rows": {
-     "0.25": {
+     "p250": {
+      "frac": 0.25,
       "kept": 192,
       "reap": 0.043091,
       "frequency": 0.00607,
@@ -4295,18 +4299,52 @@
   }
  },
  "cost": {
+  "runs": 51,
+  "cost_usd": 17.161323,
+  "gpu_hours": 4.65211,
+  "h200_runs": 7,
+  "h200_wall_s": 3512.915699,
+  "h200_cost_logged": 2.639935,
+  "h200_logged_rate": 2.705378,
+  "h200_rate": 4.99,
+  "h200_cost_at_rate": 4.869291,
+  "cost_with_h200_at_rate": 19.390679,
   "by_group": {
    "earlier": {
     "runs": 32,
-    "cost_usd": 10.140068
+    "cost_usd": 10.140068,
+    "gpu_hours": 2.928396,
+    "h200_runs": 5,
+    "h200_wall_s": 2777.055124,
+    "h200_cost_logged": 1.61995,
+    "h200_logged_rate": 2.100002,
+    "h200_rate": 4.99,
+    "h200_cost_at_rate": 3.849307,
+    "cost_with_h200_at_rate": 12.369425
    },
    "shootout": {
     "runs": 15,
-    "cost_usd": 5.368845
+    "cost_usd": 5.368845,
+    "gpu_hours": 1.305383,
+    "h200_runs": 2,
+    "h200_wall_s": 735.860575,
+    "h200_cost_logged": 1.019985,
+    "h200_logged_rate": 4.990002,
+    "h200_rate": 4.99,
+    "h200_cost_at_rate": 1.019985,
+    "cost_with_h200_at_rate": 5.368845
    },
    "muon": {
     "runs": 4,
-    "cost_usd": 1.65241
+    "cost_usd": 1.65241,
+    "gpu_hours": 0.418331,
+    "h200_runs": 0,
+    "h200_wall_s": 0.0,
+    "h200_cost_logged": 0.0,
+    "h200_logged_rate": null,
+    "h200_rate": 4.99,
+    "h200_cost_at_rate": 0.0,
+    "cost_with_h200_at_rate": 1.65241
    }
   },
   "jobs_without_recorded_cost": {
@@ -4325,17 +4363,7 @@
     "seconds": 522.276352,
     "cost_usd": null
    }
-  },
-  "runs": 51,
-  "cost_usd": 17.161323,
-  "gpu_hours": 4.65211,
-  "h200_runs": 7,
-  "h200_wall_s": 3512.915699,
-  "h200_cost_logged": 2.639935,
-  "h200_logged_rate": 2.705378,
-  "h200_rate": 4.99,
-  "h200_cost_at_rate": 4.869291,
-  "cost_with_h200_at_rate": 19.390679
+  }
  },
  "scoreboard": [
   {
@@ -4439,7 +4467,7 @@
    "issue": "#22",
    "question": "Does Muon (peak lr 2e-3) beat AdamW (peak lr 2e-3) on loss, same data and schedule?",
    "verdict": "wins",
-   "headline": "\u0394val -0.310 / -0.337; MaxVio 0.59\u00d7 / 0.61\u00d7 the AdamW value (not a 2\u00d7 change)",
+   "headline": "\u0394val -0.310 / -0.337; MaxVio 1.70\u00d7 / 1.64\u00d7 the AdamW value (higher, not a 2\u00d7 change on both seeds)",
    "study": "muon"
   },
   {
@@ -4447,7 +4475,7 @@
    "issue": "#22",
    "question": "Does Muon (peak lr 1e-3) beat AdamW (peak lr 2e-3) on loss, same data and schedule?",
    "verdict": "wins",
-   "headline": "\u0394val -0.173 / -0.208; MaxVio 0.56\u00d7 / 0.45\u00d7 the AdamW value (not a 2\u00d7 change)",
+   "headline": "\u0394val -0.173 / -0.208; MaxVio 1.78\u00d7 / 2.21\u00d7 the AdamW value (higher, not a 2\u00d7 change on both seeds)",
    "study": "muon"
   },
   {

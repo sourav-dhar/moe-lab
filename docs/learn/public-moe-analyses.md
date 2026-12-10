@@ -28,7 +28,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Partial results in Part II of the README; issue #30 stays open.** OLMoE-1B-7B and Qwen4-35B-A3B (FP8) router statistics, simulated 8-GPU placement (excess cut 4.24× and 6.12×) and pruning at 12.5% / 25% / 50% (OLMoE) and 25% (Qwen4). The pruning ordering reverses between the two models: an observation with a stated confound, not a finding.
 
 ## Read further
 

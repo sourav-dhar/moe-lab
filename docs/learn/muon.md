@@ -30,7 +30,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Results in Part II of the README.** Muon beats AdamW on loss at both learning rates (Δval -0.310 / -0.337 at 2e-3, -0.173 / -0.208 at 1e-3; 6× to 12× the seed spread and 1.9× to 3.7× the 0.09 threshold); MaxVio is inconclusive and throughput is lower.
 
 ## Read further
 
