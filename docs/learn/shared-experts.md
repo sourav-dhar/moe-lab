@@ -28,7 +28,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46)** (open, not merged). Inconclusive: lower val on both seeds but below the 0.09 threshold on at least one. Details are in the PR's results comment.
+**Results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46)** (open, not merged). Inconclusive: lower val on both seeds but below the 0.09 threshold on at least one. Seed wave: not run (the budget guard stopped the wave before `shared-rs1` and `shared-rs2.5`). Details are in the PR's results comment.
 
 ## Read further
 

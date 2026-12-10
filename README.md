@@ -1,4 +1,4 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/masthead-dark.svg"><img src="docs/art/masthead-light.svg" alt="moe-lab, Issue 01: One Becomes Many. A dense GPT, cut open and rebuilt as experts eight ways, then balanced, grown and dissected." width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/masthead-dark.svg"><img src="docs/art/masthead-light.svg" alt="moe-lab, Issue 01: One Becomes Many. A dense GPT, cut open and rebuilt as experts seven ways, then balanced, grown and dissected." width="100%"></picture></p>
 
 <p align="center">
 <a href="https://github.com/sourav-dhar/moe-lab/actions/workflows/ci.yml"><img src="https://github.com/sourav-dhar/moe-lab/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
@@ -10,10 +10,10 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/stats-dark.svg"><img src="docs/art/stats-light.svg" alt="Headline numbers: 4.4555 validation loss of the dense model at 50M tokens; -0.310 for Muon against AdamW at the same learning rate (seed 0); 6.12x imbalance excess cut by greedy placement on Qwen4-35B-A3B; -33% tokens per second per GPU with 8-way expert parallelism on the small shape (H200)." width="100%"></picture></p>
 
 > [!NOTE]
-> **How to read this.** Part I follows one dense model through eight conversions, sixteen balancers and nine growths; Part II tests routing, balancing and layout under one pass rule, plus expert parallelism on 8 GPUs. The [companion site](https://sourav-dhar.github.io/moe-lab/) draws every chart from the logs and has the training runs in motion; the sections below keep the full numbers.
+> **How to read this.** Part I follows one dense model through seven conversions, sixteen balancers and eight growths (plus a no-growth control); Part II tests routing, balancing and layout under one pass rule, plus expert parallelism on 8 GPUs. The [companion site](https://sourav-dhar.github.io/moe-lab/) draws every chart from the logs and has the training runs in motion; the sections below keep the full numbers.
 
 > [!IMPORTANT]
-> **Caveats that travel with the numbers.** All but 7 of the 102 training runs used an H100 80GB; those 7 (the two softmax + z-loss shootout runs, `df-alt-s1`, and the 128×64 and 256×32 granularity arms on both seeds) and the expert-parallel and Qwen4 measurements used an H200; the Qwen4-35B-A3B checkpoint is the FP8 one; most Part II comparisons use two seeds with a seed noise of 0.03 to 0.09 at 30M tokens, and a difference only counts under the [pass rule](#part-ii--phase-2-studies).
+> **Caveats that travel with the numbers.** All but 7 of the 122 training runs (104 in the main study, 18 in the [seed wave](#seed-wave-five-seeds-for-the-pre-registered-comparisons)) used an H100 80GB; those 7 (the two softmax + z-loss shootout runs, `df-alt-s1`, and the 128×64 and 256×32 granularity arms on both seeds) and the expert-parallel and Qwen4 measurements used an H200; the Qwen4-35B-A3B checkpoint is the FP8 one; most Part II comparisons use two seeds with a seed noise of 0.03 to 0.09 at 30M tokens, and a difference only counts under the [pass rule](#part-ii--phase-2-studies).
 
 <details>
 <summary><b>Four mechanisms, in motion</b> (animated diagrams: token to router to experts, the bias balancer, all-to-all, quantile balancing)</summary>
@@ -37,7 +37,7 @@
 
 <p align="center"><b>moe-lab</b> · a mixture-of-experts research suite · <a href="https://sourav-dhar.github.io/moe-lab/">companion site</a> · <a href="#part-ii--phase-2-studies">Part II results</a></p>
 
-moe-lab is a small, reproducible suite for studying mixture-of-experts language models, where every number comes from a training log or a measurement file in this repository. **Part I** (the original study, starting at the title below) turns a dense 21M-active GPT into an MoE eight ways, then balances, grows and dissects it; **Part II** ([phase-2 studies](#part-ii--phase-2-studies)) tests routing, balancing, expert layout and expert parallelism under one fixed pass rule, including a benchmark on 8 GPUs.
+moe-lab is a small, reproducible suite for studying mixture-of-experts language models, where every number comes from a training log or a measurement file in this repository. **Part I** (the original study, starting at the title below) turns a dense 21M-active GPT into an MoE seven ways, then balances, grows and dissects it; **Part II** ([phase-2 studies](#part-ii--phase-2-studies)) tests routing, balancing, expert layout and expert parallelism under one fixed pass rule, including a benchmark on 8 GPUs.
 
 **Contents**
 
@@ -54,9 +54,9 @@ moe-lab is a small, reproducible suite for studying mixture-of-experts language 
 
 # One Becomes Many
 
-**Dense → sparse** · *A dense GPT, cut open and rebuilt as experts eight ways, then balanced, grown and dissected*
+**Dense → sparse** · *A dense GPT, cut open and rebuilt as experts seven ways, then balanced, grown and dissected*
 
-I trained a dense 21M-active GPT on 50M FineWeb-Edu tokens, turned its feed-forward network into a mixture-of-experts eight different ways, and kept every one of them training on the next 50M tokens. Then I made routers collapse and stopped them sixteen ways, grew 16 experts into 64 nine ways, and took the trained experts apart. Every number below comes from a training log in this repo.
+I trained a dense 21M-active GPT on 50M FineWeb-Edu tokens, turned its feed-forward network into a mixture-of-experts seven different ways, and kept every one of them training on the next 50M tokens. Then I made routers collapse and stopped them sixteen ways, grew 16 experts into 64 eight ways (plus a no-growth control), and took the trained experts apart. Every number below comes from a training log in this repo.
 
 [**🕹️ Companion site**](https://sourav-dhar.github.io/moe-lab/) · [**📓 Notebooks**](notebooks/) · [**Training logs**](logs/full/) · [Results JSON](results/full/) · [The MoE layer](moelab/moe.py) · [The conversions](moelab/upcycle.py)
 
@@ -74,8 +74,8 @@ I trained a dense 21M-active GPT on 50M FineWeb-Edu tokens, turned its feed-forw
 | Research question | What I measured |
 |---|---|
 | **Train a dense model** | A dense GPT (a pre-norm RoPE GPT whose FFN is a SwiGLU expert: 12 layers × 384, 21.2M non-embedding, 40.6M total), 50M FineWeb-Edu tokens on an H100: validation loss **4.4555**. A second seed: 4.4472. |
-| **…and convert it into an MoE** | Eight conversions of the same checkpoint, all with **the same total (139.9M) and active (40.9M) size**: sparse upcycling (copy, top-1), Switch's gate, exact slicing (64 × 128, top-8), slicing without the routed scaling factor, random partition, drop-upcycling (r = 0.5), and shared + routed. Exact conversions reproduce the dense loss **to the fourth decimal** at step 0 (4.4555 → 4.4555). |
-| **Show they continue to train and reduce loss** | **Every one of them did.** From 4.4555 at the seam to **4.037–4.140** at 100M tokens ([curves](#2--the-seam-every-conversion-keeps-training)). Even the conversion that jumped to **8.50** at step 0 was back under the dense loss within 100 steps. |
+| **…and convert it into an MoE** | Seven conversions of the same checkpoint, all with **the same total (139.9M) and active (40.9M) size**: sparse upcycling (copy, top-1), Switch's gate, exact slicing (64 × 128, top-8), slicing without the routed scaling factor, random partition, drop-upcycling (r = 0.5), and shared + routed. Exact conversions reproduce the dense loss **to the fourth decimal** at step 0 (4.4555 → 4.4555). |
+| **Show they continue to train and reduce loss** | **Every one of them did.** From 4.4555 at the seam to **4.037–4.140** at 100M tokens ([curves](#2--the-seam-every-conversion-keeps-training)). Even the conversion that jumped to **8.50** at step 0 fell to 4.54 within 100 steps and was back under the dense loss (4.4555) between steps 200 and 400 (4.482, then 4.420). |
 | **Your call on model size and data** | FineWeb-Edu `sample-10BT`, GPT-2 BPE, 105M training tokens, every token seen once. Dense 21M active; MoE 21.5M active / 120.6M non-embedding total (5.6× sparse, between Mixtral's 3.6 and Qwen3's 9.1). |
 | **Further findings** | (a) Upcycled at 2× the dense budget, the best MoE **ties** the dense model (+0.0057, +0.0054 on two seeds), while the same MoE **from scratch beats it** (−0.027): Skywork-MoE's budget rule in my own runs. (b) **An exact seam is not what wins**: the no-scale conversion (jump +4.04) finishes ahead of the exact one. (c) Renormalised top-1 starves the router: **1,000× less gradient**. (d) No balancing: **246 of 768 experts dead** and half the speed, yet within the seed noise (0.03–0.09) on loss; over-steering the balancer costs more. (e) The **z-loss broke a sigmoid router** that uses the bias method (+0.29). (f) Growing 16 → 64 experts with top-8 drops every token to **2.01 distinct families**, exactly as predicted; top-32 keeps the function exact and was the best upcycled run, at 4× compute. (g) Experts carry **4.5–12× more information about the kind of token than about the subject**, and a few of them produce extreme activations that matter 8× more than random ones. |
 
@@ -95,9 +95,9 @@ I trained a dense 21M-active GPT on 50M FineWeb-Edu tokens, turned its feed-forw
 | **The token clock** | Every run lives on one clock from 0 to 100M. Dense: 0 → 50M. Every conversion: 50M → 100M, **on the windows that come next**, so no token is ever seen twice and every arm sees the same tokens. LR: warmup-stable-decay (2M warmup, flat 2e-3, linear decay over 85–100M to 10%); a continuation re-warms over 1M tokens because it starts with a fresh AdamW. The dense control restarts the same way (and `dense-full`, trained straight through, shows the restart costs **0.002**). |
 | **Training** | AdamW (0.9, 0.95), clip 1.0, batch 32 × 1,024, bf16 autocast with an fp32 residual stream, weight decay 0, dropout 0. |
 | **Evaluation** | 0.5M held-out tokens every 2.5M; 2M held-out tokens at the end and **at the seam before the first update**; and at steps 1, 2, 5, 10, 20, 50, 100, 200, 400 after the seam. |
-| **Hardware** | Modal **H100 80GB**, torch 2.8 (7 of the 102 training runs ran on an H200, see [Honest limitations](#honest-limitations)). The fine-grained MoE needs 55–59 GiB at batch 32; an A100-40GB ran out of memory (see [what went wrong](#what-went-wrong-on-the-way)). |
+| **Hardware** | Modal **H100 80GB**, torch 2.8 (7 of the 122 training runs ran on an H200, see [Honest limitations](#honest-limitations)). The fine-grained MoE needs 55–59 GiB at batch 32; an A100-40GB ran out of memory (see [what went wrong](#what-went-wrong-on-the-way)). |
 | **Notebooks** | [01 dense and the arithmetic](notebooks/01_dense_and_the_arithmetic.ipynb) · [02 the seam](notebooks/02_the_seam.ipynb) · [03 balance](notebooks/03_balance.ipynb) · [04 growing](notebooks/04_growing.ipynb) · [05 inside the experts](notebooks/05_inside_the_experts.ipynb), executed, with outputs |
-| **Training logs** | [`logs/full/`](logs/full/): for every run, the console log (`.log`) and one JSON line per 10 steps (`.jsonl`) with the loss, auxiliary loss, LR, grad norm, router grad norm, and **for every MoE layer the load of every expert**, MaxVio, dead experts, router entropy, z and dropped share. |
+| **Training logs** | [`logs/full/`](logs/full/): the console log (`.log`) and one JSON line per 10 steps (`.jsonl`) with the loss, auxiliary loss, LR, grad norm, router grad norm, and **for every MoE layer the load of every expert**, MaxVio, dead experts, router entropy, z and dropped share. |
 
 ---
 
@@ -231,7 +231,7 @@ A from-scratch MoE at 30M tokens moves by **0.03–0.09 between seeds alone**, s
 
 <p align="center"><img src="figures/03_collapse.png" width="100%"></p>
 
-**Collapse is real, and it keeps going.** With no balancing the softmax router left **246 of 768 experts dead**, and the count was *still rising* at 30M tokens (from about 145 at 13M); the sigmoid router left 112. Their losses sit inside the noise band of the balanced runs. At this budget collapse costs **parameters and throughput** (48k vs 103–137k tokens/s, because the busiest expert sets the size of every padded block), not measurable quality: the 8 experts a token still gets are enough for 30M tokens.
+**Collapse is real, and it keeps going.** With no balancing the softmax router left **246 of 768 experts dead** (mean of the last ten logged values; the very last log reads 258, the mean of the last twenty 236), and the count was *still rising* at 30M tokens (from about 145 at 13M); the sigmoid router left 112. Their losses sit inside the noise band of the balanced runs. At this budget collapse costs **parameters and throughput** (48k vs 103–137k tokens/s, because the busiest expert sets the size of every padded block), not measurable quality: the 8 experts a token still gets are enough for 30M tokens.
 
 **Balancing too hard costs quality, and it is the one balancing effect above the noise.** A bias step of 1e-2 over-steers: MaxVio 0.08, and **+0.13 to +0.18** against γ = 1e-3. Switch's auxiliary loss at α = 0.01 and 0.1 sits at the bad end of the balanced runs (4.707, 4.719), but α = 0.001's two seeds (4.639, 4.727) straddle it, so Switch's "large α hurts perplexity" is suggested here, not shown.
 
@@ -249,7 +249,7 @@ A from-scratch MoE at 30M tokens moves by **0.03–0.09 between seeds alone**, s
 
 ## 4 · Growing: 16 experts into 64, and the clone families
 
-Stage A converts the dense model into **16 experts × 128, top-8** (exact slicing) and trains to 75M (val **4.2894**). Then every expert is cloned 4 times into a **family**, nine ways, and trained to 100M.
+Stage A converts the dense model into **16 experts × 128, top-8** (exact slicing) and trains to 75M (val **4.2894**). Then every expert is cloned 4 times into a **family**, eight ways (the ninth run, `stageA-cont`, is the no-growth control), and trained to 100M.
 
 | run | clones start as | selection for 5M tokens | balancing | val at growth | jump | val at 100M | dead at end |
 |---|---|---|---|--:|--:|--:|--:|
@@ -263,13 +263,13 @@ Stage A converts the dense model into **16 experts × 128, top-8** (exact slicin
 | `grow-clone-prob-nobal` | exact copies | probabilistic | **none** | 5.8749 | +1.586 | 4.0600 | **42** |
 | `grow-clone-k32` | exact copies, **top-k 8 → 32** | hard | bias | **4.2894** | **±0.0000** | **4.0238** (4× active) | |
 
-**The prediction, before running.** With identical clones a token's top-8 no longer means "8 different experts". The 4 clones of its favourite family tie, so top-8 takes **the 4 clones of each of its 2 best families**. A token that used 8 slices of knowledge now uses 2. Measured on the probe batch right after growth: **2.01 distinct families per token** in every k = 8 run, and a jump of +1.5 to +1.9 in loss. Only top-32 (= 8 × 4) keeps every old choice, and it reproduced stage A **exactly**: 4.28943 → 4.28943. (Microsoft's Orthogonal Growth study doubled top-k when it doubled the experts; this is why.)
+**The prediction, before running.** With identical clones a token's top-8 no longer means "8 different experts". The 4 clones of its favourite family tie, so top-8 takes **the 4 clones of each of its 2 best families**. A token that used 8 slices of knowledge now uses 2. Measured on the probe batch right after growth: **2.01 distinct families per token** in every k = 8 run except `grow-noise` (2.18, because its router rows were perturbed), and a jump of +1.5 to +1.9 in loss. Only top-32 (= 8 × 4) keeps every old choice, and it reproduced stage A **exactly**: 4.28943 → 4.28943. (Microsoft's Orthogonal Growth study doubled top-k when it doubled the experts; this is why.)
 
 <p align="center"><img src="figures/04_families.png" width="100%"></p>
 
 **Families spread out again, but never fully.** Distinct families per token recovered to **5–6 within 5M tokens** and ended at 5.9–6.6, never back to 8.
 
-**Probabilistic selection protects clones from dying, not the loss.** Without balancing, hard top-k left **105 experts dead**; sampling the top-8 from the router's softmax for the first 5M tokens cut that to **42**: the staged-growth effect at small scale. With the bias balancer on, no expert died either way, and probabilistic selection *slowed* the families' recovery during its window (3.3 vs 5.6 families per token at 80M) and ended 0.018 worse.
+**Probabilistic selection protects clones from dying, not the loss.** Without balancing, hard top-k left **105 experts dead**; sampling the top-8 from the router's softmax for the first 5M tokens cut that to **42** (both are means of the last 20 logged values; the last log alone reads 176 and 62): the staged-growth effect at small scale. With the bias balancer on, no expert died either way, and probabilistic selection *slowed* the families' recovery during its window (3.3 vs 5.6 families per token at 80M) and ended 0.018 worse.
 
 **Switching probabilistic selection off is a cliff.** With the bias balancer on, the step at which sampling gives way to hard top-k (80M tokens) **killed 70 clones at once**; the balancer revived them within about 5M tokens. Without balancing, dead clones kept climbing to the end (120 hard, 45 probabilistic). A sampling window needs a ramp down, not a switch.
 
@@ -319,7 +319,7 @@ Qwen3-30B-A3B places 128 experts on 8 GPUs under expert parallelism. The same la
 | GPU-level MaxVio, experts placed by measured load (EPLB-style greedy) | **0.004** mean, 0.015 worst |
 | all-to-all per 1,024-token sequence (dispatch + combine, fwd + bwd) | 264 MB: **0.59 ms** on NVLink 4, 5.3 ms on one 50 GB/s network card |
 
-Expert-level balance (MaxVio 0.37 in this model) mostly averages out across 8 experts per GPU, and placing by measured load removes 90% of what is left. That is DeepSeek's EPLB idea working on a model 10⁴× smaller.
+Expert-level balance (MaxVio 0.32 here: the mean over the 12 layers of max/mean − 1 of expert load on these 131k held-out tokens; the training log of the same run averages 0.50 over its last 20 logs) mostly averages out across 8 experts per GPU, and placing by measured load removes 90% of what is left. That is DeepSeek's EPLB idea working on a model 10⁴× smaller.
 
 <p align="center"><img src="figures/05_ep.png" width="90%"></p>
 
@@ -370,13 +370,17 @@ Part I asked what happens when a dense model becomes an MoE. Part II asks which 
 
 ### Scoreboard
 
+**Pre-registered rows.** Four rows start with 'Pre-registered, 5 seeds'. They come from the [seed wave](#seed-wave-five-seeds-for-the-pre-registered-comparisons) and use a different rule: the Welch 95% interval of arm minus baseline over 5 seeds each, where *wins* or *loses* means the interval excludes 0 (lower loss is a win) and *inconclusive* means it does not. They sit next to the two-seed rows of the same issue, and the two-seed rows stand unchanged.
+
 | Question | Issue | Verdict | Headline |
 |---|---|---|---|
 | Does balancing over the last W batches beat per-batch balancing? | #8 | inconclusive | Δval W=8 +0.027 / -0.045; W=64 +0.007 / -0.039 (seed 0 / seed 1). Seeds disagree in sign, nothing near 0.09 |
 | Limit each token to 4 of 8 expert groups: is the loss cost small? | #9 | inconclusive | Δval +0.096 / +0.057; GPUs per token 3.97 vs 5.40 unlimited |
 | Limit each token to 2 of 8 expert groups: is the loss cost small? | #9 | **loses** | Δval +0.236 / +0.219; GPUs per token 2.00 vs 5.40 unlimited |
 | Limit each token to 1 of 8 expert groups: is the loss cost small? | #9 | **loses** | Δval +0.415 / +0.384; GPUs per token 1.00 vs 5.40 unlimited |
+| Pre-registered, 5 seeds: Limit each token to 4 of 8 expert groups: is the loss cost small? | #9 | inconclusive | Δval +0.036 [-0.005, +0.076] (Welch 95% interval of arm minus bal-bias, 5 seeds each) |
 | Does a fixed hash of the token id match a learned router? | #10 | inconclusive | Δval +0.070 / +0.045; 2.8× / 2.4× the tokens per second |
+| Pre-registered, 5 seeds: Does a fixed hash of the token id match a learned router? | #10 | **loses** | Δval +0.045 [+0.010, +0.080] (Welch 95% interval of arm minus bal-bias, 5 seeds each) |
 | Does Sinkhorn (BASE-style) balanced routing match the loss of softmax + aux loss? | #12 | inconclusive | Δval +0.076 / -0.062; seeds disagree in sign |
 | Does Sinkhorn (BASE-style) balanced routing match the loss of sign bias? | #12 | inconclusive | Δval +0.109 / +0.067; seed 1 is under 0.09; the comparison also changes the score function (softmax vs sigmoid) |
 | Does the training-path balance of Sinkhorn carry to the plain top-k router that serves traffic? | #12 | **loses** | training-path MaxVio 0.533 / 0.519 (selection sees the whole batch, never used at inference); eval-path MaxVio 2.291 / 2.117 with 4 / 2 dead experts, vs 0.898 / 0.739 and 0 dead for softmax + aux |
@@ -389,6 +393,8 @@ Part I asked what happens when a dense model becomes an MoE. Part II asks which 
 | Does cutting the same width into 16 to 256 experts change loss? | #17 | inconclusive | all four arms within seed noise of 64 × 128: Δval +0.052 / -0.000, -0.021 / -0.015, +0.028 / +0.067, +0.091 / +0.022 |
 | Does one always-on shared expert help? | #18 | inconclusive | Δval -0.024 / -0.089 (scale 1), -0.055 / -0.105 (scale 2.5): lower on both seeds, but one seed under 0.09 |
 | Should the first layers be dense? | #19 | inconclusive | Δval -0.078 / -0.129 (first layer dense), -0.065 / -0.088 (three), -0.051 / -0.075 (alternating) |
+| Pre-registered, 5 seeds: Should the first layer be dense? | #19 | **wins** | Δval -0.088 [-0.125, -0.051] (Welch 95% interval of arm minus bal-bias-seq, 5 seeds each) |
+| Pre-registered, 5 seeds: Should the first 3 layers be dense? | #19 | inconclusive | Δval +0.009 [-0.087, +0.106] (Welch 95% interval of arm minus bal-bias-seq, 5 seeds each) |
 | Lagged (causal) quantile balancer against sign-bias: is the loss difference counted? (MaxVio is the mechanism) | #20 | inconclusive | Δval +0.040 / +0.032; MaxVio 0.128 / 0.151 vs 1.215 / 1.707 (9.5× / 11.3× lower) |
 | Lagged (causal) quantile balancer against softmax + aux loss: is the loss difference counted? (MaxVio is the mechanism) | #20 | inconclusive | Δval +0.008 / -0.097; MaxVio 0.128 / 0.151 vs 0.947 / 0.790 (7.4× / 5.2× lower) |
 | Same-batch quantile ORACLE (non-causal ceiling) against sign-bias: is the loss difference counted? | #20 | inconclusive | Δval +0.004 / -0.011; MaxVio 0.009 / 0.006 vs 1.215 / 1.707 (136.4× / 278.7× lower) |
@@ -514,6 +520,35 @@ Under a mean-difference test, 7 of the 23 comparisons need no more than two seed
 - **Bigger models and longer runs.** A technique worth keeping should show a gap that grows past the noise at scale. Untested here.
 - **Equivalence margins instead of 'no difference'.** To claim that two methods are within a stated margin, plan for that margin: with the same formula, a margin of 0.09 needs about 1.6 seeds per arm, 0.05 about 5.3, and 0.03 about 14.7. Rough guide only: a formal equivalence test uses a slightly different constant.
 
+### Seed wave: five seeds for the pre-registered comparisons
+
+The two-seed pass rule above leaves most comparisons *inconclusive*. The [pre-registration](docs/PREREGISTRATION_seedwave.md) fixed, before any new run, the plan for ten comparisons: seeds 2 to 4 for each arm and its baseline, and the analysis of [`tools/seedwave_report.py`](tools/seedwave_report.py). The interval is the Welch 95% interval of *arm minus baseline* over 5 seeds each. **effect** means the interval excludes 0; **no effect larger than 0.05** would mean it lies inside [−0.05, +0.05]; anything else is **inconclusive**. The old two-seed pass-rule verdict is kept next to it, unchanged.
+
+**What was run.** 18 of the 36 planned runs: seeds 2 to 4 of `bal-bias`, `bal-bias-seq`, `rt-group-g8-m4`, `rt-hash`, `df-1` and `df-3` (6 arms × 3 seeds), all on an H100 80GB. Results: [`results/seedwave/summary.json`](results/seedwave/summary.json) and [`SUMMARY.md`](results/seedwave/SUMMARY.md) (with its outcome notes).
+
+<p align="center"><img src="figures/seedwave_forest.png" width="80%" alt="Forest plot of the four completed seed-wave comparisons: mean difference in final validation loss with its Welch 95 percent interval. Group-limited m=4 against bal-bias and 3 dense-first layers against bal-bias-seq are inconclusive; hash against bal-bias (+0.045) and 1 dense-first layer against bal-bias-seq (-0.088) exclude zero. The grey band marks -0.05 to +0.05."></p>
+<p align="center"><sub><i>Final validation loss, arm minus baseline, 5 seeds each, Welch 95% interval; red: the interval excludes 0; grey band: ±0.05. Source: <code>results/seedwave/summary.json</code>.</i></sub></p>
+
+| arm vs baseline | mean difference | Welch 95% interval | seed-wave verdict | two-seed pass rule (seed 0, seed 1) |
+|---|--:|---|---|---|
+| `df-1` vs `bal-bias-seq` | -0.088 | [-0.125, -0.051] | **effect** (lower loss) | does not pass (-0.078, -0.129) |
+| `df-3` vs `bal-bias-seq` | +0.009 | [-0.087, +0.106] | inconclusive | does not pass (-0.065, -0.088) |
+| `rt-hash` vs `bal-bias` | +0.045 | [+0.010, +0.080] | **effect** (higher loss) | does not pass (+0.070, +0.045) |
+| `rt-group-g8-m4` vs `bal-bias` | +0.036 | [-0.005, +0.076] | inconclusive | does not pass (+0.096, +0.057) |
+
+**What it settles.** A fixed hash of the token id costs a small amount of quality against the learned sign-bias router: about +0.045, and the interval stays above 0. Making only the first layer dense helps: −0.088, and all five `df-1` seeds (4.546 to 4.579) end below all five `bal-bias-seq` seeds (4.611 to 4.685). Neither effect passed the two-seed rule, so five seeds decided what two could not.
+
+**What it does not settle.**
+
+- **The gaps may be inflated.** These four comparisons were the ones that looked largest after two seeds, and the five-seed gap is smaller in size than the two-seed mean for `rt-hash` (+0.057 to +0.045), `df-1` (−0.104 to −0.088) and `rt-group-g8-m4` (+0.077 to +0.036), and `df-3` changes sign (−0.077 to +0.009). That pattern is what picking the largest apparent gaps produces, so treat the observed sizes as upper estimates.
+- **No equivalence was shown.** The margin 'no effect larger than 0.05' was not reached by any completed comparison: no interval lies inside [−0.05, +0.05]. The two effects (`df-1`, `rt-hash`) are effects, not equivalences, and the intervals of `rt-group-g8-m4` and `df-3` are too wide to rule out a gap above 0.05. 'Inconclusive' is not 'no effect'.
+- **`df-3` is wide because of one seed.** Final validation loss by seed 0 to 4 is 4.592, 4.597, 4.774, 4.619, 4.697; seed 2 (4.774) is the outlier against 4.59 to 4.70 for the rest. The half-width is 0.096 against about 0.04 expected.
+- **Half-widths.** The pre-registration expected about 0.04; recomputed from the result files they are 0.037 (`df-1`), 0.041 (`rt-group-g8-m4`), 0.035 (`rt-hash`) and 0.096 (`df-3`).
+- **Same data order.** `seed` changes the initialisation only; the training windows come in one fixed order, so the five seeds share the data order and the interval treats them as independent initialisations, which they are not for data order.
+- **Throughput is not comparable.** tokens per second differ between these runs on the same GPU model (`bal-bias` seed 0 62.8k, `bal-bias-s2` 84.5k): do not quote speed from this wave.
+
+**Not run: 18 of the 36 planned runs.** `shared-rs1` and `shared-rs2.5` (Tier A, 6 runs) and all of Tier B, `df-alt`, `gran-256x32`, `gran-128x64` and `rt-sinkhorn` (12 runs). They have no seed-wave result, and the earlier two-seed verdicts for them stand as they were. The pre-registered budget guard stopped the wave: credits used 26.18 against the 26.00 stop line, billed cost $0.00. Two earlier batches (14 runs, about $5.6 of credit) had been cancelled by local tooling errors (a stray process kill and a tool timeout ended the client, which cancelled the running jobs), and that spend left too little for the rest.
+
 ### Global-batch balancing (#8)
 
 **Question.** The usual balance loss is computed per batch. Qwen's variant computes the load fractions over a bigger window. Does counting expert use over the last W batches (W=8, W=64) beat the plain per-batch loss (W=1), and does the per-sequence variant show the opposite end?
@@ -615,7 +650,7 @@ Under a mean-difference test, 7 of the 23 comparisons need no more than two seed
 
 ### Real expert parallelism: measured vs simulated
 
-Section 6 above used a **simulation**: real routing from a trained model, experts assigned to 8 virtual GPUs, bytes counted from a formula. Those numbers (12.5% of copies staying home, 0.59 ms on NVLink, 5.3 ms on one network card) stay as they are and are **simulated**. Phase 2 added a real expert-parallel layer (all-to-all dispatch and combine across processes) and ran it on a single node with 8 GPUs. **Hardware: the node was requested as H100 but reports NVIDIA H200 for every run reported here; the numbers are H200 numbers.** No trained checkpoint is used: layers are freshly initialised, tokens are random ids, and routing is `even` (forced balanced), `collapsed` (forced onto 16 experts) or `natural` (the router as initialised). Two shapes: *small* (12 sequences of 384 tokens per GPU) and *large* (8 sequences of 1,024 tokens per GPU; the file calls them tier0 and large). Weak scaling: every GPU always processes the same local batch, data parallel degree = 8 / EP. GPU correctness check passed: EP output and gradients equal the single-GPU layer (largest relative error 3.5e-07 in fp32, 1.2e-04 in bf16).
+Section 6 above used a **simulation**: real routing from a trained model, experts assigned to 8 virtual GPUs, bytes counted from a formula. Those numbers (12.5% of copies staying home, 0.59 ms on NVLink, 5.3 ms on one network card) stay as they are and are **simulated**. Phase 2 added a real expert-parallel layer (all-to-all dispatch and combine across processes) and ran it on a single node with 8 GPUs. **Hardware: the node was requested as H100 but reports NVIDIA H200 for every run reported here; the numbers are H200 numbers.** No trained checkpoint is used: layers are freshly initialised, tokens are random ids, and routing is `even` (forced balanced), `collapsed` (forced onto 16 experts) or `natural` (the router as initialised). Two shapes: *small* (12 layers, 384 wide; 8 sequences of 1,024 tokens, 8,192 tokens per GPU) and *large* (8 layers, 1,024 wide; 4 sequences of 1,024 tokens, 4,096 tokens per GPU; the file calls them tier0 and large). Weak scaling: every GPU always processes the same local batch, data parallel degree = 8 / EP. GPU correctness check passed: EP output and gradients equal the single-GPU layer (largest relative error 3.5e-07 in fp32, 1.2e-04 in bf16).
 
 <p align="center"><img src="figures/ep_step_breakdown.png" width="92%" alt="Step-time breakdown for EP = 1, 2, 4, 8, balanced and collapsed routing, on two shapes, measured on 8 GPUs"></p>
 <p align="center"><sub><i>Measured step-time breakdown with expert parallelism on 8 GPUs (H200). Source: <code>results/ep</code>.</i></sub></p>
@@ -881,8 +916,8 @@ For the aux-loss baselines the two paths are the same router, so their training 
 
 ### Honest limitations
 
-- **Small scale, two seeds.** 30M tokens, 21M active parameters, seeds 0 and 1. The pass rule is deliberately strict because seed noise is 0.087 on the baseline pair above and up to 0.09 elsewhere; a real effect of a few hundredths in shared experts or dense-first layers could be hiding under it. (The seed-noise section above finds one pair that exceeds 0.09: `sh-linear-bias-g1e-3`, 0.096.)
-- **Mixed GPUs.** Most phase-2 training ran on an H100 80GB. 5 runs (`gran-128x64` and `gran-256x32` on both seeds, `df-alt-s1`) landed on an H200. Loss is unaffected; tokens per second, peak memory and cost are not comparable across the two cards. The EP benchmark was requested as H100 and ran on H200 nodes except one 2-GPU smoke run, and the placement and serving studies ran on NVIDIA L4.
+- **Small scale, two seeds (five for four comparisons).** 30M tokens, 21M active parameters, seeds 0 and 1; the [seed wave](#seed-wave-five-seeds-for-the-pre-registered-comparisons) added seeds 2 to 4 for four comparisons only, and 18 of its 36 planned runs were never run. The pass rule is deliberately strict because seed noise is 0.087 on the baseline pair above and up to 0.09 elsewhere; a real effect of a few hundredths in shared experts or dense-first layers could be hiding under it. (The seed-noise section above finds one pair that exceeds 0.09: `sh-linear-bias-g1e-3`, 0.096.)
+- **Mixed GPUs.** Most phase-2 training ran on an H100 80GB. 7 runs landed on an H200: `gran-128x64` and `gran-256x32` on both seeds, `df-alt-s1`, and the two softmax + z-loss shootout runs. Loss is unaffected; tokens per second, peak memory and cost are not comparable across the two cards. The EP benchmark was requested as H100 and ran on H200 nodes except one 2-GPU smoke run, and the placement and serving studies ran on NVIDIA L4.
 - **Recompute arms.** The 128- and 256-expert granularity arms use activation recompute and a chunked LM head, so their throughput includes that cost.
 - **Missing and substitute checkpoints.** `bal-bias` seed 0 had no checkpoint when the group-limited analysis ran (not re-run), so its placement row for group-limited routing is borrowed from seed 1. The global-batch seed-0 token-class MI of the baseline `bal-aux-1e-3` is n/a because the MI analysis was not run on that checkpoint, which exists and was used in the placement and serving studies. Placement and serving studies cover the checkpoints listed in the tables, not every run. The first (v1) placement and serving results used substitute checkpoints; v2 is the original checkpoints, and v1 is kept only for the record.
 - **Simulated versus measured.** Section 6 and the group-limited all-to-all MiB are modelled from formulas; only the EP benchmark moved real bytes, and it used freshly initialised layers on random token ids.
@@ -913,8 +948,8 @@ Each technique and study in this repo has a plain-English page in [`docs/learn/`
 | **Load balancing: aux loss vs bias** | Penalise uneven load in the loss, or nudge a per-expert bias after each step. | [#20](https://github.com/sourav-dhar/moe-lab/issues/20) | primer (arms in this README) | [`02-load-balancing.md`](docs/learn/02-load-balancing.md) |
 | **Upcycling and growth** | Turn a trained dense FFN into experts, or clone experts to grow, and keep training. | – | primer (arms in this README) | [`03-upcycling-and-growth.md`](docs/learn/03-upcycling-and-growth.md) |
 | **Global-batch load balancing** | Count expert load over many micro-batches instead of one, so balance is enforced on the average and experts may specialise. | [#8](https://github.com/sourav-dhar/moe-lab/issues/8) | results in [PR #44](https://github.com/sourav-dhar/moe-lab/pull/44): inconclusive | [`global-batch-balancing.md`](docs/learn/global-batch-balancing.md) |
-| **Group / node-limited routing** | Restrict each token to experts in at most M groups (nodes), capping how many devices it reaches (bytes fall only with a per-node dispatcher). | [#9](https://github.com/sourav-dhar/moe-lab/issues/9) | results in [PR #37](https://github.com/sourav-dhar/moe-lab/pull/37): m=1, m=2 cost loss; m=4 inconclusive | [`group-limited-routing.md`](docs/learn/group-limited-routing.md) |
-| **Hash routing** | Pick each token's experts from a fixed table indexed by token id; nothing is learned. | [#10](https://github.com/sourav-dhar/moe-lab/issues/10) | results in [PR #38](https://github.com/sourav-dhar/moe-lab/pull/38): inconclusive on loss, 2.4-2.8x faster | [`hash-routing.md`](docs/learn/hash-routing.md) |
+| **Group / node-limited routing** | Restrict each token to experts in at most M groups (nodes), capping how many devices it reaches (bytes fall only with a per-node dispatcher). | [#9](https://github.com/sourav-dhar/moe-lab/issues/9) | results in [PR #37](https://github.com/sourav-dhar/moe-lab/pull/37): m=1, m=2 cost loss; m=4 inconclusive, also with 5 seeds (seed wave) | [`group-limited-routing.md`](docs/learn/group-limited-routing.md) |
+| **Hash routing** | Pick each token's experts from a fixed table indexed by token id; nothing is learned. | [#10](https://github.com/sourav-dhar/moe-lab/issues/10) | results in [PR #38](https://github.com/sourav-dhar/moe-lab/pull/38): inconclusive on loss with 2 seeds, 2.4-2.8x faster; with 5 seeds (seed wave) slightly worse than bal-bias | [`hash-routing.md`](docs/learn/hash-routing.md) |
 | **Expert-choice routing** | Invert the choice: each expert picks its top-c tokens, so load is perfectly even by construction. | [#11](https://github.com/sourav-dhar/moe-lab/issues/11) | queued | [`expert-choice.md`](docs/learn/expert-choice.md) |
 | **Sinkhorn / BASE balanced assignment** | Solve routing as a balanced assignment so every expert gets an equal share, then use plain top-k at inference. | [#12](https://github.com/sourav-dhar/moe-lab/issues/12) | results in Part II: loss inconclusive; the balance does not carry to the deployed top-k router | [`sinkhorn-base.md`](docs/learn/sinkhorn-base.md) |
 | **Soft MoE and ReMoE** | Make routing differentiable: Soft MoE mixes all tokens into slots (and leaks the future); ReMoE uses ReLU gates and stays causal. | [#15](https://github.com/sourav-dhar/moe-lab/issues/15) | queued | [`soft-moe-and-remoe.md`](docs/learn/soft-moe-and-remoe.md) |
@@ -922,8 +957,8 @@ Each technique and study in this repo has a plain-English page in [`docs/learn/`
 | **StableMoE and multi-token prediction** | Freeze the router after a while so routing stops churning; add a head that predicts a further token. | [#16](https://github.com/sourav-dhar/moe-lab/issues/16) | queued | [`stablemoe-and-mtp.md`](docs/learn/stablemoe-and-mtp.md) |
 | **Deletion tuning and masking on MoE** | Compare removing whole experts, zeroing weights inside experts, and merging experts at the same parameter budget. | [#13](https://github.com/sourav-dhar/moe-lab/issues/13) | results in Part II (one seed per arm): deletion tuning lowers loss on unseen text, effects large but unreplicated | [`deletion-tuning-and-masking.md`](docs/learn/deletion-tuning-and-masking.md) |
 | **Expert granularity** | Hold total and active FFN width fixed and vary how many experts it is cut into: 8×1024 down to 256×32. | [#17](https://github.com/sourav-dhar/moe-lab/issues/17) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): only top-1 worse; rest inconclusive | [`expert-granularity.md`](docs/learn/expert-granularity.md) |
-| **Shared experts** | One expert that always runs: how much of the layer's output should it carry? | [#18](https://github.com/sourav-dhar/moe-lab/issues/18) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): inconclusive | [`shared-experts.md`](docs/learn/shared-experts.md) |
-| **Dense-first layers and layer placement** | Should the first layers be ordinary dense FFNs, and where should MoE layers go? | [#19](https://github.com/sourav-dhar/moe-lab/issues/19) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): inconclusive | [`dense-first-layers.md`](docs/learn/dense-first-layers.md) |
+| **Shared experts** | One expert that always runs: how much of the layer's output should it carry? | [#18](https://github.com/sourav-dhar/moe-lab/issues/18) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): inconclusive; seed wave not run | [`shared-experts.md`](docs/learn/shared-experts.md) |
+| **Dense-first layers and layer placement** | Should the first layers be ordinary dense FFNs, and where should MoE layers go? | [#19](https://github.com/sourav-dhar/moe-lab/issues/19) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): inconclusive with 2 seeds; first layer dense is better with 5 seeds (seed wave) | [`dense-first-layers.md`](docs/learn/dense-first-layers.md) |
 | **Balancer shootout** | Quantile, linear and sign bias, sigmoid+aux and softmax+z-loss against a forced-even speed ceiling. | [#20](https://github.com/sourav-dhar/moe-lab/issues/20) | results in Part II: lagged quantile inconclusive on loss, MaxVio several times lower; oracle is a non-causal ceiling | [`balancer-shootout.md`](docs/learn/balancer-shootout.md) |
 | **Router numerics** | Renormalisation, routed scale, soft-capping and bf16 versus fp32 routers: small details that can move loss. | [#21](https://github.com/sourav-dhar/moe-lab/issues/21) | queued | [`router-numerics.md`](docs/learn/router-numerics.md) |
 | **Muon optimizer** | Orthogonalise each weight-matrix update so every step has the same size in every direction. | [#22](https://github.com/sourav-dhar/moe-lab/issues/22) | results in Part II: Muon beats AdamW on loss at both learning rates | [`muon.md`](docs/learn/muon.md) |
@@ -958,7 +993,10 @@ All on Modal H100 80GB at $3.95/GPU-hour, including evaluation: ****$20.73 for 5
 - **Phase-2b training (balancer shootout and Muon):** the 15 shootout runs cost $5.37 as logged (the 2 softmax + z-loss runs ran on an H200 and were logged at the H200 table rate, so pricing them again changes nothing) and the 4 Muon runs $1.65. All 51 runs outside the original study: $17.16 as logged (4.7 GPU-hours), about $19.39 with the H200 seconds priced at the table rate.
 - **Single-GPU dispatch benchmark, OLMoE and Qwen4 analyses:** the result files record container seconds (281 s on an H100, 735 s on an A100, 522 s on an H200) but no dollar amount, so **no cost is stated for them**. Launches that were lost or relaunched are not in any result file either, so the real spend is higher than the sum of the lines above.
 - **Sinkhorn routing (#12):** the 2 training runs cost $0.56 as logged (0.14 GPU-hours, H100). The eval-path measurement (NVIDIA L4) and the step-time A/B (H100) record no dollar cost or seconds in their result files: **not recorded**. The 51-run total above does not include these 2 runs.
+- **Seed wave (follow-up to #9, #10 and #19):** the 18 training runs (seeds 2 to 4, all H100) cost $6.95 as logged in `cost_usd` (1.76 GPU-hours at the $3.95/hour list basis). The 14 runs of two cancelled batches (about $5.6 of credit) are **not recorded in any result file**. The wave ran on credits: billed cost $0.00, credits used 26.18 against a 26.00 stop line. The totals above do not include these 18 runs.
 - **Deletion tuning on an MoE (#13):** one NVIDIA L4. The v2 result files record 2308 s of per-arm wall-clock time and no dollar amount: **not recorded**; lost or cancelled launches are in no file. `results/deletion/v2/SUMMARY.md` gives an estimate of about $0.65-0.70, computed from billed GPU seconds (not read from a bill).
+
+**About the prices used in cost lines.** Modal's rates differ by workspace plan: the CLI command `modal billing rates` shows H100 $3.95 and H200 $4.54 per GPU-hour on one workspace, and H100 $4.29 and H200 $4.99 on two others. The cost lines in this repo use the H100 $3.95/hour list basis of the original study and the price table in `moelab/train.py` (H200 $4.99); Modal's billing summary is the source of truth for totals.
 
 
 ---
@@ -1006,8 +1044,8 @@ moelab/                 moe.py (the layer) · model.py (GPT, dense or MoE) · up
                      analysis.py (specialisation, pruning, super experts, EP simulation) · theory.py (parameter / FLOP / memory arithmetic)
                      probe.py (step cost) · gif.py (animated loads) · viz.py · data.py · store.py · profiles.py
 notebooks/           01 dense · 02 the seam · 03 balance · 04 growing · 05 inside   (executed, with outputs)
-logs/full/           every run: <name>.log (console) + <name>.jsonl (per 10 steps, per layer, per expert)
-results/full/        every run and analysis as JSON
+logs/full/           <name>.jsonl (per 10 steps, per layer, per expert) for 111 of 122 runs, <name>.log (console) for 89
+results/full/        every run (122 files) and analysis as JSON
 figures/             every figure and GIF in this README · docs/  the companion site
 tools/               modal_app.py (all GPU work) · spawn.py · cells/*.md → build_notebooks.py · export_site.py · dryrun.py
 tests/               test_moe.py
@@ -1019,7 +1057,8 @@ tests/               test_moe.py
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q tests                                    # 24 tests, CPU, ~30 s
+python -m pytest -q tests                                    # 356 tests collected, CPU (CI's default job runs 354: it skips the 2 marked e2e;
+                                                              # tests/test_moe.py, described above, is 24 of them)
 
 MOELAB_GPU=H100 modal deploy tools/modal_app.py
 modal run tools/modal_app.py --task prep                     # 105M + 2M FineWeb-Edu tokens

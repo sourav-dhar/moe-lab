@@ -28,7 +28,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Results in [PR #37](https://github.com/sourav-dhar/moe-lab/pull/37)** (open, not merged). m=1 and m=2 cost clearly more loss (+0.42/+0.38 and +0.24/+0.22) for 5.4x and 2.7x fewer GPUs per token; m=4 is inconclusive. Details are in the PR's results comment.
+**Results in [PR #37](https://github.com/sourav-dhar/moe-lab/pull/37)** (open, not merged). m=1 and m=2 cost clearly more loss (+0.42/+0.38 and +0.24/+0.22) for 5.4x and 2.7x fewer GPUs per token; m=4 is inconclusive. Seed wave (pre-registered, 5 seeds): m=4 is +0.036 [-0.005, +0.076] against bal-bias, still inconclusive. Details are in the PR's results comment.
 
 ## Read further
 

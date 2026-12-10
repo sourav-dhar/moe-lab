@@ -28,7 +28,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46)** (open, not merged). Inconclusive: lower val on both seeds but below the 0.09 threshold on at least one. Details are in the PR's results comment.
+**Results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46)** (open, not merged). Inconclusive: lower val on both seeds but below the 0.09 threshold on at least one. Seed wave (pre-registered, 5 seeds): first layer dense is -0.088 [-0.125, -0.051] against bal-bias-seq, an effect (lower loss); first 3 dense is +0.009 [-0.087, +0.106], inconclusive; `df-alt` not run. Details are in the PR's results comment.
 
 ## Read further
 

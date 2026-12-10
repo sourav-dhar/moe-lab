@@ -86,7 +86,7 @@ def test_study_values_equal_the_study_files(P):
 
 def test_cost_counts_only_runs_outside_the_original_study(P):
     orig = {Path(x).stem for x in (ROOT / 'results' / 'ORIGINAL_STUDY.txt').read_text().split()}
-    new = [p for p in (ROOT / 'results' / 'full').glob('run_*.json') if p.stem not in orig and not p.stem.startswith('run_rt-sinkhorn')]
+    new = [p for p in (ROOT / 'results' / 'full').glob('run_*.json') if p.stem not in orig and not p.stem.startswith('run_rt-sinkhorn') and not export_phase2.is_seedwave(p.stem[4:])]
     assert P['cost']['runs'] == len(new)
     assert P['cost']['cost_usd'] == pytest.approx(sum(json.loads(p.read_text())['cost_usd'] for p in new), abs=1e-5)
 
@@ -146,7 +146,9 @@ def test_each_phase2_claim_text_sits_in_its_own_section():
            ('ep.', ['Real expert parallelism: measured vs simulated', 'What it cost']), ('studies.', ['Placement and serving studies (#26, #27)']),
            ('cost.', ['What it cost']), ('shootout.', ['Balancer shootout (#20)']), ('muon.', ['Muon against AdamW (#22)']),
            ('dispatch.', ['Dispatch backends and capacity factor (#28)']), ('public.', ['Public models (#30)']),
-           ('sinkhorn.', ['Sinkhorn routing (#12)']), ('deletion.', ['Deletion tuning on an MoE (#13)']), ('noise.', ['Why so many results are inconclusive'])]
+           ('sinkhorn.', ['Sinkhorn routing (#12)']), ('deletion.', ['Deletion tuning on an MoE (#13)']), ('noise.', ['Why so many results are inconclusive']),
+           ('seedwave.', ['Seed wave: five seeds for the pre-registered comparisons', 'What it cost']),
+           ('checks.', None)]   # checks.: README wording that names a window or a definition; the sentence sits in any section
     secs = _sections(_readme())
     claims = yaml.safe_load((ROOT / 'docs' / 'claims.yaml').read_text())['claims']
     bad = []
@@ -154,7 +156,7 @@ def test_each_phase2_claim_text_sits_in_its_own_section():
         if c.get('file') != 'docs/phase2.json':
             continue
         names = next(n for k, n in own if c['key'].startswith(k))
-        names = names + ['Scoreboard', 'Honest limitations']
+        names = (names or list(secs)) + ['Scoreboard', 'Honest limitations']
         if not any(c['text'] in secs[n] for n in names):
             bad.append((c['id'], c['text'], names[0]))
     assert not bad, bad[:10]
@@ -348,3 +350,51 @@ def test_readme_has_the_new_sections_and_keeps_the_old_ones():
     for h in ('Sinkhorn routing (#12)', 'Deletion tuning on an MoE (#13)', 'Why so many results are inconclusive', 'Scoreboard', 'Honest limitations', 'Public models (#30)'):
         assert h in secs
     assert 'one seed' in secs['Deletion tuning on an MoE (#13)'] and 'non-causal' in secs['Sinkhorn routing (#12)']
+
+
+# ---------------------------------------------------------------- pre-registered seed wave
+def test_seedwave_block_equals_the_summary_file_and_the_run_files(P):
+    sw, sm = P['seedwave'], J('results/seedwave/summary.json')
+    for got, want in zip(sw['comparisons'], sm['comparisons']):
+        for k in want:
+            assert got[k] == want[k], (got['arm'], k)
+    for c in sw['comparisons']:
+        for s, v in zip(c['seeds_arm'], c['vals_arm']):
+            assert v == pytest.approx(J(f"results/full/run_{c['arm'] if s == 0 else c['arm'] + '-s' + str(s)}.json")['final_val'], abs=1e-6)
+
+
+def test_seedwave_counts_cost_and_verdicts(P):
+    sw = P['seedwave']
+    files = sorted(p for p in (ROOT / 'results' / 'full').glob('run_*.json') if export_phase2.is_seedwave(p.stem[4:]))
+    assert sw['runs_done'] == len(files) == 18 and sw['runs_not_run'] == 18 and sw['runs_planned'] == 36
+    assert sw['cost']['cost_usd'] == pytest.approx(sum(json.loads(p.read_text())['cost_usd'] for p in files), abs=1e-5)
+    assert sw['new_run_gpus'] == ['NVIDIA H100 80GB HBM3']
+    v = {c['arm']: c['verdict'] for c in sw['comparisons']}
+    assert v['rt-hash'] == 'effect' and v['df-1'] == 'effect' and v['rt-group-g8-m4'] == v['df-3'] == 'inconclusive'
+    assert sorted(a for a, x in v.items() if x == 'not run') == sorted(sw['arms_not_run']) and len(sw['arms_not_run']) == 6
+    assert sw['equivalence_reached'] is False
+    for c in sw['comparisons']:
+        assert c['two_seed_rule'] == 'does not pass'
+    sb = {r['id']: r['verdict'] for r in P['scoreboard'] if r['id'].startswith('seedwave-')}
+    assert sb == {'seedwave-rt-group-g8-m4': 'inconclusive', 'seedwave-rt-hash': 'loses', 'seedwave-df-1': 'wins', 'seedwave-df-3': 'inconclusive'}
+
+
+def test_seedwave_outcome_numbers_are_in_the_summary_note(P):
+    c, txt = P['seedwave']['cost'], (ROOT / 'results' / 'seedwave' / 'SUMMARY.md').read_text()
+    assert f"Credits used {c['credits_used']:.2f} against the planned {c['stop_line']:.2f}" in txt
+    assert f"{c['cancelled_runs']} runs, about ${c['cancelled_credit_about']} of credit" in txt
+
+
+def test_page_has_a_data_driven_seed_wave_section_with_a_table_and_shape_legend():
+    js = (ROOT / 'docs' / 'app.js').read_text(encoding='utf-8')
+    assert "id=\"p2-sw-h\"" in js and 'P.seedwave' in js and "dataTable(h, 'Seed wave" in js and "$('#p2-sw-f-lg')" in js
+    assert 'not run' in js and 'seedwave-' in js
+
+
+def test_readme_seed_wave_section_quotes_the_derived_numbers(P):
+    sec = _sections(_readme())['Seed wave: five seeds for the pre-registered comparisons']
+    for c in P['seedwave']['comparisons']:
+        if c['verdict'] != 'not run':
+            assert f"{c['mean_delta']:+.3f}" in sec and f"{c['ci_lo']:+.3f}" in sec and f"{c['ci_hi']:+.3f}" in sec
+    for arm in P['seedwave']['arms_not_run']:
+        assert f'`{arm}`' in sec
