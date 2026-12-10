@@ -68,7 +68,6 @@ def prep():
     validation tokens (validation split, then the test split: articles disjoint from the training ones)."""
     _setup()
     import urllib.request
-    import numpy as np
     import pyarrow.parquet as pq
     import tiktoken
     from moelab import deletion_exp as ex
