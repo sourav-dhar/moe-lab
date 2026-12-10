@@ -6,6 +6,7 @@
 2. every script / local file docs/index.html loads exists
 3. docs/phase2.json and docs/phase2.js equal what tools/export_phase2.py builds from results/ (Part II numbers)
 4. every relative link and image in README.md points at a file in the repo
+5. docs/glossary.js equals what tools/make_glossary.py builds from docs/GLOSSARY.md
 """
 import json
 import os
@@ -51,6 +52,9 @@ if __name__ == '__main__':
                        env={**os.environ, 'PYTHONPATH': str(ROOT)})
     if r.returncode:
         problems.append('docs/phase2.json / docs/phase2.js are stale: run `python tools/export_phase2.py`')
+    r = subprocess.run([sys.executable, str(ROOT / 'tools' / 'make_glossary.py'), '--check'], capture_output=True, text=True, cwd=ROOT)
+    if r.returncode:
+        problems.append('docs/glossary.js is stale: run `python tools/make_glossary.py`')
     if not data_is_fresh():
         problems.append('docs/data.js is stale: run `python tools/export_site.py`')
     print('\n'.join(problems) or 'site ok')
