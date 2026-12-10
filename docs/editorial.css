@@ -133,9 +133,9 @@ input[type=range]{accent-color:var(--accent)}
 .callout{background:var(--panel); border:1px solid var(--rule); border-radius:0; font:400 1rem/1.55 var(--f-display); padding:var(--s3) var(--s4)}
 .finding{background:transparent; border:0; border-top:1px solid var(--ink); border-radius:0; padding:var(--s3) 0 0}
 .finding .n{color:var(--muted); font-style:italic}
-/* the eight conversions: one plate, hairline-divided entries (no boxed cards) */
+/* the seven conversions: one plate, hairline-divided entries (no boxed cards) */
 .methods{counter-increment:fig; gap:0 var(--s4); border-top:1px solid var(--ink); padding-top:var(--s3); position:relative}
-.methods::before{content:"Fig. " counter(fig) "  ·  the eight conversions: select one to highlight its curve"; grid-column:1 / -1; font:600 .66rem/1 var(--f-body); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:var(--s3)}
+.methods::before{content:"Fig. " counter(fig) "  ·  the seven conversions: select one to highlight its curve"; grid-column:1 / -1; font:600 .66rem/1 var(--f-body); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:var(--s3)}
 .method{border:0; border-top:1px solid var(--rule); border-radius:0; background:transparent; padding:var(--s3) 0 var(--s3); gap:4px; position:relative}
 .method .t{font:500 1.02rem/1.2 var(--f-display)}
 .method .d{font-size:.78rem}

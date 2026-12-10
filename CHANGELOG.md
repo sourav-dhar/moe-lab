@@ -3,6 +3,8 @@
 All notable changes. Published results under `results/full`, `logs/full` and `figures/` are never edited; new work adds new files.
 
 ## Unreleased
+
+- Corrections after review: remaining 'eight conversions' wording (figure caption, learn page, architecture listing) now says seven; glossary growth-run count; local browser logs untracked.
 - Test pyramid (unit, integration, e2e, regression) with a tiny `ci` profile that trains on stub token files.
 - CI: lint, tests on Python 3.10-3.12, e2e job, site checks, notebook checks, guards (secrets, audit, attribution,
   results immutability, no removal), owner-only manual Modal workflow behind a cost guard.

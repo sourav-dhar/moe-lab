@@ -27,7 +27,7 @@ It keeps what the dense model already learned (README seam table: two conversion
 
 ## What moe-lab tests
 
-Eight conversions (`up-*`), growth arms (`grow-*`) and a from-scratch control (`moe-scratch`), all with seeds in the README. `analysis`-side studies that start from these checkpoints: deletion and masking [#13](https://github.com/sourav-dhar/moe-lab/issues/13), EP placement [#26](https://github.com/sourav-dhar/moe-lab/issues/26), serving studies [#27](https://github.com/sourav-dhar/moe-lab/issues/27).
+Seven conversions (`up-*`), growth arms (`grow-*`) and a from-scratch control (`moe-scratch`), all with seeds in the README. `analysis`-side studies that start from these checkpoints: deletion and masking [#13](https://github.com/sourav-dhar/moe-lab/issues/13), EP placement [#26](https://github.com/sourav-dhar/moe-lab/issues/26), serving studies [#27](https://github.com/sourav-dhar/moe-lab/issues/27).
 
 ## How to read the result
 

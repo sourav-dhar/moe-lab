@@ -28,3 +28,6 @@ references/hf-moe-blogpost-md/
 .coverage
 .hypothesis/
 .pytest_cache/
+
+# local browser-automation scratch
+.playwright-mcp/

@@ -1039,7 +1039,7 @@ after each step:  bias_i += γ · sign(mean load − load_i)
 ## Repository
 
 ```
-moelab/                 moe.py (the layer) · model.py (GPT, dense or MoE) · upcycle.py (8 conversions, 3 growths)
+moelab/                 moe.py (the layer) · model.py (GPT, dense or MoE) · upcycle.py (5 conversion methods behind the 7 `up-*` arms, 3 growth methods)
                      train.py (one run = one dict; writes the logs) · experiments.py (every run of the study)
                      analysis.py (specialisation, pruning, super experts, EP simulation) · theory.py (parameter / FLOP / memory arithmetic)
                      probe.py (step cost) · gif.py (animated loads) · viz.py · data.py · store.py · profiles.py
