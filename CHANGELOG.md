@@ -12,6 +12,7 @@ All notable changes. Published results under `results/full`, `logs/full` and `fi
 - `tools/export_site.py` accepts `--out FILE` and reads `MOELAB_RESULTS` / `MOELAB_LOGS`.
 
 - Part II adds Sinkhorn routing (#12), deletion tuning on an MoE (#13) and a note on why many results are inconclusive (`tools/seed_noise.py`, `docs/phase2.json` `noise`).
+- `docs/GLOSSARY.md`: a glossary of every term, metric and benchmark (112 entries, each with the formula as implemented, a worked example, how to read it and where it is used), a Glossary chapter on the companion page (`docs/glossary.js` built by `tools/make_glossary.py`, `docs/glossary-page.js`), and `tests/unit/test_glossary.py`.
 
 ## 0.1.0
 - One Becomes Many: eight dense-to-MoE conversions, balancing study, growth study, expert analysis, expert-parallel placement.

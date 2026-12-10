@@ -358,6 +358,8 @@ Expert-level balance (MaxVio 0.37 in this model) mostly averages out across 8 ex
 
 ## Part II · Phase-2 studies
 
+> **New to a term here?** MaxVio, dead experts, the pass rule, seed noise, expert parallelism and every other term, metric and benchmark in this README are defined in the [glossary](docs/GLOSSARY.md): what it is, how it is calculated in this repo, how to read it and where it is used. The [companion page](https://sourav-dhar.github.io/moe-lab/#glossary) has it as a searchable list.
+
 Part I asked what happens when a dense model becomes an MoE. Part II asks which routing, balancing and layout ideas are worth having once you have one, and what expert parallelism really costs. Every study uses the same 30M-token recipe, two seeds, and one pass rule, stated once here and used everywhere below:
 
 > **Pass rule.** A loss difference (Δval against the baseline of the same seed) counts only if |Δval| > 0.09 and both seeds agree in sign. A mechanism metric (MaxVio, dead experts, GPUs per token) counts only if it changes at least 2× on both seeds. Anything else is **inconclusive**: it may be real, but these runs cannot tell it from seed noise (seed noise at 30M tokens is 0.03 to 0.09).
@@ -900,7 +902,7 @@ For the aux-loss baselines the two paths are the same router, so their training 
 
 ## Technique guide
 
-Each technique and study in this repo has a plain-English page in [`docs/learn/`](docs/learn/README.md): the idea, how it works with a small worked example (computed and checked with Python), why it might help and when it fails, what moe-lab tests, and how to read the result. The [companion page](https://sourav-dhar.github.io/moe-lab/#guide) has the same entries with an animated diagram each. Statuses are updated as studies move from queued to results, and nothing above is removed when they do.
+Each technique and study in this repo has a plain-English page in [`docs/learn/`](docs/learn/README.md): the idea, how it works with a small worked example (computed and checked with Python), why it might help and when it fails, what moe-lab tests, and how to read the result. The [companion page](https://sourav-dhar.github.io/moe-lab/#guide) has the same entries with an animated diagram each. For the terms and metrics those pages use, see the [glossary](docs/GLOSSARY.md). Statuses are updated as studies move from queued to results, and nothing above is removed when they do.
 
 **How to read this repo.** The sections above are finished results: every number comes from a training log in `logs/` or a JSON in `results/`. The table below is the roadmap for what comes next ([epic #7](https://github.com/sourav-dhar/moe-lab/issues/7)): each row is a study that is queued, in review or finished, and will add its result to a section of this README when it lands. A loss difference counts only if |Δval| > 0.09 and both seeds agree in sign (seed noise at 30M tokens is 0.03 to 0.09); a mechanism metric (MaxVio, dead experts, GPUs per token) counts if it changes at least 2× on both seeds; anything else is reported as *inconclusive*.
 

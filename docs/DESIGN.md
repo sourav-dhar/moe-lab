@@ -60,3 +60,8 @@ The page was checked at 390, 820 and 1440px in both themes; the screenshots are 
 - One pull-quote per part; secondary quotes are marginal notes (`.obs`); the pruning one is labelled "an observation, not a finding".
 - The eight conversions are one plate (a ruled list under a Fig. label), not boxed cards. Headline numbers: the four-cell strip leads; the second row is a quiet ledger.
 - Chart labels are raised in viewBox units on narrow screens (`--fs`, set in `editorial.js`) so they stay near 11px on screen.
+
+## Glossary (chapter 09)
+
+A reference chapter after Part II: the editorial head, then a filter box and theme buttons, the metrics cheat-sheet as a hairline table, a collapsed index by README section, and one article per term (term and theme in the left column, the one- or two-sentence definition and a closed `<details>` with the other seven parts on the right; stacked on narrow screens). `docs/GLOSSARY.md` is the source of truth; `tools/make_glossary.py` builds `docs/glossary.js` from it and `docs/glossary-page.js` draws the list. The filter is a live-region status (`role="status"`), the tables scroll sideways inside a focusable region with a sticky first column, links between terms open the target entry, and with `prefers-reduced-motion` the jump and the highlight fade are instant. Checks: `tests/unit/test_glossary.py` and `tools/check_site.py` (freshness of `glossary.js`).
+

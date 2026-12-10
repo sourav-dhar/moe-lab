@@ -229,7 +229,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 <header class="site-head">
 <nav class="top" aria-label="Chapters"><div class="wrap">
   <span class="brand"><i id="brandmark"></i>One Becomes Many</span>
-  <div class="links"><a href="#mechanisms">Mechanisms</a><a href="#seam">The seam</a><a href="#balance">Balance</a><a href="#grow">Growing</a><a href="#motion">In motion</a><a href="#inside">Inside</a><a href="#place">Placing</a><a href="#claims">Claims</a><a href="#guide">Guide</a><a href="#part2">Part II</a></div>
+  <div class="links"><a href="#mechanisms">Mechanisms</a><a href="#seam">The seam</a><a href="#balance">Balance</a><a href="#grow">Growing</a><a href="#motion">In motion</a><a href="#inside">Inside</a><a href="#place">Placing</a><a href="#claims">Claims</a><a href="#guide">Guide</a><a href="#part2">Part II</a><a href="#glossary">Glossary</a></div>
   <a class="gh" href="https://github.com/sourav-dhar/moe-lab">GitHub ↗</a>
   <button class="theme" id="theme" aria-label="Toggle colour theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg></button>
 </div></nav>
@@ -484,6 +484,16 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
   </div>
   <div id="p2-body"></div>
 </div></section>
+<!-- ================================================================ GLOSSARY -->
+<section id="glossary"><div class="wrap">
+  <div class="head">
+    <div class="eyebrow"><span class="ch" aria-hidden="true">09</span><span class="sr-chapter">Chapter 09 · </span>glossary</div>
+    <h2>Every term, <em>explained</em></h2>
+    <p class="lede">Each technical term, metric and benchmark in this repository, in plain English: what it is, how it is calculated here (with a small worked example checked against the code), how to read a healthy or unhealthy value, and where it is used. Type in the box to filter by a word, an arm name or an issue number.</p>
+    <aside class="note"><b>How to read</b>Losses are in nats per token. A loss difference counts only if its absolute value exceeds 0.09 and both seeds agree in sign. Planned items, such as the Welch interval and the pre-registered equivalence margin, are labelled as planned.</aside>
+  </div>
+  <div id="gl-root"><noscript><p>The glossary is a searchable list drawn by a script. Without it, read <a href="https://github.com/sourav-dhar/moe-lab/blob/main/docs/GLOSSARY.md">docs/GLOSSARY.md</a> on GitHub.</p></noscript></div>
+</div></section>
 </main>
 
 <footer><div class="wrap">
@@ -492,5 +502,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
 
 <script src="app.js" defer></script>
 <script src="editorial.js" defer></script>
+<script src="glossary.js" defer></script>
+<script src="glossary-page.js" defer></script>
 </body>
 </html>
