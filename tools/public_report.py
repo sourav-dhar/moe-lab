@@ -6,11 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-import matplotlib
 import numpy as np
-
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -77,6 +73,9 @@ def removal_stats(r, frac):
 
 
 def figures(r, name, out):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
     L = r['layers']
     x = np.arange(L)
     a = r['A_router']
