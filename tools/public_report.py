@@ -17,6 +17,10 @@ sys.path.insert(0, str(ROOT))
 from moelab import hf_moe  # noqa: E402
 
 
+NOT_RUN = {'qwen4': 'Not run: B (specialisation), E, F; pruning at 12.5% and 50%; the bf16 checkpoint (does not fit one 80 GB card); '
+                    'a second calibration set; anything on Qwen3-style or other models. Issue #30 stays open.'}
+
+
 def verdicts(r):
     """Rule-based verdict strings; every threshold is stated in the text it returns."""
     ep = r['C_ep']
@@ -79,6 +83,8 @@ def figures(r, name, out):
     rnd = np.array([[v['delta_nll'] for k, v in D['results'][str(f)].items() if k.startswith('random')] for f in fr])
     ax.plot(fr, rnd.mean(1), 's--', color='gray', label='random (mean of seeds)')
     ax.fill_between(fr, rnd.min(1), rnd.max(1), color='gray', alpha=.2)
+    if len(fr) == 1:                                   # a single removal share: show the random-seed range as an error bar
+        ax.errorbar(fr, rnd.mean(1), yerr=[rnd.mean(1) - rnd.min(1), rnd.max(1) - rnd.mean(1)], color='gray', capsize=4)
     ax.set_xlabel('share of experts removed per layer'); ax.set_ylabel('Δ NLL (nats/token)'); ax.legend()
     ax.set_title(f'Expert pruning, {name}: held-out loss increase')
     fig.tight_layout(); fig.savefig(out / f'public_{name}_prune.png', dpi=130); plt.close(fig)
@@ -93,11 +99,11 @@ def summary(r, name):
          f"{r['layers']} MoE layers, {r['experts']} experts, top-{r['top_k']}.\n",
          '## Sample\n',
          f"{s['dataset']} / `{s['config']}`, split `{s['split']}`, {s['order']}; {s['documents_read']} documents read, tokenised with the model's "
-         f"tokenizer, joined by EOS id {s['eos_id']} and cut into sequences of {s['seq_len']} tokens (documents can span sequences). "
+         f"tokenizer, joined by EOS id {s['eos_id']} and cut into sequences of {s['seq_len']} tokens (documents can span sequences; the gap between calibration and held-out sets is {s.get('gap_sequences', 'n/a')} sequences, so with 0 a document can span the boundary). "
          f"First {s['calibration_sequences']} sequences ({s['calibration_tokens']:,} tokens) are the calibration set (EP placements, "
          f"pruning scores); the next {s['evaluation_sequences']} ({s['evaluation_tokens']:,} tokens) are the held-out set for every number below. "
          f"Sample fingerprint (sha256 of the int32 id array): `{s['sample_fingerprint_sha256']}`.\n",
-         f"Baseline held-out loss {r['base']['nll']:.4f} nats/token (perplexity {r['base']['ppl']:.3f}) over {r['base']['predicted_tokens']:,} predicted tokens.\n",
+         f"Baseline held-out loss {r['base']['nll']:.4f} nats/token (perplexity {r['base']['ppl']:.3f}) over {r['base']['predicted_tokens']:,} predicted tokens of the full held-out set.\n",
          '## A. Router statistics (held-out sample)\n',
          'Definitions:\n```\n' + hf_moe.__doc__.split('Definitions used by the summaries')[1].split('\n', 1)[1].strip('\n') + '\n```\n',
          '| layer | MaxVio | dead | near-dead | entropy/ln E | first-choice repeat | chance |', '|---|---|---|---|---|---|---|']
@@ -117,8 +123,9 @@ def summary(r, name):
           '## D. Expert pruning (perplexity on the held-out sample)\n',
           'Experts are deleted per layer (router row removed, softmax over the remaining experts, top-k kept). REAP-style score = mean over '
           'calibration tokens routed to the expert of gate weight x L2 norm of the expert output; frequency = calibration assignment count; '
-          f"random = {len(D['seeds_random'])} seeds. Δ NLL is in nats/token against the unpruned model ({D['base_nll']:.4f}).\n",
-          '| removed | kept/layer | REAP Δ | frequency Δ | random Δ (seeds) | REAP ppl | frequency ppl |', '|---|---|---|---|---|---|---|']
+          f"random = {len(D['seeds_random'])} seeds (numpy default_rng, seeds {', '.join(str(1000 + x) for x in D['seeds_random'])}). Δ NLL is in nats/token against the unpruned model ({D['base_nll']:.4f})"
+          + (f", on the first {D['eval_sequences']} held-out sequences ({D['eval_tokens']:,} tokens; the baseline for Δ is the unpruned model on that same subset; all ppl columns here are pruned-model perplexity on the subset, unlike the full-set baseline above)." if 'eval_sequences' in D else '.') + '\n',
+          '| removed | kept/layer | REAP Δ | frequency Δ | random Δ (seeds) | REAP ppl (pruned) | frequency ppl (pruned) |', '|---|---|---|---|---|---|---|']
     for f in D['fracs']:
         row = D['results'][str(f)]
         rnd = [row[k]['delta_nll'] for k in row if k.startswith('random')]
@@ -131,7 +138,7 @@ def summary(r, name):
     o += [f"- {f:.1%}, {c}: Δ {d:.4f} (random {lo:.4f} to {hi:.4f}): {w}" for f, c, d, lo, hi, w in v['D']]
     o += [f"\n![pruning](../../../figures/public_{name}_prune.png)\n",
           '## Timing\n', '```', json.dumps(r['timing_s'], indent=1), '```\n',
-          r.get('not_run', 'Not run: B (specialisation), E, F, and the other three models of issue #30; issue #30 stays open.') + '\n']
+          r.get('not_run', NOT_RUN.get(name, 'Not run: B (specialisation), E, F, and the other three models of issue #30; issue #30 stays open.')) + '\n']
     return '\n'.join(o)
 
 

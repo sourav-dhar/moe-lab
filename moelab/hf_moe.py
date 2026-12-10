@@ -38,7 +38,8 @@ class Family:
     block_classes: tuple          # class names of the sparse MoE blocks
     parse: Callable               # (gate_output) -> (logits [N,E], weights [N,k], idx [N,k])
     reroute: Callable             # (gate, logits [N,E], keep [E] bool) -> same triple, with experts where ~keep removed
-    expert_out: Callable = None   # (experts_module, x [n,d], e) -> [n,d]: routed expert e's output, before the gate weight
+    expert_out: Callable = None   # (experts_module, x [n,d], e, ctx) -> [n,d]: routed expert e's output, before the gate weight
+    expert_prepare: Callable = None  # optional (experts_module) -> ctx, once per layer call (e.g. dequantise all experts in one op)
     expert_args: Callable = None  # (positional args of experts.forward) -> (x [N,d], idx [N,k], w [N,k]); default: first three
     gate_of: Callable = None      # (moe block) -> its router module; default block.gate
     experts_of: Callable = None   # (moe block) -> its routed-experts module; default block.experts
@@ -58,10 +59,47 @@ def _olmoe_reroute(gate, logits, keep):
     return logits, w.to(logits.dtype), idx
 
 
-def fused_expert_out(ex, x, e):
+def dequantize_block_fp8(w, scale_inv, block, fp32_scales=False):
+    """bf16 copy of block-FP8 weights w [..., N, K] with scales scale_inv [..., N/b0, K/b1] (all experts in one vectorised op).
+    Default (``fp32_scales=False``) casts the scales to bf16 before multiplying: this is the path the committed Qwen4 results
+    used, kept as the default so they stay reproducible (it adds ~0.4% per-block error).  ``fp32_scales=True`` multiplies in
+    fp32 and casts the product to bf16 afterwards (more accurate)."""
+    b0, b1 = block
+    N, K = w.shape[-2:]
+    assert N % b0 == 0 and K % b1 == 0, f'weight {tuple(w.shape)} is not a multiple of the {block} scale block'
+    lead = w.shape[:-2]
+    if fp32_scales:
+        x = w.to(torch.float32).reshape(*lead, N // b0, b0, K // b1, b1)
+        return (x * scale_inv.to(torch.float32)[..., :, None, :, None]).reshape(*lead, N, K).to(torch.bfloat16)
+    x = w.to(torch.bfloat16).reshape(*lead, N // b0, b0, K // b1, b1)
+    return (x * scale_inv.to(torch.bfloat16)[..., :, None, :, None]).reshape(*lead, N, K)
+
+
+def prefix_nll(per_batch, prune_eval, batch, n_eval):
+    """(sum NLL, token count) of the first ``prune_eval`` sequences from per-batch (nll_sum, n_tokens) pairs.  Exact only when the
+    prefix ends on a batch boundary, so that is asserted."""
+    assert prune_eval % batch == 0 and prune_eval <= n_eval, 'prune_eval must be a multiple of batch and <= n_eval'
+    nb = prune_eval // batch
+    return sum(a for a, _ in per_batch[:nb]), sum(b for _, b in per_batch[:nb])
+
+
+def fused_prepare(ex):
+    """Per-layer-call context for ``fused_expert_out``: bf16-dequantised expert tensors for a block-FP8 module, else None."""
+    if hasattr(ex, 'gate_up_proj_scale_inv'):
+        blk = tuple(ex.block_size)
+        return (dequantize_block_fp8(ex.gate_up_proj, ex.gate_up_proj_scale_inv, blk),
+                dequantize_block_fp8(ex.down_proj, ex.down_proj_scale_inv, blk))
+    return None
+
+
+def fused_expert_out(ex, x, e, ctx=None):
     """Routed expert ``e`` of a fused-tensor experts module (gate_up_proj [E, 2I, d], down_proj [E, d, I], act_fn).  A block-FP8
     module (as in released FP8 checkpoints: ``*_scale_inv`` tensors, ``linear`` and ``_apply_gate`` methods) is computed through
     its own quantised linear, so the score is that of the checkpoint as served."""
+    if ctx is not None:        # ctx from fused_prepare: bf16-dequantised weights, bf16 activations (no activation quantisation)
+        gu, dn = ctx
+        g, u = F.linear(x, gu[e]).chunk(2, dim=-1)
+        return F.linear(ex.act_fn(g) * u, dn[e])
     if hasattr(ex, 'gate_up_proj_scale_inv'):
         h = ex._apply_gate(ex.linear(x, ex.gate_up_proj[e], ex.gate_up_proj_scale_inv[e]))
         return ex.linear(h, ex.down_proj[e], ex.down_proj_scale_inv[e])
@@ -72,7 +110,8 @@ def fused_expert_out(ex, x, e):
 FAMILIES = {'olmoe': Family('olmoe', ('OlmoeSparseMoeBlock',), _olmoe_parse, _olmoe_reroute, expert_out=fused_expert_out)}
 # Qwen4 MoE: same router contract as OLMoE (softmax over all experts, top-k, optional renormalisation); the block adds a
 # shared expert (+ sigmoid gate) outside ``experts``, so scoring the routed experts never touches it.
-_QWEN4 = Family('qwen4_moe', ('Qwen4MoeTextSparseMoeBlock',), _olmoe_parse, _olmoe_reroute, expert_out=fused_expert_out)
+_QWEN4 = Family('qwen4_moe', ('Qwen4MoeTextSparseMoeBlock',), _olmoe_parse, _olmoe_reroute, expert_out=fused_expert_out,
+                expert_prepare=fused_prepare)
 FAMILIES['qwen4_moe'] = _QWEN4
 FAMILIES['qwen4_moe_text'] = _QWEN4
 
@@ -210,9 +249,10 @@ class ReapScorer(_Hooked):
     @torch.no_grad()
     def _see(self, l, ex, args):
         x, idx, w = (self.fam.expert_args or _first3)(args)
+        ctx = self.fam.expert_prepare(ex) if self.fam.expert_prepare else None
         for e in torch.unique(idx).tolist():
             tok, pos = torch.where(idx == e)
-            out = self.fam.expert_out(ex, x[tok], e)
+            out = self.fam.expert_out(ex, x[tok], e, ctx)
             self.sum[l, e] += float((w[tok, pos].float() * out.float().norm(dim=-1)).sum())
             self.n[l, e] += len(tok)
 
