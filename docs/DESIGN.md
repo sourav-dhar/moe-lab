@@ -49,3 +49,5 @@ GitHub-flavoured Markdown cannot carry CSS, so the README borrows the same syste
 ## Checks
 
 Lighthouse (mobile and desktop) for performance, accessibility and best practices; screenshots at 390, 820 and 1440px in both themes (`docs/design/`); `tests/unit/test_editorial_site.py`; the existing `tools/check_site.py`, `check_numbers.py` and `check_no_removal.py`.
+
+The page was checked at 390, 820 and 1440px in both themes; the screenshots are kept in `docs/design/`.
