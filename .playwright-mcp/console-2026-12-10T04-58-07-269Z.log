@@ -1,5 +1,0 @@
-[     392ms] [ERROR] Error: <path> attribute d: Expected number, "M50.0,NaNL53.3,NaNL56.…". @ http://localhost:8765/app.js:50
-[     393ms] [ERROR] Error: <path> attribute d: Expected number, "M50.0,NaNL53.3,NaNL56.…". @ http://localhost:8765/app.js:50
-[     393ms] [ERROR] Error: <path> attribute d: Expected number, "M50.0,NaNL53.3,NaNL56.…". @ http://localhost:8765/app.js:50
-[     393ms] [ERROR] Error: <path> attribute d: Expected number, "M50.0,NaNL53.3,NaNL56.…". @ http://localhost:8765/app.js:50
-[    1238ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:8765/favicon.ico:1

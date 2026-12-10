@@ -539,7 +539,7 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 
 **What it tells you.** Growth did not pay at this budget: no top-8 growth beat continuing the 16 experts (4.0363); top-32 kept the function exact and was the best upcycled run (4.0238) at 4× the active compute.
 
-**Where we use it.** README section 4 (nine growth runs: `grow-clone`, `grow-clone-prob`, `grow-drop`, `grow-drop-prob`, `grow-noise`, `grow-clone-nobal`, `grow-clone-prob-nobal`, `grow-clone-k32`, and the `stageA-cont` control).
+**Where we use it.** README section 4 (eight growth runs plus the no-growth control `stageA-cont`: `grow-clone`, `grow-clone-prob`, `grow-drop`, `grow-drop-prob`, `grow-noise`, `grow-clone-nobal`, `grow-clone-prob-nobal`, `grow-clone-k32`, and the `stageA-cont` control).
 
 **Pitfalls.** Keeping top-k fixed after growing silently reduces the number of distinct experts per token.
 
