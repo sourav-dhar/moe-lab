@@ -4822,7 +4822,7 @@
   },
   "gpu_seconds_recorded": 2308.232082,
   "cost_usd": null,
-  "cost_note": "not recorded in the result files (only per-arm seconds are)"
+  "cost_note": "not recorded in the result files (only per-arm seconds are); the summary file gives an estimate of about $0.65-0.70 from billed GPU seconds, not read from a bill"
  },
  "noise": {
   "pairs": [
@@ -5195,6 +5195,7 @@
     "verdict": "inconclusive",
     "n_est": 161.269836,
     "seeds_per_arm": 162,
+    "resolved_by_rule": false,
     "runs_total": 324,
     "cost_usd": 129.6
    },
@@ -5209,6 +5210,7 @@
     "verdict": "inconclusive",
     "n_est": 51.113661,
     "seeds_per_arm": 52,
+    "resolved_by_rule": false,
     "runs_total": 104,
     "cost_usd": 41.6
    },
@@ -5223,6 +5225,7 @@
     "verdict": "inconclusive",
     "n_est": 2.227556,
     "seeds_per_arm": 3,
+    "resolved_by_rule": false,
     "runs_total": 6,
     "cost_usd": 2.4
    },
@@ -5237,6 +5240,7 @@
     "verdict": "loses",
     "n_est": 0.255263,
     "seeds_per_arm": 1,
+    "resolved_by_rule": true,
     "runs_total": 2,
     "cost_usd": 0.8
    },
@@ -5251,6 +5255,7 @@
     "verdict": "inconclusive",
     "n_est": 4.02972,
     "seeds_per_arm": 5,
+    "resolved_by_rule": false,
     "runs_total": 10,
     "cost_usd": 4.0
    },
@@ -5265,6 +5270,7 @@
     "verdict": "loses",
     "n_est": 0.110543,
     "seeds_per_arm": 1,
+    "resolved_by_rule": true,
     "runs_total": 2,
     "cost_usd": 0.8
    },
@@ -5279,6 +5285,7 @@
     "verdict": "inconclusive",
     "n_est": 19.488035,
     "seeds_per_arm": 20,
+    "resolved_by_rule": false,
     "runs_total": 40,
     "cost_usd": 16.0
    },
@@ -5293,6 +5300,7 @@
     "verdict": "inconclusive",
     "n_est": 41.013003,
     "seeds_per_arm": 42,
+    "resolved_by_rule": false,
     "runs_total": 84,
     "cost_usd": 33.6
    },
@@ -5307,6 +5315,7 @@
     "verdict": "inconclusive",
     "n_est": 5.902923,
     "seeds_per_arm": 6,
+    "resolved_by_rule": false,
     "runs_total": 12,
     "cost_usd": 4.8
    },
@@ -5321,6 +5330,7 @@
     "verdict": "inconclusive",
     "n_est": 4.184744,
     "seeds_per_arm": 5,
+    "resolved_by_rule": false,
     "runs_total": 10,
     "cost_usd": 4.0
    },
@@ -5335,6 +5345,7 @@
     "verdict": "inconclusive",
     "n_est": 4.178116,
     "seeds_per_arm": 5,
+    "resolved_by_rule": false,
     "runs_total": 10,
     "cost_usd": 4.0
    },
@@ -5349,6 +5360,7 @@
     "verdict": "inconclusive",
     "n_est": 2.067732,
     "seeds_per_arm": 3,
+    "resolved_by_rule": false,
     "runs_total": 6,
     "cost_usd": 2.4
    },
@@ -5363,6 +5375,7 @@
     "verdict": "inconclusive",
     "n_est": 1.228073,
     "seeds_per_arm": 2,
+    "resolved_by_rule": false,
     "runs_total": 4,
     "cost_usd": 1.6
    },
@@ -5377,6 +5390,7 @@
     "verdict": "inconclusive",
     "n_est": 2.232225,
     "seeds_per_arm": 3,
+    "resolved_by_rule": false,
     "runs_total": 6,
     "cost_usd": 2.4
    },
@@ -5391,6 +5405,7 @@
     "verdict": "inconclusive",
     "n_est": 3.343151,
     "seeds_per_arm": 4,
+    "resolved_by_rule": false,
     "runs_total": 8,
     "cost_usd": 3.2
    },
@@ -5405,6 +5420,7 @@
     "verdict": "inconclusive",
     "n_est": 10.135614,
     "seeds_per_arm": 11,
+    "resolved_by_rule": false,
     "runs_total": 22,
     "cost_usd": 8.8
    },
@@ -5419,6 +5435,7 @@
     "verdict": "inconclusive",
     "n_est": 6.582035,
     "seeds_per_arm": 7,
+    "resolved_by_rule": false,
     "runs_total": 14,
     "cost_usd": 5.6
    },
@@ -5433,6 +5450,7 @@
     "verdict": "inconclusive",
     "n_est": 1150.027543,
     "seeds_per_arm": 1151,
+    "resolved_by_rule": false,
     "runs_total": 2302,
     "cost_usd": 920.8
    },
@@ -5447,6 +5465,7 @@
     "verdict": "loses",
     "n_est": 0.407682,
     "seeds_per_arm": 1,
+    "resolved_by_rule": true,
     "runs_total": 2,
     "cost_usd": 0.8
    },
@@ -5461,6 +5480,7 @@
     "verdict": "wins",
     "n_est": 0.126051,
     "seeds_per_arm": 1,
+    "resolved_by_rule": true,
     "runs_total": 2,
     "cost_usd": 0.8
    },
@@ -5475,6 +5495,7 @@
     "verdict": "wins",
     "n_est": 0.362993,
     "seeds_per_arm": 1,
+    "resolved_by_rule": true,
     "runs_total": 2,
     "cost_usd": 0.8
    },
@@ -5489,6 +5510,7 @@
     "verdict": "inconclusive",
     "n_est": 244.066105,
     "seeds_per_arm": 245,
+    "resolved_by_rule": false,
     "runs_total": 490,
     "cost_usd": 196.0
    },
@@ -5503,6 +5525,7 @@
     "verdict": "inconclusive",
     "n_est": 1.695884,
     "seeds_per_arm": 2,
+    "resolved_by_rule": false,
     "runs_total": 4,
     "cost_usd": 1.6
    }
@@ -5520,7 +5543,10 @@
    "0p03": 14.650068
   },
   "needed_over_two": 16,
-  "resolved_with_two": 7
+  "resolved_with_two": 7,
+  "two_seed_resolved_by_rule": 5,
+  "two_seed_inconclusive": 2,
+  "resolved_by_rule": 5
  },
  "cost": {
   "runs": 51,
