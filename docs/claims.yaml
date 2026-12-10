@@ -3979,3 +3979,2054 @@ claims:
     file: docs/phase2.json
     key: cost.jobs_without_recorded_cost.qwen4.seconds
     fmt: ".0f"
+  # ---- phase 2c: Sinkhorn (#12), deletion tuning (#13), seed noise; docs/phase2.json built by tools/export_phase2.py
+  - id: p2c-001-sinkhorn-vs-aux-dval-0
+    text: "+0.076"
+    file: docs/phase2.json
+    key: sinkhorn.vs.aux.dval.0
+    fmt: "+.3f"
+  - id: p2c-002-sinkhorn-vs-aux-dval-1
+    text: "-0.062"
+    file: docs/phase2.json
+    key: sinkhorn.vs.aux.dval.1
+    fmt: "+.3f"
+  - id: p2c-003-sinkhorn-vs-bias-dval-0
+    text: "+0.109"
+    file: docs/phase2.json
+    key: sinkhorn.vs.bias.dval.0
+    fmt: "+.3f"
+  - id: p2c-004-sinkhorn-vs-bias-dval-1
+    text: "+0.067"
+    file: docs/phase2.json
+    key: sinkhorn.vs.bias.dval.1
+    fmt: "+.3f"
+  - id: p2c-005-sinkhorn-seeds-0-maxvio
+    text: "0.533"
+    file: docs/phase2.json
+    key: sinkhorn.seeds.0.maxvio
+    fmt: ".3f"
+  - id: p2c-006-sinkhorn-seeds-1-maxvio
+    text: "0.519"
+    file: docs/phase2.json
+    key: sinkhorn.seeds.1.maxvio
+    fmt: ".3f"
+  - id: p2c-007-sinkhorn-evalpath-models-rt-sinkhorn-maxvio-mean
+    text: "2.291"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.models.rt-sinkhorn.maxvio_mean
+    fmt: ".3f"
+  - id: p2c-008-sinkhorn-evalpath-models-rt-sinkhorn-s1-maxvio-mean
+    text: "2.117"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.models.rt-sinkhorn-s1.maxvio_mean
+    fmt: ".3f"
+  - id: p2c-009-sinkhorn-evalpath-models-bal-aux-1e-3-maxvio-mean
+    text: "0.898"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.models.bal-aux-1e-3.maxvio_mean
+    fmt: ".3f"
+  - id: p2c-010-sinkhorn-evalpath-models-bal-aux-1e-3-s1-maxvio-mean
+    text: "0.739"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.models.bal-aux-1e-3-s1.maxvio_mean
+    fmt: ".3f"
+  - id: p2c-011-sinkhorn-evalpath-models-rt-sinkhorn-dead-total
+    text: "4"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.models.rt-sinkhorn.dead_total
+    fmt: "d"
+  - id: p2c-012-sinkhorn-evalpath-models-rt-sinkhorn-s1-dead-total
+    text: "2"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.models.rt-sinkhorn-s1.dead_total
+    fmt: "d"
+  - id: p2c-013-sinkhorn-ab-ratio-0
+    text: "0.895"
+    file: docs/phase2.json
+    key: sinkhorn.ab.ratio.0
+    fmt: ".3f"
+  - id: p2c-014-sinkhorn-ab-ratio-1
+    text: "0.851"
+    file: docs/phase2.json
+    key: sinkhorn.ab.ratio.1
+    fmt: ".3f"
+  - id: p2c-015-sinkhorn-ab-ratio-2
+    text: "0.830"
+    file: docs/phase2.json
+    key: sinkhorn.ab.ratio.2
+    fmt: ".3f"
+  - id: p2c-016-sinkhorn-ab-ratio-mean
+    text: "0.858"
+    file: docs/phase2.json
+    key: sinkhorn.ab.ratio_mean
+    fmt: ".3f"
+  - id: p2c-017-deletion-oneshot-max-abs
+    text: "0.003"
+    file: docs/phase2.json
+    key: deletion.oneshot_max_abs
+    fmt: ".3f"
+  - id: p2c-018-deletion-arms-dt-e32-dtarget
+    text: "-0.699"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e32.dtarget
+    fmt: "+.3f"
+  - id: p2c-019-deletion-arms-dt-e32-doff
+    text: "+0.204"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e32.doff
+    fmt: "+.3f"
+  - id: p2c-020-deletion-arms-dt-e2048-dtarget
+    text: "-0.663"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e2048.dtarget
+    fmt: "+.3f"
+  - id: p2c-021-deletion-arms-dt-e2048-doff
+    text: "+0.160"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e2048.doff
+    fmt: "+.3f"
+  - id: p2c-022-deletion-arms-reap-trained-dtarget
+    text: "-0.844"
+    file: docs/phase2.json
+    key: deletion.arms.reap_trained.dtarget
+    fmt: "+.3f"
+  - id: p2c-023-deletion-arms-reap-trained-doff
+    text: "+0.264"
+    file: docs/phase2.json
+    key: deletion.arms.reap_trained.doff
+    fmt: "+.3f"
+  - id: p2c-024-deletion-arms-fft-dtarget
+    text: "-1.010"
+    file: docs/phase2.json
+    key: deletion.arms.fft.dtarget
+    fmt: "+.3f"
+  - id: p2c-025-deletion-arms-fft-doff
+    text: "+0.535"
+    file: docs/phase2.json
+    key: deletion.arms.fft.doff
+    fmt: "+.3f"
+  - id: p2c-026-noise-summary-all-n
+    text: "32"
+    file: docs/phase2.json
+    key: noise.summary.all.n
+    fmt: "d"
+  - id: p2c-027-noise-summary-horizon30m-n
+    text: "29"
+    file: docs/phase2.json
+    key: noise.summary.horizon30m.n
+    fmt: "d"
+  - id: p2c-028-noise-summary-horizon50m-n
+    text: "3"
+    file: docs/phase2.json
+    key: noise.summary.horizon50m.n
+    fmt: "d"
+  - id: p2c-029-noise-summary-horizon30m-sd
+    text: "0.029"
+    file: docs/phase2.json
+    key: noise.summary.horizon30m.sd
+    fmt: ".3f"
+  - id: p2c-030-noise-summary-horizon30m-max-abs-d
+    text: "0.096"
+    file: docs/phase2.json
+    key: noise.summary.horizon30m.max_abs_d
+    fmt: ".3f"
+  - id: p2c-031-noise-summary-horizon30m-mean-abs-d
+    text: "0.034"
+    file: docs/phase2.json
+    key: noise.summary.horizon30m.mean_abs_d
+    fmt: ".3f"
+  - id: p2c-032-noise-summary-horizon30m-over-thresh
+    text: "1"
+    file: docs/phase2.json
+    key: noise.summary.horizon30m.over_thresh
+    fmt: "d"
+  - id: p2c-033-noise-summary-horizon50m-sd
+    text: "0.0034"
+    file: docs/phase2.json
+    key: noise.summary.horizon50m.sd
+    fmt: ".4f"
+  - id: p2c-034-noise-summary-all-sd
+    text: "0.028"
+    file: docs/phase2.json
+    key: noise.summary.all.sd
+    fmt: ".3f"
+  - id: p2c-035-noise-summary-horizon30m-rel-se
+    text: "13%"
+    file: docs/phase2.json
+    key: noise.summary.horizon30m.rel_se
+    fmt: ".0%"
+  - id: p2c-036-noise-delta-sd
+    text: "0.041"
+    file: docs/phase2.json
+    key: noise.delta_sd
+    fmt: ".3f"
+  - id: p2c-037-noise-pairs-0-val-0
+    text: "4.6393"
+    file: docs/phase2.json
+    key: noise.pairs.0.val.0
+    fmt: ".4f"
+  - id: p2c-038-noise-pairs-0-val-1
+    text: "4.7265"
+    file: docs/phase2.json
+    key: noise.pairs.0.val.1
+    fmt: ".4f"
+  - id: p2c-039-noise-pairs-0-d
+    text: "+0.0873"
+    file: docs/phase2.json
+    key: noise.pairs.0.d
+    fmt: "+.4f"
+  - id: p2c-040-noise-pairs-0-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.0.tokens_m
+    fmt: ".1f"
+  - id: p2c-041-noise-pairs-1-val-0
+    text: "4.6067"
+    file: docs/phase2.json
+    key: noise.pairs.1.val.0
+    fmt: ".4f"
+  - id: p2c-042-noise-pairs-1-val-1
+    text: "4.5974"
+    file: docs/phase2.json
+    key: noise.pairs.1.val.1
+    fmt: ".4f"
+  - id: p2c-043-noise-pairs-1-d
+    text: "-0.0092"
+    file: docs/phase2.json
+    key: noise.pairs.1.d
+    fmt: "+.4f"
+  - id: p2c-044-noise-pairs-1-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.1.tokens_m
+    fmt: ".1f"
+  - id: p2c-045-noise-pairs-2-val-0
+    text: "4.6569"
+    file: docs/phase2.json
+    key: noise.pairs.2.val.0
+    fmt: ".4f"
+  - id: p2c-046-noise-pairs-2-val-1
+    text: "4.6852"
+    file: docs/phase2.json
+    key: noise.pairs.2.val.1
+    fmt: ".4f"
+  - id: p2c-047-noise-pairs-2-d
+    text: "+0.0283"
+    file: docs/phase2.json
+    key: noise.pairs.2.d
+    fmt: "+.4f"
+  - id: p2c-048-noise-pairs-2-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.2.tokens_m
+    fmt: ".1f"
+  - id: p2c-049-noise-pairs-3-val-0
+    text: "4.6459"
+    file: docs/phase2.json
+    key: noise.pairs.3.val.0
+    fmt: ".4f"
+  - id: p2c-050-noise-pairs-3-val-1
+    text: "4.6878"
+    file: docs/phase2.json
+    key: noise.pairs.3.val.1
+    fmt: ".4f"
+  - id: p2c-051-noise-pairs-3-d
+    text: "+0.0419"
+    file: docs/phase2.json
+    key: noise.pairs.3.d
+    fmt: "+.4f"
+  - id: p2c-052-noise-pairs-3-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.3.tokens_m
+    fmt: ".1f"
+  - id: p2c-053-noise-pairs-4-val-0
+    text: "4.6658"
+    file: docs/phase2.json
+    key: noise.pairs.4.val.0
+    fmt: ".4f"
+  - id: p2c-054-noise-pairs-4-val-1
+    text: "4.6819"
+    file: docs/phase2.json
+    key: noise.pairs.4.val.1
+    fmt: ".4f"
+  - id: p2c-055-noise-pairs-4-d
+    text: "+0.0160"
+    file: docs/phase2.json
+    key: noise.pairs.4.d
+    fmt: "+.4f"
+  - id: p2c-056-noise-pairs-4-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.4.tokens_m
+    fmt: ".1f"
+  - id: p2c-057-noise-pairs-5-val-0
+    text: "4.4555"
+    file: docs/phase2.json
+    key: noise.pairs.5.val.0
+    fmt: ".4f"
+  - id: p2c-058-noise-pairs-5-val-1
+    text: "4.4472"
+    file: docs/phase2.json
+    key: noise.pairs.5.val.1
+    fmt: ".4f"
+  - id: p2c-059-noise-pairs-5-d
+    text: "-0.0083"
+    file: docs/phase2.json
+    key: noise.pairs.5.d
+    fmt: "+.4f"
+  - id: p2c-060-noise-pairs-5-tokens-m
+    text: "50.0"
+    file: docs/phase2.json
+    key: noise.pairs.5.tokens_m
+    fmt: ".1f"
+  - id: p2c-061-noise-pairs-6-val-0
+    text: "4.0308"
+    file: docs/phase2.json
+    key: noise.pairs.6.val.0
+    fmt: ".4f"
+  - id: p2c-062-noise-pairs-6-val-1
+    text: "4.0316"
+    file: docs/phase2.json
+    key: noise.pairs.6.val.1
+    fmt: ".4f"
+  - id: p2c-063-noise-pairs-6-d
+    text: "+0.0007"
+    file: docs/phase2.json
+    key: noise.pairs.6.d
+    fmt: "+.4f"
+  - id: p2c-064-noise-pairs-6-tokens-m
+    text: "50.0"
+    file: docs/phase2.json
+    key: noise.pairs.6.tokens_m
+    fmt: ".1f"
+  - id: p2c-065-noise-pairs-7-val-0
+    text: "4.5791"
+    file: docs/phase2.json
+    key: noise.pairs.7.val.0
+    fmt: ".4f"
+  - id: p2c-066-noise-pairs-7-val-1
+    text: "4.5558"
+    file: docs/phase2.json
+    key: noise.pairs.7.val.1
+    fmt: ".4f"
+  - id: p2c-067-noise-pairs-7-d
+    text: "-0.0233"
+    file: docs/phase2.json
+    key: noise.pairs.7.d
+    fmt: "+.4f"
+  - id: p2c-068-noise-pairs-7-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.7.tokens_m
+    fmt: ".1f"
+  - id: p2c-069-noise-pairs-8-val-0
+    text: "4.5915"
+    file: docs/phase2.json
+    key: noise.pairs.8.val.0
+    fmt: ".4f"
+  - id: p2c-070-noise-pairs-8-val-1
+    text: "4.5969"
+    file: docs/phase2.json
+    key: noise.pairs.8.val.1
+    fmt: ".4f"
+  - id: p2c-071-noise-pairs-8-d
+    text: "+0.0053"
+    file: docs/phase2.json
+    key: noise.pairs.8.d
+    fmt: "+.4f"
+  - id: p2c-072-noise-pairs-8-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.8.tokens_m
+    fmt: ".1f"
+  - id: p2c-073-noise-pairs-9-val-0
+    text: "4.6058"
+    file: docs/phase2.json
+    key: noise.pairs.9.val.0
+    fmt: ".4f"
+  - id: p2c-074-noise-pairs-9-val-1
+    text: "4.6107"
+    file: docs/phase2.json
+    key: noise.pairs.9.val.1
+    fmt: ".4f"
+  - id: p2c-075-noise-pairs-9-d
+    text: "+0.0049"
+    file: docs/phase2.json
+    key: noise.pairs.9.d
+    fmt: "+.4f"
+  - id: p2c-076-noise-pairs-9-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.9.tokens_m
+    fmt: ".1f"
+  - id: p2c-077-noise-pairs-10-val-0
+    text: "4.6847"
+    file: docs/phase2.json
+    key: noise.pairs.10.val.0
+    fmt: ".4f"
+  - id: p2c-078-noise-pairs-10-val-1
+    text: "4.7520"
+    file: docs/phase2.json
+    key: noise.pairs.10.val.1
+    fmt: ".4f"
+  - id: p2c-079-noise-pairs-10-d
+    text: "+0.0673"
+    file: docs/phase2.json
+    key: noise.pairs.10.d
+    fmt: "+.4f"
+  - id: p2c-080-noise-pairs-10-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.10.tokens_m
+    fmt: ".1f"
+  - id: p2c-081-noise-pairs-11-val-0
+    text: "4.7092"
+    file: docs/phase2.json
+    key: noise.pairs.11.val.0
+    fmt: ".4f"
+  - id: p2c-082-noise-pairs-11-val-1
+    text: "4.6849"
+    file: docs/phase2.json
+    key: noise.pairs.11.val.1
+    fmt: ".4f"
+  - id: p2c-083-noise-pairs-11-d
+    text: "-0.0244"
+    file: docs/phase2.json
+    key: noise.pairs.11.d
+    fmt: "+.4f"
+  - id: p2c-084-noise-pairs-11-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.11.tokens_m
+    fmt: ".1f"
+  - id: p2c-085-noise-pairs-12-val-0
+    text: "4.7475"
+    file: docs/phase2.json
+    key: noise.pairs.12.val.0
+    fmt: ".4f"
+  - id: p2c-086-noise-pairs-12-val-1
+    text: "4.7068"
+    file: docs/phase2.json
+    key: noise.pairs.12.val.1
+    fmt: ".4f"
+  - id: p2c-087-noise-pairs-12-d
+    text: "-0.0407"
+    file: docs/phase2.json
+    key: noise.pairs.12.d
+    fmt: "+.4f"
+  - id: p2c-088-noise-pairs-12-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.12.tokens_m
+    fmt: ".1f"
+  - id: p2c-089-noise-pairs-13-val-0
+    text: "4.6360"
+    file: docs/phase2.json
+    key: noise.pairs.13.val.0
+    fmt: ".4f"
+  - id: p2c-090-noise-pairs-13-val-1
+    text: "4.6703"
+    file: docs/phase2.json
+    key: noise.pairs.13.val.1
+    fmt: ".4f"
+  - id: p2c-091-noise-pairs-13-d
+    text: "+0.0343"
+    file: docs/phase2.json
+    key: noise.pairs.13.d
+    fmt: "+.4f"
+  - id: p2c-092-noise-pairs-13-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.13.tokens_m
+    fmt: ".1f"
+  - id: p2c-093-noise-pairs-14-val-0
+    text: "5.0438"
+    file: docs/phase2.json
+    key: noise.pairs.14.val.0
+    fmt: ".4f"
+  - id: p2c-094-noise-pairs-14-val-1
+    text: "4.9890"
+    file: docs/phase2.json
+    key: noise.pairs.14.val.1
+    fmt: ".4f"
+  - id: p2c-095-noise-pairs-14-d
+    text: "-0.0547"
+    file: docs/phase2.json
+    key: noise.pairs.14.d
+    fmt: "+.4f"
+  - id: p2c-096-noise-pairs-14-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.14.tokens_m
+    fmt: ".1f"
+  - id: p2c-097-noise-pairs-15-val-0
+    text: "4.3468"
+    file: docs/phase2.json
+    key: noise.pairs.15.val.0
+    fmt: ".4f"
+  - id: p2c-098-noise-pairs-15-val-1
+    text: "4.3484"
+    file: docs/phase2.json
+    key: noise.pairs.15.val.1
+    fmt: ".4f"
+  - id: p2c-099-noise-pairs-15-d
+    text: "+0.0016"
+    file: docs/phase2.json
+    key: noise.pairs.15.d
+    fmt: "+.4f"
+  - id: p2c-100-noise-pairs-15-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.15.tokens_m
+    fmt: ".1f"
+  - id: p2c-101-noise-pairs-16-val-0
+    text: "4.4835"
+    file: docs/phase2.json
+    key: noise.pairs.16.val.0
+    fmt: ".4f"
+  - id: p2c-102-noise-pairs-16-val-1
+    text: "4.4774"
+    file: docs/phase2.json
+    key: noise.pairs.16.val.1
+    fmt: ".4f"
+  - id: p2c-103-noise-pairs-16-d
+    text: "-0.0061"
+    file: docs/phase2.json
+    key: noise.pairs.16.d
+    fmt: "+.4f"
+  - id: p2c-104-noise-pairs-16-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.16.tokens_m
+    fmt: ".1f"
+  - id: p2c-105-noise-pairs-17-val-0
+    text: "5.0222"
+    file: docs/phase2.json
+    key: noise.pairs.17.val.0
+    fmt: ".4f"
+  - id: p2c-106-noise-pairs-17-val-1
+    text: "4.9813"
+    file: docs/phase2.json
+    key: noise.pairs.17.val.1
+    fmt: ".4f"
+  - id: p2c-107-noise-pairs-17-d
+    text: "-0.0409"
+    file: docs/phase2.json
+    key: noise.pairs.17.d
+    fmt: "+.4f"
+  - id: p2c-108-noise-pairs-17-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.17.tokens_m
+    fmt: ".1f"
+  - id: p2c-109-noise-pairs-18-val-0
+    text: "4.8425"
+    file: docs/phase2.json
+    key: noise.pairs.18.val.0
+    fmt: ".4f"
+  - id: p2c-110-noise-pairs-18-val-1
+    text: "4.8161"
+    file: docs/phase2.json
+    key: noise.pairs.18.val.1
+    fmt: ".4f"
+  - id: p2c-111-noise-pairs-18-d
+    text: "-0.0264"
+    file: docs/phase2.json
+    key: noise.pairs.18.d
+    fmt: "+.4f"
+  - id: p2c-112-noise-pairs-18-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.18.tokens_m
+    fmt: ".1f"
+  - id: p2c-113-noise-pairs-19-val-0
+    text: "4.7032"
+    file: docs/phase2.json
+    key: noise.pairs.19.val.0
+    fmt: ".4f"
+  - id: p2c-114-noise-pairs-19-val-1
+    text: "4.6549"
+    file: docs/phase2.json
+    key: noise.pairs.19.val.1
+    fmt: ".4f"
+  - id: p2c-115-noise-pairs-19-d
+    text: "-0.0483"
+    file: docs/phase2.json
+    key: noise.pairs.19.d
+    fmt: "+.4f"
+  - id: p2c-116-noise-pairs-19-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.19.tokens_m
+    fmt: ".1f"
+  - id: p2c-117-noise-pairs-20-val-0
+    text: "4.6763"
+    file: docs/phase2.json
+    key: noise.pairs.20.val.0
+    fmt: ".4f"
+  - id: p2c-118-noise-pairs-20-val-1
+    text: "4.6422"
+    file: docs/phase2.json
+    key: noise.pairs.20.val.1
+    fmt: ".4f"
+  - id: p2c-119-noise-pairs-20-d
+    text: "-0.0341"
+    file: docs/phase2.json
+    key: noise.pairs.20.d
+    fmt: "+.4f"
+  - id: p2c-120-noise-pairs-20-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.20.tokens_m
+    fmt: ".1f"
+  - id: p2c-121-noise-pairs-21-val-0
+    text: "4.7156"
+    file: docs/phase2.json
+    key: noise.pairs.21.val.0
+    fmt: ".4f"
+  - id: p2c-122-noise-pairs-21-val-1
+    text: "4.6649"
+    file: docs/phase2.json
+    key: noise.pairs.21.val.1
+    fmt: ".4f"
+  - id: p2c-123-noise-pairs-21-d
+    text: "-0.0506"
+    file: docs/phase2.json
+    key: noise.pairs.21.d
+    fmt: "+.4f"
+  - id: p2c-124-noise-pairs-21-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.21.tokens_m
+    fmt: ".1f"
+  - id: p2c-125-noise-pairs-22-val-0
+    text: "4.6603"
+    file: docs/phase2.json
+    key: noise.pairs.22.val.0
+    fmt: ".4f"
+  - id: p2c-126-noise-pairs-22-val-1
+    text: "4.5987"
+    file: docs/phase2.json
+    key: noise.pairs.22.val.1
+    fmt: ".4f"
+  - id: p2c-127-noise-pairs-22-d
+    text: "-0.0616"
+    file: docs/phase2.json
+    key: noise.pairs.22.d
+    fmt: "+.4f"
+  - id: p2c-128-noise-pairs-22-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.22.tokens_m
+    fmt: ".1f"
+  - id: p2c-129-noise-pairs-23-val-0
+    text: "4.6497"
+    file: docs/phase2.json
+    key: noise.pairs.23.val.0
+    fmt: ".4f"
+  - id: p2c-130-noise-pairs-23-val-1
+    text: "4.6170"
+    file: docs/phase2.json
+    key: noise.pairs.23.val.1
+    fmt: ".4f"
+  - id: p2c-131-noise-pairs-23-d
+    text: "-0.0327"
+    file: docs/phase2.json
+    key: noise.pairs.23.d
+    fmt: "+.4f"
+  - id: p2c-132-noise-pairs-23-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.23.tokens_m
+    fmt: ".1f"
+  - id: p2c-133-noise-pairs-24-val-0
+    text: "4.7544"
+    file: docs/phase2.json
+    key: noise.pairs.24.val.0
+    fmt: ".4f"
+  - id: p2c-134-noise-pairs-24-val-1
+    text: "4.6586"
+    file: docs/phase2.json
+    key: noise.pairs.24.val.1
+    fmt: ".4f"
+  - id: p2c-135-noise-pairs-24-d
+    text: "-0.0958"
+    file: docs/phase2.json
+    key: noise.pairs.24.d
+    fmt: "+.4f"
+  - id: p2c-136-noise-pairs-24-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.24.tokens_m
+    fmt: ".1f"
+  - id: p2c-137-noise-pairs-25-val-0
+    text: "4.6105"
+    file: docs/phase2.json
+    key: noise.pairs.25.val.0
+    fmt: ".4f"
+  - id: p2c-138-noise-pairs-25-val-1
+    text: "4.5868"
+    file: docs/phase2.json
+    key: noise.pairs.25.val.1
+    fmt: ".4f"
+  - id: p2c-139-noise-pairs-25-d
+    text: "-0.0237"
+    file: docs/phase2.json
+    key: noise.pairs.25.d
+    fmt: "+.4f"
+  - id: p2c-140-noise-pairs-25-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.25.tokens_m
+    fmt: ".1f"
+  - id: p2c-141-noise-pairs-26-val-0
+    text: "4.6722"
+    file: docs/phase2.json
+    key: noise.pairs.26.val.0
+    fmt: ".4f"
+  - id: p2c-142-noise-pairs-26-val-1
+    text: "4.6399"
+    file: docs/phase2.json
+    key: noise.pairs.26.val.1
+    fmt: ".4f"
+  - id: p2c-143-noise-pairs-26-d
+    text: "-0.0323"
+    file: docs/phase2.json
+    key: noise.pairs.26.d
+    fmt: "+.4f"
+  - id: p2c-144-noise-pairs-26-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.26.tokens_m
+    fmt: ".1f"
+  - id: p2c-145-noise-pairs-27-val-0
+    text: "4.6469"
+    file: docs/phase2.json
+    key: noise.pairs.27.val.0
+    fmt: ".4f"
+  - id: p2c-146-noise-pairs-27-val-1
+    text: "4.6294"
+    file: docs/phase2.json
+    key: noise.pairs.27.val.1
+    fmt: ".4f"
+  - id: p2c-147-noise-pairs-27-d
+    text: "-0.0174"
+    file: docs/phase2.json
+    key: noise.pairs.27.d
+    fmt: "+.4f"
+  - id: p2c-148-noise-pairs-27-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.27.tokens_m
+    fmt: ".1f"
+  - id: p2c-149-noise-pairs-28-val-0
+    text: "4.7925"
+    file: docs/phase2.json
+    key: noise.pairs.28.val.0
+    fmt: ".4f"
+  - id: p2c-150-noise-pairs-28-val-1
+    text: "4.7713"
+    file: docs/phase2.json
+    key: noise.pairs.28.val.1
+    fmt: ".4f"
+  - id: p2c-151-noise-pairs-28-d
+    text: "-0.0212"
+    file: docs/phase2.json
+    key: noise.pairs.28.d
+    fmt: "+.4f"
+  - id: p2c-152-noise-pairs-28-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.28.tokens_m
+    fmt: ".1f"
+  - id: p2c-153-noise-pairs-29-val-0
+    text: "4.6334"
+    file: docs/phase2.json
+    key: noise.pairs.29.val.0
+    fmt: ".4f"
+  - id: p2c-154-noise-pairs-29-val-1
+    text: "4.5964"
+    file: docs/phase2.json
+    key: noise.pairs.29.val.1
+    fmt: ".4f"
+  - id: p2c-155-noise-pairs-29-d
+    text: "-0.0370"
+    file: docs/phase2.json
+    key: noise.pairs.29.d
+    fmt: "+.4f"
+  - id: p2c-156-noise-pairs-29-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.29.tokens_m
+    fmt: ".1f"
+  - id: p2c-157-noise-pairs-30-val-0
+    text: "4.6021"
+    file: docs/phase2.json
+    key: noise.pairs.30.val.0
+    fmt: ".4f"
+  - id: p2c-158-noise-pairs-30-val-1
+    text: "4.5803"
+    file: docs/phase2.json
+    key: noise.pairs.30.val.1
+    fmt: ".4f"
+  - id: p2c-159-noise-pairs-30-d
+    text: "-0.0217"
+    file: docs/phase2.json
+    key: noise.pairs.30.d
+    fmt: "+.4f"
+  - id: p2c-160-noise-pairs-30-tokens-m
+    text: "30.0"
+    file: docs/phase2.json
+    key: noise.pairs.30.tokens_m
+    fmt: ".1f"
+  - id: p2c-161-noise-pairs-31-val-0
+    text: "4.0365"
+    file: docs/phase2.json
+    key: noise.pairs.31.val.0
+    fmt: ".4f"
+  - id: p2c-162-noise-pairs-31-val-1
+    text: "4.0370"
+    file: docs/phase2.json
+    key: noise.pairs.31.val.1
+    fmt: ".4f"
+  - id: p2c-163-noise-pairs-31-d
+    text: "+0.0005"
+    file: docs/phase2.json
+    key: noise.pairs.31.d
+    fmt: "+.4f"
+  - id: p2c-164-noise-pairs-31-tokens-m
+    text: "50.0"
+    file: docs/phase2.json
+    key: noise.pairs.31.tokens_m
+    fmt: ".1f"
+  - id: p2c-165-noise-sigma
+    text: "0.029"
+    file: docs/phase2.json
+    key: noise.sigma
+    fmt: ".3f"
+  - id: p2c-166-noise-usd-per-run
+    text: "0.40"
+    file: docs/phase2.json
+    key: noise.usd_per_run
+    fmt: ".2f"
+  - id: p2c-167-noise-logged-usd-per-run-h100-30m
+    text: "0.34"
+    file: docs/phase2.json
+    key: noise.logged_usd_per_run_h100_30m
+    fmt: ".2f"
+  - id: p2c-168-noise-comparisons-0-n-est
+    text: "161.3"
+    file: docs/phase2.json
+    key: noise.comparisons.0.n_est
+    fmt: ".1f"
+  - id: p2c-169-noise-comparisons-0-dval-0
+    text: "+0.027"
+    file: docs/phase2.json
+    key: noise.comparisons.0.dval.0
+    fmt: "+.3f"
+  - id: p2c-170-noise-comparisons-0-dval-1
+    text: "-0.045"
+    file: docs/phase2.json
+    key: noise.comparisons.0.dval.1
+    fmt: "+.3f"
+  - id: p2c-171-noise-comparisons-0-mean
+    text: "-0.009"
+    file: docs/phase2.json
+    key: noise.comparisons.0.mean
+    fmt: "+.3f"
+  - id: p2c-172-noise-comparisons-0-seeds-per-arm
+    text: "162"
+    file: docs/phase2.json
+    key: noise.comparisons.0.seeds_per_arm
+    fmt: "d"
+  - id: p2c-173-noise-comparisons-0-runs-total
+    text: "324"
+    file: docs/phase2.json
+    key: noise.comparisons.0.runs_total
+    fmt: "d"
+  - id: p2c-174-noise-comparisons-0-cost-usd
+    text: "$129.60"
+    file: docs/phase2.json
+    key: noise.comparisons.0.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-175-noise-comparisons-1-n-est
+    text: "51.1"
+    file: docs/phase2.json
+    key: noise.comparisons.1.n_est
+    fmt: ".1f"
+  - id: p2c-176-noise-comparisons-1-dval-0
+    text: "+0.007"
+    file: docs/phase2.json
+    key: noise.comparisons.1.dval.0
+    fmt: "+.3f"
+  - id: p2c-177-noise-comparisons-1-dval-1
+    text: "-0.039"
+    file: docs/phase2.json
+    key: noise.comparisons.1.dval.1
+    fmt: "+.3f"
+  - id: p2c-178-noise-comparisons-1-mean
+    text: "-0.016"
+    file: docs/phase2.json
+    key: noise.comparisons.1.mean
+    fmt: "+.3f"
+  - id: p2c-179-noise-comparisons-1-seeds-per-arm
+    text: "52"
+    file: docs/phase2.json
+    key: noise.comparisons.1.seeds_per_arm
+    fmt: "d"
+  - id: p2c-180-noise-comparisons-1-runs-total
+    text: "104"
+    file: docs/phase2.json
+    key: noise.comparisons.1.runs_total
+    fmt: "d"
+  - id: p2c-181-noise-comparisons-1-cost-usd
+    text: "$41.60"
+    file: docs/phase2.json
+    key: noise.comparisons.1.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-182-noise-comparisons-2-n-est
+    text: "2.2"
+    file: docs/phase2.json
+    key: noise.comparisons.2.n_est
+    fmt: ".1f"
+  - id: p2c-183-noise-comparisons-2-dval-0
+    text: "+0.096"
+    file: docs/phase2.json
+    key: noise.comparisons.2.dval.0
+    fmt: "+.3f"
+  - id: p2c-184-noise-comparisons-2-dval-1
+    text: "+0.057"
+    file: docs/phase2.json
+    key: noise.comparisons.2.dval.1
+    fmt: "+.3f"
+  - id: p2c-185-noise-comparisons-2-mean
+    text: "+0.077"
+    file: docs/phase2.json
+    key: noise.comparisons.2.mean
+    fmt: "+.3f"
+  - id: p2c-186-noise-comparisons-2-seeds-per-arm
+    text: "3"
+    file: docs/phase2.json
+    key: noise.comparisons.2.seeds_per_arm
+    fmt: "d"
+  - id: p2c-187-noise-comparisons-2-runs-total
+    text: "6"
+    file: docs/phase2.json
+    key: noise.comparisons.2.runs_total
+    fmt: "d"
+  - id: p2c-188-noise-comparisons-2-cost-usd
+    text: "$2.40"
+    file: docs/phase2.json
+    key: noise.comparisons.2.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-189-noise-comparisons-3-n-est
+    text: "0.3"
+    file: docs/phase2.json
+    key: noise.comparisons.3.n_est
+    fmt: ".1f"
+  - id: p2c-190-noise-comparisons-3-dval-0
+    text: "+0.236"
+    file: docs/phase2.json
+    key: noise.comparisons.3.dval.0
+    fmt: "+.3f"
+  - id: p2c-191-noise-comparisons-3-dval-1
+    text: "+0.219"
+    file: docs/phase2.json
+    key: noise.comparisons.3.dval.1
+    fmt: "+.3f"
+  - id: p2c-192-noise-comparisons-3-mean
+    text: "+0.227"
+    file: docs/phase2.json
+    key: noise.comparisons.3.mean
+    fmt: "+.3f"
+  - id: p2c-193-noise-comparisons-3-seeds-per-arm
+    text: "1"
+    file: docs/phase2.json
+    key: noise.comparisons.3.seeds_per_arm
+    fmt: "d"
+  - id: p2c-194-noise-comparisons-3-runs-total
+    text: "2"
+    file: docs/phase2.json
+    key: noise.comparisons.3.runs_total
+    fmt: "d"
+  - id: p2c-195-noise-comparisons-3-cost-usd
+    text: "$0.80"
+    file: docs/phase2.json
+    key: noise.comparisons.3.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-196-noise-comparisons-4-n-est
+    text: "4.0"
+    file: docs/phase2.json
+    key: noise.comparisons.4.n_est
+    fmt: ".1f"
+  - id: p2c-197-noise-comparisons-4-dval-0
+    text: "+0.070"
+    file: docs/phase2.json
+    key: noise.comparisons.4.dval.0
+    fmt: "+.3f"
+  - id: p2c-198-noise-comparisons-4-dval-1
+    text: "+0.045"
+    file: docs/phase2.json
+    key: noise.comparisons.4.dval.1
+    fmt: "+.3f"
+  - id: p2c-199-noise-comparisons-4-mean
+    text: "+0.057"
+    file: docs/phase2.json
+    key: noise.comparisons.4.mean
+    fmt: "+.3f"
+  - id: p2c-200-noise-comparisons-4-seeds-per-arm
+    text: "5"
+    file: docs/phase2.json
+    key: noise.comparisons.4.seeds_per_arm
+    fmt: "d"
+  - id: p2c-201-noise-comparisons-4-runs-total
+    text: "10"
+    file: docs/phase2.json
+    key: noise.comparisons.4.runs_total
+    fmt: "d"
+  - id: p2c-202-noise-comparisons-4-cost-usd
+    text: "$4.00"
+    file: docs/phase2.json
+    key: noise.comparisons.4.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-203-noise-comparisons-5-n-est
+    text: "0.1"
+    file: docs/phase2.json
+    key: noise.comparisons.5.n_est
+    fmt: ".1f"
+  - id: p2c-204-noise-comparisons-5-dval-0
+    text: "+0.387"
+    file: docs/phase2.json
+    key: noise.comparisons.5.dval.0
+    fmt: "+.3f"
+  - id: p2c-205-noise-comparisons-5-dval-1
+    text: "+0.304"
+    file: docs/phase2.json
+    key: noise.comparisons.5.dval.1
+    fmt: "+.3f"
+  - id: p2c-206-noise-comparisons-5-mean
+    text: "+0.345"
+    file: docs/phase2.json
+    key: noise.comparisons.5.mean
+    fmt: "+.3f"
+  - id: p2c-207-noise-comparisons-5-seeds-per-arm
+    text: "1"
+    file: docs/phase2.json
+    key: noise.comparisons.5.seeds_per_arm
+    fmt: "d"
+  - id: p2c-208-noise-comparisons-5-runs-total
+    text: "2"
+    file: docs/phase2.json
+    key: noise.comparisons.5.runs_total
+    fmt: "d"
+  - id: p2c-209-noise-comparisons-5-cost-usd
+    text: "$0.80"
+    file: docs/phase2.json
+    key: noise.comparisons.5.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-210-noise-comparisons-6-n-est
+    text: "19.5"
+    file: docs/phase2.json
+    key: noise.comparisons.6.n_est
+    fmt: ".1f"
+  - id: p2c-211-noise-comparisons-6-dval-0
+    text: "+0.052"
+    file: docs/phase2.json
+    key: noise.comparisons.6.dval.0
+    fmt: "+.3f"
+  - id: p2c-212-noise-comparisons-6-dval-1
+    text: "-0.000"
+    file: docs/phase2.json
+    key: noise.comparisons.6.dval.1
+    fmt: "+.3f"
+  - id: p2c-213-noise-comparisons-6-mean
+    text: "+0.026"
+    file: docs/phase2.json
+    key: noise.comparisons.6.mean
+    fmt: "+.3f"
+  - id: p2c-214-noise-comparisons-6-seeds-per-arm
+    text: "20"
+    file: docs/phase2.json
+    key: noise.comparisons.6.seeds_per_arm
+    fmt: "d"
+  - id: p2c-215-noise-comparisons-6-runs-total
+    text: "40"
+    file: docs/phase2.json
+    key: noise.comparisons.6.runs_total
+    fmt: "d"
+  - id: p2c-216-noise-comparisons-6-cost-usd
+    text: "$16.00"
+    file: docs/phase2.json
+    key: noise.comparisons.6.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-217-noise-comparisons-7-n-est
+    text: "41.0"
+    file: docs/phase2.json
+    key: noise.comparisons.7.n_est
+    fmt: ".1f"
+  - id: p2c-218-noise-comparisons-7-dval-0
+    text: "-0.021"
+    file: docs/phase2.json
+    key: noise.comparisons.7.dval.0
+    fmt: "+.3f"
+  - id: p2c-219-noise-comparisons-7-dval-1
+    text: "-0.015"
+    file: docs/phase2.json
+    key: noise.comparisons.7.dval.1
+    fmt: "+.3f"
+  - id: p2c-220-noise-comparisons-7-mean
+    text: "-0.018"
+    file: docs/phase2.json
+    key: noise.comparisons.7.mean
+    fmt: "+.3f"
+  - id: p2c-221-noise-comparisons-7-seeds-per-arm
+    text: "42"
+    file: docs/phase2.json
+    key: noise.comparisons.7.seeds_per_arm
+    fmt: "d"
+  - id: p2c-222-noise-comparisons-7-runs-total
+    text: "84"
+    file: docs/phase2.json
+    key: noise.comparisons.7.runs_total
+    fmt: "d"
+  - id: p2c-223-noise-comparisons-7-cost-usd
+    text: "$33.60"
+    file: docs/phase2.json
+    key: noise.comparisons.7.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-224-noise-comparisons-8-n-est
+    text: "5.9"
+    file: docs/phase2.json
+    key: noise.comparisons.8.n_est
+    fmt: ".1f"
+  - id: p2c-225-noise-comparisons-8-dval-0
+    text: "+0.028"
+    file: docs/phase2.json
+    key: noise.comparisons.8.dval.0
+    fmt: "+.3f"
+  - id: p2c-226-noise-comparisons-8-dval-1
+    text: "+0.067"
+    file: docs/phase2.json
+    key: noise.comparisons.8.dval.1
+    fmt: "+.3f"
+  - id: p2c-227-noise-comparisons-8-mean
+    text: "+0.047"
+    file: docs/phase2.json
+    key: noise.comparisons.8.mean
+    fmt: "+.3f"
+  - id: p2c-228-noise-comparisons-8-seeds-per-arm
+    text: "6"
+    file: docs/phase2.json
+    key: noise.comparisons.8.seeds_per_arm
+    fmt: "d"
+  - id: p2c-229-noise-comparisons-8-runs-total
+    text: "12"
+    file: docs/phase2.json
+    key: noise.comparisons.8.runs_total
+    fmt: "d"
+  - id: p2c-230-noise-comparisons-8-cost-usd
+    text: "$4.80"
+    file: docs/phase2.json
+    key: noise.comparisons.8.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-231-noise-comparisons-9-n-est
+    text: "4.2"
+    file: docs/phase2.json
+    key: noise.comparisons.9.n_est
+    fmt: ".1f"
+  - id: p2c-232-noise-comparisons-9-dval-0
+    text: "+0.091"
+    file: docs/phase2.json
+    key: noise.comparisons.9.dval.0
+    fmt: "+.3f"
+  - id: p2c-233-noise-comparisons-9-dval-1
+    text: "+0.022"
+    file: docs/phase2.json
+    key: noise.comparisons.9.dval.1
+    fmt: "+.3f"
+  - id: p2c-234-noise-comparisons-9-mean
+    text: "+0.056"
+    file: docs/phase2.json
+    key: noise.comparisons.9.mean
+    fmt: "+.3f"
+  - id: p2c-235-noise-comparisons-9-seeds-per-arm
+    text: "5"
+    file: docs/phase2.json
+    key: noise.comparisons.9.seeds_per_arm
+    fmt: "d"
+  - id: p2c-236-noise-comparisons-9-runs-total
+    text: "10"
+    file: docs/phase2.json
+    key: noise.comparisons.9.runs_total
+    fmt: "d"
+  - id: p2c-237-noise-comparisons-9-cost-usd
+    text: "$4.00"
+    file: docs/phase2.json
+    key: noise.comparisons.9.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-238-noise-comparisons-10-n-est
+    text: "4.2"
+    file: docs/phase2.json
+    key: noise.comparisons.10.n_est
+    fmt: ".1f"
+  - id: p2c-239-noise-comparisons-10-dval-0
+    text: "-0.024"
+    file: docs/phase2.json
+    key: noise.comparisons.10.dval.0
+    fmt: "+.3f"
+  - id: p2c-240-noise-comparisons-10-dval-1
+    text: "-0.089"
+    file: docs/phase2.json
+    key: noise.comparisons.10.dval.1
+    fmt: "+.3f"
+  - id: p2c-241-noise-comparisons-10-mean
+    text: "-0.056"
+    file: docs/phase2.json
+    key: noise.comparisons.10.mean
+    fmt: "+.3f"
+  - id: p2c-242-noise-comparisons-10-seeds-per-arm
+    text: "5"
+    file: docs/phase2.json
+    key: noise.comparisons.10.seeds_per_arm
+    fmt: "d"
+  - id: p2c-243-noise-comparisons-10-runs-total
+    text: "10"
+    file: docs/phase2.json
+    key: noise.comparisons.10.runs_total
+    fmt: "d"
+  - id: p2c-244-noise-comparisons-10-cost-usd
+    text: "$4.00"
+    file: docs/phase2.json
+    key: noise.comparisons.10.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-245-noise-comparisons-11-n-est
+    text: "2.1"
+    file: docs/phase2.json
+    key: noise.comparisons.11.n_est
+    fmt: ".1f"
+  - id: p2c-246-noise-comparisons-11-dval-0
+    text: "-0.055"
+    file: docs/phase2.json
+    key: noise.comparisons.11.dval.0
+    fmt: "+.3f"
+  - id: p2c-247-noise-comparisons-11-dval-1
+    text: "-0.105"
+    file: docs/phase2.json
+    key: noise.comparisons.11.dval.1
+    fmt: "+.3f"
+  - id: p2c-248-noise-comparisons-11-mean
+    text: "-0.080"
+    file: docs/phase2.json
+    key: noise.comparisons.11.mean
+    fmt: "+.3f"
+  - id: p2c-249-noise-comparisons-11-seeds-per-arm
+    text: "3"
+    file: docs/phase2.json
+    key: noise.comparisons.11.seeds_per_arm
+    fmt: "d"
+  - id: p2c-250-noise-comparisons-11-runs-total
+    text: "6"
+    file: docs/phase2.json
+    key: noise.comparisons.11.runs_total
+    fmt: "d"
+  - id: p2c-251-noise-comparisons-11-cost-usd
+    text: "$2.40"
+    file: docs/phase2.json
+    key: noise.comparisons.11.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-252-noise-comparisons-12-n-est
+    text: "1.2"
+    file: docs/phase2.json
+    key: noise.comparisons.12.n_est
+    fmt: ".1f"
+  - id: p2c-253-noise-comparisons-12-dval-0
+    text: "-0.078"
+    file: docs/phase2.json
+    key: noise.comparisons.12.dval.0
+    fmt: "+.3f"
+  - id: p2c-254-noise-comparisons-12-dval-1
+    text: "-0.129"
+    file: docs/phase2.json
+    key: noise.comparisons.12.dval.1
+    fmt: "+.3f"
+  - id: p2c-255-noise-comparisons-12-mean
+    text: "-0.104"
+    file: docs/phase2.json
+    key: noise.comparisons.12.mean
+    fmt: "+.3f"
+  - id: p2c-256-noise-comparisons-12-seeds-per-arm
+    text: "2"
+    file: docs/phase2.json
+    key: noise.comparisons.12.seeds_per_arm
+    fmt: "d"
+  - id: p2c-257-noise-comparisons-12-runs-total
+    text: "4"
+    file: docs/phase2.json
+    key: noise.comparisons.12.runs_total
+    fmt: "d"
+  - id: p2c-258-noise-comparisons-12-cost-usd
+    text: "$1.60"
+    file: docs/phase2.json
+    key: noise.comparisons.12.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-259-noise-comparisons-13-n-est
+    text: "2.2"
+    file: docs/phase2.json
+    key: noise.comparisons.13.n_est
+    fmt: ".1f"
+  - id: p2c-260-noise-comparisons-13-dval-0
+    text: "-0.065"
+    file: docs/phase2.json
+    key: noise.comparisons.13.dval.0
+    fmt: "+.3f"
+  - id: p2c-261-noise-comparisons-13-dval-1
+    text: "-0.088"
+    file: docs/phase2.json
+    key: noise.comparisons.13.dval.1
+    fmt: "+.3f"
+  - id: p2c-262-noise-comparisons-13-mean
+    text: "-0.077"
+    file: docs/phase2.json
+    key: noise.comparisons.13.mean
+    fmt: "+.3f"
+  - id: p2c-263-noise-comparisons-13-seeds-per-arm
+    text: "3"
+    file: docs/phase2.json
+    key: noise.comparisons.13.seeds_per_arm
+    fmt: "d"
+  - id: p2c-264-noise-comparisons-13-runs-total
+    text: "6"
+    file: docs/phase2.json
+    key: noise.comparisons.13.runs_total
+    fmt: "d"
+  - id: p2c-265-noise-comparisons-13-cost-usd
+    text: "$2.40"
+    file: docs/phase2.json
+    key: noise.comparisons.13.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-266-noise-comparisons-14-n-est
+    text: "3.3"
+    file: docs/phase2.json
+    key: noise.comparisons.14.n_est
+    fmt: ".1f"
+  - id: p2c-267-noise-comparisons-14-dval-0
+    text: "-0.051"
+    file: docs/phase2.json
+    key: noise.comparisons.14.dval.0
+    fmt: "+.3f"
+  - id: p2c-268-noise-comparisons-14-dval-1
+    text: "-0.075"
+    file: docs/phase2.json
+    key: noise.comparisons.14.dval.1
+    fmt: "+.3f"
+  - id: p2c-269-noise-comparisons-14-mean
+    text: "-0.063"
+    file: docs/phase2.json
+    key: noise.comparisons.14.mean
+    fmt: "+.3f"
+  - id: p2c-270-noise-comparisons-14-seeds-per-arm
+    text: "4"
+    file: docs/phase2.json
+    key: noise.comparisons.14.seeds_per_arm
+    fmt: "d"
+  - id: p2c-271-noise-comparisons-14-runs-total
+    text: "8"
+    file: docs/phase2.json
+    key: noise.comparisons.14.runs_total
+    fmt: "d"
+  - id: p2c-272-noise-comparisons-14-cost-usd
+    text: "$3.20"
+    file: docs/phase2.json
+    key: noise.comparisons.14.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-273-noise-comparisons-15-n-est
+    text: "10.1"
+    file: docs/phase2.json
+    key: noise.comparisons.15.n_est
+    fmt: ".1f"
+  - id: p2c-274-noise-comparisons-15-dval-0
+    text: "+0.040"
+    file: docs/phase2.json
+    key: noise.comparisons.15.dval.0
+    fmt: "+.3f"
+  - id: p2c-275-noise-comparisons-15-dval-1
+    text: "+0.032"
+    file: docs/phase2.json
+    key: noise.comparisons.15.dval.1
+    fmt: "+.3f"
+  - id: p2c-276-noise-comparisons-15-mean
+    text: "+0.036"
+    file: docs/phase2.json
+    key: noise.comparisons.15.mean
+    fmt: "+.3f"
+  - id: p2c-277-noise-comparisons-15-seeds-per-arm
+    text: "11"
+    file: docs/phase2.json
+    key: noise.comparisons.15.seeds_per_arm
+    fmt: "d"
+  - id: p2c-278-noise-comparisons-15-runs-total
+    text: "22"
+    file: docs/phase2.json
+    key: noise.comparisons.15.runs_total
+    fmt: "d"
+  - id: p2c-279-noise-comparisons-15-cost-usd
+    text: "$8.80"
+    file: docs/phase2.json
+    key: noise.comparisons.15.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-280-noise-comparisons-16-n-est
+    text: "6.6"
+    file: docs/phase2.json
+    key: noise.comparisons.16.n_est
+    fmt: ".1f"
+  - id: p2c-281-noise-comparisons-16-dval-0
+    text: "+0.008"
+    file: docs/phase2.json
+    key: noise.comparisons.16.dval.0
+    fmt: "+.3f"
+  - id: p2c-282-noise-comparisons-16-dval-1
+    text: "-0.097"
+    file: docs/phase2.json
+    key: noise.comparisons.16.dval.1
+    fmt: "+.3f"
+  - id: p2c-283-noise-comparisons-16-mean
+    text: "-0.045"
+    file: docs/phase2.json
+    key: noise.comparisons.16.mean
+    fmt: "+.3f"
+  - id: p2c-284-noise-comparisons-16-seeds-per-arm
+    text: "7"
+    file: docs/phase2.json
+    key: noise.comparisons.16.seeds_per_arm
+    fmt: "d"
+  - id: p2c-285-noise-comparisons-16-runs-total
+    text: "14"
+    file: docs/phase2.json
+    key: noise.comparisons.16.runs_total
+    fmt: "d"
+  - id: p2c-286-noise-comparisons-16-cost-usd
+    text: "$5.60"
+    file: docs/phase2.json
+    key: noise.comparisons.16.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-287-noise-comparisons-17-n-est
+    text: "1150.0"
+    file: docs/phase2.json
+    key: noise.comparisons.17.n_est
+    fmt: ".1f"
+  - id: p2c-288-noise-comparisons-17-dval-0
+    text: "+0.004"
+    file: docs/phase2.json
+    key: noise.comparisons.17.dval.0
+    fmt: "+.3f"
+  - id: p2c-289-noise-comparisons-17-dval-1
+    text: "-0.011"
+    file: docs/phase2.json
+    key: noise.comparisons.17.dval.1
+    fmt: "+.3f"
+  - id: p2c-290-noise-comparisons-17-mean
+    text: "-0.003"
+    file: docs/phase2.json
+    key: noise.comparisons.17.mean
+    fmt: "+.3f"
+  - id: p2c-291-noise-comparisons-17-seeds-per-arm
+    text: "1151"
+    file: docs/phase2.json
+    key: noise.comparisons.17.seeds_per_arm
+    fmt: "d"
+  - id: p2c-292-noise-comparisons-17-runs-total
+    text: "2302"
+    file: docs/phase2.json
+    key: noise.comparisons.17.runs_total
+    fmt: "d"
+  - id: p2c-293-noise-comparisons-17-cost-usd
+    text: "$920.80"
+    file: docs/phase2.json
+    key: noise.comparisons.17.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-294-noise-comparisons-18-n-est
+    text: "0.4"
+    file: docs/phase2.json
+    key: noise.comparisons.18.n_est
+    fmt: ".1f"
+  - id: p2c-295-noise-comparisons-18-dval-0
+    text: "+0.186"
+    file: docs/phase2.json
+    key: noise.comparisons.18.dval.0
+    fmt: "+.3f"
+  - id: p2c-296-noise-comparisons-18-dval-1
+    text: "+0.174"
+    file: docs/phase2.json
+    key: noise.comparisons.18.dval.1
+    fmt: "+.3f"
+  - id: p2c-297-noise-comparisons-18-mean
+    text: "+0.180"
+    file: docs/phase2.json
+    key: noise.comparisons.18.mean
+    fmt: "+.3f"
+  - id: p2c-298-noise-comparisons-18-seeds-per-arm
+    text: "1"
+    file: docs/phase2.json
+    key: noise.comparisons.18.seeds_per_arm
+    fmt: "d"
+  - id: p2c-299-noise-comparisons-18-runs-total
+    text: "2"
+    file: docs/phase2.json
+    key: noise.comparisons.18.runs_total
+    fmt: "d"
+  - id: p2c-300-noise-comparisons-18-cost-usd
+    text: "$0.80"
+    file: docs/phase2.json
+    key: noise.comparisons.18.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-301-noise-comparisons-19-n-est
+    text: "0.1"
+    file: docs/phase2.json
+    key: noise.comparisons.19.n_est
+    fmt: ".1f"
+  - id: p2c-302-noise-comparisons-19-dval-0
+    text: "-0.310"
+    file: docs/phase2.json
+    key: noise.comparisons.19.dval.0
+    fmt: "+.3f"
+  - id: p2c-303-noise-comparisons-19-dval-1
+    text: "-0.337"
+    file: docs/phase2.json
+    key: noise.comparisons.19.dval.1
+    fmt: "+.3f"
+  - id: p2c-304-noise-comparisons-19-mean
+    text: "-0.323"
+    file: docs/phase2.json
+    key: noise.comparisons.19.mean
+    fmt: "+.3f"
+  - id: p2c-305-noise-comparisons-19-seeds-per-arm
+    text: "1"
+    file: docs/phase2.json
+    key: noise.comparisons.19.seeds_per_arm
+    fmt: "d"
+  - id: p2c-306-noise-comparisons-19-runs-total
+    text: "2"
+    file: docs/phase2.json
+    key: noise.comparisons.19.runs_total
+    fmt: "d"
+  - id: p2c-307-noise-comparisons-19-cost-usd
+    text: "$0.80"
+    file: docs/phase2.json
+    key: noise.comparisons.19.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-308-noise-comparisons-20-n-est
+    text: "0.4"
+    file: docs/phase2.json
+    key: noise.comparisons.20.n_est
+    fmt: ".1f"
+  - id: p2c-309-noise-comparisons-20-dval-0
+    text: "-0.173"
+    file: docs/phase2.json
+    key: noise.comparisons.20.dval.0
+    fmt: "+.3f"
+  - id: p2c-310-noise-comparisons-20-dval-1
+    text: "-0.208"
+    file: docs/phase2.json
+    key: noise.comparisons.20.dval.1
+    fmt: "+.3f"
+  - id: p2c-311-noise-comparisons-20-mean
+    text: "-0.191"
+    file: docs/phase2.json
+    key: noise.comparisons.20.mean
+    fmt: "+.3f"
+  - id: p2c-312-noise-comparisons-20-seeds-per-arm
+    text: "1"
+    file: docs/phase2.json
+    key: noise.comparisons.20.seeds_per_arm
+    fmt: "d"
+  - id: p2c-313-noise-comparisons-20-runs-total
+    text: "2"
+    file: docs/phase2.json
+    key: noise.comparisons.20.runs_total
+    fmt: "d"
+  - id: p2c-314-noise-comparisons-20-cost-usd
+    text: "$0.80"
+    file: docs/phase2.json
+    key: noise.comparisons.20.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-315-noise-comparisons-21-n-est
+    text: "244.1"
+    file: docs/phase2.json
+    key: noise.comparisons.21.n_est
+    fmt: ".1f"
+  - id: p2c-316-noise-comparisons-21-dval-0
+    text: "+0.076"
+    file: docs/phase2.json
+    key: noise.comparisons.21.dval.0
+    fmt: "+.3f"
+  - id: p2c-317-noise-comparisons-21-dval-1
+    text: "-0.062"
+    file: docs/phase2.json
+    key: noise.comparisons.21.dval.1
+    fmt: "+.3f"
+  - id: p2c-318-noise-comparisons-21-mean
+    text: "+0.007"
+    file: docs/phase2.json
+    key: noise.comparisons.21.mean
+    fmt: "+.3f"
+  - id: p2c-319-noise-comparisons-21-seeds-per-arm
+    text: "245"
+    file: docs/phase2.json
+    key: noise.comparisons.21.seeds_per_arm
+    fmt: "d"
+  - id: p2c-320-noise-comparisons-21-runs-total
+    text: "490"
+    file: docs/phase2.json
+    key: noise.comparisons.21.runs_total
+    fmt: "d"
+  - id: p2c-321-noise-comparisons-21-cost-usd
+    text: "$196.00"
+    file: docs/phase2.json
+    key: noise.comparisons.21.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-322-noise-comparisons-22-n-est
+    text: "1.7"
+    file: docs/phase2.json
+    key: noise.comparisons.22.n_est
+    fmt: ".1f"
+  - id: p2c-323-noise-comparisons-22-dval-0
+    text: "+0.109"
+    file: docs/phase2.json
+    key: noise.comparisons.22.dval.0
+    fmt: "+.3f"
+  - id: p2c-324-noise-comparisons-22-dval-1
+    text: "+0.067"
+    file: docs/phase2.json
+    key: noise.comparisons.22.dval.1
+    fmt: "+.3f"
+  - id: p2c-325-noise-comparisons-22-mean
+    text: "+0.088"
+    file: docs/phase2.json
+    key: noise.comparisons.22.mean
+    fmt: "+.3f"
+  - id: p2c-326-noise-comparisons-22-seeds-per-arm
+    text: "2"
+    file: docs/phase2.json
+    key: noise.comparisons.22.seeds_per_arm
+    fmt: "d"
+  - id: p2c-327-noise-comparisons-22-runs-total
+    text: "4"
+    file: docs/phase2.json
+    key: noise.comparisons.22.runs_total
+    fmt: "d"
+  - id: p2c-328-noise-comparisons-22-cost-usd
+    text: "$1.60"
+    file: docs/phase2.json
+    key: noise.comparisons.22.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-329-noise-resolved-with-two
+    text: "7"
+    file: docs/phase2.json
+    key: noise.resolved_with_two
+    fmt: "d"
+  - id: p2c-330-noise-needed-over-two
+    text: "16"
+    file: docs/phase2.json
+    key: noise.needed_over_two
+    fmt: "d"
+  - id: p2c-333-noise-rule-power-0p05
+    text: "3%"
+    file: docs/phase2.json
+    key: noise.rule_power.0p05
+    fmt: ".0%"
+  - id: p2c-334-noise-rule-power-0p09
+    text: "25%"
+    file: docs/phase2.json
+    key: noise.rule_power.0p09
+    fmt: ".0%"
+  - id: p2c-335-noise-rule-power-0p15
+    text: "86%"
+    file: docs/phase2.json
+    key: noise.rule_power.0p15
+    fmt: ".0%"
+  - id: p2c-337-noise-usd-per-run
+    text: "4.00"
+    file: docs/phase2.json
+    key: noise.usd_per_run
+    fmt: ".2f"
+    scale: 10
+  - id: p2c-338-noise-margins-0p09
+    text: "1.6"
+    file: docs/phase2.json
+    key: noise.margins.0p09
+    fmt: ".1f"
+  - id: p2c-339-noise-margins-0p05
+    text: "5.3"
+    file: docs/phase2.json
+    key: noise.margins.0p05
+    fmt: ".1f"
+  - id: p2c-340-noise-margins-0p03
+    text: "14.7"
+    file: docs/phase2.json
+    key: noise.margins.0p03
+    fmt: ".1f"
+  - id: p2c-341-sinkhorn-iters
+    text: "8"
+    file: docs/phase2.json
+    key: sinkhorn.iters
+    fmt: "d"
+  - id: p2c-342-sinkhorn-cost-cost-usd
+    text: "0.56"
+    file: docs/phase2.json
+    key: sinkhorn.cost.cost_usd
+    fmt: ".2f"
+  - id: p2c-343-sinkhorn-evalpath-tokens
+    text: "196,608"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.tokens
+    fmt: ",d"
+  - id: p2c-346-sinkhorn-evalpath-models-rt-sinkhorn-maxvio-max
+    text: "4.41"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.models.rt-sinkhorn.maxvio_max
+    fmt: ".2f"
+  - id: p2c-348-sinkhorn-seeds-0-val
+    text: "4.716"
+    file: docs/phase2.json
+    key: sinkhorn.seeds.0.val
+    fmt: ".3f"
+  - id: p2c-349-sinkhorn-seeds-0-val-train-gap
+    text: "0.099"
+    file: docs/phase2.json
+    key: sinkhorn.seeds.0.val_train_gap
+    fmt: ".3f"
+  - id: p2c-352-sinkhorn-evalpath-models-rt-sinkhorn-s1-maxvio-max
+    text: "3.42"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.models.rt-sinkhorn-s1.maxvio_max
+    fmt: ".2f"
+  - id: p2c-354-sinkhorn-seeds-1-val
+    text: "4.665"
+    file: docs/phase2.json
+    key: sinkhorn.seeds.1.val
+    fmt: ".3f"
+  - id: p2c-355-sinkhorn-seeds-1-val-train-gap
+    text: "0.085"
+    file: docs/phase2.json
+    key: sinkhorn.seeds.1.val_train_gap
+    fmt: ".3f"
+  - id: p2c-356-sinkhorn-baselines-aux-0-maxvio
+    text: "0.947"
+    file: docs/phase2.json
+    key: sinkhorn.baselines.aux.0.maxvio
+    fmt: ".3f"
+  - id: p2c-358-sinkhorn-evalpath-models-bal-aux-1e-3-maxvio-max
+    text: "3.65"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.models.bal-aux-1e-3.maxvio_max
+    fmt: ".2f"
+  - id: p2c-359-sinkhorn-evalpath-models-bal-aux-1e-3-dead-total
+    text: "0"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.models.bal-aux-1e-3.dead_total
+    fmt: "d"
+  - id: p2c-360-sinkhorn-baselines-aux-0-val
+    text: "4.639"
+    file: docs/phase2.json
+    key: sinkhorn.baselines.aux.0.val
+    fmt: ".3f"
+  - id: p2c-361-sinkhorn-baselines-aux-0-val-train-gap
+    text: "0.054"
+    file: docs/phase2.json
+    key: sinkhorn.baselines.aux.0.val_train_gap
+    fmt: ".3f"
+  - id: p2c-362-sinkhorn-baselines-aux-1-maxvio
+    text: "0.790"
+    file: docs/phase2.json
+    key: sinkhorn.baselines.aux.1.maxvio
+    fmt: ".3f"
+  - id: p2c-364-sinkhorn-evalpath-models-bal-aux-1e-3-s1-maxvio-max
+    text: "2.52"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.models.bal-aux-1e-3-s1.maxvio_max
+    fmt: ".2f"
+  - id: p2c-365-sinkhorn-evalpath-models-bal-aux-1e-3-s1-dead-total
+    text: "0"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.models.bal-aux-1e-3-s1.dead_total
+    fmt: "d"
+  - id: p2c-366-sinkhorn-baselines-aux-1-val
+    text: "4.727"
+    file: docs/phase2.json
+    key: sinkhorn.baselines.aux.1.val
+    fmt: ".3f"
+  - id: p2c-367-sinkhorn-baselines-aux-1-val-train-gap
+    text: "0.055"
+    file: docs/phase2.json
+    key: sinkhorn.baselines.aux.1.val_train_gap
+    fmt: ".3f"
+  - id: p2c-368-sinkhorn-baselines-bias-0-maxvio
+    text: "1.215"
+    file: docs/phase2.json
+    key: sinkhorn.baselines.bias.0.maxvio
+    fmt: ".3f"
+  - id: p2c-369-sinkhorn-baselines-bias-0-val
+    text: "4.607"
+    file: docs/phase2.json
+    key: sinkhorn.baselines.bias.0.val
+    fmt: ".3f"
+  - id: p2c-370-sinkhorn-baselines-bias-0-val-train-gap
+    text: "0.056"
+    file: docs/phase2.json
+    key: sinkhorn.baselines.bias.0.val_train_gap
+    fmt: ".3f"
+  - id: p2c-371-sinkhorn-baselines-bias-1-maxvio
+    text: "1.707"
+    file: docs/phase2.json
+    key: sinkhorn.baselines.bias.1.maxvio
+    fmt: ".3f"
+  - id: p2c-372-sinkhorn-baselines-bias-1-val
+    text: "4.597"
+    file: docs/phase2.json
+    key: sinkhorn.baselines.bias.1.val
+    fmt: ".3f"
+  - id: p2c-373-sinkhorn-baselines-bias-1-val-train-gap
+    text: "0.054"
+    file: docs/phase2.json
+    key: sinkhorn.baselines.bias.1.val_train_gap
+    fmt: ".3f"
+  - id: p2c-374-sinkhorn-evalpath-vs-aux-times-worse-0
+    text: "2.6×"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.vs_aux.times_worse.0
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2c-375-sinkhorn-evalpath-vs-aux-times-worse-1
+    text: "2.9×"
+    file: docs/phase2.json
+    key: sinkhorn.evalpath.vs_aux.times_worse.1
+    fmt: ".1f"
+    suffix: "×"
+  - id: p2c-376-sinkhorn-vs-bias-train-maxvio-mech-ratio-0
+    text: "2.28×"
+    file: docs/phase2.json
+    key: sinkhorn.vs.bias.train_maxvio_mech.ratio.0
+    fmt: ".2f"
+    suffix: "×"
+  - id: p2c-377-sinkhorn-vs-bias-train-maxvio-mech-ratio-1
+    text: "3.29×"
+    file: docs/phase2.json
+    key: sinkhorn.vs.bias.train_maxvio_mech.ratio.1
+    fmt: ".2f"
+    suffix: "×"
+  - id: p2c-378-deletion-v1-arms-dt-routed-dtarget
+    text: "-0.008"
+    file: docs/phase2.json
+    key: deletion.v1.arms.dt_routed.dtarget
+    fmt: "+.3f"
+  - id: p2c-379-deletion-v1-arms-wanda-routed-dtarget
+    text: "+0.0000"
+    file: docs/phase2.json
+    key: deletion.v1.arms.wanda_routed.dtarget
+    fmt: "+.4f"
+  - id: p2c-380-deletion-v1-arms-fft-dtarget
+    text: "-0.053"
+    file: docs/phase2.json
+    key: deletion.v1.arms.fft.dtarget
+    fmt: "+.3f"
+  - id: p2c-381-deletion-train-tokens
+    text: "6,000,000"
+    file: docs/phase2.json
+    key: deletion.train_tokens
+    fmt: ",d"
+  - id: p2c-382-deletion-train-docs
+    text: "1,588"
+    file: docs/phase2.json
+    key: deletion.train_docs
+    fmt: ",d"
+  - id: p2c-383-deletion-val-tokens
+    text: "500,000"
+    file: docs/phase2.json
+    key: deletion.val_tokens
+    fmt: ",d"
+  - id: p2c-384-deletion-val-docs
+    text: "116"
+    file: docs/phase2.json
+    key: deletion.val_docs
+    fmt: ",d"
+  - id: p2c-385-deletion-base-target
+    text: "4.8765"
+    file: docs/phase2.json
+    key: deletion.base.target
+    fmt: ".4f"
+  - id: p2c-386-deletion-base-off
+    text: "3.9649"
+    file: docs/phase2.json
+    key: deletion.base.off
+    fmt: ".4f"
+  - id: p2c-387-deletion-arms-wanda-e32-removed-fraction
+    text: "3.12%"
+    file: docs/phase2.json
+    key: deletion.arms.wanda_e32.removed_fraction
+    fmt: ".2%"
+  - id: p2c-388-deletion-arms-wanda-e32-dtarget
+    text: "-0.0000"
+    file: docs/phase2.json
+    key: deletion.arms.wanda_e32.dtarget
+    fmt: "+.4f"
+  - id: p2c-389-deletion-arms-wanda-e32-doff
+    text: "+0.0000"
+    file: docs/phase2.json
+    key: deletion.arms.wanda_e32.doff
+    fmt: "+.4f"
+  - id: p2c-390-deletion-arms-wanda-e2048-removed-fraction
+    text: "0.05%"
+    file: docs/phase2.json
+    key: deletion.arms.wanda_e2048.removed_fraction
+    fmt: ".2%"
+  - id: p2c-391-deletion-arms-wanda-e2048-removed-fraction
+    text: "0.049%"
+    file: docs/phase2.json
+    key: deletion.arms.wanda_e2048.removed_fraction
+    fmt: ".3%"
+  - id: p2c-392-deletion-arms-wanda-e2048-dtarget
+    text: "-0.0000"
+    file: docs/phase2.json
+    key: deletion.arms.wanda_e2048.dtarget
+    fmt: "+.4f"
+  - id: p2c-393-deletion-arms-wanda-e2048-doff
+    text: "+0.0001"
+    file: docs/phase2.json
+    key: deletion.arms.wanda_e2048.doff
+    fmt: "+.4f"
+  - id: p2c-394-deletion-arms-reap-oneshot-removed-fraction
+    text: "3.12%"
+    file: docs/phase2.json
+    key: deletion.arms.reap_oneshot.removed_fraction
+    fmt: ".2%"
+  - id: p2c-395-deletion-arms-reap-oneshot-dtarget
+    text: "+0.0018"
+    file: docs/phase2.json
+    key: deletion.arms.reap_oneshot.dtarget
+    fmt: "+.4f"
+  - id: p2c-396-deletion-arms-reap-oneshot-doff
+    text: "+0.0030"
+    file: docs/phase2.json
+    key: deletion.arms.reap_oneshot.doff
+    fmt: "+.4f"
+  - id: p2c-397-deletion-arms-dt-e32-removed-fraction
+    text: "4.63%"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e32.removed_fraction
+    fmt: ".2%"
+  - id: p2c-398-deletion-arms-dt-e32-off-per-gain
+    text: "0.29"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e32.off_per_gain
+    fmt: ".2f"
+  - id: p2c-401-deletion-arms-dt-e2048-removed-fraction
+    text: "1.23%"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e2048.removed_fraction
+    fmt: ".2%"
+  - id: p2c-402-deletion-arms-dt-e2048-off-per-gain
+    text: "0.24"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e2048.off_per_gain
+    fmt: ".2f"
+  - id: p2c-405-deletion-arms-reap-trained-removed-fraction
+    text: "3.12%"
+    file: docs/phase2.json
+    key: deletion.arms.reap_trained.removed_fraction
+    fmt: ".2%"
+  - id: p2c-406-deletion-arms-reap-trained-off-per-gain
+    text: "0.31"
+    file: docs/phase2.json
+    key: deletion.arms.reap_trained.off_per_gain
+    fmt: ".2f"
+  - id: p2c-409-deletion-arms-fft-off-per-gain
+    text: "0.53"
+    file: docs/phase2.json
+    key: deletion.arms.fft.off_per_gain
+    fmt: ".2f"
+  - id: p2c-412-deletion-arms-dt-e32-dynamics-0-share-trainable
+    text: "1.00"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e32.dynamics.0.share_trainable
+    fmt: ".2f"
+  - id: p2c-413-deletion-arms-dt-e32-dynamics-100-share-trainable
+    text: "0.011"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e32.dynamics.100.share_trainable
+    fmt: ".3f"
+  - id: p2c-414-deletion-arms-dt-e2048-dynamics-100-share-trainable
+    text: "0.035"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e2048.dynamics.100.share_trainable
+    fmt: ".3f"
+  - id: p2c-415-deletion-arms-dt-e32-target-by-step-200
+    text: "4.178"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e32.target_by_step.200
+    fmt: ".3f"
+  - id: p2c-416-deletion-arms-dt-e32-target-by-step-400
+    text: "4.178"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e32.target_by_step.400
+    fmt: ".3f"
+  - id: p2c-417-deletion-jaccard-e32
+    text: "0.84"
+    file: docs/phase2.json
+    key: deletion.jaccard.e32
+    fmt: ".2f"
+  - id: p2c-418-deletion-jaccard-e2048
+    text: "0.83"
+    file: docs/phase2.json
+    key: deletion.jaccard.e2048
+    fmt: ".2f"
+  - id: p2c-419-deletion-arms-dt-e32-spearman
+    text: "0.47"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e32.spearman
+    fmt: ".2f"
+  - id: p2c-420-deletion-arms-dt-e2048-spearman
+    text: "0.42"
+    file: docs/phase2.json
+    key: deletion.arms.dt_e2048.spearman
+    fmt: ".2f"
+  - id: p2c-421-deletion-gpu-seconds-recorded
+    text: "2308 s"
+    file: docs/phase2.json
+    key: deletion.gpu_seconds_recorded
+    fmt: ".0f"
+    suffix: " s"
+  - id: p2c-422-cost-sinkhorn-cost-usd
+    text: "$0.56"
+    file: docs/phase2.json
+    key: cost.sinkhorn.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2c-423-cost-sinkhorn-gpu-hours
+    text: "0.14"
+    file: docs/phase2.json
+    key: cost.sinkhorn.gpu_hours
+    fmt: ".2f"

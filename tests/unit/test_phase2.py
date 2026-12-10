@@ -86,7 +86,7 @@ def test_study_values_equal_the_study_files(P):
 
 def test_cost_counts_only_runs_outside_the_original_study(P):
     orig = {Path(x).stem for x in (ROOT / 'results' / 'ORIGINAL_STUDY.txt').read_text().split()}
-    new = [p for p in (ROOT / 'results' / 'full').glob('run_*.json') if p.stem not in orig]
+    new = [p for p in (ROOT / 'results' / 'full').glob('run_*.json') if p.stem not in orig and not p.stem.startswith('run_rt-sinkhorn')]
     assert P['cost']['runs'] == len(new)
     assert P['cost']['cost_usd'] == pytest.approx(sum(json.loads(p.read_text())['cost_usd'] for p in new), abs=1e-5)
 
@@ -145,7 +145,8 @@ def test_each_phase2_claim_text_sits_in_its_own_section():
            ('train.gran', ['Expert granularity (#17)']), ('train.shared', ['Shared experts (#18)']), ('train.densefirst', ['Dense-first layers (#19)']),
            ('ep.', ['Real expert parallelism: measured vs simulated', 'What it cost']), ('studies.', ['Placement and serving studies (#26, #27)']),
            ('cost.', ['What it cost']), ('shootout.', ['Balancer shootout (#20)']), ('muon.', ['Muon against AdamW (#22)']),
-           ('dispatch.', ['Dispatch backends and capacity factor (#28)']), ('public.', ['Public models (#30)'])]
+           ('dispatch.', ['Dispatch backends and capacity factor (#28)']), ('public.', ['Public models (#30)']),
+           ('sinkhorn.', ['Sinkhorn routing (#12)']), ('deletion.', ['Deletion tuning on an MoE (#13)']), ('noise.', ['Why so many results are inconclusive'])]
     secs = _sections(_readme())
     claims = yaml.safe_load((ROOT / 'docs' / 'claims.yaml').read_text())['claims']
     bad = []
@@ -266,3 +267,74 @@ def test_scoreboard_is_ordered_by_issue_and_covers_the_new_studies(P):
     assert issues == sorted(issues)
     assert {'#20', '#22', '#28', '#30'} <= {r['issue'] for r in P['scoreboard']}
     assert all(r['verdict'] in ('wins', 'loses', 'inconclusive') for r in P['scoreboard'])
+
+
+# ---------------------------------------------------------------- phase-2c: Sinkhorn (#12), deletion tuning (#13), seed noise
+def test_sinkhorn_equals_the_result_files(P):
+    sk = P['sinkhorn']
+    for i, n in enumerate(('rt-sinkhorn', 'rt-sinkhorn-s1')):
+        r = J(f'results/full/run_{n}.json')
+        assert sk['seeds'][i]['val'] == pytest.approx(r['final_val'], abs=1e-6)
+        assert sk['seeds'][i]['val_train_gap'] == pytest.approx(r['final_val'] - r['final_train'], abs=1e-6)
+        assert sk['seeds'][i]['maxvio'] == pytest.approx(np.mean(r['curve']['maxvio'][-20:]), abs=1e-6)
+    ev = J('results/sinkhorn/sinkhorn_evalpath.json')['models']
+    for n, m in sk['evalpath']['models'].items():
+        assert m['maxvio_mean'] == pytest.approx(ev[n]['maxvio_mean'], abs=1e-6) and m['dead_total'] == sum(ev[n]['dead_per_layer'])
+    assert [sk['evalpath']['models'][n]['dead_total'] for n in ('rt-sinkhorn', 'rt-sinkhorn-s1', 'bal-aux-1e-3')] == [4, 2, 0]
+    ab = J('results/sinkhorn/sinkhorn_ab.json')
+    assert sk['ab']['ratio_mean'] == pytest.approx(ab['ratio_mean'], abs=1e-6)
+    assert sk['ab']['ratio'] == pytest.approx([a / b for a, b in zip(ab['step_s_iters8'], ab['step_s_iters0'])], abs=1e-6)
+
+
+def test_sinkhorn_verdicts_are_the_ones_in_the_notes(P):
+    sk = P['sinkhorn']
+    assert sk['vs']['aux']['loss_verdict'] == 'inconclusive' and sk['vs']['aux']['dval'][0] * sk['vs']['aux']['dval'][1] < 0   # signs disagree
+    assert sk['vs']['bias']['loss_verdict'] == 'inconclusive' and min(abs(x) for x in sk['vs']['bias']['dval']) < 0.09
+    assert sk['vs']['bias']['train_maxvio_mech']['counts']                      # the training path passes the 2x rule ...
+    assert sk['evalpath']['vs_aux']['mech'] == 'higher'                         # ... but the deployed router is worse than the baseline
+    sb = {r['id']: r for r in P['scoreboard']}
+    assert sb['sinkhorn-mech']['verdict'] == 'loses' and sb['sinkhorn-loss-aux']['verdict'] == 'inconclusive'
+
+
+def test_deletion_equals_the_result_files_and_every_arm_is_one_seed(P):
+    dl = P['deletion']
+    b = J('results/deletion/v2/base.json')
+    for k, f in (('dt_e32', 'dt_e32_mlr2e-3_s0'), ('fft', 'fft_lr2e-4_s0'), ('reap_oneshot', 'expert_reap_oneshot'), ('wanda_e32', 'wanda_e32')):
+        d = J(f'results/deletion/v2/{f}.json')
+        assert dl['arms'][k]['dtarget'] == pytest.approx(d['target'] - b['target'], abs=1e-6)
+        assert dl['arms'][k]['doff'] == pytest.approx(d['off'] - b['off'], abs=1e-6)
+    assert all(a['seeds'] == 1 and a['verdict'] == 'inconclusive (one seed)' for a in dl['arms'].values())
+    assert all(r['verdict'] == 'inconclusive' for r in P['scoreboard'] if r['issue'] == '#13')
+    d = J('results/deletion/v2/dt_e32_mlr2e-3_s0.json')
+    first = [h for h in d['hist'] if 'dynamics' in h]
+    assert dl['arms']['dt_e32']['dynamics']['0']['share_trainable'] == 1.0
+    assert dl['arms']['dt_e32']['dynamics']['100']['share_trainable'] == pytest.approx(first[1]['dynamics']['share_trainable'], abs=1e-6)
+    assert first[1]['dynamics']['share_trainable'] < 0.0111
+    assert dl['oneshot_max_abs'] <= 0.003 + 1e-9
+    assert dl['cost_usd'] is None and dl['v1']['arms']['dt_routed']['dtarget'] == pytest.approx(-0.008216, abs=1e-6)
+
+
+def test_seed_noise_pairs_and_pooled_sd(P):
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import seed_noise
+    ps = seed_noise.pairs()
+    assert len(ps) == P['noise']['summary']['all']['n'] == len(P['noise']['pairs'])
+    assert all(p['name'] + '-s1' for p in ps) and {'bal-bias', 'bal-bias-seq', 'bal-aux-1e-3', 'dense', 'rt-hash', 'rt-sinkhorn'} <= {p['name'] for p in ps}
+    d30 = [p['d'] for p in ps if p['tokens_m'] < 40]
+    assert P['noise']['sigma'] == pytest.approx(np.sqrt(np.mean(np.square(d30) / 2)), abs=1e-6)
+    for c in P['noise']['comparisons']:
+        assert c['n_est'] == pytest.approx(2 * (2.8 * P['noise']['sigma'] / abs(c['mean'])) ** 2, rel=1e-4)
+        assert c['cost_usd'] == pytest.approx(c['runs_total'] * 0.4, abs=1e-6)
+        assert c['seeds_per_arm'] >= c['n_est'] and c['seeds_per_arm'] - c['n_est'] < 1 + 1e-9 or c['seeds_per_arm'] == 1
+
+
+def test_cost_has_a_separate_sinkhorn_block_and_the_51_run_total_is_unchanged(P):
+    assert P['cost']['runs'] == 51 and P['cost']['sinkhorn']['runs'] == 2
+    assert P['cost']['sinkhorn']['cost_usd'] == pytest.approx(sum(J(f'results/full/run_{n}.json')['cost_usd'] for n in ('rt-sinkhorn', 'rt-sinkhorn-s1')), abs=1e-5)
+
+
+def test_readme_has_the_new_sections_and_keeps_the_old_ones():
+    secs = _sections(_readme())
+    for h in ('Sinkhorn routing (#12)', 'Deletion tuning on an MoE (#13)', 'Why so many results are inconclusive', 'Scoreboard', 'Honest limitations', 'Public models (#30)'):
+        assert h in secs
+    assert 'one seed' in secs['Deletion tuning on an MoE (#13)'] and 'non-causal' in secs['Sinkhorn routing (#12)']

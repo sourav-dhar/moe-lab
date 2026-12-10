@@ -19,7 +19,7 @@ Loss delta vs base, negative is better. The pass-rule threshold is 0.09; the eff
 | one-shot Wanda, routed, eta 1/2048 | 0.049% | -0.0000 | +0.0001 |
 | REAP whole-expert deletion, one-shot (24 of 768 experts) | 3.125% | +0.0018 | +0.0030 |
 | DT eta 1/32, mask lr 2e-3 | 4.63% (init 3.25%) | -0.699 | +0.204 |
-| DT eta 1/2048, mask lr 5e-4 | 1.23% (init 0.18%) | -0.663 | +0.161 |
+| DT eta 1/2048, mask lr 5e-4 | 1.23% (init 0.18%) | -0.663 | +0.160 |
 | REAP deletion then all survivors trained, lr 5e-5 | 3.125% | -0.844 | +0.264 |
 | FFT lr 2e-4 | 0 | -1.010 | +0.535 |
 

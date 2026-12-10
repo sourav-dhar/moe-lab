@@ -491,7 +491,7 @@ def build_sinkhorn():
     ab = J(SK / 'sinkhorn_ab.json')
     out['ab'] = dict(gpu=ab['gpu'], steps=int(ab['steps']), repeats=int(ab['repeats']), tokens_per_step=int(ab['tokens_per_step']),
                      iters8=[r6(x) for x in ab['step_s_iters8']], iters0=[r6(x) for x in ab['step_s_iters0']],
-                     ratio=[r6(a / b) for a, b in zip(ab['step_s_iters8'], ab['step_s_iters0'])], ratio_mean=r6(np.mean([a / b for a, b in zip(ab['step_s_iters8'], ab['step_s_iters0'])])))
+                     ratio=[r6(a / b) for a, b in zip(ab['step_s_iters8'], ab['step_s_iters0'])], ratio_mean=r6(ab['ratio_mean']))   # the file's own value: mean(iters 8) / mean(iters 0)
     out['cost'] = _cost_of(sk)
     out['cost_note'] = 'the eval-path and A/B jobs record no dollar cost or seconds in their result files'
     return out
@@ -580,10 +580,10 @@ def build_noise(t, shoot, mu, sk):
     for key, label in (('aux', 'Sinkhorn vs softmax + aux (#12)'), ('bias', 'Sinkhorn vs sign bias (#12)')):
         add(f'sinkhorn-{key}', label, sk['vs'][key]['dval'], sk['vs'][key]['loss_verdict'])
     cost = [J(p)['cost_usd'] for p in sorted(glob.glob(str(R / 'run_*.json'))) if abs(J(p)['steps'] * J(p)['tokens_per_step'] - 30e6) < 2e6 and J(p)['gpu'].startswith('NVIDIA H100')]
-    power = {f'{d:g}': r6(N.rule_power(sigma, d)) for d in (0.03, 0.05, 0.09, 0.15, 0.3)}
+    power = {f'{d:g}'.replace('.', 'p'): r6(N.rule_power(sigma, d)) for d in (0.03, 0.05, 0.09, 0.15, 0.3)}
     return dict(pairs=ps, summary=summ, sigma=r6(sigma), delta_sd=r6(sigma * np.sqrt(2)), z=N.Z, usd_per_run=N.USD_PER_RUN, logged_usd_per_run_h100_30m=r6(np.mean(cost)),
                 logged_runs_h100_30m=len(cost), comparisons=comps, rule_power=power,
-                margins={f'{m:g}': r6(N.seeds_needed(sigma, m)) for m in (0.09, 0.05, 0.03)},
+                margins={f'{m:g}'.replace('.', 'p'): r6(N.seeds_needed(sigma, m)) for m in (0.09, 0.05, 0.03)},
                 needed_over_two=sum(c['seeds_per_arm'] > 2 for c in comps), resolved_with_two=sum(c['seeds_per_arm'] <= 2 for c in comps))
 
 
