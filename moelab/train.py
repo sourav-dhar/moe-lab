@@ -48,7 +48,7 @@ DEFAULTS = dict(
     aux_alpha=0.01, aux_scope=0, aux_window=1, seq_aux=1e-4, bias_gamma=1e-3, bias_update='sign', quantile_ema=0.0, quantile_iters=20, force_even=False, z_loss=0.0, capacity_factor=0.0,
     router_fp32=True, router_init=0.002, backend='bmm', recompute=False,
     n_group=0, topk_group=0,
-    router='learned', hash_seed=0, hash_vocab=50304,
+    router='learned', sinkhorn_iters=8, hash_seed=0, hash_vocab=50304,
     # where the weights come from: None = scratch | {'from': ckpt, 'kind': 'resume'|'upcycle'|'grow', ...}
     init=None, prob_select=0.0, prob_tokens=0,
     # model + data
