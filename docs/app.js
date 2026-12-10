@@ -1025,6 +1025,80 @@ function phase2() {
   const at25 = n => PB[n].prune.rows.p250.removed;
   catChart('p2-pb-mass', { kind: 'bars', cats: ['OLMoE', 'Qwen4 (FP8)'], series: [{ name: 'frequency rule', cls: 'c3', vals: ['olmoe', 'qwen4'].map(n => 100 * at25(n).frequency.mass_held_mean) }, { name: 'REAP-style rule', cls: 'c0', vals: ['olmoe', 'qwen4'].map(n => 100 * at25(n).reap.mass_held_mean) }], ymin: 0, h: 260, yfmt: v => v + '%', labels: v => v.toFixed(1) + '%', valfmt: v => v.toFixed(2) + '%', aria: 'Routing mass removed by each pruning rule at 25 percent, held-out counts', m: { l: 40 } });
   catChart('p2-pb-nd', { kind: 'bars', cats: ['OLMoE', 'Qwen4 (FP8)'], series: [{ name: 'frequency rule', cls: 'c3', vals: ['olmoe', 'qwen4'].map(n => 100 * at25(n).frequency.near_dead_share) }, { name: 'REAP-style rule', cls: 'c0', vals: ['olmoe', 'qwen4'].map(n => 100 * at25(n).reap.near_dead_share) }], ymin: 0, ymax: 100, h: 260, yfmt: v => v + '%', labels: v => v.toFixed(0) + '%', valfmt: v => v.toFixed(1) + '%', aria: 'Share of removed experts that are near-dead, by pruning rule at 25 percent', m: { l: 40 } });
+
+  /* ---- phase-2c: seed noise and seeds needed, Sinkhorn (#12), deletion tuning (#13); data from P.noise, P.sinkhorn, P.deletion */
+  const NZ = P.noise, SK = P.sinkhorn, DL = P.deletion, n30 = NZ.summary.horizon30m, n50 = NZ.summary.horizon50m;
+  const fx = (v, d) => (+v).toFixed(d), usd = v => '$' + fx(v, 2);
+  host.querySelector('.p2-sb').insertAdjacentHTML('afterend', `
+    <h3 class="p2-h" id="p2-nz-h">Why so many results are inconclusive</h3>
+    <p class="lede" style="margin-bottom:14px">Most rows of the scoreboard say <i>inconclusive</i>. That is what the data allows, not a polite way of saying no effect. From the ${NZ.summary.all.n} arms that were run with two seeds, the per-run noise in final validation loss is <b>${fx(NZ.sigma, 3)}</b> (pooled over ${n30.n} same-recipe pairs at 30M tokens; ${fx(n30.rel_se * 100, 0)}% relative uncertainty in that estimate: a crude figure from few pairs). Most technique effects in this repo are a few hundredths.</p>
+    <div class="grid2">
+      ${panel('p2-nz-hist', 'How far apart two seeds land', `Absolute difference in final validation loss between seed 0 and seed 1 of the same recipe, ${n30.n} pairs at 30M tokens, in bins of 0.02. Only ${n30.over_thresh} pair exceeds the 0.09 the pass rule asks for.`, '')}
+      ${panel('p2-nz-pw', 'How often the rule would pass a real effect', `Model, not a measurement: if two independent runs differ by the true gap and each per-seed difference has SD ${fx(NZ.delta_sd, 3)}, this is the chance that both seeds clear 0.09 in the right direction.`, `A real gap of 0.05 passes about ${fx(100 * NZ.rule_power['0p05'], 0)} times in 100; the rule is strict on purpose.`)}
+    </div>
+    <div class="panel"><h4>Seeds per arm to resolve each comparison</h4><div class="sub">Estimate: n ≈ 2 (2.8 σ / Δ)² for 80% power and a two-sided 5% level, with σ = ${fx(NZ.sigma, 3)} and Δ the observed mean of the two per-seed differences. Assumes independent, equal, normal noise and a true gap equal to the observed one; a log axis. The vertical line is the two seeds used. Bars at or under it are resolvable already; cost is both arms at $${fx(NZ.usd_per_run, 2)} per run (the logged mean for a 30M-token H100 run is $${fx(NZ.logged_usd_per_run_h100_30m, 2)}).</div><div class="p2-leg" id="p2-nz-n-lg"></div><div class="chart p2-chart" id="p2-nz-n"></div>
+      <p class="p2-cap">${NZ.resolved_with_two} of ${NZ.comparisons.length} comparisons are resolvable with two seeds; ${NZ.needed_over_two} need more. Gaps near zero need hundreds of seeds: that is an equivalence question, not a seeds question.</p></div>
+    <div class="obs"><aside class="note"><b>What would resolve it</b>More seeds (the chart gives the count); paired runs with the same seed and data order, whose benefit was not measured here; bigger models and longer runs; and equivalence margins instead of "no difference": ruling out a gap of 0.09 needs about ${fx(NZ.margins['0p09'], 0)} seeds per arm, 0.05 about ${fx(NZ.margins['0p05'], 0)}, 0.03 about ${fx(NZ.margins['0p03'], 0)}. The ${n50.n} pairs at 50M tokens (dense and continued runs) are much tighter, ${fx(n50.sd, 4)}, and are kept out of this estimate.</aside></div>`);
+  host.insertAdjacentHTML('beforeend', `
+    <h3 class="p2-h" id="p2-sk-h">Sinkhorn routing (#12)</h3>
+    <p class="lede" style="margin-bottom:14px">Sinkhorn balanced assignment (${SK.iters} iterations, softmax scores) evens out expert load during training with no auxiliary loss. <b>The training-time selection is non-causal: it sees the whole batch, future tokens included, and is never used at inference.</b> The deployed router is plain top-k, measured here on ${SK.evalpath.tokens.toLocaleString('en-US')} held-out tokens (${esc(SK.evalpath.gpu)}). Two training runs, ${usd(SK.cost.cost_usd)} as logged; the follow-up jobs record no cost.</p>
+    ${verdictList('#12')}
+    <div class="grid2">
+      ${panel('p2-sk-mv', 'MaxVio: the router trained with, and the router that serves', 'Layer-averaged MaxVio (lower is more even). The Sinkhorn selection used in training reaches about 0.5; the plain top-k router that is deployed is worse than the aux-loss baseline on both seeds, and leaves experts dead.', 'Dead experts on the eval path: Sinkhorn 4 and 2, softmax + aux 0 and 0.')}
+      ${panel('p2-sk-dv', 'Δ validation loss', 'Against the baseline of the same seed. Dashed line = 0.09. Against softmax + aux the seeds disagree in sign; against sign bias seed 1 is under 0.09, and the comparison also changes the score function (softmax against sigmoid).', '')}
+      ${panel('p2-sk-ab', 'Step time, 8 iterations over 0 (same host)', 'Three alternating repeats of 100 steps on one H100, random tokens, untrained router. Below 1 = the 8-iteration step was shorter. It says nothing about trained-router speed.', 'No slowdown was measured; this replaces the earlier no-overhead statement.')}
+      ${panel('p2-sk-gap', 'Validation minus training loss', 'Sinkhorn trains with one router and is validated with another, so its train loss is not comparable with the baselines.', '')}
+    </div>
+    <h3 class="p2-h" id="p2-dl-h">Deletion tuning on an MoE (#13)</h3>
+    <p class="lede" style="margin-bottom:14px">A trainable mask on the expert weights (deletion tuning) against one-shot deletion and against training the weights, on unseen WikiText-103 text (${esc(DL.license)}; statistics only), one trained checkpoint (${DL.layers} layers, ${DL.experts} experts, top-${DL.top_k}), ${DL.steps} steps on one ${esc(DL.gpu)}. <b>Every arm is one seed</b>: by the pass rule each is <i>inconclusive (one seed)</i>, although the effect sizes are far above 0.09; they are large but unreplicated. The arms used different learning rates, so the bars do not rank the methods. The first run (v1) tuned on data the checkpoint had already seen in pretraining; it is a superseded, flawed design. The mask-lr 5e-4 arm at eta 1/32 was not run for lack of budget; cost not recorded.</p>
+    ${verdictList('#13')}
+    <div class="grid2">
+      ${panel('p2-dl-d', 'Change in loss against the base model', 'Negative is better. Target = WikiText-103 held-out, off-domain = FineWeb-Edu held-out. One seed each. Every trained arm gains on the target and loses off-domain.', 'One-shot deletion moves neither loss by more than 0.003.')}
+      ${panel('p2-dl-t', 'Target loss during tuning', 'Hard-mask (or trained) evaluation every 100 steps. Deletion tuning stops moving after about 100 to 200 steps; the trained arms are still improving at step 400.', '')}
+      ${panel('p2-dl-s', 'Share of mask logits still trainable', 'Fraction of logits in the band where the sharpened sigmoid still passes a gradient, by step. The sharpening schedule freezes the mask early.', 'From 1.00 to 0.011 by step 100 at eta 1/32.')}
+      ${panel('p2-dl-v1', 'v1 (seen data, superseded): change in target loss', `The first design tuned on text the checkpoint had mostly trained on (${esc(DL.v1.topic)} slice, 3% deletion). It plateaued at a tiny gain: a flawed design, not evidence about deletion tuning.`, '')}
+    </div>`);
+  { /* histogram of |seed gap| at 30M tokens */
+    const ds = NZ.pairs.filter(p => p.tokens_m < 40).map(p => Math.abs(p.d)), bins = [0, .02, .04, .06, .08, .1];
+    const cnt = bins.slice(0, -1).map((b, i) => ds.filter(d => d >= b && d < bins[i + 1]).length);
+    catChart('p2-nz-hist', { kind: 'bars', cats: bins.slice(0, -1).map((b, i) => `${fx(b, 2)}–${fx(bins[i + 1], 2)}`), series: [{ name: 'pairs', cls: 'c0', vals: cnt }], ymin: 0, ymax: 14, yn: 7, h: 240, yfmt: v => v.toFixed(0), labels: v => v.toFixed(0), valfmt: v => v + ' pairs', tabfmt: v => v + ' pairs', aria: 'Number of seed pairs by absolute difference in final validation loss', m: { l: 36 } });
+    const gaps = ['0p03', '0p05', '0p09', '0p15', '0p3'];
+    catChart('p2-nz-pw', { kind: 'bars', cats: ['0.03', '0.05', '0.09', '0.15', '0.30'], series: [{ name: 'chance both seeds clear 0.09', cls: 'c3', vals: gaps.map(g => 100 * NZ.rule_power[g]) }], ymin: 0, ymax: 100, h: 240, yfmt: v => v + '%', labels: v => v.toFixed(0) + '%', valfmt: v => v.toFixed(1) + '%', aria: 'Chance that both seeds pass the pass rule by true gap', m: { l: 40 } });
+  }
+  { /* seeds needed, log axis, one bar per comparison; verdict is text and shape as well as colour */
+    const h = $('#p2-nz-n'), rows = NZ.comparisons, W = 700, rh = 22, m = { l: 230, r: 120, t: 6, b: 34 }, H = m.t + m.b + rh * rows.length, lo = 0, hi = Math.log10(2000);
+    const X = v => m.l + (W - m.l - m.r) * (Math.log10(Math.max(v, 1)) - lo) / (hi - lo);
+    const svg = svgOf(h, W, H, 'Estimated seeds per arm needed to resolve each headline comparison, log scale, against the two seeds used');
+    [1, 2, 5, 10, 50, 100, 500, 2000].forEach(v => { el('line', { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, class: v === 2 ? 'p2-zero' : 'gl' }, svg); txt(svg, X(v), H - m.b + 14, String(v), { 'text-anchor': 'middle' }); });
+    txt(svg, m.l, H - 6, 'estimated seeds per arm (log scale); the line at 2 is what was run', { 'text-anchor': 'start' });
+    rows.forEach((r, i) => { const y = m.t + i * rh + rh / 2;
+      txt(svg, m.l - 8, y + 4, r.label, { 'text-anchor': 'end' });
+      const rc = el('rect', { x: X(1), y: y - 6, width: Math.max(1, X(r.n_est) - X(1)), height: 12, class: 'p2-bar ' + (r.seeds_per_arm <= 2 ? 'c0' : 'c3') }, svg);
+      const t = el('title', {}, rc); t.textContent = `${r.label}: mean Δ ${sgn(r.mean, 3)}, about ${fx(r.n_est, 1)} seeds per arm, ${r.runs_total} runs, ${usd(r.cost_usd)}`;
+      txt(svg, X(r.n_est) + 6, y + 4, `${r.seeds_per_arm} · ${usd(r.cost_usd)}`, { 'text-anchor': 'start', class: 'p2-val' });
+      txt(svg, W - 4, y + 4, r.verdict === 'inconclusive' ? '' : r.verdict, { 'text-anchor': 'end', class: 'p2-v ' + r.verdict }); });
+    dataTable(h, 'Estimated seeds per arm to resolve each comparison (80% power, two-sided 5%)', ['comparison', 'Δval seed 0', 'Δval seed 1', 'mean Δ', 'verdict', 'seeds per arm', 'runs, both arms', 'cost'],
+      rows.map(r => [r.label, sgn(r.dval[0], 3), sgn(r.dval[1], 3), sgn(r.mean, 3), r.verdict, `${r.seeds_per_arm} (n ≈ ${fx(r.n_est, 1)})`, String(r.runs_total), usd(r.cost_usd)]));
+    $('#p2-nz-n-lg').innerHTML = '<span><svg width="14" height="12" aria-hidden="true"><rect width="14" height="12" rx="2" class="p2-bar c0"/></svg>two seeds are enough</span><span><svg width="14" height="12" aria-hidden="true"><rect width="14" height="12" rx="2" class="p2-bar c3"/></svg>more than two needed</span>';
+  }
+  { const ev = SK.evalpath.models, bs = SK.baselines.aux, ss = SK.seeds;
+    catChart('p2-sk-mv', { kind: 'bars', twoLine: true, cats: [['Sinkhorn', 'seed 0'], ['Sinkhorn', 'seed 1'], ['softmax + aux', 'seed 0'], ['softmax + aux', 'seed 1']], series: [
+      { name: 'training path (Sinkhorn selection; aux: same router)', cls: 'c0', vals: [ss[0].maxvio, ss[1].maxvio, bs[0].maxvio, bs[1].maxvio] },
+      { name: 'eval path (plain top-k, deployed)', cls: 'c3', vals: ['rt-sinkhorn', 'rt-sinkhorn-s1', 'bal-aux-1e-3', 'bal-aux-1e-3-s1'].map(n => ev[n].maxvio_mean) }],
+      ymin: 0, h: 280, yfmt: v => v.toFixed(1), labels: v => v.toFixed(2), valfmt: v => v.toFixed(3), aria: 'MaxVio on the training path and the eval path, Sinkhorn and softmax plus aux, two seeds', m: { l: 40 } });
+    catChart('p2-sk-dv', { kind: 'bars', cats: ['vs softmax + aux', 'vs sign bias'], series: [0, 1].map(s => ({ name: 'seed ' + s, cls: 's' + s, vals: [SK.vs.aux.dval[s], SK.vs.bias.dval[s]] })), ymin: -0.1, ymax: 0.15, hlines: [{ y: TH, label: '0.09' }], h: 280, yfmt: v => v.toFixed(2), labels: v => sgn(v, 3), valfmt: v => sgn(v, 3), aria: 'Change in validation loss of Sinkhorn against two baselines, two seeds', m: { l: 44 } });
+    catChart('p2-sk-ab', { kind: 'bars', cats: ['repeat 1', 'repeat 2', 'repeat 3'], series: [{ name: 'step time ratio', cls: 'c1', vals: SK.ab.ratio }], ymin: 0.6, ymax: 1.2, base: 1, h: 280, yfmt: v => v.toFixed(1), labels: v => v.toFixed(3), hlines: [{ y: 1, label: 'no change' }], valfmt: v => v.toFixed(3), aria: 'Step-time ratio with 8 Sinkhorn iterations over 0, three repeats', m: { l: 40 } });
+    const gl = [['Sinkhorn', 'seed 0'], ['Sinkhorn', 'seed 1'], ['softmax + aux', 'seed 0'], ['softmax + aux', 'seed 1'], ['sign bias', 'seed 0'], ['sign bias', 'seed 1']], gr = [...ss, ...bs, ...SK.baselines.bias];
+    catChart('p2-sk-gap', { kind: 'bars', twoLine: true, w: 700, cats: gl, series: [{ name: 'val − train', cls: 'c5', vals: gr.map(r => r.val_train_gap) }], ymin: 0, h: 260, yfmt: v => v.toFixed(2), labels: v => v.toFixed(3), valfmt: v => v.toFixed(3), aria: 'Validation minus training loss, Sinkhorn and two baselines', m: { l: 44 } });
+  }
+  { const A = DL.arms, ks = DL.order, nm = { wanda_e32: ['Wanda', 'η 1/32'], wanda_e2048: ['Wanda', 'η 1/2048'], reap_oneshot: ['REAP', 'one-shot'], dt_e32: ['DT', 'η 1/32'], dt_e2048: ['DT', 'η 1/2048'], reap_trained: ['REAP + ', 'trained'], fft: ['full', 'fine-tune'] };
+    catChart('p2-dl-d', { kind: 'bars', twoLine: true, w: 700, cats: ks.map(k => nm[k]), series: [{ name: 'target (WikiText-103)', cls: 'c0', vals: ks.map(k => A[k].dtarget) }, { name: 'off-domain (FineWeb-Edu)', cls: 'c3', vals: ks.map(k => A[k].doff) }], ymin: -1.1, ymax: 0.7, base: 0, h: 300, yfmt: v => v.toFixed(1), labels: v => sgn(v, 2), valfmt: v => sgn(v, 4), aria: 'Change in target and off-domain loss against the base model for each deletion arm, one seed each', m: { l: 44 } });
+    const steps = ['0', '100', '200', '300', '400'], tr = ['dt_e32', 'dt_e2048', 'reap_trained', 'fft'], cl = ['c0', 'c4', 'c2', 'c3'];
+    catChart('p2-dl-t', { kind: 'line', cats: steps.map(x => 'step ' + x), series: tr.map((k, i) => ({ name: A[k].label, cls: cl[i], shape: i % 2, vals: steps.map(x => A[k].target_by_step[x]) })), ymin: 3.8, ymax: 5.0, h: 300, yfmt: v => v.toFixed(1), valfmt: v => v.toFixed(3), aria: 'Target loss at steps 0 to 400 for four tuned arms', m: { l: 40 } });
+    catChart('p2-dl-s', { kind: 'line', cats: steps.map(x => 'step ' + x), series: ['dt_e32', 'dt_e2048'].map((k, i) => ({ name: A[k].label, cls: ['c0', 'c4'][i], shape: i, vals: steps.map(x => A[k].dynamics[x].share_trainable) })), ymin: 0, ymax: 1.05, h: 260, yfmt: v => v.toFixed(1), valfmt: v => v.toFixed(3), aria: 'Share of trainable mask logits by step', m: { l: 40 } });
+    const v1 = DL.v1.arms, v1k = ['dt_routed', 'dt_blind', 'wanda_routed', 'expert_reap', 'fft'];
+    catChart('p2-dl-v1', { kind: 'bars', twoLine: true, w: 700, cats: [['DT', 'routed'], ['DT', 'router-blind'], ['Wanda', 'routed'], ['REAP', 'experts'], ['full', 'fine-tune']], series: [{ name: 'target loss change (v1)', cls: 'c5', vals: v1k.map(k => v1[k].dtarget) }], ymin: -0.07, ymax: 0.03, base: 0, h: 260, yfmt: v => v.toFixed(2), labels: v => sgn(v, 3), valfmt: v => sgn(v, 4), aria: 'v1 change in target loss, seen data, superseded design', m: { l: 44 } });
+  }
 }
 
 function redrawAll() { CHARTS.forEach(c => c.draw()); }
