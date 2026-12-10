@@ -16,6 +16,7 @@ rules below.
 """
 import glob
 import json
+import re
 import statistics as S
 import sys
 from pathlib import Path
@@ -433,6 +434,11 @@ def build_public():
 
 
 # ---------------------------------------------------------------- cost of the phase-2 training runs
+def is_seedwave(name):
+    """Seeds 2-4 of the pre-registered seed wave (results/seedwave): the only runs named -s2, -s3, -s4.  They have their own cost block."""
+    return re.search(r'-s[2-9]$', name) is not None
+
+
 def _cost_of(rs):
     """Cost block of a list of training runs: as logged, and with the H200 seconds priced at the table rate in moelab/train.py."""
     h200 = [r for r in rs if 'H200' in r['gpu']]
@@ -450,7 +456,7 @@ def build_cost():
     dispatch jobs have no dollar cost in their result files, only seconds: they are listed with cost_usd null, never estimated."""
     orig = {Path(x).stem[len('run_'):] for x in (ROOT / 'results' / 'ORIGINAL_STUDY.txt').read_text().split() if x}
     new = [run(Path(p).stem[len('run_'):]) for p in sorted(glob.glob(str(R / 'run_*.json')))
-           if Path(p).stem[len('run_'):] not in orig and not Path(p).stem.startswith('run_rt-sinkhorn')]
+           if Path(p).stem[len('run_'):] not in orig and not Path(p).stem.startswith('run_rt-sinkhorn') and not is_seedwave(Path(p).stem[len('run_'):])]
     grp = lambda r: 'shootout' if r['name'].startswith('sh-') else 'muon' if r['name'].startswith('opt-muon') else 'earlier'  # noqa: E731
     hdr = [json.loads(x) for x in (ROOT / 'results' / 'dispatch' / 'run1.jsonl').read_text().splitlines() if '"header"' in x]
     pub = {n: J(ROOT / 'results' / 'public' / n / f'{n}_study.json') for n in PUBLIC}
@@ -460,6 +466,59 @@ def build_cost():
     return dict(**_cost_of(new), by_group={k: _cost_of([r for r in new if grp(r) == k]) for k in ('earlier', 'shootout', 'muon')},
                 sinkhorn=_cost_of(sink), jobs_without_recorded_cost=jobs)
 
+
+
+# ---------------------------------------------------------------- seed wave (docs/PREREGISTRATION_seedwave.md, results/seedwave)
+def build_seedwave():
+    """The pre-registered seed wave, recomputed from results/full with the code of tools/seedwave_report.py (nothing read back from
+    results/seedwave/summary.json, which a test compares against).  Comparisons: Welch 95% interval of arm minus baseline over 5 seeds;
+    'effect' = interval excludes 0.  The old two-seed pass-rule columns are kept unchanged.  Cost is the sum of the logged cost_usd of the
+    runs named -s2..-s4; the credit of cancelled batches is not in any result file."""
+    import seedwave_report as W
+    res = W.analyse(str(R))
+    rows = []
+    for c in res['comparisons']:
+        row = dict(c)
+        row['vals_arm'] = [r6(J(R / f'run_{W.rname(c["arm"], s)}.json')['final_val']) for s in c['seeds_arm']]
+        row['vals_base'] = [r6(J(R / f'run_{W.rname(c["baseline"], s)}.json')['final_val']) for s in c['seeds_base']]
+        row.update(arm_min=min(row['vals_arm']), arm_max=max(row['vals_arm']), base_min=min(row['vals_base']), base_max=max(row['vals_base']))
+        if c['two_seed_dval'] is not None:
+            row['two_seed_mean'] = r6(sum(c['two_seed_dval']) / 2)
+        if 'ci_lo' in c:
+            row['half_width'] = r6((c['ci_hi'] - c['ci_lo']) / 2)
+            row['inside_equivalence_margin'] = bool(c['ci_lo'] >= -W.HALF and c['ci_hi'] <= W.HALF)
+        rows.append(row)
+    new = sorted(Path(p).stem[len('run_'):] for p in glob.glob(str(R / 'run_*.json')) if is_seedwave(Path(p).stem[len('run_'):]))
+    runs = [run(n) for n in new]
+    done = [r for r in rows if r['verdict'] != 'not run']
+    notrun = [r for r in rows if r['verdict'] == 'not run']
+    tok = {n: r6(J(R / f'run_{n}.json')['tok_per_s']) for n in ('bal-bias', 'bal-bias-s2')}
+    return dict(rule=res['rule'], half=W.HALF, tok_s_bal_bias=tok, comparisons=rows, gpus=res['gpus'], runs_planned=36, runs_done=len(new),
+                runs_not_run=36 - len(new), arms_done=[r['arm'] for r in done], arms_not_run=[r['arm'] for r in notrun],
+                equivalence_reached=any(r['verdict'] == 'no effect larger than 0.05' for r in rows),
+                new_run_gpus=sorted({r['gpu'] for r in runs}),
+                cost=dict(runs=len(runs), cost_usd=r6(sum(r['cost_usd'] for r in runs)), gpu_hours=r6(sum(r['wall_s'] for r in runs) / 3600),
+                          h100_rate_basis=3.95, credits_used=26.18, stop_line=26.00, billed_usd=0.00, cancelled_runs=14, cancelled_credit_about=5.6))
+
+
+def build_checks():
+    """Numbers behind README wording that depends on a window or a definition: dead experts over the last 1 / 10 / 20 logged values,
+    expert-level MaxVio on held-out tokens against the training-log MaxVio, families per token right after growth, run and log counts."""
+    dead = {}
+    for n in ('bal-none', 'grow-clone-nobal', 'grow-clone-prob-nobal'):
+        d = J(R / f'run_{n}.json')['curve']['dead']
+        dead[n] = dict(last=int(d[-1]), last10=r6(np.mean(d[-10:])), last20=r6(np.mean(d[-20:])))
+    load = np.array(J(R / 'ana_ep_up-partition.json')['expert_load'], float)
+    tr = J(R / 'run_up-partition.json')['curve']['maxvio']
+    fam = J(R / 'ana_families.json')
+    runs = sorted(Path(p).stem[len('run_'):] for p in glob.glob(str(R / 'run_*.json')))
+    main = [n for n in runs if not is_seedwave(n)]
+    logs = ROOT / 'logs' / 'full'
+    return dict(dead=dead, expert_maxvio=dict(heldout_layer_mean=r6(np.mean(load.max(1) / load.mean(1) - 1)), train_last20=r6(np.mean(tr[-20:])), train_last10=r6(np.mean(tr[-10:]))),
+                families_at_growth={k: r6(v['families_per_token'][0]) for k, v in fam.items()},
+                runs=dict(total=len(runs), main_study=len(main), seedwave=len(runs) - len(main),
+                          main_with_jsonl=sum((logs / f'{n}.jsonl').exists() for n in main), main_without_jsonl=sum(not (logs / f'{n}.jsonl').exists() for n in main),
+                          jsonl_files=len(list(logs.glob('*.jsonl'))), log_files=len(list(logs.glob('*.log')))))
 
 
 # ---------------------------------------------------------------- #12 Sinkhorn / BASE routing (results/sinkhorn + rt-sinkhorn runs)
@@ -580,7 +639,8 @@ def build_noise(t, shoot, mu, sk):
         add(f'muon-{k}', label, mu['arms'][k]['dval'], mu['arms'][k]['loss_verdict'])
     for key, label in (('aux', 'Sinkhorn vs softmax + aux (#12)'), ('bias', 'Sinkhorn vs sign bias (#12)')):
         add(f'sinkhorn-{key}', label, sk['vs'][key]['dval'], sk['vs'][key]['loss_verdict'])
-    cost = [J(p)['cost_usd'] for p in sorted(glob.glob(str(R / 'run_*.json'))) if abs(J(p)['steps'] * J(p)['tokens_per_step'] - 30e6) < 2e6 and J(p)['gpu'].startswith('NVIDIA H100')]
+    cost = [J(p)['cost_usd'] for p in sorted(glob.glob(str(R / 'run_*.json'))) if abs(J(p)['steps'] * J(p)['tokens_per_step'] - 30e6) < 2e6 and J(p)['gpu'].startswith('NVIDIA H100')
+            and not is_seedwave(Path(p).stem[len('run_'):])]
     power = {f'{d:g}'.replace('.', 'p'): r6(N.rule_power(sigma, d)) for d in (0.03, 0.05, 0.09, 0.15, 0.3)}
     return dict(pairs=ps, summary=summ, sigma=r6(sigma), delta_sd=r6(sigma * np.sqrt(2)), z=N.Z, usd_per_run=N.USD_PER_RUN, logged_usd_per_run_h100_30m=r6(np.mean(cost)),
                 logged_runs_h100_30m=len(cost), comparisons=comps, rule_power=power,
@@ -592,7 +652,7 @@ def build_noise(t, shoot, mu, sk):
 
 
 # ---------------------------------------------------------------- scoreboard
-def build_scoreboard(t, ep, st, shoot, mu, dp, pub, sk, dl):
+def build_scoreboard(t, ep, st, shoot, mu, dp, pub, sk, dl, sw):
     f = lambda v, d=3: f'{v:+.{d}f}'  # noqa: E731
     A = lambda k, a: t[k]['arms'][a]  # noqa: E731
     rows = []
@@ -727,6 +787,16 @@ def build_scoreboard(t, ep, st, shoot, mu, dp, pub, sk, dl):
         f"Δtarget {f(A['reap_trained']['dtarget'])}; off-domain {f(A['reap_trained']['doff'])}; one seed", 'deletion')
     add('deletion-fft', '#13', 'Does full fine-tuning (lr 2e-4) lower the loss on unseen text?', 'inconclusive',
         f"Δtarget {f(A['fft']['dtarget'])}; off-domain {f(A['fft']['doff'])}; one seed", 'deletion')
+    # ---- pre-registered seed wave: Welch 95% interval over 5 seeds; 'effect' = interval excludes 0 (lower loss = wins)
+    for c in sw['comparisons']:
+        if c['verdict'] == 'not run':
+            continue
+        v = {'effect': 'wins' if c['mean_delta'] < 0 else 'loses'}.get(c['verdict'], 'inconclusive')
+        issue, q = {'rt-hash': ('#10', 'Does a fixed hash of the token id match a learned router?'),
+                    'rt-group-g8-m4': ('#9', 'Limit each token to 4 of 8 expert groups: is the loss cost small?'),
+                    'df-1': ('#19', 'Should the first layer be dense?'), 'df-3': ('#19', 'Should the first 3 layers be dense?')}[c['arm']]
+        add(f"seedwave-{c['arm']}", issue, f"Pre-registered, 5 seeds: {q}", v,
+            f"Δval {f(c['mean_delta'])} [{f(c['ci_lo'])}, {f(c['ci_hi'])}] (Welch 95% interval of arm minus {c['baseline']}, 5 seeds each)", 'seedwave')
     assert all(x['verdict'] != 'check' for x in rows), [x for x in rows if x['verdict'] == 'check']
     rows.sort(key=lambda x: int(x['issue'][1:]))
     return rows
@@ -738,11 +808,12 @@ def build():
     st = build_studies()
     shoot, mu, dp, pub = build_shootout(), build_muon(), build_dispatch(), build_public()
     sk, dl = build_sinkhorn(), build_deletion()
+    sw = build_seedwave()
     return dict(
         rule=dict(threshold=THRESH, text='A loss difference counts if |dval| > 0.09 and both seeds agree in sign; a mechanism metric counts if it changes at least 2x on both seeds.',
                   maxvio='mean of the last 20 logged values of the layer-averaged MaxVio'),
         train=t, ep=ep, studies=st, shootout=shoot, muon=mu, dispatch=dp, public=pub, sinkhorn=sk, deletion=dl, noise=build_noise(t, shoot, mu, sk),
-        cost=build_cost(), scoreboard=build_scoreboard(t, ep, st, shoot, mu, dp, pub, sk, dl))
+        cost=build_cost(), seedwave=sw, checks=build_checks(), scoreboard=build_scoreboard(t, ep, st, shoot, mu, dp, pub, sk, dl, sw))
 
 
 def main():

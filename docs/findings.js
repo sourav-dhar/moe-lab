@@ -12,7 +12,7 @@ window.MOELAB_TEXT = (function () {
         <b class="k">${f3(Math.max(...['up-copy','up-copy-switch','up-slice','up-slice-noscale','up-partition','up-drop','up-shared'].map(n => V(R, n))))}</b>: that answers it.
         The harder question is whether the experts were <i>worth it</i>. Upcycled at this budget, the best conversion (${c.bestLabel}, <b class="k">${f4(c.bestVal)}</b>) only ties the dense model trained on the same tokens (<b class="k">${f4(dc)}</b>).
         The same MoE trained <b>from scratch</b> trails the dense model for 72M tokens, overtakes it at 75M and ends ahead (<b class="k">${f4(V(R, 'moe-scratch'))}</b> vs <b class="k">${f4(V(R, 'dense-full'))}</b>): Skywork-MoE's budget rule showing up in my own runs.
-        And a conversion that is exact at step 0 is not the one that wins: the slice conversion without its scaling factor starts at <b class="k">${f2(R['up-slice-noscale'].seam.val[0])}</b>, heals in a hundred steps, and finishes ahead of the exact one.`;
+        And a conversion that is exact at step 0 is not the one that wins: the slice conversion without its scaling factor starts at <b class="k">${f2(R['up-slice-noscale'].seam.val[0])}</b>, falls to 4.54 in a hundred steps, is back under the dense loss between steps 200 and 400, and finishes ahead of the exact one.`;
     },
     balance(c, R) {
       return `Seventeen MoEs trained from scratch for 30M tokens, changing one thing at a time. With no balancing the softmax router leaves <b class="k">${Math.round(tail(R, 'bal-none', 'dead'))}</b> of 768 experts dead and runs at half the speed,

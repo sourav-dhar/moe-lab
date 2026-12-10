@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>One Becomes Many</title>
-<meta name="description" content="moe-lab: a dense 21M-active GPT trained on FineWeb-Edu, converted into a mixture-of-experts eight ways, balanced sixteen ways and grown from 16 to 64 experts nine ways. Every chart is drawn from the training logs.">
+<meta name="description" content="moe-lab: a dense 21M-active GPT trained on FineWeb-Edu, converted into a mixture-of-experts seven ways, balanced sixteen ways and grown from 16 to 64 experts eight ways. Every chart is drawn from the training logs.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f0e6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151310" media="(prefers-color-scheme: dark)">
@@ -243,8 +243,8 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
     <div>
       <div class="dateline">moe-lab · dense-to-sparse study</div>
       <h1>One becomes <em>many</em></h1>
-      <p class="deck">A dense GPT, cut open and rebuilt as experts eight ways, then balanced, grown and dissected.</p>
-      <p class="lede dropcap">I trained a dense GPT for 50M FineWeb-Edu tokens, cut its feed-forward network open, and rebuilt it as experts <b>eight different ways</b>. Then I made the router collapse and stopped it sixteen ways, grew 16 experts into 64 nine ways, and looked inside what they learned.</p>
+      <p class="deck">A dense GPT, cut open and rebuilt as experts seven ways, then balanced, grown and dissected.</p>
+      <p class="lede dropcap">I trained a dense GPT for 50M FineWeb-Edu tokens, cut its feed-forward network open, and rebuilt it as experts <b>seven different ways</b>. Then I made the router collapse and stopped it sixteen ways, grew 16 experts into 64 eight ways (plus a no-growth control), and looked inside what they learned.</p>
     </div>
     <div class="hero-side"><div class="stage">
       <div class="stage-top">
@@ -426,7 +426,7 @@ footer{padding:50px 0 70px; color:var(--muted); font-size:.85rem; border-top:1px
     <div class="eyebrow"><span class="ch" aria-hidden="true">05</span><span class="sr-chapter">Chapter 05 · </span>placing the experts</div>
     <h2>Eight GPUs, <em>real</em> routing</h2>
     <p class="lede" id="place-lede"></p>
-    <aside class="note"><b>Hardware</b>The expert-parallel measurements ran on H200 GPUs; all but 7 of the 102 training runs used an H100 80GB. Those 7 (the two softmax + z-loss shootout runs, <code>df-alt-s1</code>, and the 128 × 64 and 256 × 32 granularity arms on both seeds) ran on an H200, as did the Qwen4 analysis.</aside>
+    <aside class="note"><b>Hardware</b>The expert-parallel measurements ran on H200 GPUs; all but 7 of the 122 training runs used an H100 80GB. Those 7 (the two softmax + z-loss shootout runs, <code>df-alt-s1</code>, and the 128 × 64 and 256 × 32 granularity arms on both seeds) ran on an H200, as did the Qwen4 analysis.</aside>
   </div>
   <figure class="pull"><blockquote><p>Does expert parallelism speed up a model that fits on one GPU? No: 8-way expert parallelism is −33% tokens per second per GPU on the small shape, and +4%, inside the noise, on the large one.</p></blockquote><figcaption>Expert parallelism at small scale · chapter 5</figcaption></figure>
 

@@ -6126,3 +6126,372 @@ claims:
     key: noise.resolved_by_rule
     fmt: d
     context: "5 are resolved by the rule today"
+  # ---- seed wave and accuracy fixes (docs/phase2.json seedwave and checks blocks)
+  - id: p2d-001
+    text: "-0.088"
+    file: docs/phase2.json
+    key: seedwave.comparisons.5.mean_delta
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-002
+    text: "-0.125"
+    file: docs/phase2.json
+    key: seedwave.comparisons.5.ci_lo
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-003
+    text: "-0.051"
+    file: docs/phase2.json
+    key: seedwave.comparisons.5.ci_hi
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-004
+    text: "-0.078"
+    file: docs/phase2.json
+    key: seedwave.comparisons.5.two_seed_dval.0
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-005
+    text: "-0.129"
+    file: docs/phase2.json
+    key: seedwave.comparisons.5.two_seed_dval.1
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-006
+    text: "0.037"
+    file: docs/phase2.json
+    key: seedwave.comparisons.5.half_width
+    fmt: ".3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-007
+    text: "-0.104"
+    file: docs/phase2.json
+    key: seedwave.comparisons.5.two_seed_mean
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-008
+    text: "+0.009"
+    file: docs/phase2.json
+    key: seedwave.comparisons.6.mean_delta
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-009
+    text: "-0.087"
+    file: docs/phase2.json
+    key: seedwave.comparisons.6.ci_lo
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-010
+    text: "+0.106"
+    file: docs/phase2.json
+    key: seedwave.comparisons.6.ci_hi
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-011
+    text: "-0.065"
+    file: docs/phase2.json
+    key: seedwave.comparisons.6.two_seed_dval.0
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-012
+    text: "-0.088"
+    file: docs/phase2.json
+    key: seedwave.comparisons.6.two_seed_dval.1
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-013
+    text: "0.096"
+    file: docs/phase2.json
+    key: seedwave.comparisons.6.half_width
+    fmt: ".3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-014
+    text: "-0.077"
+    file: docs/phase2.json
+    key: seedwave.comparisons.6.two_seed_mean
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-015
+    text: "+0.045"
+    file: docs/phase2.json
+    key: seedwave.comparisons.1.mean_delta
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-016
+    text: "+0.010"
+    file: docs/phase2.json
+    key: seedwave.comparisons.1.ci_lo
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-017
+    text: "+0.080"
+    file: docs/phase2.json
+    key: seedwave.comparisons.1.ci_hi
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-018
+    text: "+0.070"
+    file: docs/phase2.json
+    key: seedwave.comparisons.1.two_seed_dval.0
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-019
+    text: "+0.045"
+    file: docs/phase2.json
+    key: seedwave.comparisons.1.two_seed_dval.1
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-020
+    text: "0.035"
+    file: docs/phase2.json
+    key: seedwave.comparisons.1.half_width
+    fmt: ".3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-021
+    text: "+0.057"
+    file: docs/phase2.json
+    key: seedwave.comparisons.1.two_seed_mean
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-022
+    text: "+0.036"
+    file: docs/phase2.json
+    key: seedwave.comparisons.0.mean_delta
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-023
+    text: "-0.005"
+    file: docs/phase2.json
+    key: seedwave.comparisons.0.ci_lo
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-024
+    text: "+0.076"
+    file: docs/phase2.json
+    key: seedwave.comparisons.0.ci_hi
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-025
+    text: "+0.096"
+    file: docs/phase2.json
+    key: seedwave.comparisons.0.two_seed_dval.0
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-026
+    text: "+0.057"
+    file: docs/phase2.json
+    key: seedwave.comparisons.0.two_seed_dval.1
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-027
+    text: "0.041"
+    file: docs/phase2.json
+    key: seedwave.comparisons.0.half_width
+    fmt: ".3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-028
+    text: "+0.077"
+    file: docs/phase2.json
+    key: seedwave.comparisons.0.two_seed_mean
+    fmt: "+.3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-029
+    text: "4.546"
+    file: docs/phase2.json
+    key: seedwave.comparisons.5.arm_min
+    fmt: ".3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-030
+    text: "4.579"
+    file: docs/phase2.json
+    key: seedwave.comparisons.5.arm_max
+    fmt: ".3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-031
+    text: "4.611"
+    file: docs/phase2.json
+    key: seedwave.comparisons.5.base_min
+    fmt: ".3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-032
+    text: "4.685"
+    file: docs/phase2.json
+    key: seedwave.comparisons.5.base_max
+    fmt: ".3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-033
+    text: "4.592"
+    file: docs/phase2.json
+    key: seedwave.comparisons.6.vals_arm.0
+    fmt: ".3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-034
+    text: "4.597"
+    file: docs/phase2.json
+    key: seedwave.comparisons.6.vals_arm.1
+    fmt: ".3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-035
+    text: "4.774"
+    file: docs/phase2.json
+    key: seedwave.comparisons.6.vals_arm.2
+    fmt: ".3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-036
+    text: "4.619"
+    file: docs/phase2.json
+    key: seedwave.comparisons.6.vals_arm.3
+    fmt: ".3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-037
+    text: "4.697"
+    file: docs/phase2.json
+    key: seedwave.comparisons.6.vals_arm.4
+    fmt: ".3f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-038
+    text: "62.8k"
+    file: docs/phase2.json
+    key: seedwave.tok_s_bal_bias.bal-bias
+    fmt: ".1f"
+    suffix: "k"
+    scale: 0.001
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-039
+    text: "84.5k"
+    file: docs/phase2.json
+    key: seedwave.tok_s_bal_bias.bal-bias-s2
+    fmt: ".1f"
+    suffix: "k"
+    scale: 0.001
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-040
+    text: "18 of the 36"
+    file: docs/phase2.json
+    key: seedwave.runs_done
+    fmt: "d"
+    suffix: " of the 36"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-041
+    text: "26.18"
+    file: docs/phase2.json
+    key: seedwave.cost.credits_used
+    fmt: ".2f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-042
+    text: "26.00"
+    file: docs/phase2.json
+    key: seedwave.cost.stop_line
+    fmt: ".2f"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-043
+    text: "$0.00"
+    file: docs/phase2.json
+    key: seedwave.cost.billed_usd
+    fmt: ".2f"
+    prefix: "$"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-044
+    text: "14 runs"
+    file: docs/phase2.json
+    key: seedwave.cost.cancelled_runs
+    fmt: "d"
+    suffix: " runs"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-045
+    text: "$5.6"
+    file: docs/phase2.json
+    key: seedwave.cost.cancelled_credit_about
+    fmt: ".1f"
+    prefix: "$"
+    context: "### Seed wave: five seeds for the pre-registered comparisons"
+  - id: p2d-046
+    text: "$6.95"
+    file: docs/phase2.json
+    key: seedwave.cost.cost_usd
+    fmt: ".2f"
+    prefix: "$"
+  - id: p2d-047
+    text: "1.76 GPU-hours"
+    file: docs/phase2.json
+    key: seedwave.cost.gpu_hours
+    fmt: ".2f"
+    suffix: " GPU-hours"
+  - id: p2d-048
+    text: "122 training runs"
+    glob: results/full/run_*.json
+    agg: count
+    fmt: "d"
+    suffix: " training runs"
+  - id: p2d-049
+    text: "111 of 122"
+    file: docs/phase2.json
+    key: checks.runs.jsonl_files
+    fmt: "d"
+    suffix: " of 122"
+  - id: p2d-050
+    text: "258"
+    file: docs/phase2.json
+    key: checks.dead.bal-none.last
+    fmt: ".0f"
+    context: "the very last log reads 258"
+  - id: p2d-051
+    text: "236"
+    file: docs/phase2.json
+    key: checks.dead.bal-none.last20
+    fmt: ".0f"
+    context: "the mean of the last twenty 236"
+  - id: p2d-052
+    text: "176"
+    file: docs/phase2.json
+    key: checks.dead.grow-clone-nobal.last
+    fmt: ".0f"
+    context: "the last log alone reads 176 and 62"
+  - id: p2d-053
+    text: "62"
+    file: docs/phase2.json
+    key: checks.dead.grow-clone-prob-nobal.last
+    fmt: ".0f"
+    context: "the last log alone reads 176 and 62"
+  - id: p2d-054
+    text: "0.32"
+    file: docs/phase2.json
+    key: checks.expert_maxvio.heldout_layer_mean
+    fmt: ".2f"
+    context: "MaxVio 0.32 here"
+  - id: p2d-055
+    text: "0.50"
+    file: docs/phase2.json
+    key: checks.expert_maxvio.train_last20
+    fmt: ".2f"
+    context: "averages 0.50 over its last 20 logs"
+  - id: p2d-056
+    text: "2.18"
+    file: docs/phase2.json
+    key: checks.families_at_growth.grow-noise
+    fmt: ".2f"
+    context: "`grow-noise` (2.18, because"
+  - id: p2d-057
+    text: "4.482"
+    file: results/full/run_up-slice-noscale.json
+    key: seam.val.8
+    fmt: ".3f"
+    context: "(4.482, then 4.420)"
+  - id: p2d-058
+    text: "4.420"
+    file: results/full/run_up-slice-noscale.json
+    key: seam.val.9
+    fmt: ".3f"
+    context: "(4.482, then 4.420)"
+  - id: p2d-059
+    text: "8,192 tokens"
+    file: results/ep/bench_h100x8.json
+    key: runs.0.tokens_per_gpu
+    fmt: ",d"
+    suffix: " tokens"
+  - id: p2d-060
+    text: "4,096 tokens"
+    file: results/ep/bench_h100x8.json
+    key: runs.21.tokens_per_gpu
+    fmt: ",d"
+    suffix: " tokens"

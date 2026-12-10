@@ -28,7 +28,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Results in [PR #38](https://github.com/sourav-dhar/moe-lab/pull/38)** (open, not merged). Inconclusive on loss (+0.070, +0.045 vs bal-bias) and on MaxVio; 2.8x and 2.4x faster, a mechanism change. Details are in the PR's results comment.
+**Results in [PR #38](https://github.com/sourav-dhar/moe-lab/pull/38)** (open, not merged). Inconclusive on loss (+0.070, +0.045 vs bal-bias) and on MaxVio; 2.8x and 2.4x faster, a mechanism change. Seed wave (pre-registered, 5 seeds): hash is slightly worse than bal-bias, +0.045 [+0.010, +0.080], an effect. Details are in the PR's results comment.
 
 ## Read further
 

@@ -32,7 +32,7 @@ def long_date(iso):
 
 
 def masthead(c, date):
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" role="img" aria-labelledby="t"><title id="t">moe-lab, Issue 01, {long_date(date)}: One Becomes Many. A dense GPT, cut open and rebuilt as experts eight ways, then balanced, grown and dissected.</title>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" role="img" aria-labelledby="t"><title id="t">moe-lab, Issue 01, {long_date(date)}: One Becomes Many. A dense GPT, cut open and rebuilt as experts seven ways, then balanced, grown and dissected.</title>
 <rect width="1200" height="330" fill="{c['bg']}"/>
 <line x1="40" x2="1160" y1="26" y2="26" stroke="{c['ink']}" stroke-width="3"/><line x1="40" x2="1160" y1="31" y2="31" stroke="{c['ink']}" stroke-width="1"/>
 <text x="40" y="58" font-family="{SERIF}" font-size="20" font-weight="700" fill="{c['ink']}">moe-lab</text>
@@ -40,7 +40,7 @@ def masthead(c, date):
 <text x="1160" y="58" text-anchor="end" font-family="{SANS}" font-size="12" letter-spacing="2.4" fill="{c['mute']}">A RESEARCH FEATURE ON MIXTURE-OF-EXPERTS</text>
 <line x1="40" x2="1160" y1="72" y2="72" stroke="{c['ink']}" stroke-width="1"/>
 <text x="40" y="172" font-family="{SERIF}" font-size="92" font-weight="600" letter-spacing="-2.5" fill="{c['ink']}">One Becomes <tspan font-style="italic" font-weight="400">Many</tspan></text>
-<text x="42" y="222" font-family="{SERIF}" font-size="26" font-style="italic" fill="{c['mute']}">A dense GPT, cut open and rebuilt as experts eight ways, then balanced, grown and dissected.</text>
+<text x="42" y="222" font-family="{SERIF}" font-size="26" font-style="italic" fill="{c['mute']}">A dense GPT, cut open and rebuilt as experts seven ways, then balanced, grown and dissected.</text>
 <g fill="{c['acc']}">{''.join(f'<rect x="{1008 + (i % 8) * 18}" y="{236 + (i // 8) * 18}" width="12" height="12" opacity="{0.25 + 0.75 * ((i * 7) % 8 == 0 or i in (3, 10, 21, 30, 37, 50, 58, 12)) :.2f}"/>' for i in range(32))}</g>
 <line x1="40" x2="1160" y1="304" y2="304" stroke="{c['ink']}" stroke-width="1"/></svg>
 '''

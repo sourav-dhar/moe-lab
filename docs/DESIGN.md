@@ -58,7 +58,7 @@ The page was checked at 390, 820 and 1440px in both themes; the screenshots are 
 - Data files load deferred; if one fails or takes over 45 seconds, a `role="status"` notice with a "Try again" button is shown (`#data-status`).
 - Hardware wording is derived from the `gpu` field of `results/full/run_*.json`: 95 runs on an H100 80GB, 7 on an H200.
 - One pull-quote per part; secondary quotes are marginal notes (`.obs`); the pruning one is labelled "an observation, not a finding".
-- The eight conversions are one plate (a ruled list under a Fig. label), not boxed cards. Headline numbers: the four-cell strip leads; the second row is a quiet ledger.
+- The seven conversions are one plate (a ruled list under a Fig. label), not boxed cards. Headline numbers: the four-cell strip leads; the second row is a quiet ledger.
 - Chart labels are raised in viewBox units on narrow screens (`--fs`, set in `editorial.js`) so they stay near 11px on screen.
 
 ## Glossary (chapter 09)

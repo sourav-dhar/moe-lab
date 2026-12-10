@@ -5627,6 +5627,533 @@
    }
   }
  },
+ "seedwave": {
+  "rule": "Welch 95% CI of arm minus baseline; effect: excludes 0; no effect larger than 0.05: inside [-0.05, +0.05]; else inconclusive",
+  "half": 0.05,
+  "tok_s_bal_bias": {
+   "bal-bias": 62802.295016,
+   "bal-bias-s2": 84454.854134
+  },
+  "comparisons": [
+   {
+    "arm": "rt-group-g8-m4",
+    "baseline": "bal-bias",
+    "n_arm": 5,
+    "n_base": 5,
+    "seeds_arm": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "seeds_base": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "two_seed_dval": [
+     0.096467,
+     0.057405
+    ],
+    "two_seed_rule": "does not pass",
+    "mean_delta": 0.035872,
+    "ci_lo": -0.004723,
+    "ci_hi": 0.076466,
+    "df": 7.869,
+    "verdict": "inconclusive",
+    "vals_arm": [
+     4.703153,
+     4.654851,
+     4.627959,
+     4.634317,
+     4.655521
+    ],
+    "vals_base": [
+     4.606686,
+     4.597447,
+     4.613251,
+     4.615112,
+     4.663948
+    ],
+    "arm_min": 4.627959,
+    "arm_max": 4.703153,
+    "base_min": 4.597447,
+    "base_max": 4.663948,
+    "two_seed_mean": 0.076936,
+    "half_width": 0.040595,
+    "inside_equivalence_margin": false
+   },
+   {
+    "arm": "rt-hash",
+    "baseline": "bal-bias",
+    "n_arm": 5,
+    "n_base": 5,
+    "seeds_arm": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "seeds_base": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "two_seed_dval": [
+     0.069624,
+     0.044778
+    ],
+    "two_seed_rule": "does not pass",
+    "mean_delta": 0.045301,
+    "ci_lo": 0.010459,
+    "ci_hi": 0.080143,
+    "df": 7.719,
+    "verdict": "effect",
+    "vals_arm": [
+     4.67631,
+     4.642225,
+     4.640646,
+     4.679149,
+     4.684617
+    ],
+    "vals_base": [
+     4.606686,
+     4.597447,
+     4.613251,
+     4.615112,
+     4.663948
+    ],
+    "arm_min": 4.640646,
+    "arm_max": 4.684617,
+    "base_min": 4.597447,
+    "base_max": 4.663948,
+    "two_seed_mean": 0.057201,
+    "half_width": 0.034842,
+    "inside_equivalence_margin": false
+   },
+   {
+    "arm": "rt-sinkhorn",
+    "baseline": "bal-bias",
+    "n_arm": 2,
+    "n_base": 5,
+    "seeds_arm": [
+     0,
+     1
+    ],
+    "seeds_base": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "two_seed_dval": [
+     0.108878,
+     0.067471
+    ],
+    "two_seed_rule": "does not pass",
+    "verdict": "not run",
+    "vals_arm": [
+     4.715564,
+     4.664918
+    ],
+    "vals_base": [
+     4.606686,
+     4.597447,
+     4.613251,
+     4.615112,
+     4.663948
+    ],
+    "arm_min": 4.664918,
+    "arm_max": 4.715564,
+    "base_min": 4.597447,
+    "base_max": 4.663948,
+    "two_seed_mean": 0.088175
+   },
+   {
+    "arm": "shared-rs1",
+    "baseline": "bal-bias-seq",
+    "n_arm": 2,
+    "n_base": 5,
+    "seeds_arm": [
+     0,
+     1
+    ],
+    "seeds_base": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "two_seed_dval": [
+     -0.023527,
+     -0.088825
+    ],
+    "two_seed_rule": "does not pass",
+    "verdict": "not run",
+    "vals_arm": [
+     4.633358,
+     4.596394
+    ],
+    "vals_base": [
+     4.656885,
+     4.685219,
+     4.657191,
+     4.611292,
+     4.6211
+    ],
+    "arm_min": 4.596394,
+    "arm_max": 4.633358,
+    "base_min": 4.611292,
+    "base_max": 4.685219,
+    "two_seed_mean": -0.056176
+   },
+   {
+    "arm": "shared-rs2.5",
+    "baseline": "bal-bias-seq",
+    "n_arm": 2,
+    "n_base": 5,
+    "seeds_arm": [
+     0,
+     1
+    ],
+    "seeds_base": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "two_seed_dval": [
+     -0.054829,
+     -0.104878
+    ],
+    "two_seed_rule": "does not pass",
+    "verdict": "not run",
+    "vals_arm": [
+     4.602056,
+     4.580341
+    ],
+    "vals_base": [
+     4.656885,
+     4.685219,
+     4.657191,
+     4.611292,
+     4.6211
+    ],
+    "arm_min": 4.580341,
+    "arm_max": 4.602056,
+    "base_min": 4.611292,
+    "base_max": 4.685219,
+    "two_seed_mean": -0.079853
+   },
+   {
+    "arm": "df-1",
+    "baseline": "bal-bias-seq",
+    "n_arm": 5,
+    "n_base": 5,
+    "seeds_arm": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "seeds_base": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "two_seed_dval": [
+     -0.077789,
+     -0.129444
+    ],
+    "two_seed_rule": "does not pass",
+    "mean_delta": -0.088077,
+    "ci_lo": -0.124748,
+    "ci_hi": -0.051406,
+    "df": 5.343,
+    "verdict": "effect",
+    "vals_arm": [
+     4.579096,
+     4.555775,
+     4.546077,
+     4.552369,
+     4.557983
+    ],
+    "vals_base": [
+     4.656885,
+     4.685219,
+     4.657191,
+     4.611292,
+     4.6211
+    ],
+    "arm_min": 4.546077,
+    "arm_max": 4.579096,
+    "base_min": 4.611292,
+    "base_max": 4.685219,
+    "two_seed_mean": -0.103617,
+    "half_width": 0.036671,
+    "inside_equivalence_margin": false
+   },
+   {
+    "arm": "df-3",
+    "baseline": "bal-bias-seq",
+    "n_arm": 5,
+    "n_base": 5,
+    "seeds_arm": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "seeds_base": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "two_seed_dval": [
+     -0.065354,
+     -0.088356
+    ],
+    "two_seed_rule": "does not pass",
+    "mean_delta": 0.009481,
+    "ci_lo": -0.086618,
+    "ci_hi": 0.105581,
+    "df": 5.139,
+    "verdict": "inconclusive",
+    "vals_arm": [
+     4.591531,
+     4.596863,
+     4.774492,
+     4.61873,
+     4.697478
+    ],
+    "vals_base": [
+     4.656885,
+     4.685219,
+     4.657191,
+     4.611292,
+     4.6211
+    ],
+    "arm_min": 4.591531,
+    "arm_max": 4.774492,
+    "base_min": 4.611292,
+    "base_max": 4.685219,
+    "two_seed_mean": -0.076855,
+    "half_width": 0.0961,
+    "inside_equivalence_margin": false
+   },
+   {
+    "arm": "df-alt",
+    "baseline": "bal-bias-seq",
+    "n_arm": 2,
+    "n_base": 5,
+    "seeds_arm": [
+     0,
+     1
+    ],
+    "seeds_base": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "two_seed_dval": [
+     -0.051065,
+     -0.074536
+    ],
+    "two_seed_rule": "does not pass",
+    "verdict": "not run",
+    "vals_arm": [
+     4.60582,
+     4.610683
+    ],
+    "vals_base": [
+     4.656885,
+     4.685219,
+     4.657191,
+     4.611292,
+     4.6211
+    ],
+    "arm_min": 4.60582,
+    "arm_max": 4.610683,
+    "base_min": 4.611292,
+    "base_max": 4.685219,
+    "two_seed_mean": -0.062801
+   },
+   {
+    "arm": "gran-256x32",
+    "baseline": "bal-bias-seq",
+    "n_arm": 2,
+    "n_base": 5,
+    "seeds_arm": [
+     0,
+     1
+    ],
+    "seeds_base": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "two_seed_dval": [
+     0.090654,
+     0.021609
+    ],
+    "two_seed_rule": "does not pass",
+    "verdict": "not run",
+    "vals_arm": [
+     4.747539,
+     4.706828
+    ],
+    "vals_base": [
+     4.656885,
+     4.685219,
+     4.657191,
+     4.611292,
+     4.6211
+    ],
+    "arm_min": 4.706828,
+    "arm_max": 4.747539,
+    "base_min": 4.611292,
+    "base_max": 4.685219,
+    "two_seed_mean": 0.056132
+   },
+   {
+    "arm": "gran-128x64",
+    "baseline": "bal-bias-seq",
+    "n_arm": 2,
+    "n_base": 5,
+    "seeds_arm": [
+     0,
+     1
+    ],
+    "seeds_base": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "two_seed_dval": [
+     0.027765,
+     0.066757
+    ],
+    "two_seed_rule": "does not pass",
+    "verdict": "not run",
+    "vals_arm": [
+     4.684651,
+     4.751976
+    ],
+    "vals_base": [
+     4.656885,
+     4.685219,
+     4.657191,
+     4.611292,
+     4.6211
+    ],
+    "arm_min": 4.684651,
+    "arm_max": 4.751976,
+    "base_min": 4.611292,
+    "base_max": 4.685219,
+    "two_seed_mean": 0.047261
+   }
+  ],
+  "gpus": [
+   "NVIDIA H100 80GB HBM3",
+   "NVIDIA H200"
+  ],
+  "runs_planned": 36,
+  "runs_done": 18,
+  "runs_not_run": 18,
+  "arms_done": [
+   "rt-group-g8-m4",
+   "rt-hash",
+   "df-1",
+   "df-3"
+  ],
+  "arms_not_run": [
+   "rt-sinkhorn",
+   "shared-rs1",
+   "shared-rs2.5",
+   "df-alt",
+   "gran-256x32",
+   "gran-128x64"
+  ],
+  "equivalence_reached": false,
+  "new_run_gpus": [
+   "NVIDIA H100 80GB HBM3"
+  ],
+  "cost": {
+   "runs": 18,
+   "cost_usd": 6.945801,
+   "gpu_hours": 1.75843,
+   "h100_rate_basis": 3.95,
+   "credits_used": 26.18,
+   "stop_line": 26.0,
+   "billed_usd": 0.0,
+   "cancelled_runs": 14,
+   "cancelled_credit_about": 5.6
+  }
+ },
+ "checks": {
+  "dead": {
+   "bal-none": {
+    "last": 258,
+    "last10": 246.1,
+    "last20": 236.4
+   },
+   "grow-clone-nobal": {
+    "last": 176,
+    "last10": 115.7,
+    "last20": 105.1
+   },
+   "grow-clone-prob-nobal": {
+    "last": 62,
+    "last10": 44.2,
+    "last20": 42.0
+   }
+  },
+  "expert_maxvio": {
+   "heldout_layer_mean": 0.317586,
+   "train_last20": 0.499916,
+   "train_last10": 0.370336
+  },
+  "families_at_growth": {
+   "grow-clone": 2.00835,
+   "grow-clone-prob": 2.00835,
+   "grow-drop": 2.009,
+   "grow-drop-prob": 2.009,
+   "grow-noise": 2.17575,
+   "grow-clone-nobal": 2.00835,
+   "grow-clone-prob-nobal": 2.00835,
+   "grow-clone-k32": 8.00245
+  },
+  "runs": {
+   "total": 122,
+   "main_study": 104,
+   "seedwave": 18,
+   "main_with_jsonl": 93,
+   "main_without_jsonl": 11,
+   "jsonl_files": 111,
+   "log_files": 89
+  }
+ },
  "scoreboard": [
   {
    "id": "gb",
@@ -5661,12 +6188,28 @@
    "study": "group"
   },
   {
+   "id": "seedwave-rt-group-g8-m4",
+   "issue": "#9",
+   "question": "Pre-registered, 5 seeds: Limit each token to 4 of 8 expert groups: is the loss cost small?",
+   "verdict": "inconclusive",
+   "headline": "\u0394val +0.036 [-0.005, +0.076] (Welch 95% interval of arm minus bal-bias, 5 seeds each)",
+   "study": "seedwave"
+  },
+  {
    "id": "hash",
    "issue": "#10",
    "question": "Does a fixed hash of the token id match a learned router?",
    "verdict": "inconclusive",
    "headline": "dval +0.070 / +0.045; 2.8x / 2.4x tok/s",
    "study": "hash"
+  },
+  {
+   "id": "seedwave-rt-hash",
+   "issue": "#10",
+   "question": "Pre-registered, 5 seeds: Does a fixed hash of the token id match a learned router?",
+   "verdict": "loses",
+   "headline": "\u0394val +0.045 [+0.010, +0.080] (Welch 95% interval of arm minus bal-bias, 5 seeds each)",
+   "study": "seedwave"
   },
   {
    "id": "sinkhorn-loss-aux",
@@ -5763,6 +6306,22 @@
    "verdict": "inconclusive",
    "headline": "dval -0.078 / -0.129 (first layer dense)",
    "study": "densefirst"
+  },
+  {
+   "id": "seedwave-df-1",
+   "issue": "#19",
+   "question": "Pre-registered, 5 seeds: Should the first layer be dense?",
+   "verdict": "wins",
+   "headline": "\u0394val -0.088 [-0.125, -0.051] (Welch 95% interval of arm minus bal-bias-seq, 5 seeds each)",
+   "study": "seedwave"
+  },
+  {
+   "id": "seedwave-df-3",
+   "issue": "#19",
+   "question": "Pre-registered, 5 seeds: Should the first 3 layers be dense?",
+   "verdict": "inconclusive",
+   "headline": "\u0394val +0.009 [-0.087, +0.106] (Welch 95% interval of arm minus bal-bias-seq, 5 seeds each)",
+   "study": "seedwave"
   },
   {
    "id": "shootout-quantile-lag-bal-bias",

@@ -465,7 +465,7 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 
 **Worked example.** 512 shared + 60 × 128 routed with top-4: active width 512 + 4 · 128 = 1,024, the dense width.
 
-**What it tells you.** Best of the eight conversions: 4.0365, only +0.0057 behind the dense control, and a second dense seed gave +0.0054.
+**What it tells you.** Best of the seven conversions: 4.0365, only +0.0057 behind the dense control, and a second dense seed gave +0.0054.
 
 **Where we use it.** `up-shared` (README section 2, "Is the gap real?", the lr table).
 
@@ -857,7 +857,7 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 
 ### Welch 95 percent interval
 
-**In plain English.** A way to put an error bar on the difference between two arms' average loss when each has several seeds and possibly different noise. Planned for a later seed wave; not computed by any tool in the repo today.
+**In plain English.** A way to put an error bar on the difference between two arms' average loss when each has several seeds and possibly different noise. Computed by `tools/seedwave_report.py` for the pre-registered seed wave (results in README "Seed wave").
 
 **How it is calculated.** Difference of means D; standard error s = sqrt(s₁²/n₁ + s₂²/n₂); degrees of freedom by Welch–Satterthwaite, ν = (s₁²/n₁ + s₂²/n₂)² / ((s₁²/n₁)²/(n₁−1) + (s₂²/n₂)²/(n₂−1)); interval D ± t(0.975, ν) · s.
 
@@ -865,17 +865,17 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 
 **What it tells you.** Whether the whole interval lies inside a margin ("no effect larger than 0.05").
 
-**Where we use it.** Planned: the pre-registration for a seed wave (see [Pre-registered equivalence margin](#pre-registered-equivalence-margin)).
+**Where we use it.** The pre-registered seed wave, [`docs/PREREGISTRATION_seedwave.md`](PREREGISTRATION_seedwave.md), analysed by `tools/seedwave_report.py` (see [Pre-registered equivalence margin](#pre-registered-equivalence-margin)).
 
 **Pitfalls.** The t quantile at ν ≈ 1 is 12.06; it falls to about 2.3 only with about 8 degrees of freedom or more.
 
-**Code.** none (planned); the worked example is recomputed in `tests/unit/test_glossary.py`
+**Code.** `tools/seedwave_report.py` (`welch`); the worked example is recomputed in `tests/unit/test_glossary.py`
 
 **Further reading.** Welch 1947 (a statistics textbook reference; not in the local library).
 
 ### Pre-registered seed wave
 
-**In plain English.** A planned set of extra seeds whose analysis was written down before the runs, so the result cannot be bent after the fact. It was pre-registered in PR #71 (`docs/PREREGISTRATION_seedwave.md`).
+**In plain English.** A set of extra seeds whose analysis was written down before the runs, so the result cannot be bent after the fact. It was pre-registered in PR #71 ([`docs/PREREGISTRATION_seedwave.md`](PREREGISTRATION_seedwave.md)). 18 of its 36 planned runs were run; the rest were not (README "Seed wave").
 
 **How it is calculated.** For each pair of arms, 5 seeds per arm; the Welch 95% interval of the mean difference (see [Welch 95 percent interval](#welch-95-percent-interval)). Verdicts: "effect" (the interval excludes 0 and the sign is clear), "no effect larger than 0.05" (the whole interval lies inside −0.05 to +0.05) and "inconclusive" (neither).
 
@@ -883,19 +883,19 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 
 **What it tells you.** The difference between a difference that is real, one shown to be small, and one the data cannot settle.
 
-**Where we use it.** README "Why so many results are inconclusive" ("What would resolve it").
+**Where we use it.** README "Seed wave: five seeds for the pre-registered comparisons", and "Why so many results are inconclusive" ("What would resolve it").
 
-**Pitfalls.** The three verdicts are not a pass rule: the 0.09 two-seed rule does not apply to this wave. The intervals above are illustrative, not results.
+**Pitfalls.** The three verdicts are not a pass rule: the 0.09 two-seed rule does not apply to this wave. The three intervals in the worked example are illustrative, not results; the real ones are in README "Seed wave".
 
-**Code.** none (planned)
+**Code.** `tools/seedwave_report.py`
 
 **Further reading.** README "Why so many results are inconclusive".
 
 ### Pre-registered equivalence margin
 
-**In plain English.** A claim of "no meaningful difference" written down before the runs: the two arms differ by no more than a stated margin, here 0.05 nats. Planned, not yet run.
+**In plain English.** A claim of "no meaningful difference" written down before the runs: the two arms differ by no more than a stated margin, here 0.05 nats. No completed seed-wave comparison reached it (README "Seed wave").
 
-**How it is calculated.** Planned procedure: pick the margin before running, run enough seeds, compute a 95% interval of the difference (see [Welch 95 percent interval](#welch-95-percent-interval)), and claim equivalence only if the whole interval lies inside −0.05 to +0.05. The seed wave that uses it is pre-registered in PR #71 (`docs/PREREGISTRATION_seedwave.md`); see [Pre-registered seed wave](#pre-registered-seed-wave).
+**How it is calculated.** Planned procedure: pick the margin before running, run enough seeds, compute a 95% interval of the difference (see [Welch 95 percent interval](#welch-95-percent-interval)), and claim equivalence only if the whole interval lies inside −0.05 to +0.05. The seed wave that uses it is pre-registered in PR #71 ([`docs/PREREGISTRATION_seedwave.md`](PREREGISTRATION_seedwave.md)); see [Pre-registered seed wave](#pre-registered-seed-wave).
 
 **Worked example.** A margin of 0.05 needs about 5.3 seeds per arm at σ = 0.029 (2 · (2.8 · 0.029 / 0.05)²), and a margin of 0.09 about 1.6.
 
@@ -903,9 +903,9 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 
 **Where we use it.** README "What would resolve it" (equivalence margins instead of "no difference").
 
-**Pitfalls.** Until the document and the seed wave exist, this is a plan, and no result in the repo uses it.
+**Pitfalls.** Not reaching the margin is not evidence of a difference: the intervals of the completed comparisons were either too wide or excluded 0.
 
-**Code.** none (planned)
+**Code.** `tools/seedwave_report.py` (`verdict`)
 
 **Further reading.** README "Why so many results are inconclusive".
 
@@ -1639,7 +1639,7 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 
 **How it is calculated.** `gpu` (the device name) is stored in each `results/full/run_*.json`; cost uses the price table by that name.
 
-**Worked example.** Of the 102 training runs in `results/full`, 95 ran on an H100 80GB and 7 on an H200 (README "Setup", Hardware row). At USD 3.95 per hour for H100 and 4.99 for H200, 300 s costs 0.33 and 0.42 USD.
+**Worked example.** Of the 122 training runs in `results/full`, 115 ran on an H100 80GB and 7 on an H200 (README "Setup", Hardware row). At USD 3.95 per hour for H100 and 4.99 for H200, 300 s costs 0.33 and 0.42 USD.
 
 **What it tells you.** Which numbers are comparable: loss, validation loss and MaxVio do not depend on the card; tokens/s, peak memory and cost do.
 
