@@ -24,14 +24,14 @@ image = (modal.Image.debian_slim(python_version='3.11')
                                                      '**/__pycache__']))
 app = modal.App('moe-lab-deletion', image=image)
 vol = modal.Volume.from_name('moe-lab-data')
-ENV = {'MOELAB_DATA': '/vol/data/fwe', 'MOELAB_RESULTS': '/vol/results', 'MOELAB_CKPT': '/vol/ckpt', 'MOELAB_PROFILE': 'full',
+ENV = {'PYTORCH_CUDA_ALLOC_CONF': 'expandable_segments:True', 'MOELAB_DATA': '/vol/data/fwe', 'MOELAB_RESULTS': '/vol/results', 'MOELAB_CKPT': '/vol/ckpt', 'MOELAB_PROFILE': 'full',
        'PYTHONPATH': '/root/repo'}
 OUT = Path('/vol/deletion')
 N_PART = 8
 
 CFG = dict(steps=400, batch=24, T=1024, eta=1 / 32, noise=0.01, dt_lr=5e-4, alpha=(1e2, 1e3), lam=1e-5, fft_lr=5e-5,
            eval_batch=16, eval_every=100, calib_windows=128, scope='expert', seed=0, thresholds=[0.05, 0.1, 0.25, 0.5],
-           n_val_target=256, n_val_off=512)
+           micro=8, n_val_target=256, n_val_off=512)
 
 
 def _setup():
@@ -104,6 +104,7 @@ def run(ckpt: str, topic: str, tag: str, steps: int = 0, only: str = ''):
                                 cfg['steps'] * cfg['batch'], cfg['n_val_target'], cfg['n_val_off'])
     blob = torch.load(store.ckpt(ckpt), map_location='cpu', weights_only=False)
     c = full_cfg(blob['cfg'])
+    c['ce_chunk'] = 4096          # chunked cross-entropy: same loss, no 5 GB logits tensor at batch 24 x 1024
 
     def load_model():
         m = GPT(model_cfg(c)).to(dev)

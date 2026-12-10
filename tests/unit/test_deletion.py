@@ -170,7 +170,7 @@ def test_frozen_weights_identical_and_gradient_only_reaches_logits():
     loss = m(x, y)
     loss.backward()
     assert all(g.grad is not None and g.grad.abs().sum() > 0 for g in dt.logits())
-    dl.train_deletion(m, dt, [(x, y)] * 3, lr=1e-2, alpha=(50.0, 500.0), lam=1e-5, steps=3, autocast_fn=None)
+    dl.train_deletion(m, dt, [(x, y)] * 3, micro=2, lr=1e-2, alpha=(50.0, 500.0), lam=1e-5, steps=3, autocast_fn=None)
     after = {n: p.detach() for n, p in m.named_parameters() if 'original' in n or 'parametrizations' not in n}
     for n, p in after.items():
         key = n.replace('parametrizations.', '').replace('.original', '')
@@ -261,3 +261,15 @@ def test_run_arms_end_to_end_on_a_tiny_model(tmp_path):
     assert abs(out['expert_reap']['removed_fraction'] - f) <= 1 / (E * 2) + 1e-9       # at most half an expert-slot per layer-set
     import json
     json.dumps(out)
+
+
+def test_micro_batching_gives_the_same_gradient():
+    x, y = batch(n=4)
+    grads = []
+    for micro in (None, 2):
+        m = tiny_gpt()
+        dt = dl.DeletionTuner(m, dl.calibrate(m, [x], routed=True), frac=0.2, noise=0.01, seed=0)
+        dt.set_alpha(30.0)
+        dl._accumulate(m, x, y, micro, None)
+        grads.append(torch.cat([g.grad.flatten() for g in dt.logits()]))
+    torch.testing.assert_close(grads[0], grads[1], atol=1e-10, rtol=1e-8)

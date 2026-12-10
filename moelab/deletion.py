@@ -272,7 +272,21 @@ class DeletionTuner:
             p.requires_grad_(True)
 
 
-def train_deletion(model, tuner, batches, lr, alpha, lam, steps, autocast_fn=None, eval_fn=None, eval_every=0, log=None):
+def _accumulate(model, x, y, micro, autocast_fn):
+    """Backward over (x, y) in micro-batches (gradient accumulation: the same mean-loss gradient, less memory)."""
+    n = len(x)
+    micro = micro or n
+    tot = 0.0
+    for i in range(0, n, micro):
+        with (autocast_fn() if autocast_fn else contextlib.nullcontext()):
+            loss = model(x[i:i + micro], y[i:i + micro])
+        (loss * (len(x[i:i + micro]) / n)).backward()
+        tot += float(loss) * len(x[i:i + micro]) / n
+    return tot
+
+
+def train_deletion(model, tuner, batches, lr, alpha, lam, steps, autocast_fn=None, eval_fn=None, eval_every=0, log=None,
+                   micro=None):
     """Train the logits only.  ``batches``: a list of (x, y) or a callable step -> (x, y).  ``alpha``: (a0, a1).
     Language loss only (the router keeps its weights and its balance bias).  Returns the loss history."""
     get = batches if callable(batches) else (lambda t: batches[t % len(batches)])
@@ -296,25 +310,21 @@ def train_deletion(model, tuner, batches, lr, alpha, lam, steps, autocast_fn=Non
         tuner.set_alpha(a0 + t / steps * (a1 - a0))
         tuner.set_hard(False)
         x, y = get(t)
-        ctx = autocast_fn() if autocast_fn else contextlib.nullcontext()
-        with parametrize.cached():
-            with ctx:
-                loss = model(x, y)
-            reg = -lam * sum((w.float() ** 2).sum() for w in tuner.effective_weights()) if lam else 0.0
-            total = loss + reg
-            opt.zero_grad(set_to_none=True)
-            total.backward()
+        opt.zero_grad(set_to_none=True)
+        loss = _accumulate(model, x, y, micro, autocast_fn)
+        if lam:                                   # -lambda ||W~||^2, a separate small graph (the sum over the masked tensors)
+            (-lam * sum((w.float() ** 2).sum() for w in tuner.effective_weights())).backward()
         opt.step()
-        hist.append({'step': t, 'loss': float(loss)})
+        hist.append({'step': t, 'loss': loss})
         if log and t % 50 == 0:
-            log(t, float(loss))
+            log(t, loss)
     tuner.set_alpha(a1)
     if eval_every:
         evaluate(steps)
     return hist
 
 
-def full_finetune(model, batches, lr, steps, autocast_fn=None, clip=1.0, eval_fn=None, eval_every=0, log=None):
+def full_finetune(model, batches, lr, steps, autocast_fn=None, clip=1.0, eval_fn=None, eval_every=0, log=None, micro=None):
     """Baseline: every parameter trainable, AdamW, language loss only, same batches and steps as deletion tuning."""
     get = batches if callable(batches) else (lambda t: batches[t % len(batches)])
     for p in model.parameters():
@@ -327,17 +337,14 @@ def full_finetune(model, batches, lr, steps, autocast_fn=None, clip=1.0, eval_fn
             with torch.no_grad():
                 hist.append({'step': t, 'eval': eval_fn(t)})
         x, y = get(t)
-        ctx = autocast_fn() if autocast_fn else contextlib.nullcontext()
-        with ctx:
-            loss = model(x, y)
         opt.zero_grad(set_to_none=True)
-        loss.backward()
+        loss = _accumulate(model, x, y, micro, autocast_fn)
         if clip:
             torch.nn.utils.clip_grad_norm_(model.parameters(), clip)
         opt.step()
-        hist.append({'step': t, 'loss': float(loss)})
+        hist.append({'step': t, 'loss': loss})
         if log and t % 50 == 0:
-            log(t, float(loss))
+            log(t, loss)
     if eval_every and eval_fn:
         with torch.no_grad():
             hist.append({'step': steps, 'eval': eval_fn(steps)})
