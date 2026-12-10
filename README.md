@@ -540,7 +540,7 @@ The two-seed pass rule above leaves most comparisons *inconclusive*. The [pre-re
 
 **What it does not settle.**
 
-- **The gaps may be inflated.** These four comparisons were the ones that looked largest after two seeds, and the five-seed gap is smaller in size than the two-seed mean for `rt-hash` (+0.057 to +0.045), `df-1` (−0.104 to −0.088) and `rt-group-g8-m4` (+0.077 to +0.036), and `df-3` changes sign (−0.077 to +0.009). That pattern is what picking the largest apparent gaps produces, so treat the observed sizes as upper estimates.
+- **The gaps may be inflated.** These four comparisons were the ones that looked largest after two seeds, and the five-seed gap is smaller in size than the two-seed mean for `rt-hash` (+0.057 to +0.045), `df-1` (-0.104 to -0.088) and `rt-group-g8-m4` (+0.077 to +0.036), and `df-3` changes sign (-0.077 to +0.009). That pattern is what picking the largest apparent gaps produces, so treat the observed sizes as upper estimates.
 - **No equivalence was shown.** The margin 'no effect larger than 0.05' was not reached by any completed comparison: no interval lies inside [−0.05, +0.05]. The two effects (`df-1`, `rt-hash`) are effects, not equivalences, and the intervals of `rt-group-g8-m4` and `df-3` are too wide to rule out a gap above 0.05. 'Inconclusive' is not 'no effect'.
 - **`df-3` is wide because of one seed.** Final validation loss by seed 0 to 4 is 4.592, 4.597, 4.774, 4.619, 4.697; seed 2 (4.774) is the outlier against 4.59 to 4.70 for the rest. The half-width is 0.096 against about 0.04 expected.
 - **Half-widths.** The pre-registration expected about 0.04; recomputed from the result files they are 0.037 (`df-1`), 0.041 (`rt-group-g8-m4`), 0.035 (`rt-hash`) and 0.096 (`df-3`).
