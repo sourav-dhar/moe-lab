@@ -281,7 +281,7 @@ def _accumulate(model, x, y, micro, autocast_fn):
         with (autocast_fn() if autocast_fn else contextlib.nullcontext()):
             loss = model(x[i:i + micro], y[i:i + micro])
         (loss * (len(x[i:i + micro]) / n)).backward()
-        tot += float(loss) * len(x[i:i + micro]) / n
+        tot += float(loss.detach()) * len(x[i:i + micro]) / n
     return tot
 
 
