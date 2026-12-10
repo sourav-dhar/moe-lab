@@ -19,6 +19,12 @@ Every design choice is a field of ``MoECfg``:
     z_loss         ST-MoE router z-loss
     capacity_factor  0 = dropless; otherwise each expert keeps at most N*k/E*cf tokens and drops the rest (GShard / Switch)
     router_fp32    run the router in fp32 (Switch); False runs logits and softmax in bf16
+    router         'learned' (default) | 'hash' | 'sinkhorn': in TRAINING the top-k experts are picked from a Sinkhorn-Knopp
+                   balanced copy of the batch's softmax scores (BASE Layers 2103.16716, S-BASE 2202.01169): rows -> 1, columns
+                   -> N/E for ``sinkhorn_iters`` alternations (0 = plain top-k).  Gate WEIGHTS still come from the raw,
+                   unbalanced scores (selection-only, like the bias method).  NON-CAUSAL in training: the balancing mixes
+                   information across all tokens of the batch, so which experts a token gets can depend on later tokens (it
+                   changes the choice of experts, never the gate weights).  Eval uses plain top-k on the raw scores: causal.
     router_init    std of the router's initial weights; 0 = zeros (needed for exact upcycling, see upcycle.py)
 
 Dispatch is **dropless and grouped**: the N*k (token, expert) assignments are sorted by expert so every expert
@@ -67,6 +73,7 @@ class MoECfg:
     topk_group: int = 0             # each token may use experts from at most this many groups; needs n_group > 0
     router: str = 'learned'         # 'learned' | 'hash' (fixed token-id -> experts table, Hash Layers; balance forced off)
     hash_seed: int = 0
+    sinkhorn_iters: int = 8         # router='sinkhorn' only: Sinkhorn-Knopp alternations on the selection scores
     hash_vocab: int = 50304
     recompute: bool = False         # rebuild the gathered tokens and expert activations in backward (Megatron recipe)
 
@@ -118,6 +125,18 @@ def quantile_bias(scores, k, iters=20, init=None):
     return beta - beta.mean()
 
 
+def sinkhorn_balance(scores, iters=8, eps=1e-20):
+    """Sinkhorn-Knopp on a positive [N, E] matrix: alternately scale columns to sum N/E and rows to sum 1 (the last step is
+    the row step, so rows are exactly 1 and columns approach N/E).  Top-k of a row is unchanged by row scaling, so the
+    row mass of 1 versus k only rescales; every expert then gets about N*k/E top-k slots.  iters=0 returns ``scores``."""
+    N, E = scores.shape
+    P = scores
+    for _ in range(iters):
+        P = P * (N / E / P.sum(0, keepdim=True).clamp_min(eps))
+        P = P / P.sum(1, keepdim=True).clamp_min(eps)
+    return P
+
+
 def grouped_mm_ok(device) -> bool:
     if device.type != 'cuda' or not hasattr(torch, '_grouped_mm'):
         return False
@@ -137,6 +156,10 @@ class MoE(nn.Module):
         super().__init__()
         s.c, s.C = c, C
         E, h = c.n_experts, c.d_expert
+        if c.router not in ('learned', 'hash', 'sinkhorn'):
+            raise ValueError(f'unknown router {c.router!r}')
+        if c.router == 'sinkhorn' and (c.balance.startswith('quantile') or c.n_group):
+            raise ValueError("router='sinkhorn' does not combine with balance='quantile*' or group-limited routing")
         assert c.n_group > 0 or c.topk_group == 0, 'topk_group needs n_group > 0'
         if c.balance not in ('none', 'aux', 'bias', 'quantile', 'quantile_oracle'):
             raise ValueError(f'unknown balance {c.balance!r}')
@@ -226,6 +249,9 @@ class MoE(nn.Module):
         sel = scores.detach() + s.bias.to(scores.dtype)
         if lagged and s.training and not c.force_even:
             s._quantile_update(scores, k, 1, -s.bias)         # `sel` is already built: the new thresholds apply from the next step
+        if c.router == 'sinkhorn' and s.training and not c.force_even:
+            with torch.no_grad():
+                sel = sinkhorn_balance(scores.detach(), c.sinkhorn_iters) + s.bias.to(scores.dtype)
         if s.training and s.prob_tau > 0:
             u = torch.rand_like(logits).clamp_(1e-9, 1 - 1e-9)
             sel = logits.detach() / s.prob_tau - torch.log(-torch.log(u))
