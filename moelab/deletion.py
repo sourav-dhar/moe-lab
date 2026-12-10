@@ -27,6 +27,14 @@ Assumptions (not confirmed by the paper)
       expert (small summed input norm) loses more.
     * the paper keeps the router untouched and so does this module (the router and its bias are frozen).
 
+Deviations from the paper (all deliberate, all to be stated next to any result)
+    * masked tensors: ``w_gu`` (gate AND up) and ``w_d``; the paper masks the gate projection only.
+    * granularity: unstructured (one logit per weight); issue #13 asked for neuron (structured) masking.
+    * eta: the experiment driver defaults to 1/32; the paper's 1/2048 is 64x smaller (``eta`` is an argument; v2 runs both).
+    * gradient clipping (global norm 1.0 by default) is applied to the logits here, and to the weights in the
+      full-fine-tuning and trained-expert arms, so all trained arms are clipped alike.  The paper does not state clipping.
+    * one-shot Wanda uses the same per-expert-matrix quantile as the DT initialisation.
+
 Cost: one fp32 logit per targeted weight, plus AdamW's two moments: 12 bytes per masked weight on top of the model
 (the frozen weights need no gradient or optimiser state).  The boolean hard mask is 1 byte per weight; stored as bits
 it is 1/8.
@@ -234,6 +242,35 @@ class DeletionTuner:
         for mk in s._masks():
             mk.hard = hard
 
+    @torch.no_grad()
+    def snapshot(s):
+        """The initial logits and hard keep-mask, the reference for ``dynamics`` (4 + 1 bytes per masked weight)."""
+        return {'G': [mk.G.detach().clone() for mk in s._masks()], 'keep': [mk.G.detach() > 0 for mk in s._masks()]}
+
+    @torch.no_grad()
+    def dynamics(s, snap, band=5.0):
+        """How the mask moved since ``snap``: hard-mask flips in both directions (kept->deleted ``flips_1to0``, deleted->kept
+        ``flips_0to1``, counts and fractions of all masked weights), mean |delta logit|, the share of logits still in the
+        trainable band |alpha G| < ``band``, the current deleted fraction, and the effective gradient scale
+        mean(alpha sigmoid'(alpha G)) = the factor between dLoss/dMask and dLoss/dG."""
+        n = f10 = f01 = band_n = dele = 0
+        dl_sum = gs_sum = 0.0
+        for mk, g0, k0 in zip(s._masks(), snap['G'], snap['keep']):
+            G = mk.G.detach()
+            a = float(mk.alpha)
+            k = G > 0
+            n += G.numel()
+            f10 += int((k0 & ~k).sum())
+            f01 += int((~k0 & k).sum())
+            dele += int((~k).sum())
+            band_n += int(((a * G).abs() < band).sum())
+            dl_sum += float((G - g0).abs().double().sum())
+            sg = torch.sigmoid(a * G.float())
+            gs_sum += float((a * sg * (1 - sg)).double().sum())
+        return {'alpha': a, 'flips_1to0': f10, 'flips_0to1': f01, 'flips_1to0_frac': f10 / n, 'flips_0to1_frac': f01 / n,
+                'mean_abs_dlogit': dl_sum / n, 'share_trainable': band_n / n, 'deleted_fraction': dele / n,
+                'eff_grad_scale': gs_sum / n}
+
     def effective_weights(s):
         return [getattr(m, n) for m in s.moes for n in s.targets]
 
@@ -286,14 +323,17 @@ def _accumulate(model, x, y, micro, autocast_fn):
 
 
 def train_deletion(model, tuner, batches, lr, alpha, lam, steps, autocast_fn=None, eval_fn=None, eval_every=0, log=None,
-                   micro=None):
+                   micro=None, clip=None):
     """Train the logits only.  ``batches``: a list of (x, y) or a callable step -> (x, y).  ``alpha``: (a0, a1).
-    Language loss only (the router keeps its weights and its balance bias).  Returns the loss history."""
+    Language loss only (the router keeps its weights and its balance bias).  ``clip``: global grad-norm clip on the
+    logits (None = off).  At every eval the history entry also carries ``dynamics`` (see ``DeletionTuner.dynamics``).
+    Returns the loss history."""
     get = batches if callable(batches) else (lambda t: batches[t % len(batches)])
     opt = torch.optim.AdamW(tuner.logits(), lr=lr, weight_decay=0.0)
     model.eval()
     hist = []
     a0, a1 = alpha
+    snap = tuner.snapshot()
 
     def evaluate(t):
         if eval_fn is None:
@@ -302,7 +342,7 @@ def train_deletion(model, tuner, batches, lr, alpha, lam, steps, autocast_fn=Non
         with torch.no_grad():
             r = eval_fn(t)
         tuner.set_hard(False)
-        hist.append({'step': t, 'eval': r})
+        hist.append({'step': t, 'eval': r, 'dynamics': tuner.dynamics(snap)})
 
     for t in range(steps):
         if eval_every and t % eval_every == 0:
@@ -314,6 +354,8 @@ def train_deletion(model, tuner, batches, lr, alpha, lam, steps, autocast_fn=Non
         loss = _accumulate(model, x, y, micro, autocast_fn)
         if lam:                                   # -lambda ||W~||^2, a separate small graph (the sum over the masked tensors)
             (-lam * sum((w.float() ** 2).sum() for w in tuner.effective_weights())).backward()
+        if clip:
+            torch.nn.utils.clip_grad_norm_(tuner.logits(), clip)
         opt.step()
         hist.append({'step': t, 'loss': loss})
         if log and t % 50 == 0:
@@ -362,6 +404,26 @@ def wanda_prune(model, stats, frac, routed=True, scope='expert', targets=TARGETS
             getattr(m, name).mul_(keep.to(getattr(m, name).dtype))
             removed += int((~keep).sum())
     return removed
+
+
+@torch.no_grad()
+def wanda_keeps(model, stats, frac, routed=True, scope='expert', targets=TARGETS):
+    """The bool keep-masks one-shot Wanda would apply (layer-major, then ``targets``), without changing the model."""
+    out = []
+    for m, st in zip(model.moes(), stats):
+        sc = expert_scores(m, st, routed)
+        out += [keep_mask(sc[name], frac, scope) for name in targets]
+    return out
+
+
+@torch.no_grad()
+def deleted_jaccard(keeps_a, keeps_b):
+    """Jaccard overlap of the DELETED sets of two lists of keep-masks: |A and B| / |A or B| (1.0 if both delete nothing)."""
+    inter = union = 0
+    for a, b in zip(keeps_a, keeps_b):
+        inter += int((~a & ~b).sum())
+        union += int((~a | ~b).sum())
+    return inter / union if union else 1.0
 
 
 # ------------------------------------------------------------------ whole-expert baselines and the budget

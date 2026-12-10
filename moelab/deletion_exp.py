@@ -71,12 +71,19 @@ def _eval_both(model, data, cfg, ac):
     return {'target': t['loss'], 'off': o['loss'], 'maxvio_target': t['maxvio_mean'], 'maxvio_off': o['maxvio_mean']}
 
 
-def _batches(data, B):
+def _batches(data, B, seed=None):
+    """Step t -> the t-th batch of training windows.  ``seed=None``: in file order; otherwise the windows are visited in a
+    seeded permutation, so two seeds differ in data order as well as in any random initialisation."""
     w = data['train']
+    order = None if seed is None else torch.from_numpy(np.random.default_rng(seed).permutation(len(w)))
 
     def get(t):
-        i = (t * B) % max(1, len(w) - B + 1)
-        b = w[i:i + B]
+        if order is None:
+            i = (t * B) % max(1, len(w) - B + 1)
+            b = w[i:i + B]
+        else:
+            i = (t * B) % len(w)
+            b = w[order[(torch.arange(B) + i) % len(w)]]
         return b[:, :-1], b[:, 1:]
     return get
 
@@ -101,12 +108,16 @@ def _to(dev, get):
 def run_arms(load_model, data, cfg, save, ac=None, log=print, only=None):
     """``load_model()`` -> a fresh copy of the checkpoint on the device; ``save(name, dict)`` is called as each arm ends.
 
-    cfg keys: steps, batch, eta, noise, dt_lr, alpha (a0, a1), lam, fft_lr, eval_batch, eval_every, calib_windows,
+    The trained expert-deletion arm (``expert_reap_trained``: REAP pruning, then all surviving parameters fine-tuned for
+    the same steps) runs when listed in ``only`` or when ``cfg['expert_trained']`` is set; ``fft_lr`` may be a list.
+
+    cfg keys: clip (global grad-norm clip of every trained arm, default 1.0), steps, batch, eta, noise, dt_lr, alpha (a0, a1), lam, fft_lr, eval_batch, eval_every, calib_windows,
     scope, seed, thresholds."""
     only = set(only) if only else None
 
     def want(a):
         return only is None or a in only
+    want_trained = ('expert_reap_trained' in only) if only else bool(cfg.get('expert_trained'))
     dev = next(load_model().parameters()).device
     get = _to(dev, _batches(data, cfg['batch']))
     calib = [data['train'][i:i + cfg['eval_batch'], :-1].to(dev) for i in range(0, cfg['calib_windows'], cfg['eval_batch'])]
@@ -143,7 +154,7 @@ def run_arms(load_model, data, cfg, save, ac=None, log=print, only=None):
     total_expert = dl.expert_params(model)
 
     # ---- deletion tuning (routed init, then router-blind init)
-    deleted = {}
+    deleted, keeps = {}, {}
     for name, routed in (('dt_routed', True), ('dt_blind', False)):
         if not want(name):
             continue
@@ -154,13 +165,14 @@ def run_arms(load_model, data, cfg, save, ac=None, log=print, only=None):
         tuner = dl.DeletionTuner(model, stats, cfg['eta'], routed=routed, noise=cfg['noise'], seed=cfg['seed'], scope=cfg['scope'])
         del stats
         init_frac = tuner.deleted_fraction()
+        init_keep = [k.cpu() for k in tuner.hard_keep()]
         tuner.set_hard(True)
         init_eval = _eval_both(model, data, cfg, ac)
         tuner.set_hard(False)
         ev = lambda t: _eval_both(model, data, cfg, ac)       # noqa: E731
         hist = dl.train_deletion(model, tuner, get, cfg['dt_lr'], cfg['alpha'], cfg['lam'], cfg['steps'], ac,
                                  eval_fn=ev, eval_every=cfg['eval_every'], log=lambda t, l: log(name, t, round(l, 4)),
-                                 micro=cfg.get('micro'))
+                                 micro=cfg.get('micro'), clip=cfg.get('clip', 1.0))
         tuner.set_alpha(cfg['alpha'][1])
         soft_target = dl.evaluate(model, data['val_target'], cfg['eval_batch'], ac, with_load=False)['loss']
         tuner.set_hard(True)
@@ -169,6 +181,11 @@ def run_arms(load_model, data, cfg, save, ac=None, log=print, only=None):
         counts = _target_counts(model, data, cfg, ac)
         fr = tuner.deleted_fraction()
         r.update(_deletion_report(fr, counts, cfg['thresholds']))
+        final_keep = [k.cpu() for k in tuner.hard_keep()]
+        keeps[name] = (init_keep, final_keep)
+        if name == 'dt_blind' and 'dt_routed' in keeps:       # how much do routed-calibrated and router-blind masks agree?
+            r['jaccard_init_routed_vs_blind'] = dl.deleted_jaccard(keeps['dt_routed'][0], init_keep)
+            r['jaccard_final_routed_vs_blind'] = dl.deleted_jaccard(keeps['dt_routed'][1], final_keep)
         r.update({'init_deleted_all': init_frac['all'], 'init_hard_eval': init_eval, 'removed_params': tuner.removed_params(),
                   'removed_fraction': fr['all'], 'hist': hist, 'mask_logit_bytes': 12 * total_expert,
                   'expert_params': total_expert})
@@ -192,7 +209,7 @@ def run_arms(load_model, data, cfg, save, ac=None, log=print, only=None):
         r = _eval_both(model, data, cfg, ac)
         r.update({'removed_params': removed, 'removed_fraction': removed / total_expert, 'matched_to': 'dt_routed'})
         finish(name, r, t0)
-    if any(want(a) for a in ('expert_reap', 'expert_freq', 'expert_random')):
+    if any(want(a) for a in ('expert_reap', 'expert_freq', 'expert_random')) or want_trained:
         model = load_model()
         reap, freq = dl.expert_importance(model, calib_xy, ac)
         rnd = np.random.default_rng(cfg['seed']).random(freq.shape)
@@ -207,19 +224,44 @@ def run_arms(load_model, data, cfg, save, ac=None, log=print, only=None):
                       'experts_removed': n_drop, 'matched_to': 'dt_routed'})
             finish(name, r, t0)
         dl.set_expert_keep(model, None)
-
-    # ---- full fine-tuning, same batches and steps
-    if want('fft'):
+    if want_trained:                       # prune by REAP, then fine-tune the survivors for the same steps (like-for-like with DT)
         model = load_model()
         _cuda_reset()
         t0 = time.perf_counter()
-        ev = lambda t: _eval_both(model, data, cfg, ac)       # noqa: E731
-        hist = dl.full_finetune(model, get, cfg['fft_lr'], cfg['steps'], ac, eval_fn=ev, eval_every=cfg['eval_every'],
-                                log=lambda t, l: log('fft', t, round(l, 4)), micro=cfg.get('micro'))
-        r = _eval_both(model, data, cfg, ac)
-        r.update({'hist': hist, 'removed_params': 0, 'trainable_params': sum(p.numel() for p in model.parameters())})
-        finish('fft', r, t0)
+        dl.set_expert_keep(model, dl.expert_keep(reap, counts_drop))
+        r = _train_all(model, 'expert_reap_trained', get, cfg, cfg.get('expert_lr', _lrs(cfg)[0]), data, ac, log)
+        r.update({'removed_params': removed_experts, 'removed_fraction': removed_experts / total_expert,
+                  'experts_removed': n_drop, 'matched_to': 'dt_routed', 'lr': cfg.get('expert_lr', _lrs(cfg)[0])})
+        finish('expert_reap_trained', r, t0)
+
+    # ---- full fine-tuning, same batches and steps (fft_lr may be a list: one arm per learning rate)
+    if want('fft'):
+        lrs = _lrs(cfg)
+        for lr in lrs:
+            model = load_model()
+            _cuda_reset()
+            t0 = time.perf_counter()
+            name = 'fft' if not isinstance(cfg['fft_lr'], (list, tuple)) else f'fft_lr{lr:g}'
+            r = _train_all(model, name, get, cfg, lr, data, ac, log)
+            r.update({'removed_params': 0, 'lr': lr})
+            finish(name, r, t0)
     return out
+
+
+def _lrs(cfg):
+    return list(cfg['fft_lr']) if isinstance(cfg['fft_lr'], (list, tuple)) else [cfg['fft_lr']]
+
+
+def _train_all(model, name, get, cfg, lr, data, ac, log):
+    """All parameters trainable (the full-fine-tuning and trained-expert arms): AdamW, global grad-norm clip ``cfg['clip']``
+    (default 1.0, the same clip the DT logits get), then the final evaluation."""
+    ev = lambda t: _eval_both(model, data, cfg, ac)       # noqa: E731
+    hist = dl.full_finetune(model, get, lr, cfg['steps'], ac, clip=cfg.get('clip', 1.0), eval_fn=ev,
+                            eval_every=cfg['eval_every'], log=lambda t, l: log(name, t, round(l, 4)), micro=cfg.get('micro'))
+    r = _eval_both(model, data, cfg, ac)
+    r.update({'hist': hist, 'trained_steps': cfg['steps'], 'trainable_params': sum(p.numel() for p in model.parameters()),
+              'clip': cfg.get('clip', 1.0)})
+    return r
 
 
 def _target_counts(model, data, cfg, ac):
@@ -243,3 +285,112 @@ def _deletion_report(fr, counts, thresholds):
             'expert_deleted_min_max': [float(tot.min()), float(tot.max())],
             'spearman_deleted_vs_target_load': float(np.mean(rho)) if rho else None,
             'target_counts': cnt.astype(int).tolist()}
+
+
+# ------------------------------------------------------------------ v2: an ordered list of arms with a time budget
+def run_specs(load_model, data, cfg, specs, save, ac=None, log=print, budget_s=None):
+    """Run ``specs`` in the order given, saving each result as it finishes; stop when the next arm is expected to
+    overrun ``budget_s`` seconds (expectation = the last arm of the same kind).  The base model is always measured first.
+
+    spec kinds (all take a ``name``):
+        dict(kind='wanda', eta, routed=True)                     one-shot Wanda masking
+        dict(kind='dt', eta, mask_lr, seed, routed=True)         deletion tuning (alpha ramp, lambda, noise from ``cfg``)
+        dict(kind='fft', lr, seed)                               all parameters trained
+        dict(kind='expert', eta, trained=False, lr, seed)        whole-expert REAP deletion of round(eta * experts); trained:
+                                                                 the survivors are then fine-tuned like the fft arm
+    Training arms share ``cfg['steps']``, ``cfg['clip']`` and the batches (a seeded window order per ``seed``)."""
+    t_start = time.perf_counter()
+    dev = next(load_model().parameters()).device
+    calib = [data['train'][i:i + cfg['eval_batch'], :-1].to(dev) for i in range(0, cfg['calib_windows'], cfg['eval_batch'])]
+    calib_xy = [(c, torch.roll(c, -1, 1)) for c in calib]
+    out, last_cost, cache = {}, {}, {}
+    gpu = torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu'
+
+    def finish(name, res, t0, spec):
+        res.update({'spec': spec, 'gpu': gpu, 'cfg': cfg, 'train_windows': int(len(data['train'])),
+                    'val_target_windows': int(len(data['val_target'])), 'val_off_windows': int(len(data['val_off'])),
+                    'wall_s': time.perf_counter() - t0, 'peak_mem_gib': _cuda_peak_gib()})
+        out[name] = res
+        save(name, res)
+        log(name, {k: res[k] for k in ('target', 'off') if k in res}, f"{res['wall_s']:.0f}s")
+        return res
+
+    def stats(model, routed):
+        if routed not in cache:
+            cache[routed] = dl.calibrate(model, calib, routed=routed, autocast_fn=ac)
+        return cache[routed]
+
+    model = load_model()
+    _cuda_reset()
+    t0 = time.perf_counter()
+    r = _eval_both(model, data, cfg, ac)
+    L = len(model.moes())
+    total_expert, per_exp = dl.expert_params(model), dl.per_expert_params(model)
+    n_experts_total = L * model.moes()[0].c.n_experts
+    finish('base', r, t0, {'kind': 'base'})
+    del model
+    jacc = {}
+    for spec in specs:
+        name, kind = spec['name'], spec['kind']
+        if budget_s is not None and time.perf_counter() - t_start + last_cost.get(kind, 0.0) > budget_s:
+            log('budget reached, skipping', name)
+            out[name] = {'skipped': 'budget'}
+            continue
+        model = load_model()
+        _cuda_reset()
+        t0 = time.perf_counter()
+        seed = spec.get('seed', 0)
+        get = _to(dev, _batches(data, cfg['batch'], seed))
+        if kind == 'wanda':
+            st = stats(model, spec.get('routed', True))
+            removed = dl.wanda_prune(model, st, spec['eta'], routed=spec.get('routed', True), scope=cfg['scope'])
+            r = _eval_both(model, data, cfg, ac)
+            r.update({'removed_params': removed, 'removed_fraction': removed / total_expert})
+        elif kind == 'dt':
+            routed = spec.get('routed', True)
+            st = stats(model, routed)
+            if spec['eta'] not in jacc:       # routed-calibrated vs router-blind one-shot masks at this eta
+                ka = dl.wanda_keeps(model, stats(model, True), spec['eta'], True, cfg['scope'])
+                kb = dl.wanda_keeps(model, stats(model, False), spec['eta'], False, cfg['scope'])
+                jacc[spec['eta']] = dl.deleted_jaccard(ka, kb)
+                del ka, kb
+            tuner = dl.DeletionTuner(model, st, spec['eta'], routed=routed, noise=cfg['noise'], seed=seed, scope=cfg['scope'])
+            init_frac = tuner.deleted_fraction()['all']
+            tuner.set_hard(True)
+            init_eval = _eval_both(model, data, cfg, ac)
+            tuner.set_hard(False)
+            ev = lambda t: _eval_both(model, data, cfg, ac)       # noqa: E731
+            hist = dl.train_deletion(model, tuner, get, spec['mask_lr'], cfg['alpha'], cfg['lam'], cfg['steps'], ac, eval_fn=ev,
+                                     eval_every=cfg['eval_every'], log=lambda t, l: log(name, t, round(l, 4)),
+                                     micro=cfg.get('micro'), clip=cfg.get('clip', 1.0))
+            tuner.set_hard(True)
+            r = _eval_both(model, data, cfg, ac)
+            fr = tuner.deleted_fraction()
+            counts = _target_counts(model, data, cfg, ac)
+            r.update(_deletion_report(fr, counts, cfg['thresholds']))
+            r.update({'init_deleted_all': init_frac, 'init_hard_eval': init_eval, 'removed_params': tuner.removed_params(),
+                      'removed_fraction': fr['all'], 'hist': hist, 'jaccard_routed_vs_blind_oneshot': jacc[spec['eta']],
+                      'final_dynamics': hist and next((h['dynamics'] for h in reversed(hist) if 'dynamics' in h), None)})
+            del tuner
+        elif kind == 'fft':
+            r = _train_all(model, name, get, cfg, spec['lr'], data, ac, log)
+            r.update({'removed_params': 0, 'lr': spec['lr']})
+        elif kind == 'expert':
+            n_drop = int(round(spec['eta'] * n_experts_total))
+            counts_drop = dl.drop_counts(n_drop, L)
+            if 'reap' not in cache:
+                cache['reap'] = dl.expert_importance(model, calib_xy, ac)[0]
+            dl.set_expert_keep(model, dl.expert_keep(cache['reap'], counts_drop))
+            removed = sum(counts_drop) * per_exp
+            if spec.get('trained'):
+                r = _train_all(model, name, get, cfg, spec['lr'], data, ac, log)
+                r['lr'] = spec['lr']
+            else:
+                r = _eval_both(model, data, cfg, ac)
+            r.update({'removed_params': removed, 'removed_fraction': removed / total_expert, 'experts_removed': n_drop})
+        else:
+            raise ValueError(f'unknown spec kind {kind!r}')
+        del model
+        finish(name, r, t0, spec)
+        last_cost[kind] = out[name]['wall_s']
+    return out
