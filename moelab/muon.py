@@ -8,7 +8,9 @@ AdamW updates have, so the AdamW peak learning rate is a sensible starting point
 **Tensor layout.**  Dense and attention weights are ``nn.Linear`` (out, in) matrices.  Expert weights are 3-D
 (moe.py): ``w_gu`` (E, C, 2*h) and ``w_d`` (E, h, C), applied as ``x @ W[e]``, so expert e owns the matrix
 ``w[e]``.  They are orthogonalised **per expert**: Newton-Schulz is batched over the leading expert dimension
-(``w_gu[e]`` is the fused gate|up matrix of one expert, treated as one matrix).
+(``w_gu[e]`` is the fused gate|up matrix of one expert, treated as one matrix).  So gate and up are orthogonalised
+**jointly** (one Newton-Schulz on the concatenated gate|up matrix, not one per half), and likewise the attention ``qkv``
+weight is orthogonalised as one fused matrix, not as separate q, k and v.
 
 **Idle experts.**  An expert that received no token this step has an all-zero gradient slice.  It is skipped: its
 weight, weight decay and momentum are left exactly as they were (AdamW, by contrast, keeps moving it on its momentum).
@@ -87,3 +89,10 @@ class HybridMuon(torch.optim.Optimizer):
                 buf = self.state[p].setdefault('buf', torch.zeros_like(p))
                 muon_step_(p, buf, g['lr'], g['weight_decay'], self.mu)
         self.inner.step()
+
+    def state_dict(self):
+        raise NotImplementedError('HybridMuon does not support state_dict(): the inner AdamW state is held separately and '
+                                  'checkpointing optimizer state is not implemented (train.py saves model weights only)')
+
+    def load_state_dict(self, state_dict):
+        raise NotImplementedError('HybridMuon does not support load_state_dict(); see state_dict()')
