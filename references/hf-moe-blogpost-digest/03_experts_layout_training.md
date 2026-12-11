@@ -114,7 +114,7 @@ moe-lab fixed facts: 12L×384, d_ff=1024 dense; MoE 64×128 top-8, sigmoid+bias 
 | Expert init scale | Not covered | hard-coded. |
 
 ---
-## 6. New tier-0 experiments (12L×384, 64×128 top-8, 30M tokens, ≈$0.4/run; noise floor 0.03–0.09 → any claimed effect ≤0.03 needs ≥3 seeds or is "inconclusive"). Base = `_bal(...)` style: sigmoid+bias, `trace=True`, eval_every 1.5M. Baseline for all: `bal-bias` (seed 0,1,2).
+## 6. New tier-0 experiments (12L×384, 64×128 top-8, 30M tokens, ≈\$0.4/run; noise floor 0.03–0.09 → any claimed effect ≤0.03 needs ≥3 seeds or is "inconclusive"). Base = `_bal(...)` style: sigmoid+bias, `trace=True`, eval_every 1.5M. Baseline for all: `bal-bias` (seed 0,1,2).
 
 Priority = value/cost. A = config only; B = small code; C = larger code.
 
@@ -142,7 +142,7 @@ Priority = value/cost. A = config only; B = small code; C = larger code.
 
 **P12 `upcycle-opt` (A-ish):** seam runs with optimizer state reuse vs fresh (need to save opt state; B). Low priority.
 
-Recommended order: P1, P3, P2 (all config-only, 3 seeds each ≈ $0.4×~30 runs ≈ $12) → P7 logging, P5 → P6.
+Recommended order: P1, P3, P2 (all config-only, 3 seeds each ≈ \$0.4×~30 runs ≈ \$12) → P7 logging, P5 → P6.
 
 ---
 ## 7. Papers cited (arXiv ids only where given in text)

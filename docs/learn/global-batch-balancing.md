@@ -10,7 +10,7 @@ The Switch balance loss counts how many tokens each expert gets in the current m
 
 With $f_i$ the share of assignments expert $i$ receives and $P_i$ its mean router probability, the Switch loss is $L=\alpha E\sum_i f_iP_i$. The proposed field `MoECfg.aux_window` sums the load counts over the last $W$ steps for $f_i$ (no gradient through them); $P_i$ stays on the current batch, so gradients flow only through $P$. $W=1$ is today's behaviour.
 
-Worked example (verified with Python), $E=4$, top-1: micro-batch A sends every token to expert 0 with mean probabilities $P=[0.7,0.1,0.1,0.1]$; micro-batch B sends every token to expert 1 with $P=[0.1,0.7,0.1,0.1]$. Counted per micro-batch, each has $f$ one-hot and $E\sum f_iP_i=2.8$, the collapse value. Counted over both micro-batches, $f=[0.5,0.5,0,0]$ and the loss is $1.6$ for each batch: the domain split is penalised far less because over the pair the load is half-balanced. Specialising per batch is no longer punished as collapse.
+Worked example (verified with Python), $E=4$, top-1: micro-batch A sends every token to expert 0 with mean probabilities $P=[0.7,0.1,0.1,0.1]$; micro-batch B sends every token to expert 1 with $P=[0.1,0.7,0.1,0.1]$. Counted per micro-batch, each has $f$ one-hot and $E\sum f_iP_i=2.8$, the collapse value. Counted over both micro-batches, $f=[0.5,0.5,0,0]$ and the loss is $`1.6`$ for each batch: the domain split is penalised far less because over the pair the load is half-balanced. Specialising per batch is no longer punished as collapse.
 
 ## Why it might help and when it fails
 

@@ -8,11 +8,11 @@ Normal (token-choice) routing lets each token pick its experts, and load can end
 
 ## How it works
 
-With $N$ tokens, $E$ experts and an average of $k$ experts per token, each expert takes $c=Nk/E$ tokens.
+With $N$ tokens, $E$ experts and an average of $`k`$ experts per token, each expert takes $c=Nk/E$ tokens.
 
 Worked example (verified), 6 tokens, 3 experts, $k=2$, so $c=4$. Scores per token over experts: [.9,.05,.05], [.8,.1,.1], [.7,.2,.1], [.6,.3,.1], [.2,.5,.3], [.1,.2,.7]. Ties go to the lower token index (this decides expert 2: tokens 1, 2 and 3 all score 0.1 for the last two places, so it takes 1 and 2); `torch.topk` does not guarantee an order for equal scores, so the study must fix a rule like this explicitly. Expert 0 takes tokens 0 to 3, expert 1 takes tokens 4, 3, 2, 5, expert 2 takes 5, 4, 1, 2. Experts per token: $[1,2,3,2,2,2]$: token 0 gets one expert, token 2 gets three. All three experts have exactly 4 tokens.
 
-Causality: the training path looks at the whole batch (non-causal); the proposed evaluation path uses token-choice top-$k$ with the same router, so the loss we report is causal.
+Causality: the training path looks at the whole batch (non-causal); the proposed evaluation path uses token-choice top-$`k`$ with the same router, so the loss we report is causal.
 
 ## Why it might help and when it fails
 
@@ -30,7 +30,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Not run yet ([open issue #11](https://github.com/sourav-dhar/moe-lab/issues/11)).** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
 
 ## Read further
 

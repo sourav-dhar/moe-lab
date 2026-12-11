@@ -473,33 +473,33 @@ Most rows of the scoreboard say *inconclusive*. That is not a polite way of sayi
 
 </details>
 
-**(b) Seeds needed.** For each headline loss comparison: the observed mean of the two per-seed differences, and the estimated number of seeds **per arm** to resolve a true gap of that size at 80% power and a two-sided 5% level, `n ≈ 2 (2.8 σ / Δ)²` with σ = 0.029 (the 30M-token pooled SD). This is an **estimate under stated assumptions** (independent runs with equal noise, normal errors, the true gap equal to the observed mean difference, which is itself noisy), not a guarantee. 'Runs' counts both arms and 'cost' prices them at $0.40 per run (the logged cost of a 30M-token H100 run in this repo averages $0.34, n = 66); the runs already done are not subtracted.
+**(b) Seeds needed.** For each headline loss comparison: the observed mean of the two per-seed differences, and the estimated number of seeds **per arm** to resolve a true gap of that size at 80% power and a two-sided 5% level, `n ≈ 2 (2.8 σ / Δ)²` with σ = 0.029 (the 30M-token pooled SD). This is an **estimate under stated assumptions** (independent runs with equal noise, normal errors, the true gap equal to the observed mean difference, which is itself noisy), not a guarantee. 'Runs' counts both arms and 'cost' prices them at \$0.40 per run (the logged cost of a 30M-token H100 run in this repo averages \$0.34, n = 66); the runs already done are not subtracted.
 
 | Comparison | Δval seed 0 / seed 1 | mean Δ | verdict | seeds per arm (estimate) | runs (both arms) | cost |
 |---|---|---|---|---|---|---|
-| Global-batch W=8 vs W=1 (#8) | +0.027 / -0.045 | -0.009 | inconclusive | 162 (n ≈ 161.3) | 324 | $129.60 |
-| Global-batch W=64 vs W=1 (#8) | +0.007 / -0.039 | -0.016 | inconclusive | 52 (n ≈ 51.1) | 104 | $41.60 |
-| Group-limited m=4 (#9) | +0.096 / +0.057 | +0.077 | inconclusive | 3 (n ≈ 2.2) | 6 | $2.40 |
-| Group-limited m=2 (#9) | +0.236 / +0.219 | +0.227 | **loses** | 1 (n ≈ 0.3) | 2 | $0.80 |
-| Hash routing (#10) | +0.070 / +0.045 | +0.057 | inconclusive | 5 (n ≈ 4.0) | 10 | $4.00 |
-| Top-1, 8 x 1024 (#17) | +0.387 / +0.304 | +0.345 | **loses** | 1 (n ≈ 0.1) | 2 | $0.80 |
-| 16 x 512 (#17) | +0.052 / -0.000 | +0.026 | inconclusive | 20 (n ≈ 19.5) | 40 | $16.00 |
-| 32 x 256 (#17) | -0.021 / -0.015 | -0.018 | inconclusive | 42 (n ≈ 41.0) | 84 | $33.60 |
-| 128 x 64 (#17) | +0.028 / +0.067 | +0.047 | inconclusive | 6 (n ≈ 5.9) | 12 | $4.80 |
-| 256 x 32 (#17) | +0.091 / +0.022 | +0.056 | inconclusive | 5 (n ≈ 4.2) | 10 | $4.00 |
-| Shared expert, scale 1 (#18) | -0.024 / -0.089 | -0.056 | inconclusive | 5 (n ≈ 4.2) | 10 | $4.00 |
-| Shared expert, scale 2.5 (#18) | -0.055 / -0.105 | -0.080 | inconclusive | 3 (n ≈ 2.1) | 6 | $2.40 |
-| First layer dense (#19) | -0.078 / -0.129 | -0.104 | inconclusive | 2 (n ≈ 1.2) | 4 | $1.60 |
-| First 3 layers dense (#19) | -0.065 / -0.088 | -0.077 | inconclusive | 3 (n ≈ 2.2) | 6 | $2.40 |
-| Alternating dense / MoE (#19) | -0.051 / -0.075 | -0.063 | inconclusive | 4 (n ≈ 3.3) | 8 | $3.20 |
-| Lagged quantile vs sign bias (#20) | +0.040 / +0.032 | +0.036 | inconclusive | 11 (n ≈ 10.1) | 22 | $8.80 |
-| Lagged quantile vs softmax + aux (#20) | +0.008 / -0.097 | -0.045 | inconclusive | 7 (n ≈ 6.6) | 14 | $5.60 |
-| Quantile oracle vs sign bias (#20) | +0.004 / -0.011 | -0.003 | inconclusive | 1151 (n ≈ 1150.0) | 2302 | $920.80 |
-| Softmax + z-loss vs sign bias (#20) | +0.186 / +0.174 | +0.180 | **loses** | 1 (n ≈ 0.4) | 2 | $0.80 |
-| Muon lr 2e-3 vs AdamW (#22) | -0.310 / -0.337 | -0.323 | **wins** | 1 (n ≈ 0.1) | 2 | $0.80 |
-| Muon lr 1e-3 vs AdamW (#22) | -0.173 / -0.208 | -0.191 | **wins** | 1 (n ≈ 0.4) | 2 | $0.80 |
-| Sinkhorn vs softmax + aux (#12) | +0.076 / -0.062 | +0.007 | inconclusive | 245 (n ≈ 244.1) | 490 | $196.00 |
-| Sinkhorn vs sign bias (#12) | +0.109 / +0.067 | +0.088 | inconclusive | 2 (n ≈ 1.7) | 4 | $1.60 |
+| Global-batch W=8 vs W=1 (#8) | +0.027 / -0.045 | -0.009 | inconclusive | 162 (n ≈ 161.3) | 324 | \$129.60 |
+| Global-batch W=64 vs W=1 (#8) | +0.007 / -0.039 | -0.016 | inconclusive | 52 (n ≈ 51.1) | 104 | \$41.60 |
+| Group-limited m=4 (#9) | +0.096 / +0.057 | +0.077 | inconclusive | 3 (n ≈ 2.2) | 6 | \$2.40 |
+| Group-limited m=2 (#9) | +0.236 / +0.219 | +0.227 | **loses** | 1 (n ≈ 0.3) | 2 | \$0.80 |
+| Hash routing (#10) | +0.070 / +0.045 | +0.057 | inconclusive | 5 (n ≈ 4.0) | 10 | \$4.00 |
+| Top-1, 8 x 1024 (#17) | +0.387 / +0.304 | +0.345 | **loses** | 1 (n ≈ 0.1) | 2 | \$0.80 |
+| 16 x 512 (#17) | +0.052 / -0.000 | +0.026 | inconclusive | 20 (n ≈ 19.5) | 40 | \$16.00 |
+| 32 x 256 (#17) | -0.021 / -0.015 | -0.018 | inconclusive | 42 (n ≈ 41.0) | 84 | \$33.60 |
+| 128 x 64 (#17) | +0.028 / +0.067 | +0.047 | inconclusive | 6 (n ≈ 5.9) | 12 | \$4.80 |
+| 256 x 32 (#17) | +0.091 / +0.022 | +0.056 | inconclusive | 5 (n ≈ 4.2) | 10 | \$4.00 |
+| Shared expert, scale 1 (#18) | -0.024 / -0.089 | -0.056 | inconclusive | 5 (n ≈ 4.2) | 10 | \$4.00 |
+| Shared expert, scale 2.5 (#18) | -0.055 / -0.105 | -0.080 | inconclusive | 3 (n ≈ 2.1) | 6 | \$2.40 |
+| First layer dense (#19) | -0.078 / -0.129 | -0.104 | inconclusive | 2 (n ≈ 1.2) | 4 | \$1.60 |
+| First 3 layers dense (#19) | -0.065 / -0.088 | -0.077 | inconclusive | 3 (n ≈ 2.2) | 6 | \$2.40 |
+| Alternating dense / MoE (#19) | -0.051 / -0.075 | -0.063 | inconclusive | 4 (n ≈ 3.3) | 8 | \$3.20 |
+| Lagged quantile vs sign bias (#20) | +0.040 / +0.032 | +0.036 | inconclusive | 11 (n ≈ 10.1) | 22 | \$8.80 |
+| Lagged quantile vs softmax + aux (#20) | +0.008 / -0.097 | -0.045 | inconclusive | 7 (n ≈ 6.6) | 14 | \$5.60 |
+| Quantile oracle vs sign bias (#20) | +0.004 / -0.011 | -0.003 | inconclusive | 1151 (n ≈ 1150.0) | 2302 | \$920.80 |
+| Softmax + z-loss vs sign bias (#20) | +0.186 / +0.174 | +0.180 | **loses** | 1 (n ≈ 0.4) | 2 | \$0.80 |
+| Muon lr 2e-3 vs AdamW (#22) | -0.310 / -0.337 | -0.323 | **wins** | 1 (n ≈ 0.1) | 2 | \$0.80 |
+| Muon lr 1e-3 vs AdamW (#22) | -0.173 / -0.208 | -0.191 | **wins** | 1 (n ≈ 0.4) | 2 | \$0.80 |
+| Sinkhorn vs softmax + aux (#12) | +0.076 / -0.062 | +0.007 | inconclusive | 245 (n ≈ 244.1) | 490 | \$196.00 |
+| Sinkhorn vs sign bias (#12) | +0.109 / +0.067 | +0.088 | inconclusive | 2 (n ≈ 1.7) | 4 | \$1.60 |
 
 **What the seeds figures assume.** The sizing formula `n ≈ 2 (2.8 σ / Δ)²` sizes a test on the *mean* difference between the arms. That is not the decision rule of this repo, which is |Δ| > 0.09 on every seed with the same sign; under that rule extra seeds do not resolve a true gap below 0.09. Read the seeds column as "how many seeds a mean-difference test would need", not as "how many seeds make the pass rule decide".
 
@@ -515,7 +515,7 @@ Under a mean-difference test, 7 of the 23 comparisons need no more than two seed
 
 **What would resolve it.**
 
-- **More seeds.** The table above says how many; at $0.40 per run a middling case (5 seeds per arm, 10 runs) costs about $4.00, and a hundred-seed case is not worth buying.
+- **More seeds.** The table above says how many; at \$0.40 per run a middling case (5 seeds per arm, 10 runs) costs about \$4.00, and a hundred-seed case is not worth buying.
 - **Paired runs.** Giving the two arms the same seed, data order and initialisation can cancel part of the shared noise. This repo's per-seed differences are already same-seed pairs, but how much the pairing helps was not measured here; it is a hypothesis, not a result.
 - **Bigger models and longer runs.** A technique worth keeping should show a gap that grows past the noise at scale. Untested here.
 - **Equivalence margins instead of 'no difference'.** To claim that two methods are within a stated margin, plan for that margin: with the same formula, a margin of 0.09 needs about 1.6 seeds per arm, 0.05 about 5.3, and 0.03 about 14.7. Rough guide only: a formal equivalence test uses a slightly different constant.
@@ -547,7 +547,7 @@ The two-seed pass rule above leaves most comparisons *inconclusive*. The [pre-re
 - **Same data order.** `seed` changes the initialisation only; the training windows come in one fixed order, so the five seeds share the data order and the interval treats them as independent initialisations, which they are not for data order.
 - **Throughput is not comparable.** tokens per second differ between these runs on the same GPU model (`bal-bias` seed 0 62.8k, `bal-bias-s2` 84.5k): do not quote speed from this wave.
 
-**Not run: 18 of the 36 planned runs.** `shared-rs1` and `shared-rs2.5` (Tier A, 6 runs) and all of Tier B, `df-alt`, `gran-256x32`, `gran-128x64` and `rt-sinkhorn` (12 runs). They have no seed-wave result, and the earlier two-seed verdicts for them stand as they were. The pre-registered budget guard stopped the wave: credits used 26.18 against the 26.00 stop line, billed cost $0.00. Two earlier batches (14 runs, about $5.6 of credit) had been cancelled by local tooling errors (a stray process kill and a tool timeout ended the client, which cancelled the running jobs), and that spend left too little for the rest.
+**Not run: 18 of the 36 planned runs.** `shared-rs1` and `shared-rs2.5` (Tier A, 6 runs) and all of Tier B, `df-alt`, `gran-256x32`, `gran-128x64` and `rt-sinkhorn` (12 runs). They have no seed-wave result, and the earlier two-seed verdicts for them stand as they were. The pre-registered budget guard stopped the wave: credits used 26.18 against the 26.00 stop line, billed cost \$0.00. Two earlier batches (14 runs, about \$5.6 of credit) had been cancelled by local tooling errors (a stray process kill and a tool timeout ended the client, which cancelled the running jobs), and that spend left too little for the rest.
 
 ### Global-batch balancing (#8)
 
@@ -754,7 +754,7 @@ Flips are real (3.4% to 9.1% of tokens change at least one expert with a bf16 ro
 
 ### Balancer shootout (#20)
 
-**Question.** Which way of keeping the experts balanced gives the lowest MaxVio at the same loss, and at what speed? Seven balancers (two seeds each, the same 30M-token recipe, 64 experts, top-8) against the two baselines already above (sign bias and softmax with an auxiliary loss), plus one forced-even control (15 runs in all, $5.37 as logged).
+**Question.** Which way of keeping the experts balanced gives the lowest MaxVio at the same loss, and at what speed? Seven balancers (two seeds each, the same 30M-token recipe, 64 experts, top-8) against the two baselines already above (sign bias and softmax with an auxiliary loss), plus one forced-even control (15 runs in all, \$5.37 as logged).
 
 **The balancers.** *Quantile, lagged* solves each expert's bias from the previous step's scores (a single update applied at the next step, so it is causal: this is the cited method and **the headline arm**). *Quantile ORACLE* solves the bias from the same batch it then routes, so it sees the tokens it is balancing and is **not causal**: it is a ceiling for what quantile balancing can reach, not a method you can train with. The ORACLE + EMA arm is the same non-causal solve with an exponential average (0.9) that started from zero. *Linear bias* moves the bias in proportion to the load error (gamma 3e-3, and gamma 1e-3 matched to the sign baseline); *sigmoid + aux* adds the auxiliary loss to a sigmoid router; *softmax + aux + z-loss* adds a z-loss of 1e-3. *Forced-even* routes on random logits: its loss is not a quality result (val 5.0854); it only gives a throughput ceiling. MaxVio is the mean of the last 20 logged values of the layer-averaged MaxVio, dead experts are the most seen in the last 20 logs.
 
@@ -782,7 +782,7 @@ Flips are real (3.4% to 9.1% of tokens change at least one expert with a bf16 ro
 
 ### Muon against AdamW (#22)
 
-**Question.** Does the Muon optimizer (each weight-matrix update orthogonalised, so every step has the same size in every direction) train this MoE to a lower loss than AdamW in the same 30M tokens? Four runs: Muon at peak learning rate 2e-3 (the AdamW value) and at 1e-3, two seeds each, $1.65 in total as logged. The AdamW arms are the existing `bal-bias-seq` runs (val 4.657 / 4.685), not re-run; they came from an earlier commit, and the AdamW code path is unchanged (a unit test checks the new `make_opt` returns a bit-identical optimizer for AdamW). Muon got two learning rates and no other tuning; AdamW's 2e-3 was tuned earlier in this repo.
+**Question.** Does the Muon optimizer (each weight-matrix update orthogonalised, so every step has the same size in every direction) train this MoE to a lower loss than AdamW in the same 30M tokens? Four runs: Muon at peak learning rate 2e-3 (the AdamW value) and at 1e-3, two seeds each, \$1.65 in total as logged. The AdamW arms are the existing `bal-bias-seq` runs (val 4.657 / 4.685), not re-run; they came from an earlier commit, and the AdamW code path is unchanged (a unit test checks the new `make_opt` returns a bit-identical optimizer for AdamW). Muon got two learning rates and no other tuning; AdamW's 2e-3 was tuned earlier in this repo.
 
 | Arm | val (seed 0 / 1) | Δval vs AdamW | MaxVio (seed 0 / 1) | dead (max, last 20 logs) | tok/s slower than AdamW |
 |---|---|---|---|---|---|
@@ -858,7 +858,7 @@ Both models are far from the evenly-used regime of the small models trained here
 
 ### Sinkhorn routing (#12)
 
-**Question.** Does Sinkhorn balanced assignment (BASE-style: 8 row/column rescaling iterations on softmax scores) keep experts even without an auxiliary loss, and does that survive at inference, where only plain top-k is used? Two training runs (seeds 0 and 1, the usual 30M-token recipe, $0.56 as logged for both) plus two follow-up measurements: the balance of the router that actually serves tokens, and a same-host step-time A/B.
+**Question.** Does Sinkhorn balanced assignment (BASE-style: 8 row/column rescaling iterations on softmax scores) keep experts even without an auxiliary loss, and does that survive at inference, where only plain top-k is used? Two training runs (seeds 0 and 1, the usual 30M-token recipe, \$0.56 as logged for both) plus two follow-up measurements: the balance of the router that actually serves tokens, and a same-host step-time A/B.
 
 **Two routers behind one name.** During training the Sinkhorn selection looks at the whole batch to even out the columns, so a token's experts depend on **other tokens in the batch, future tokens included: it is non-causal**. It is never used at inference, which uses plain top-k on the raw scores. The MaxVio logged during training is therefore the *training-path* MaxVio, of a router that cannot be deployed. The *eval-path* MaxVio measures the deployed router on 196,608 held-out tokens (eval mode, mean over the 12 layers, NVIDIA L4).
 
@@ -950,23 +950,23 @@ Each technique and study in this repo has a plain-English page in [`docs/learn/`
 | **Global-batch load balancing** | Count expert load over many micro-batches instead of one, so balance is enforced on the average and experts may specialise. | [#8](https://github.com/sourav-dhar/moe-lab/issues/8) | results in [PR #44](https://github.com/sourav-dhar/moe-lab/pull/44): inconclusive | [`global-batch-balancing.md`](docs/learn/global-batch-balancing.md) |
 | **Group / node-limited routing** | Restrict each token to experts in at most M groups (nodes), capping how many devices it reaches (bytes fall only with a per-node dispatcher). | [#9](https://github.com/sourav-dhar/moe-lab/issues/9) | results in [PR #37](https://github.com/sourav-dhar/moe-lab/pull/37): m=1, m=2 cost loss; m=4 inconclusive, also with 5 seeds (seed wave) | [`group-limited-routing.md`](docs/learn/group-limited-routing.md) |
 | **Hash routing** | Pick each token's experts from a fixed table indexed by token id; nothing is learned. | [#10](https://github.com/sourav-dhar/moe-lab/issues/10) | results in [PR #38](https://github.com/sourav-dhar/moe-lab/pull/38): inconclusive on loss with 2 seeds, 2.4-2.8x faster; with 5 seeds (seed wave) slightly worse than bal-bias | [`hash-routing.md`](docs/learn/hash-routing.md) |
-| **Expert-choice routing** | Invert the choice: each expert picks its top-c tokens, so load is perfectly even by construction. | [#11](https://github.com/sourav-dhar/moe-lab/issues/11) | queued | [`expert-choice.md`](docs/learn/expert-choice.md) |
+| **Expert-choice routing** | Invert the choice: each expert picks its top-c tokens, so load is perfectly even by construction. | [#11](https://github.com/sourav-dhar/moe-lab/issues/11) | Not run yet ([open issue #11](https://github.com/sourav-dhar/moe-lab/issues/11)) | [`expert-choice.md`](docs/learn/expert-choice.md) |
 | **Sinkhorn / BASE balanced assignment** | Solve routing as a balanced assignment so every expert gets an equal share, then use plain top-k at inference. | [#12](https://github.com/sourav-dhar/moe-lab/issues/12) | results in Part II: loss inconclusive; the balance does not carry to the deployed top-k router | [`sinkhorn-base.md`](docs/learn/sinkhorn-base.md) |
-| **Soft MoE and ReMoE** | Make routing differentiable: Soft MoE mixes all tokens into slots (and leaks the future); ReMoE uses ReLU gates and stays causal. | [#15](https://github.com/sourav-dhar/moe-lab/issues/15) | queued | [`soft-moe-and-remoe.md`](docs/learn/soft-moe-and-remoe.md) |
-| **Mixture-of-Depths** | Let only a fraction of tokens go through each block; the rest skip it on the residual path. | [#14](https://github.com/sourav-dhar/moe-lab/issues/14) | queued | [`mixture-of-depths.md`](docs/learn/mixture-of-depths.md) |
-| **StableMoE and multi-token prediction** | Freeze the router after a while so routing stops churning; add a head that predicts a further token. | [#16](https://github.com/sourav-dhar/moe-lab/issues/16) | queued | [`stablemoe-and-mtp.md`](docs/learn/stablemoe-and-mtp.md) |
+| **Soft MoE and ReMoE** | Make routing differentiable: Soft MoE mixes all tokens into slots (and leaks the future); ReMoE uses ReLU gates and stays causal. | [#15](https://github.com/sourav-dhar/moe-lab/issues/15) | Not run yet ([open issue #15](https://github.com/sourav-dhar/moe-lab/issues/15)) | [`soft-moe-and-remoe.md`](docs/learn/soft-moe-and-remoe.md) |
+| **Mixture-of-Depths** | Let only a fraction of tokens go through each block; the rest skip it on the residual path. | [#14](https://github.com/sourav-dhar/moe-lab/issues/14) | Not run yet ([open issue #14](https://github.com/sourav-dhar/moe-lab/issues/14)) | [`mixture-of-depths.md`](docs/learn/mixture-of-depths.md) |
+| **StableMoE and multi-token prediction** | Freeze the router after a while so routing stops churning; add a head that predicts a further token. | [#16](https://github.com/sourav-dhar/moe-lab/issues/16) | Not run yet ([open issue #16](https://github.com/sourav-dhar/moe-lab/issues/16); help wanted) | [`stablemoe-and-mtp.md`](docs/learn/stablemoe-and-mtp.md) |
 | **Deletion tuning and masking on MoE** | Compare removing whole experts, zeroing weights inside experts, and merging experts at the same parameter budget. | [#13](https://github.com/sourav-dhar/moe-lab/issues/13) | results in Part II (one seed per arm): deletion tuning lowers loss on unseen text, effects large but unreplicated | [`deletion-tuning-and-masking.md`](docs/learn/deletion-tuning-and-masking.md) |
 | **Expert granularity** | Hold total and active FFN width fixed and vary how many experts it is cut into: 8×1024 down to 256×32. | [#17](https://github.com/sourav-dhar/moe-lab/issues/17) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): only top-1 worse; rest inconclusive | [`expert-granularity.md`](docs/learn/expert-granularity.md) |
 | **Shared experts** | One expert that always runs: how much of the layer's output should it carry? | [#18](https://github.com/sourav-dhar/moe-lab/issues/18) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): inconclusive; seed wave not run | [`shared-experts.md`](docs/learn/shared-experts.md) |
 | **Dense-first layers and layer placement** | Should the first layers be ordinary dense FFNs, and where should MoE layers go? | [#19](https://github.com/sourav-dhar/moe-lab/issues/19) | results in [PR #46](https://github.com/sourav-dhar/moe-lab/pull/46): inconclusive with 2 seeds; first layer dense is better with 5 seeds (seed wave) | [`dense-first-layers.md`](docs/learn/dense-first-layers.md) |
 | **Balancer shootout** | Quantile, linear and sign bias, sigmoid+aux and softmax+z-loss against a forced-even speed ceiling. | [#20](https://github.com/sourav-dhar/moe-lab/issues/20) | results in Part II: lagged quantile inconclusive on loss, MaxVio several times lower; oracle is a non-causal ceiling | [`balancer-shootout.md`](docs/learn/balancer-shootout.md) |
-| **Router numerics** | Renormalisation, routed scale, soft-capping and bf16 versus fp32 routers: small details that can move loss. | [#21](https://github.com/sourav-dhar/moe-lab/issues/21) | queued | [`router-numerics.md`](docs/learn/router-numerics.md) |
+| **Router numerics** | Renormalisation, routed scale, soft-capping and bf16 versus fp32 routers: small details that can move loss. | [#21](https://github.com/sourav-dhar/moe-lab/issues/21) | Not run yet ([open issue #21](https://github.com/sourav-dhar/moe-lab/issues/21); help wanted) | [`router-numerics.md`](docs/learn/router-numerics.md) |
 | **Muon optimizer** | Orthogonalise each weight-matrix update so every step has the same size in every direction. | [#22](https://github.com/sourav-dhar/moe-lab/issues/22) | results in Part II: Muon beats AdamW on loss at both learning rates | [`muon.md`](docs/learn/muon.md) |
-| **Monitoring metrics** | Fourteen cheap signals from the handbook that say whether routing is healthy. | [#23](https://github.com/sourav-dhar/moe-lab/issues/23) | queued | [`monitoring-metrics.md`](docs/learn/monitoring-metrics.md) |
+| **Monitoring metrics** | Fourteen cheap signals from the handbook that say whether routing is healthy. | [#23](https://github.com/sourav-dhar/moe-lab/issues/23) | Not run yet ([open issue #23](https://github.com/sourav-dhar/moe-lab/issues/23); help wanted) | [`monitoring-metrics.md`](docs/learn/monitoring-metrics.md) |
 | **Expert parallelism** | Shard the experts over GPUs and move tokens with an all-to-all; then balance, place, overlap and cap. | [#24](https://github.com/sourav-dhar/moe-lab/issues/24), [#25](https://github.com/sourav-dhar/moe-lab/issues/25), [#26](https://github.com/sourav-dhar/moe-lab/issues/26) | results in [PR #43](https://github.com/sourav-dhar/moe-lab/pull/43) and [PR #47](https://github.com/sourav-dhar/moe-lab/pull/47) | [`expert-parallelism.md`](docs/learn/expert-parallelism.md) |
 | **Serving studies** | Evaluate trained checkpoints with fewer experts per token, 4-bit experts, and routing replay. | [#27](https://github.com/sourav-dhar/moe-lab/issues/27) | results in [PR #43](https://github.com/sourav-dhar/moe-lab/pull/43) | [`serving-studies.md`](docs/learn/serving-studies.md) |
 | **Dispatch backends and capacity** | How tokens are grouped for the experts: loop, padded bmm or grouped GEMM, and what capacity padding costs. | [#28](https://github.com/sourav-dhar/moe-lab/issues/28) | results in Part II: bmm and gmm faster than the loop; capacity factor cheaper only by dropping tokens | [`dispatch-backends.md`](docs/learn/dispatch-backends.md) |
-| **FP8 / FP4 expert matmuls** | Run the expert multiplies in 8-bit or 4-bit floating point with block scales; keep router, norms and attention in bf16. | [#29](https://github.com/sourav-dhar/moe-lab/issues/29) | queued | [`fp8-fp4-experts.md`](docs/learn/fp8-fp4-experts.md) |
+| **FP8 / FP4 expert matmuls** | Run the expert multiplies in 8-bit or 4-bit floating point with block scales; keep router, norms and attention in bf16. | [#29](https://github.com/sourav-dhar/moe-lab/issues/29) | Not run yet ([open issue #29](https://github.com/sourav-dhar/moe-lab/issues/29); help wanted) | [`fp8-fp4-experts.md`](docs/learn/fp8-fp4-experts.md) |
 | **Public-MoE analyses** | Run this repo's analyses on released MoEs to see whether what we find at 20M active holds at scale. | [#30](https://github.com/sourav-dhar/moe-lab/issues/30) | partial results in Part II (OLMoE and Qwen4); issue stays open | [`public-moe-analyses.md`](docs/learn/public-moe-analyses.md) |
 
 **Reading order for newcomers.**
@@ -983,20 +983,20 @@ Each technique and study in this repo has a plain-English page in [`docs/learn/`
 
 ## What it cost
 
-All on Modal H100 80GB at $3.95/GPU-hour, including evaluation: ****$20.73 for 51 training runs, 5.2 GPU-hours**, plus about $1 of analysis, benchmarks and failed attempts**. Per run: [`results/full/run_*.json`](results/full/) (`cost_usd`, `wall_s`). The MoE runs cost 2–5× the dense runs per token for the reasons in section 1.
+All on Modal H100 80GB at \$3.95/GPU-hour, including evaluation: ****\$20.73 for 51 training runs, 5.2 GPU-hours**, plus about \$1 of analysis, benchmarks and failed attempts**. Per run: [`results/full/run_*.json`](results/full/) (`cost_usd`, `wall_s`). The MoE runs cost 2–5× the dense runs per token for the reasons in section 1.
 
 **Phase-2 cost.** The runs added after the original study, from the same files:
 
-- **Training (phase 2a):** 32 new runs, $10.14 as logged in `cost_usd` (2.9 GPU-hours). 5 of them ran on an H200 (2777 s) and were logged at a $2.10/hour fallback, $1.62 in total, because the price table had no H200 entry at the time; pricing those seconds at the $4.99/hour H200 rate now in the table gives $3.85 and a 32-run total of about $12.37. The $20.73 above is the original 51 runs only.
-- **8-GPU expert-parallel benchmark** (`results/ep`): $11.55 for all seven benchmark and smoke files, computed as container seconds × GPUs × the $3.95/GPU-hour table rate (the main 8-GPU run $4.10, its repeat $4.05, the 4-GPU run $1.36, the overlap re-measurement $1.71). The nodes were H200 cards: at the $4.99/hour H200 rate the same seconds cost about $14.60. The `est_cost_usd` field in the overlap re-measurement file ($10.23) counts queueing time and is not a bill.
+- **Training (phase 2a):** 32 new runs, \$10.14 as logged in `cost_usd` (2.9 GPU-hours). 5 of them ran on an H200 (2777 s) and were logged at a \$2.10/hour fallback, \$1.62 in total, because the price table had no H200 entry at the time; pricing those seconds at the \$4.99/hour H200 rate now in the table gives \$3.85 and a 32-run total of about \$12.37. The \$20.73 above is the original 51 runs only.
+- **8-GPU expert-parallel benchmark** (`results/ep`): \$11.55 for all seven benchmark and smoke files, computed as container seconds × GPUs × the \$3.95/GPU-hour table rate (the main 8-GPU run \$4.10, its repeat \$4.05, the 4-GPU run \$1.36, the overlap re-measurement \$1.71). The nodes were H200 cards: at the \$4.99/hour H200 rate the same seconds cost about \$14.60. The `est_cost_usd` field in the overlap re-measurement file (\$10.23) counts queueing time and is not a bill.
 - **Placement and serving studies:** run on a single NVIDIA L4; their cost is not recorded in the results files.
-- **Phase-2b training (balancer shootout and Muon):** the 15 shootout runs cost $5.37 as logged (the 2 softmax + z-loss runs ran on an H200 and were logged at the H200 table rate, so pricing them again changes nothing) and the 4 Muon runs $1.65. All 51 runs outside the original study: $17.16 as logged (4.7 GPU-hours), about $19.39 with the H200 seconds priced at the table rate.
+- **Phase-2b training (balancer shootout and Muon):** the 15 shootout runs cost \$5.37 as logged (the 2 softmax + z-loss runs ran on an H200 and were logged at the H200 table rate, so pricing them again changes nothing) and the 4 Muon runs \$1.65. All 51 runs outside the original study: \$17.16 as logged (4.7 GPU-hours), about \$19.39 with the H200 seconds priced at the table rate.
 - **Single-GPU dispatch benchmark, OLMoE and Qwen4 analyses:** the result files record container seconds (281 s on an H100, 735 s on an A100, 522 s on an H200) but no dollar amount, so **no cost is stated for them**. Launches that were lost or relaunched are not in any result file either, so the real spend is higher than the sum of the lines above.
-- **Sinkhorn routing (#12):** the 2 training runs cost $0.56 as logged (0.14 GPU-hours, H100). The eval-path measurement (NVIDIA L4) and the step-time A/B (H100) record no dollar cost or seconds in their result files: **not recorded**. The 51-run total above does not include these 2 runs.
-- **Seed wave (follow-up to #9, #10 and #19):** the 18 training runs (seeds 2 to 4, all H100) cost $6.95 as logged in `cost_usd` (1.76 GPU-hours at the $3.95/hour list basis). The 14 runs of two cancelled batches (about $5.6 of credit) are **not recorded in any result file**. The wave ran on credits: billed cost $0.00, credits used 26.18 against a 26.00 stop line. The totals above do not include these 18 runs.
-- **Deletion tuning on an MoE (#13):** one NVIDIA L4. The v2 result files record 2308 s of per-arm wall-clock time and no dollar amount: **not recorded**; lost or cancelled launches are in no file. `results/deletion/v2/SUMMARY.md` gives an estimate of about $0.65-0.70, computed from billed GPU seconds (not read from a bill).
+- **Sinkhorn routing (#12):** the 2 training runs cost \$0.56 as logged (0.14 GPU-hours, H100). The eval-path measurement (NVIDIA L4) and the step-time A/B (H100) record no dollar cost or seconds in their result files: **not recorded**. The 51-run total above does not include these 2 runs.
+- **Seed wave (follow-up to #9, #10 and #19):** the 18 training runs (seeds 2 to 4, all H100) cost \$6.95 as logged in `cost_usd` (1.76 GPU-hours at the \$3.95/hour list basis). The 14 runs of two cancelled batches (about \$5.6 of credit) are **not recorded in any result file**. The wave ran on credits: billed cost \$0.00, credits used 26.18 against a 26.00 stop line. The totals above do not include these 18 runs.
+- **Deletion tuning on an MoE (#13):** one NVIDIA L4. The v2 result files record 2308 s of per-arm wall-clock time and no dollar amount: **not recorded**; lost or cancelled launches are in no file. `results/deletion/v2/SUMMARY.md` gives an estimate of about \$0.65-0.70, computed from billed GPU seconds (not read from a bill).
 
-**About the prices used in cost lines.** Modal's rates differ by workspace plan: the CLI command `modal billing rates` shows H100 $3.95 and H200 $4.54 per GPU-hour on one workspace, and H100 $4.29 and H200 $4.99 on two others. The cost lines in this repo use the H100 $3.95/hour list basis of the original study and the price table in `moelab/train.py` (H200 $4.99); Modal's billing summary is the source of truth for totals.
+**About the prices used in cost lines.** Modal's rates differ by workspace plan: the CLI command `modal billing rates` shows H100 \$3.95 and H200 \$4.54 per GPU-hour on one workspace, and H100 \$4.29 and H200 \$4.99 on two others. The cost lines in this repo use the H100 \$3.95/hour list basis of the original study and the price table in `moelab/train.py` (H200 \$4.99); Modal's billing summary is the source of truth for totals.
 
 
 ---

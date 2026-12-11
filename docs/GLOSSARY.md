@@ -1281,7 +1281,7 @@ Each row is a README heading; the terms listed are the ones that heading uses or
 
 **What it tells you.** Balance is perfect, but a token may get no expert, and the choice looks across tokens (non-causal), so it does not suit autoregressive decoding.
 
-**Where we use it.** README "Technique guide" (status: queued), `docs/learn/expert-choice.md`.
+**Where we use it.** README "Technique guide" (status: not run yet), `docs/learn/expert-choice.md`.
 
 **Pitfalls.** Anything stated about its results would be unverified here.
 

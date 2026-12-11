@@ -4,6 +4,7 @@ All notable changes. Published results under `results/full`, `logs/full` and `fi
 
 ## Unreleased
 
+- Docs: currency dollar signs escaped and inline math made unambiguous so GitHub renders them (checked with its markdown renderer; local lint in `tests/unit/test_markdown_math.py`); items not run yet are labelled "Not run yet" with their open issue (and "help wanted" where applicable) instead of "queued".
 - Corrections after review: remaining 'eight conversions' wording (figure caption, learn page, architecture listing) now says seven; glossary growth-run count; local browser logs untracked.
 - Test pyramid (unit, integration, e2e, regression) with a tiny `ci` profile that trains on stub token files.
 - CI: lint, tests on Python 3.10-3.12, e2e job, site checks, notebook checks, guards (secrets, audit, attribution,

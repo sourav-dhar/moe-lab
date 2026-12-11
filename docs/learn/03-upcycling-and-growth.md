@@ -11,11 +11,11 @@ Training an MoE from scratch is expensive, but you may already own a trained den
 Two ways to build experts from a dense FFN of width $H$:
 
 - *Copy*: every expert is a full copy of the dense FFN (top-1 as in Sparse Upcycling).
-- *Slice*: cut the FFN's hidden units into pieces of width $h$; each expert is one piece. A SwiGLU FFN (a gated FFN with a SiLU activation, see [page 00](00-what-is-an-moe-layer.md)) is a sum over hidden units, so the dense output is the sum of the slices' outputs. With $S=H/h$ slices all chosen and equal weights $1/S$, you need $\gamma=S$ to recover the dense output.
+- *Slice*: cut the FFN's hidden units into pieces of width $h$; each expert is one piece. A SwiGLU FFN (a gated FFN with a SiLU activation, see [page 00](00-what-is-an-moe-layer.md)) is a sum over hidden units, so the dense output is the sum of the slices' outputs. With $S=H/h$ slices all chosen and equal weights $`1/S`$, you need $\gamma=S$ to recover the dense output.
 
 (The **seam** is the point where training switches from the dense model to the converted MoE; "val at the seam" is the loss right after the switch.)
 
-Worked example (verified): eight slice outputs for one token $[0.5,-1.0,2.0,0.25,1.0,-0.5,0.75,0.5]$. The dense output is their sum, $3.5$. An MoE that picks all eight at weights $1/8$ without the scaling factor gives $0.4375$; with $\gamma=8$ it gives $3.5$ again. This is the "+4.04 at the seam" of the `up-slice-noscale` arm, one of the study's most informative mistakes.
+Worked example (verified): eight slice outputs for one token $[0.5,-1.0,2.0,0.25,1.0,-0.5,0.75,0.5]$. The dense output is their sum, $`3.5`$. An MoE that picks all eight at weights $`1/8`$ without the scaling factor gives $`0.4375`$; with $\gamma=8$ it gives $`3.5`$ again. This is the "+4.04 at the seam" of the `up-slice-noscale` arm, one of the study's most informative mistakes.
 
 With 64 experts of width 128 (8 slices times 8 copies) and top-8, exactness also needs the router not to break ties against the slices; the repo uses a zero-initialised router so all scores are equal.
 

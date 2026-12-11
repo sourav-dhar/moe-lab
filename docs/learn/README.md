@@ -14,7 +14,7 @@ One page per technique or study, written for a reader who has not met it before.
 
 A loss difference counts only if |Δval| > 0.09 and both seeds agree in sign (seed noise at 30M tokens is 0.03 to 0.09); a mechanism metric (MaxVio, dead experts, GPUs per token, …) counts if it changes at least 2× on both seeds; anything else is reported as *inconclusive*.
 
-The rule is stated once here and repeated on every page. Status lines say *queued* (nothing run), *in review PR #n* (a PR with code and tests exists) or *results in PR #n* once the study has run, with the one-line verdict from that PR's own results comment.
+The rule is stated once here and repeated on every page. Status lines say *not run yet* (nothing run; the open issue is linked, and *help wanted* marks ones open to outside contributors), *in review PR #n* (a PR with code and tests exists) or *results in PR #n* once the study has run, with the one-line verdict from that PR's own results comment.
 
 ## Pages
 

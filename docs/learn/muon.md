@@ -10,7 +10,7 @@ AdamW rescales each parameter by its own gradient history. Muon treats a whole w
 
 If the momentum matrix is $G=USV^\top$, the Muon direction is $UV^\top$, computed in practice with a few Newton-Schulz iterations instead of an SVD; these make the singular values approximately 1 (not exactly), which is enough. Matrices use Muon; the router, norms and scalars stay on AdamW.
 
-Worked example (verified with numpy): $G=[[3,1],[0.5,0.2]]$ has singular values $3.208$ and $0.031$ (one dominant direction). $UV^\top=[[0.988,0.154],[-0.154,0.988]]$ has singular values $1$ and $1$: the tiny direction now moves as far as the big one.
+Worked example (verified with numpy): $G=[[3,1],[0.5,0.2]]$ has singular values $`3.208`$ and $`0.031`$ (one dominant direction). $UV^\top=[[0.988,0.154],[-0.154,0.988]]$ has singular values $`1`$ and $`1`$: the tiny direction now moves as far as the big one.
 
 Per expert: DeepSeek-V4 orthogonalises each expert's matrix separately so a rarely-picked expert moves as far as a busy one, but with few tokens per step its update is low-rank and noisy, and it keeps moving by momentum with zero tokens (handbook 3.6).
 

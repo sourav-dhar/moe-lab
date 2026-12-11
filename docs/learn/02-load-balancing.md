@@ -20,7 +20,7 @@ Other balancers (global-batch scope, quantile, linear update, Sinkhorn, expert c
 
 ## Why it might help and when it fails
 
-Balance is a speed problem before a quality problem. In README section 3 an unbalanced softmax router left 246 of 768 experts dead and ran at 47,650 tokens/s against 103,000 to 137,000 balanced, yet its loss stayed inside the seed noise at 30M tokens. The failure modes of each cure: an auxiliary loss pulls on the language-modelling objective (too strong costs quality), and a bias with too large a step over-steers (here $\gamma=10^{-2}$ cost +0.13 to +0.18 against $10^{-3}$). The handbook adds that the right bias step depends on the number of experts: 1e-3 gets coarse above 128 experts (digest 02, section 3.3).
+Balance is a speed problem before a quality problem. In README section 3 an unbalanced softmax router left 246 of 768 experts dead and ran at 47,650 tokens/s against 103,000 to 137,000 balanced, yet its loss stayed inside the seed noise at 30M tokens. The failure modes of each cure: an auxiliary loss pulls on the language-modelling objective (too strong costs quality), and a bias with too large a step over-steers (here $\gamma=10^{-2}$ cost +0.13 to +0.18 against $`10^{-3}`$). The handbook adds that the right bias step depends on the number of experts: 1e-3 gets coarse above 128 experts (digest 02, section 3.3).
 
 ## What moe-lab tests
 

@@ -8,9 +8,9 @@ Fine-grained MoEs send every token to many experts, and with experts spread over
 
 ## How it works
 
-DeepSeek-V3: score each group by the sum of the token's top-2 expert scores in it (including the balance bias), keep the best `topk_group` groups, mask the rest, then take top-$k$ among what is left. Fields: `n_group`, `topk_group` (0 = off); the constraint is $E \bmod n\_group=0$ and $k\le topk\_group\cdot E/n\_group$.
+DeepSeek-V3: score each group by the sum of the token's top-2 expert scores in it (including the balance bias), keep the best `topk_group` groups, mask the rest, then take top-$`k`$ among what is left. Fields: `n_group`, `topk_group` (0 = off); the constraint is $E \bmod n\_group=0$ and $k\le topk\_group\cdot E/n\_group$.
 
-Worked example (verified), 8 experts, 2 groups of 4, keep 1 group, $k=3$. Scores $[0.9,0.1,0.2,0.1\;|\;0.8,0.7,0.6,0.1]$. Group scores (top-2 sums): $1.1$ and $1.5$, so group 2 wins. Top-3 inside it: experts 4, 5, 6. Unrestricted routing would have picked experts 0, 4, 5: expert 0 (score 0.9) is dropped to stay inside one group.
+Worked example (verified), 8 experts, 2 groups of 4, keep 1 group, $k=3$. Scores $[0.9,0.1,0.2,0.1\;|\;0.8,0.7,0.6,0.1]$. Group scores (top-2 sums): $`1.1`$ and $`1.5`$, so group 2 wins. Top-3 inside it: experts 4, 5, 6. Unrestricted routing would have picked experts 0, 4, 5: expert 0 (score 0.9) is dropped to stay inside one group.
 
 ## Why it might help and when it fails
 

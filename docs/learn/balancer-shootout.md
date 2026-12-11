@@ -8,7 +8,7 @@ Several balancers exist besides the auxiliary loss and the sign-update bias. **Q
 
 ## How it works
 
-Sign update (existing): $b_i\leftarrow b_i+u\,\text{sign}(\bar T-T_i)$. Linear update: step proportional to $(\bar T-T_i)$. Quantile (digest 02, 3.3): per micro-batch, a token's threshold $\alpha_t$ is the $(k+1)$-th largest of $s_t-\beta$; each expert's $\beta_i$ is the $(N k/E+1)$-th largest over tokens of $s_{t,i}-\alpha_t$; average $\beta$ over micro-batches, optionally with an EMA, recentre, and select by top-$k$ of $s-\beta$.
+Sign update (existing): $b_i\leftarrow b_i+u\,\text{sign}(\bar T-T_i)$. Linear update: step proportional to $(\bar T-T_i)$. Quantile (digest 02, 3.3): per micro-batch, a token's threshold $\alpha_t$ is the $(k+1)$-th largest of $s_t-\beta$; each expert's $\beta_i$ is the $(N k/E+1)$-th largest over tokens of $s_{t,i}-\alpha_t$; average $\beta$ over micro-batches, optionally with an EMA, recentre, and select by top-$`k`$ of $s-\beta$.
 
 Worked example (verified, my one-pass reading of that recipe, not a published number): 6 tokens, 3 experts, $k=1$, scores [[.9,.05,.05],[.8,.1,.1],[.7,.2,.1],[.6,.3,.1],[.2,.5,.3],[.1,.2,.7]]. Plain top-1 loads: $[4,1,1]$ (MaxVio 1.0). One quantile pass gives $\beta=[0.333,-0.167,-0.167]$ and loads $[3,2,1]$; the real method iterates and averages and aims at $[2,2,2]$.
 
