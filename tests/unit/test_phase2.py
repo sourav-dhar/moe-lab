@@ -109,7 +109,7 @@ def test_companion_page_keeps_every_old_section_and_adds_part_ii():
 
 
 def _readme():
-    return (ROOT / 'README.md').read_text(encoding='utf-8')
+    return (ROOT / 'README.md').read_text(encoding='utf-8').replace('\\$', '$')
 
 
 def _sections(text):

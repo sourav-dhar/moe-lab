@@ -8,7 +8,7 @@ With many experts the weights do not fit on one GPU, so each GPU keeps a slice o
 
 ## How it works
 
-Bytes moved (`moelab.theory.all_to_all_bytes`): $2\,(k\,d\,b)\,N\,\frac{G-1}{G}\,L\cdot2$ for dispatch and combine, forward and backward. For this repo's model, $k=8$, $d=384$, $b=2$ bytes, $N=1024$, $G=8$ GPUs, $L=12$ layers: 264,241,152 bytes ≈ 264 MB per 1,024-token sequence, i.e. 0.59 ms at 450 GB/s and 5.3 ms at 50 GB/s (the README's NVLink and network-card figures; computed here as a check).
+Bytes moved (`moelab.theory.all_to_all_bytes`): $`2\,(k\,d\,b)\,N\,\frac{G-1}{G}\,L\cdot2`$ for dispatch and combine, forward and backward. For this repo's model, $k=8$, $d=384$, $b=2$ bytes, $N=1024$, $G=8$ GPUs, $L=12$ layers: 264,241,152 bytes ≈ 264 MB per 1,024-token sequence, i.e. 0.59 ms at 450 GB/s and 5.3 ms at 50 GB/s (the README's NVLink and network-card figures; computed here as a check).
 
 Placement (verified example): 8 experts with loads $[90,80,70,60,30,20,10,5]$ on 4 GPUs, 2 each. In order, GPUs get $[170,130,50,15]$, busiest/mean $=1.86$. Pairing heavy with light (90+5, 80+10, 70+20, 60+30) gives $[95,90,90,90]$, busiest/mean $=1.04$. That is the greedy, EPLB-style idea (EPLB is DeepSeek's expert-parallel load balancer, which places heavy experts next to light ones). README measured on the real routing: GPU-level MaxVio 0.042 in order, 0.004 placed by measured load.
 
@@ -20,7 +20,7 @@ Handbook 3.7: in one traced single-node step half the time was exposed all-to-al
 
 ## What moe-lab tests
 
-Three linked studies. [#24](https://github.com/sourav-dhar/moe-lab/issues/24): a real `torch.distributed` all-to-all layer, gated by equality with the single-device layer to 1e-10 (float64, CPU, gloo, including an expert with zero tokens and capacity drops). [#25](https://github.com/sourav-dhar/moe-lab/issues/25): a Modal H100 benchmark at EP = 1, 2, 4, 8, overlap on/off, balanced, collapsed and forced-even routing, with measured step time, all-to-all share and tokens/s/GPU (cap $60). [#26](https://github.com/sourav-dhar/moe-lab/issues/26): placement on saved checkpoints: in-order, greedy, replicated hot experts, 8 and 16 virtual GPUs, fitted on one domain and tested on another.
+Three linked studies. [#24](https://github.com/sourav-dhar/moe-lab/issues/24): a real `torch.distributed` all-to-all layer, gated by equality with the single-device layer to 1e-10 (float64, CPU, gloo, including an expert with zero tokens and capacity drops). [#25](https://github.com/sourav-dhar/moe-lab/issues/25): a Modal H100 benchmark at EP = 1, 2, 4, 8, overlap on/off, balanced, collapsed and forced-even routing, with measured step time, all-to-all share and tokens/s/GPU (cap \$60). [#26](https://github.com/sourav-dhar/moe-lab/issues/26): placement on saved checkpoints: in-order, greedy, replicated hot experts, 8 and 16 virtual GPUs, fitted on one domain and tested on another.
 
 ## How to read the result
 

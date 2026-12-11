@@ -218,7 +218,7 @@ window.MOELAB_LEARN = {
    "pr": "PR #46",
    "verdict": "Inconclusive: lower val on both seeds but below the 0.09 threshold on at least one. Seed wave: not run (the budget guard stopped the wave before `shared-rs1` and `shared-rs2.5`).",
    "one": "One expert that always runs: how much of the layer's output should it carry?",
-   "idea": "DeepSeekMoE gives every token one shared expert in addition to the routed ones, so common knowledge lives in the shared expert and the routed experts are free to specialise. The open question is the balance: the shared expert is added at weight 1, while the routed experts' weights sum to the routed scaling factor $f$, so $f$ decides how much of the output the shared expert carries.",
+   "idea": "DeepSeekMoE gives every token one shared expert in addition to the routed ones, so common knowledge lives in the shared expert and the routed experts are free to specialise. The open question is the balance: the shared expert is added at weight 1, while the routed experts' weights sum to the routed scaling factor *f*, so *f* decides how much of the output the shared expert carries.",
    "formula": "shared weight share = 1 / (1 + f), f = routed scale",
    "viz": "shared"
   },
@@ -323,7 +323,7 @@ window.MOELAB_LEARN = {
    "pr": "PR #43",
    "verdict": "k'=2 and k'=4 lose more than 0.09 on the same-sign checkpoints; experts-only int8/int4/MXFP4 show no detectable loss; replay removes flips.",
    "one": "Evaluate trained checkpoints with fewer experts per token, 4-bit experts, and routing replay.",
-   "idea": "Three questions about *using* a trained MoE. (1) Train with $k=8$ but serve with fewer experts per token to save compute: what happens to quality? (2) Quantise only the experts (they hold most parameters) to 4 bits. (3) In reinforcement learning, the rollout engine and the trainer can pick different experts for the same token: does recording and replaying the routing help?",
+   "idea": "Three questions about *using* a trained MoE. (1) Train with *k*=8 but serve with fewer experts per token to save compute: what happens to quality? (2) Quantise only the experts (they hold most parameters) to 4 bits. (3) In reinforcement learning, the rollout engine and the trainer can pick different experts for the same token: does recording and replaying the routing help?",
    "formula": "serve k' < k: w_i = g_i / Σ_{j∈top-k2} g_j for i in top-k'",
    "viz": "serve"
   },

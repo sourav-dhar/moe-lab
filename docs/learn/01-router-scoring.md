@@ -12,7 +12,7 @@ With logits $\ell=W_r x$ over $E$ experts (from the handbook digest, section 3.1
 
 - softmax: $s_i = e^{\ell_i}/\sum_j e^{\ell_j}$
 - sigmoid: $s_i = 1/(1+e^{-\ell_i})$
-- keep the top $k$, then optionally *renormalise* so the kept weights sum to one: $w_i=s_i/\sum_{j\in\text{TopK}}s_j$, then multiply by a *routed scaling factor* $\gamma$ (`route_scale`).
+- keep the top $`k`$, then optionally *renormalise* so the kept weights sum to one: $w_i=s_i/\sum_{j\in\text{TopK}}s_j$, then multiply by a *routed scaling factor* $\gamma$ (`route_scale`).
 
 Worked example (verified): logits $[2,1,0,-1]$, $k=2$.
 
@@ -23,9 +23,9 @@ Worked example (verified): logits $[2,1,0,-1]$, $k=2$.
 
 The same logits give a sharper split under softmax (0.73 / 0.27) than under sigmoid (0.55 / 0.45). The README's `0.55 / 0.45` and `0.507 / 0.493` figures come from the repo's test with different logits.
 
-**Bias for selection only.** DeepSeek-V3 adds a per-expert bias $b_i$ when *choosing* experts (top-k of $s_i+b_i$) but computes the weights from $s_i$ alone. Example (sigmoid scores of logits $[2,1,0,-1]$, so $s_1=0.731$): add $b=0.5$ to expert 2; its adjusted score $1.0$ beats expert 1 ($0.731$), so the chosen pair becomes experts 2 and 0, with weights $0.362$ and $0.638$ (renormalised $s$). The language-modelling gradient never sees the bias.
+**Bias for selection only.** DeepSeek-V3 adds a per-expert bias $b_i$ when *choosing* experts (top-k of $s_i+b_i$) but computes the weights from $s_i$ alone. Example (sigmoid scores of logits $[2,1,0,-1]$, so $s_1=0.731$): add $b=0.5$ to expert 2; its adjusted score $`1.0`$ beats expert 1 ($`0.731`$), so the chosen pair becomes experts 2 and 0, with weights $`0.362`$ and $`0.638`$ (renormalised $s$). The language-modelling gradient never sees the bias.
 
-**Why a scaling factor.** If $k$ experts of similar output size are averaged with weights $1/k$, the layer output is smaller than a single expert's, roughly by $1/\sqrt{k}$ for uncorrelated outputs. $\gamma$ restores the size; practice varies from 1.0 to 3.0 and there is no settled value (digest 02, rules of thumb). Upcycling uses $\gamma=k$ to keep a sliced dense FFN exact ([upcycling](03-upcycling-and-growth.md)).
+**Why a scaling factor.** If $`k`$ experts of similar output size are averaged with weights $`1/k`$, the layer output is smaller than a single expert's, roughly by $`1/\sqrt{k}`$ for uncorrelated outputs. $\gamma$ restores the size; practice varies from 1.0 to 3.0 and there is no settled value (digest 02, rules of thumb). Upcycling uses $\gamma=k$ to keep a sliced dense FFN exact ([upcycling](03-upcycling-and-growth.md)).
 
 ## Why it might help and when it fails
 

@@ -8,9 +8,9 @@ BASE treats routing as an assignment problem: give tokens to experts so that eac
 
 ## How it works
 
-Take $K=\exp(\text{scores})$ of shape tokens × experts and alternate: divide each row to sum to 1, then each column to sum to $N/E$ (the proposed `router='sinkhorn'`, `sinkhorn_iters=8`). The result is a soft assignment with uniform column sums. Weights come from the raw scores and evaluation uses plain top-$k$, so evaluation is causal.
+Take $K=\exp(\text{scores})$ of shape tokens × experts and alternate: divide each row to sum to 1, then each column to sum to $N/E$ (the proposed `router='sinkhorn'`, `sinkhorn_iters=8`). The result is a soft assignment with uniform column sums. Weights come from the raw scores and evaluation uses plain top-$`k`$, so evaluation is causal.
 
-Worked example (verified), 3 tokens, 2 experts, scores $[[2,0],[1.5,0],[1,0.5]]$. Raw top-1 would send all three tokens to expert 0. After 50 Sinkhorn iterations the assignment is $[[0.659,0.341],[0.540,0.460],[0.301,0.699]]$: column sums are $1.5$ and $1.5$ (balanced), row sums 1. Token 2 is moved to expert 1 although expert 0 scored it higher.
+Worked example (verified), 3 tokens, 2 experts, scores $[[2,0],[1.5,0],[1,0.5]]$. Raw top-1 would send all three tokens to expert 0. After 50 Sinkhorn iterations the assignment is $[[0.659,0.341],[0.540,0.460],[0.301,0.699]]$: column sums are $`1.5`$ and $`1.5`$ (balanced), row sums 1. Token 2 is moved to expert 1 although expert 0 scored it higher.
 
 ## Why it might help and when it fails
 

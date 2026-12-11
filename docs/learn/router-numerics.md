@@ -30,7 +30,7 @@ Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and bot
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Not run yet ([open issue #21](https://github.com/sourav-dhar/moe-lab/issues/21); help wanted).** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
 
 ## Read further
 

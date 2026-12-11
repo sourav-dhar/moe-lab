@@ -14,7 +14,7 @@ Example test: the hook must return the same top-k as the model itself on a tiny 
 
 ## Why it might help and when it fails
 
-Small-scale findings may not transfer: the README already flags several as scale-dependent (bf16 router, routing settling early, REAP). Mixtral-8x7B does not fit one H100 so it is queued. Licences must be checked before publishing numbers: only statistics are published.
+Small-scale findings may not transfer: the README already flags several as scale-dependent (bf16 router, routing settling early, REAP). Mixtral-8x7B does not fit one H100 so it is not run yet. Licences must be checked before publishing numbers: only statistics are published.
 
 ## What moe-lab tests
 

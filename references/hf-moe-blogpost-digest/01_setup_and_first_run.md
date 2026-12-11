@@ -80,7 +80,7 @@ Convention: [§x.y] = section id. "figure only" = number not in the text. Everyt
 | Hardware | 8×H100/node, EFA | 1×H100 | Differ |
 Implication: our results are mechanism-level replications at 1/30 active scale with different tokenizer; compare *directions and ratios* (e.g. aux 1e-3 vs others, total/active 5.6×), never absolute loss/throughput. Their §2 gives no loss to compare against anyway.
 
-## 6. Proposals for moe-lab tier-0 (12×384, 64×128 top-8, 30M tokens, ~$0.4/run)
+## 6. Proposals for moe-lab tier-0 (12×384, 64×128 top-8, 30M tokens, ~\$0.4/run)
 Per-run metric: final held-out val loss (2M tok) ± seed noise; plus MaxVio, grad zeros.
 1. **`parity-1e-top1`** (§2.5): 1 expert, width 1024, top-1, upcycled from the dense checkpoint (or loaded dense weights, router frozen/ignored); compare to dense over ≥15 steps. Expect |Δloss| < ~1e-3 (their 0.00087), balance loss ≡ 1, router grad zeros = router param count. From-scratch MoE init should be far off (they saw 2.72 at iter 4 at 1.2B scale; magnitude at our scale untested). Cheap unit test; maybe already in tests/.
 2. **`determinism`** (§2.5): same config twice, tiny batch, 12 steps; expect bit-identical loss/aux/grad-norm with deterministic algorithms (`torch.use_deterministic_algorithms`, fixed CUBLAS_WORKSPACE_CONFIG=:4096:8) and divergence ~6e-4 without. Use it to measure our own nondeterminism floor from the loop/grouped-mm backends before trusting small gaps.

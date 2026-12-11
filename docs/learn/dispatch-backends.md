@@ -8,7 +8,7 @@ After routing, each expert has a different number of tokens. The code must run a
 
 ## How it works
 
-Capacity: $\lfloor Nk/E\cdot CF\rfloor$ tokens per expert (`moelab.theory.capacity`). Example (verified): $N=1024$, $k=8$, $E=64$: CF 1.0 gives 128 slots per expert, 1.25 gives 160. If the busiest expert has 640 tokens, a bmm padded to the busiest expert computes $64\times640=40{,}960$ slots for 8,192 real assignments, 5x the useful work, which is why this repo's padded backend falls back to the loop when load is uneven (README, *what went wrong*).
+Capacity: $\lfloor Nk/E\cdot CF\rfloor$ tokens per expert (`moelab.theory.capacity`). Example (verified): $N=1024$, $k=8$, $E=64$: CF 1.0 gives 128 slots per expert, 1.25 gives 160. If the busiest expert has 640 tokens, a bmm padded to the busiest expert computes $`64\times640=40{,}960`$ slots for 8,192 real assignments, 5x the useful work, which is why this repo's padded backend falls back to the loop when load is uneven (README, *what went wrong*).
 
 ## Why it might help and when it fails
 

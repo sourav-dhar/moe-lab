@@ -10,7 +10,7 @@ Two cheap additions bundled in one study. StableMoE observes that a token's expe
 
 StableMoE (Dai et al.) has two stages: stage 1 learns routing with a balance loss and distils it into a lightweight router; stage 2 freezes that router. moe-lab tests the freeze only, not the distillation stage (`router_freeze_tokens`): after $N$ tokens the router weights stop updating (a test checks they are unchanged). MTP (DeepSeek-V3): one extra transformer layer takes the hidden state and the next token's embedding and predicts one token further; total loss $=L_{main}+\lambda L_{mtp}$ with $\lambda=0.3$ for the first 10T tokens then 0.1 in DeepSeek-V3, and 0.1 in Mellum2 (handbook 3.6).
 
-Worked example: with $L_{main}=4.00$ and $L_{mtp}=4.60$, $\lambda=0.3$ gives a total of $4.00+0.3\cdot4.60=5.38$ and $\lambda=0.1$ gives $4.46$. The MTP term is a training aid; only $L_{main}$ is compared.
+Worked example: with $L_{main}=4.00$ and $L_{mtp}=4.60$, $\lambda=0.3$ gives a total of $`4.00+0.3\cdot4.60=5.38`$ and $\lambda=0.1$ gives $`4.46`$. The MTP term is a training aid; only $L_{main}$ is compared.
 
 ## Why it might help and when it fails
 
@@ -22,13 +22,13 @@ Arms not fixed yet ("TBD after top techniques" in the issue). Fields `router_fre
 
 ## How to read the result
 
-Churn: the fraction of tokens whose top-$k$ changes between evaluations should fall to zero after freezing. Win: val within 0.09 or better. Loss: worse by more than 0.09 on both seeds. Because arms are not final, treat any numbers here as placeholders until the results PR.
+Churn: the fraction of tokens whose top-$`k`$ changes between evaluations should fall to zero after freezing. Win: val within 0.09 or better. Loss: worse by more than 0.09 on both seeds. Because arms are not final, treat any numbers here as placeholders until the results PR.
 
 Pass rule (all studies): a loss difference counts only if |Δval| > 0.09 and both seeds agree in sign (seed noise at 30M tokens is 0.03 to 0.09); a mechanism metric (MaxVio, dead experts, GPUs per token, …) counts if it changes at least 2× on both seeds; anything else is reported as *inconclusive*.
 
 ## Status
 
-**Queued.** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
+**Not run yet ([open issue #16](https://github.com/sourav-dhar/moe-lab/issues/16); help wanted).** No code or results yet; this page is the pre-registration of what will be tested. To be updated with the results PR.
 
 ## Read further
 

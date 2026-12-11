@@ -19,7 +19,7 @@ The ladder (E experts × width h, top-k) keeps $E h=8{,}192$ and $k h=1{,}024$:
 | `gran-128x64` | 128 × 64 | 16 | about 9.3 × 10¹⁹ |
 | `gran-256x32` | 256 × 32 | 32 | about 5.8 × 10⁴⁰ |
 
-(All counts computed with Python's `math.comb`.) Parameters per layer are identical, $3\cdot384\cdot8192=9{,}437{,}184$.
+(All counts computed with Python's `math.comb`.) Parameters per layer are identical, $`3\cdot384\cdot8192=9{,}437{,}184`$.
 
 ## Why it might help and when it fails
 

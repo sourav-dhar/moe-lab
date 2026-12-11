@@ -76,7 +76,7 @@ def in_context(readme, c):
 
 
 def check(readme=None, claims=None):
-    readme = readme if readme is not None else (ROOT / 'README.md').read_text(encoding='utf-8')
+    readme = readme if readme is not None else (ROOT / 'README.md').read_text(encoding='utf-8').replace('\\$', '$')
     claims = claims if claims is not None else yaml.safe_load((ROOT / 'docs' / 'claims.yaml').read_text())['claims']
     bad = []
     for c in claims:
